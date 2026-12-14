@@ -58,6 +58,7 @@ def _http_ready(port: int) -> bool:
         with urllib.request.urlopen(url, timeout=0.5) as resp:
             return bool(resp.status == 200)
     except (OSError, urllib.error.URLError):
+        logger.debug("hub not reachable at %s", url)
         return False
 
 

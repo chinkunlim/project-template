@@ -82,6 +82,7 @@ def _read_int(raw: object) -> int | None:
     try:
         port = int(str(raw).strip())
     except (TypeError, ValueError):
+        logger.debug("invalid port value %r", raw)
         return None
     return port if 1 <= port <= 65535 else None
 

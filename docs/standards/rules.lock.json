@@ -514,6 +514,56 @@
     "manual": true,
     "len": 70
   },
+  "RULE-SEC-001": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 87
+  },
+  "RULE-SEC-002": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 100
+  },
+  "RULE-SEC-003": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 105
+  },
+  "RULE-SEC-004": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 98
+  },
+  "RULE-SEC-005": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 105
+  },
+  "RULE-SEC-006": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 140
+  },
+  "RULE-SEC-007": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 76
+  },
+  "RULE-SEC-008": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": true,
+    "len": 96
+  },
+  "RULE-SEC-009": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 145
+  },
+  "RULE-SEC-010": {
+    "file": "docs/standards/security/baseline.md",
+    "manual": false,
+    "len": 112
+  },
   "RULE-TEST-001": {
     "file": "docs/standards/testing/virtual_testing.md",
     "manual": true,

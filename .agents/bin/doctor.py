@@ -216,6 +216,7 @@ def check_env_file(fix: bool) -> list[tuple[str, str]]:
             results.append(("OK", f"{rel} 已存在"))
         elif fix:
             shutil.copy2(example, env)
+            env.chmod(0o600)  # secrets file: owner read/write only (SPEC-003 R2.3)
             results.append(("WARN", f"已由 .env.example 建立 {rel}，請填入實際值"))
         else:
             results.append(("WARN", f"{rel} 不存在（執行 agentctl doctor --fix，或 cp {rel}.example {rel}）"))
@@ -422,6 +423,24 @@ def check_toolchain(fix: bool = False) -> list[tuple[str, str]]:
     return results
 
 
+def check_security(fix: bool) -> list[tuple[str, str]]:
+    """Run the security baseline (SPEC-003 R2) including the GitHub visibility comparison.
+
+    Args:
+        fix: Append missing `.gitignore` entries, tighten permissions, create `.gitleaks.toml`.
+
+    Returns:
+        List of `(status, message)` results.
+    """
+    script = ROOT / ".agents" / "bin" / "security_check.py"
+    if not script.exists():
+        return []
+    sys.path.insert(0, str(script.parent))
+    import security_check
+
+    return [(status, message) for status, _check, message in security_check.run_checks(fix, online=True)]
+
+
 def run_checks(fix: bool) -> list[tuple[str, str]]:
     """Run every check in order.
 
@@ -433,7 +452,7 @@ def run_checks(fix: bool) -> list[tuple[str, str]]:
     """
     return [
         check_python(), *check_git(fix), *check_skill_links(fix), *check_env_file(fix), *check_data_dir(fix),
-        *check_toolchain(fix), *check_host_hygiene(),
+        *check_toolchain(fix), *check_host_hygiene(), *check_security(fix),
     ]
 
 

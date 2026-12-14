@@ -1,0 +1,33 @@
+{
+  "id": "TASK-004",
+  "title": "SPEC-003 phase 2: security baseline (R2.1-R2.8)",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    ".agents/bin/push_scan.py",
+    ".agents/bin/security_check.py",
+    ".agents/lib/secret_rules.py",
+    "src/project_template/packs/security_pack.py"
+  ],
+  "done_items": "Pre-push gitleaks scan with fallback, credential/config/except guard rules, security gate, test isolation guard, hardened CI, SECURITY.md and visibility",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-14 14:22 UTC",
+  "updated_at": "2026-12-14 14:22 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-14 14:22 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-14 14:22 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "Pre-push gitleaks scan with fallback, credential/config/except guard rules, security gate, test isolation guard, hardened CI, SECURITY.md and visibility"
+    }
+  ],
+  "summary": "Pre-push gitleaks scan with fallback, credential/config/except guard rules, security gate, test isolation guard, hardened CI, SECURITY.md and visibility"
+}

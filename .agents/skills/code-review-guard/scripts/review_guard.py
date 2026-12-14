@@ -20,6 +20,9 @@ Checks (thresholds come from `.agents/project.toml`):
       must create a module logger (CRITICAL): Python `logging.getLogger(__name__)`, JS/TS
       `createLogger(...)`, Go `slog.With/New/Default(...)`, Rust `use log::` / `tracing::`.
     - Secrets: hard-coded API keys / tokens / private keys.
+    - Security (guard_security.py, SPEC-003 R2): hard-coded accounts / passwords / PINs / key-bearing
+      URLs ([Credential]); `.env` loaders and `load_config()` outside allowed layers ([Config]);
+      `except` that only passes or neither logs nor re-raises ([Except]).
     - Size: function length, parameter count and nesting depth; file length (`max_file_lines`
       warning, `hard_max_file_lines` CRITICAL — split big files into sub-modules).
     - Project rules: `[project_rules] paired_calls` must appear together; modules listed in
@@ -47,6 +50,9 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guard_security  # noqa: E402  (credential / config / except checks, SPEC-003 R2)
 
 FALLBACK_SECRET_PATTERNS = [
     (r"AIza[0-9A-Za-z_-]{20,}", "Google / Gemini API Key"),
@@ -395,6 +401,9 @@ def audit_python_file(text: str, rel: str, layer: str | None, config: dict) -> l
     if config["quality"].get("require_docstrings", True) and not is_test_file(rel):
         issues += python_docstring_issues(tree, rel)
     issues += forbidden_import_issues(tree, rel, config)
+    extra = guard_security.config_issues(tree, layer, env_layers)
+    extra += [] if is_test_file(rel) else guard_security.except_issues(tree)
+    issues += [_issue(sev, rel, line, msg) for sev, line, msg in extra]
     has_functions = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
     if layer and has_functions and logger_required(rel, layer, config) and not python_has_module_logger(tree):
         issues.append(missing_logger_issue(rel, layer))
@@ -910,7 +919,7 @@ def defer_legacy_moves(issues: list[dict], moves: set[str]) -> list[dict]:
     return out
 
 
-def _audit_single_file(f: Path, text: str, rel: str, layer: str | None, ctx: tuple[dict, list[tuple[str, str]]]) -> list[dict]:
+def _audit_single_file(f: Path, text: str, rel: str, layer: str | None, ctx: tuple[dict, list[tuple[str, str]], object]) -> list[dict]:
     """Run all file-level checks on one source file.
 
     Args:
@@ -918,13 +927,14 @@ def _audit_single_file(f: Path, text: str, rel: str, layer: str | None, ctx: tup
         text: File contents.
         rel: Repo-relative POSIX path.
         layer: Architectural layer name or None.
-        ctx: Tuple of `(config, secret_patterns)`.
+        ctx: Tuple of `(config, secret_patterns, secret_rules module or None)`.
 
     Returns:
         List of findings for this file.
     """
-    config, patterns = ctx
+    config, patterns, rules = ctx
     issues = secret_issues(text, rel, patterns)
+    issues += [_issue(sev, rel, line, msg) for sev, line, msg in guard_security.credential_issues(text, f.suffix, rules)]
     if f.suffix in (".py", *BRACE_LANG_PATTERNS):
         issues += file_size_issues(text, rel, config["quality"])
     if f.suffix == ".py":
@@ -951,6 +961,7 @@ def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool =
     """
     config, pc_mod = _load_project_cfg(root)
     patterns = getattr(pc_mod, "SECRET_PATTERNS", FALLBACK_SECRET_PATTERNS)
+    rules = guard_security.load_secret_rules(root)
     staged_set = (staged_source_files(root) | head_legacy_moves(root)) if staged_only else only_files
     issues: list[dict] = []
     all_text = ""
@@ -961,7 +972,7 @@ def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool =
         if staged_set is not None and rel not in staged_set:
             continue
         layer = pc_mod.detect_layer(rel, config) if pc_mod is not None else None  # type: ignore[attr-defined]
-        issues += _audit_single_file(f, text, rel, layer, (config, patterns))
+        issues += _audit_single_file(f, text, rel, layer, (config, patterns, rules))
     issues += paired_call_issues(all_text, config)
     issues += removed_comment_issues(root, staged_only=staged_only)
     if allow_legacy_moves:

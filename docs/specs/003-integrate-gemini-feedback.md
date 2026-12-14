@@ -562,6 +562,16 @@
 - **R8.11**：舊交接紀錄移到既有的 `.agents/handoff/ARCHIVE.md`，`LATEST.md` 只保留最近 3 筆。
 - **RULE-CORE-016**：沿用現行兩級（TDD／SDD→BDD→TDD），改成三級工作規模留到階段 3（R0.7、R3.1）。
 
+### 實作時的調整（階段 2，2026-12-14）
+
+- **R2.1、R2.8 email 的處理**：電話、身分證字號、秘密一律擋下；email 在私人 repo 只警告、公開 repo 擋下（`pyproject.toml` 的作者 email 等在私人 repo 是常見的正當內容）。身分證字號會驗證檢查碼，降低誤判。
+- **R2.1 gitleaks 設定**：基本規則放在框架檔 `.agents/lib/gitleaks-base.toml`（隨 `agentctl update` 更新）；專案根目錄的 `.gitleaks.toml` 只用 `[extend] path` 繼承，專案自己的規則和例外寫在這裡，更新時不會被覆蓋。`agentctl doctor --fix` 會替既有專案補建。
+- **R2.5 範圍**：「設定載入函式」分成兩種：讀 `.env` 的函式只能在 config 層；`load_config()` 可在 config 與 entrypoints（組裝入口）呼叫，services 以下以參數接收 `AppConfig`。各層自己組 `data_dir / "x"` 列為 IMPORTANT（建議改成 `AppConfig` 屬性），不擋 commit。
+- **R2.6 嚴重度**：只有 `pass` 的 except 是 CRITICAL；有處理但沒記 log 也沒 raise 的是 IMPORTANT。母版既有的 17 處已全部補上 log。
+- **R2.4 母版自己的測試守衛**：母版的 `tests/__init__.py` 只擋外部連線，不輸出 `DATA_DIR`、`APP_SKIP_DOTENV` 等環境變數，否則子程序裡產生的新專案會繼承它們、行為和真實新專案不同。
+- **R2.7、R2.8 與規模**：專案規模（R0.1）在階段 3 才落地，所以 CI 加固與 `SECURITY.md` 目前對所有新專案都產生（預設規模本來就是 `system`）；階段 3 再依規模調整 CI 加固。公開 repo 規則依 `visibility` 啟用，已與規模無關。對既有專案，CI 加固與測試守衛先列為警告（WARN），等 `agentctl update` 後補上，避免更新後立刻無法 commit。
+- **母版本身**：GitHub 上是公開 repo，已設 `visibility = "public"` 並補上 `SECURITY.md`。
+
 ### 未決問題
 
 （目前沒有未決問題。）

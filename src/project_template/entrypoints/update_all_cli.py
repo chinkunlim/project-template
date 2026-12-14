@@ -47,6 +47,7 @@ def confirm(count: int) -> bool:
     try:
         return input(f"\n要更新以上 {count} 個專案嗎？(y/N) ").strip().lower() == "y"
     except EOFError:
+        logger.debug("no input available (EOF); treating as no")
         return False
 
 

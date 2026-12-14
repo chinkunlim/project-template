@@ -53,6 +53,7 @@ def read_pid(pid_file: Path) -> int | None:
     try:
         pid = int(pid_file.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
+        logger.debug("invalid pid file %s", pid_file)
         return None
     return pid if pid > 0 else None
 
@@ -75,6 +76,7 @@ def _reap_if_finished_child(pid: int) -> bool:
     try:
         reaped, _ = os.waitpid(pid, os.WNOHANG)
     except ChildProcessError:
+        logger.debug("pid %s is not our child process", pid)
         return False
     return reaped == pid
 
@@ -94,8 +96,10 @@ def pid_alive(pid: int | None) -> bool:
         os.kill(pid, 0)
         return True
     except ProcessLookupError:
+        logger.debug("pid %s no longer exists", pid)
         return False
     except PermissionError:
+        logger.debug("pid %s exists but belongs to another user", pid)
         return True
 
 
@@ -126,9 +130,11 @@ def _send_group_signal(pid: int, sig: int) -> None:
     try:
         os.killpg(os.getpgid(pid), sig)
     except OSError:
+        logger.debug("no process group for pid %s; signalling the process", pid)
         try:
             os.kill(pid, sig)
         except OSError:
+            logger.debug("pid %s already exited before signal %s", pid, sig)
             return
 
 

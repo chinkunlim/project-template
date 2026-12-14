@@ -32,6 +32,7 @@ from project_template.packs.python_config_templates import (
     PYPROJECT_TEMPLATE,
     PYTHON_VERSION,
 )
+from project_template.packs.security_pack import PY_TEST_GUARD
 
 __all__ = [
     "EXTRA_SETTINGS",
@@ -414,7 +415,7 @@ def scaffold_python_pack(
     _write(base / "services" / "greeting.py", PY_SERVICE.format(pkg=pkg))
     _write(base / "entrypoints" / "cli.py", PY_CLI.format(pkg=pkg, cmd=dist, name=project_name))
     _write(base / "entrypoints" / "wiring.py", build_wiring_module(pkg, addons))
-    _write(target_dir / "tests" / "__init__.py", '"""Test package."""\n')
+    _write(target_dir / "tests" / "__init__.py", PY_TEST_GUARD)
     _write(target_dir / "tests" / "test_greeting.py", PY_TEST.format(pkg=pkg))
     if "db" in addons:
         scaffold_db_pack(target_dir, pkg)

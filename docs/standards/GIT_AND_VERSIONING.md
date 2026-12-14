@@ -25,6 +25,7 @@
    - 只暫存它列出的檔案，掃描**已暫存內容**中的秘密（含新檔案），失敗時還原它改過的檔案。
 2. **commit 訊息一律英文**（Conventional Commits，例如 `feat(services): add pricing module`），不要在標題加日期（git 本身有日期）。文件內容可以用中文。
 3. **未經使用者明確同意，不得 `git push`。** `.agents/hooks/pre-push` 會擋下一般的 push；使用者同意後，`agentctl commit --push` 會自動帶 `ALLOW_PUSH=1`，手動推送則用 `ALLOW_PUSH=1 git push`。
+   同意後 pre-push 會用 gitleaks（沒裝時用內建規則）掃描要送出的所有 commit，含秘密或個資就擋下（RULE-SEC-001、002，見 [`security/baseline.md`](security/baseline.md)）。
    **例外：收尾**。使用者說「收工 / 結束對話」就代表同意推送，`agentctl closeout` 會在 commit 後推送到目前分支的 upstream（使用者說先不要推送時加 `--no-push`）。永遠不要 force push。
 4. **中途離開**（去上課、開會）：`python3 scripts/agentctl.py pause "<English reason>"`，在交接看板留紀錄並做一次 `wip(handoff)` commit（不寫 CHANGELOG）。程式還沒寫完、過不了檢查時不會 commit，改動和紀錄都留在工作區，回來補齊再 commit。
 5. **不要繞過 pre-commit hook**（`--no-verify`）。Hook 由 `git config core.hooksPath .agents/hooks` 啟用，會檢查秘密、憑證檔與 `code-review-guard`；新電腦請先執行 `python3 scripts/agentctl.py doctor --fix`。

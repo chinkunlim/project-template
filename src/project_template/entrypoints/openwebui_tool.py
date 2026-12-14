@@ -87,7 +87,7 @@ class Tools:
             try:
                 detail = json.loads(detail).get("detail", detail)
             except ValueError:
-                pass
+                logger.debug("error body is not JSON; showing raw text")
             logger.warning("template app %s %s -> HTTP %s", method, path, exc.code)
             return f"Error {exc.code}: {str(detail)[:300]}"
         except OSError as exc:

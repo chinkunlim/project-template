@@ -32,7 +32,10 @@ FRAMEWORK_VERSION = "3.6.0"
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
-    "project": {"name": "", "languages": [], "workspaces": []},
+    # visibility: "private" | "public" — public repos also block emails on push (SPEC-003 R2.8)
+    "project": {"name": "", "languages": [], "workspaces": [], "visibility": "private"},
+    # Licenses CI refuses (pip-licenses --partial-match); SPEC-003 R2.7
+    "security": {"license_deny": ["AGPL"]},
     "architecture": {
         "source_roots": ["src"],
         # Top -> bottom. A nested list means "same rank" (may not import each other upward).
@@ -681,7 +684,7 @@ class _MiniToml:
         self.lines = text.splitlines()
 
     def parse(self) -> dict[str, Any]:
-        """Parse tables, dotted keys and (multi-line) arrays.
+        """Parse tables, arrays of tables, dotted keys and (multi-line) arrays.
 
         Returns:
             Parsed document as nested dictionaries.
@@ -699,7 +702,15 @@ class _MiniToml:
                 continue
             if not line:
                 continue
-            if line.startswith("[") and not line.startswith("[["):
+            if line.startswith("[["):
+                parts = _split_key(line[2:-2])
+                parent = data
+                for part in parts[:-1]:
+                    parent = parent.setdefault(part, {})
+                table = {}
+                parent.setdefault(parts[-1], []).append(table)
+                continue
+            if line.startswith("["):
                 table = data
                 for part in _split_key(line[1:-1]):
                     table = table.setdefault(part, {})

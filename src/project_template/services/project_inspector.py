@@ -115,6 +115,7 @@ def _task_summary(project: Path) -> dict[str, Any]:
         try:
             data = json.loads(task_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            logger.debug("skipping unreadable task card %s", task_file)
             continue
         status = str(data.get("status") or "").strip().lower()
         if status in DONE_TASK_STATES:

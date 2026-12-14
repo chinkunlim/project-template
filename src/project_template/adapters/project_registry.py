@@ -46,6 +46,7 @@ def _stored(path: Path) -> str:
     try:
         return resolved.relative_to(_base()).as_posix()
     except ValueError:
+        logger.debug("path %s is outside the projects folder; using absolute path", resolved)
         return resolved.as_posix()
 
 

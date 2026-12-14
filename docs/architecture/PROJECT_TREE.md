@@ -18,6 +18,8 @@ project_template/
 │   │   ├── docs_tool.py
 │   │   ├── doctor.py
 │   │   ├── finish.py
+│   │   ├── push_scan.py
+│   │   ├── security_check.py
 │   │   ├── setup_env.py
 │   │   ├── sync_agent_adapters.py
 │   │   ├── update_framework.py
@@ -34,8 +36,10 @@ project_template/
 │   │   └── pre-push
 │   ├── lib/                                # 框架共用 Python 函式庫 (設定載入、目錄樹註解)
 │   │   ├── framework_install.py
+│   │   ├── gitleaks-base.toml
 │   │   ├── project_config.py
 │   │   ├── rule_registry.py
+│   │   ├── secret_rules.py
 │   │   └── tree_annotations.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)
 │   │   ├── adr-issue-tracker/              # [Skill] ADR 與 Known Issues 自動編號與索引
@@ -48,6 +52,7 @@ project_template/
 │   │   │   └── SKILL.md
 │   │   ├── code-review-guard/              # [Skill] 註解、分層、秘密與函式大小靜態審查
 │   │   │   ├── scripts/
+│   │   │   │   ├── guard_security.py
 │   │   │   │   └── review_guard.py
 │   │   │   └── SKILL.md
 │   │   ├── compliance-scanner/
@@ -81,7 +86,8 @@ project_template/
 │   ├── tasks/                              # [任務卡] 建立、接手、交接、完成 (agentctl task)
 │   │   ├── TASK-001-skill.json
 │   │   ├── TASK-002-implement-spec-003-phase-0-frame.json
-│   │   └── TASK-003-implement-spec-003-phase-1-rule-.json
+│   │   ├── TASK-003-implement-spec-003-phase-1-rule-.json
+│   │   └── TASK-004-spec-003-phase-2-security-baseli.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   └── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 ├── .github/                                # 【自動化護欄層】CI、PR 範本與 Copilot 入口
@@ -133,6 +139,8 @@ project_template/
 │   │   │   ├── data_dir_layout.md
 │   │   │   ├── icloud_rules.md
 │   │   │   └── install_and_update.md
+│   │   ├── security/
+│   │   │   └── baseline.md
 │   │   ├── testing/
 │   │   │   ├── empirical_evidence.md
 │   │   │   ├── sdd_bdd_tdd.md
@@ -212,6 +220,7 @@ project_template/
 │       │   ├── python_config_templates.py
 │       │   ├── python_pack.py
 │       │   ├── rust_pack.py
+│       │   ├── security_pack.py
 │       │   ├── stack_config.py
 │       │   ├── stack_files.py
 │       │   └── web_pack.py
@@ -233,19 +242,23 @@ project_template/
 │   ├── test_master_linkage.py
 │   ├── test_spec003_phase0.py
 │   ├── test_spec003_phase1.py
+│   ├── test_spec003_phase2.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig
 ├── .env.example                            # [設定範本] 環境變數清單與預設值說明
 ├── .gitignore                              # [版控排除] 排除依賴、機密 .env、憑證與執行期快取
+├── .gitleaks.toml
 ├── .graphifyignore
 ├── .mcp.json                               # [AI 工具] Claude Code 的專案 MCP 設定（uv run <名稱>-mcp）
 ├── .python-version                         # [Python 版本釘選] 供 uv / pyenv / mise 自動讀取
 ├── AGENTS.md                               # [AI 協作憲法・唯一規則來源] 所有 AI Agent 共用的開發原則與 Skills 路由
+├── Brewfile                                # [系統工具清單] 專案需要的 brew 套件 (brew bundle)
 ├── CHANGELOG.md                            # [版本歷史] commit 寫入 Unreleased；agentctl finish --tag 發布版本
 ├── CLAUDE.md                               # [Agent 轉接檔] Claude Code 入口，匯入 AGENTS.md (自動產生)
 ├── GEMINI.md                               # [Agent 轉接檔] Gemini CLI 入口，指向 AGENTS.md (自動產生)
 ├── opencode.json                           # [AI 工具] OpenCode 的專案設定（MCP）
 ├── pyproject.toml                          # [PEP 621 單一真相來源] Python 中繼資料、依賴分組、pytest 與 ruff 設定
-└── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
+├── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
+└── SECURITY.md
 ```

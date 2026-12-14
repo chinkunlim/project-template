@@ -38,6 +38,15 @@ CHECKS: dict[str, tuple[str, str]] = {
     "setup_env:imports": ("RULE-CORE-008", "用 `uv add` / `pnpm add` 宣告依賴"),
     "scan:records": ("RULE-COLLAB-001", "用 `agentctl commit` 與 `agentctl task` 更新看板與任務卡"),
     "scan:iron_laws": ("RULE-CORE-014", "補上一鍵安裝與更新方式"),
+    "pre-push:secrets": ("RULE-SEC-001", "移除秘密並撤銷已外洩的金鑰；誤判請登記在 .gitleaksignore（指紋）或該行加 gitleaks:allow"),
+    "pre-push:pii": ("RULE-SEC-002", "改用假資料（例：user@example.com）；確認不是個資才在該行加 gitleaks:allow"),
+    "review_guard:credentials": ("RULE-SEC-003", "帳密改從 config 讀 .env；設定缺少時直接報錯，不要給預設值"),
+    "security:files": ("RULE-SEC-004", "執行 `agentctl doctor --fix`：補 .gitignore 項目並把 .env 權限設為 600、憑證資料夾 700"),
+    "security:test_guard": ("RULE-SEC-005", "tests/__init__.py 要有測試隔離守衛（暫存 DATA_DIR、不讀 .env、擋外部連線）"),
+    "review_guard:config": ("RULE-SEC-006", "讀 .env 只在 config 層；services 以下改由參數接收 AppConfig；DATA_DIR 子路徑寫成 AppConfig 屬性"),
+    "review_guard:except": ("RULE-SEC-007", "在 except 內用 logger.warning/exception 記錄後再處理，或直接 raise"),
+    "security:ci": ("RULE-SEC-009", "CI 加上依賴稽核、授權檢查、`permissions: contents: read`，actions 用 commit SHA 鎖版"),
+    "security:public": ("RULE-SEC-010", "公開 repo 要有 SECURITY.md；[project] visibility 要與 GitHub 一致"),
     "docs_lint": ("RULE-DOCS-001", "依 `agentctl docs lint` 的訊息修正規範文件"),
 }
 
@@ -46,7 +55,8 @@ PREFIX_TO_CHECK: dict[str, str] = {
     "[Docs]": "review_guard:docs", "[Security]": "review_guard:security", "[Layer]": "review_guard:layer",
     "[Logging]": "review_guard:logging", "[Size]": "review_guard:size", "[Params]": "review_guard:params",
     "[Nesting]": "review_guard:nesting", "[Surgical]": "review_guard:surgical",
-    "[Project Rule]": "review_guard:project_rule", "語法錯誤": "review_guard:syntax",
+    "[Project Rule]": "review_guard:project_rule", "[Credential]": "review_guard:credentials",
+    "[Config]": "review_guard:config", "[Except]": "review_guard:except", "語法錯誤": "review_guard:syntax",
 }
 
 

@@ -9,6 +9,7 @@ The template's version is the framework version that projects record in `.agents
 ### Added
 - feat(framework): implement SPEC-003 phase 0 framework fixes (R1.1-R1.11) (by `@claude-code`)
 - feat(framework): implement SPEC-003 phase 1 rule slimming and context loading (R8.1-R8.27) (by `@claude-code`)
+- feat(security): implement SPEC-003 phase 2 security baseline (R2.1-R2.8) (by `@claude-code`)
 
 ## [3.6.0] - 2026-12-14
 

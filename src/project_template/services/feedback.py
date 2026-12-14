@@ -87,6 +87,7 @@ def is_archived(project: Path) -> bool:
     try:
         data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
+        logger.debug("cannot read %s; treating project as active", toml_path)
         return False
     return bool(data.get("project", {}).get("archived", False))
 
@@ -119,6 +120,7 @@ def framework_version(project: Path) -> str:
     try:
         return str(json.loads(lock.read_text(encoding="utf-8")).get("framework_version", "?"))
     except (OSError, ValueError):
+        logger.debug("cannot read framework.lock of %s", project)
         return "?"
 
 

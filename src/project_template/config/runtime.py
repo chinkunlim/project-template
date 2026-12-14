@@ -31,7 +31,7 @@ def ensure_dependencies(script: Path) -> None:
         import uvicorn  # noqa: F401
         return
     except ImportError:
-        pass
+        logger.debug("web dependencies missing; will re-run inside the uv environment")
     if os.environ.get(REEXEC_FLAG) == "1":
         logger.error("fastapi / mcp still missing inside the uv environment")
         sys.exit("❌ 無法載入 fastapi / mcp：uv 暫存環境建立失敗（檢查網路後再試）")

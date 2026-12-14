@@ -60,4 +60,5 @@ python3 scripts/agentctl.py check
 
 - 寫或改程式、補註解與 log 時：[`docs/standards/coding/comments.md`](../../../docs/standards/coding/comments.md)
 - 設計模組、拆函式、重構時：[`docs/standards/coding/principles.md`](../../../docs/standards/coding/principles.md)
+- 回報 [Credential]／[Config]／[Except]，或處理秘密、個資、CI、推送時：[`docs/standards/security/baseline.md`](../../../docs/standards/security/baseline.md)
 - 本工具回報問題、需要重構時：[`docs/standards/coding/code_review_zero_tolerance.md`](../../../docs/standards/coding/code_review_zero_tolerance.md)

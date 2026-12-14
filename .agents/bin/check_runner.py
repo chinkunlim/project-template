@@ -67,7 +67,7 @@ def run_gate(name: str, cmd: list[str] | str, cwd: Path, verbose: bool) -> GateR
     """
     res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, shell=isinstance(cmd, str), check=False)
     output = (res.stdout + res.stderr).strip()
-    hints = "\n".join(ln for ln in output.splitlines() if ln.startswith("ℹ️"))
+    hints = "\n".join(ln for ln in output.splitlines() if ln.startswith(("ℹ️", "⚠️")))
     if res.returncode == 0 and not verbose:
         summary = f"✅ {name}" + (f"\n{hints}" if hints else "")
     else:
@@ -294,6 +294,8 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
     docs_tool = SCRIPTS / "docs_tool.py"
     if docs_tool.exists():
         gates.append(("docs lint", [py, str(docs_tool), "lint"]))
+    if (SCRIPTS / "security_check.py").exists():  # .gitignore, permissions, test guard, CI, public repo (SPEC-003 R2)
+        gates.append(("security", [py, str(SCRIPTS / "security_check.py")]))
     scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
     if scanner.exists():  # versions, handoff board freshness, task cards vs board (SPEC-003 R1.4, R1.9)
         gates.append(("records", [py, str(scanner), "--records"]))

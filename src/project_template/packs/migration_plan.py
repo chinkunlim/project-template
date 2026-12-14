@@ -364,6 +364,7 @@ def dependency_commands(legacy_root: Path) -> list[tuple[str, str]]:
         try:
             data = json.loads(pkg_json.read_text(encoding="utf-8"))
         except ValueError:
+            logger.debug("package.json is not valid JSON: %s", pkg_json)
             data = {}
         for key, flag in (("dependencies", ""), ("devDependencies", "-D ")):
             deps = data.get(key) or {}

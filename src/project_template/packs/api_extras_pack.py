@@ -47,6 +47,7 @@ def port_is_free(host: str, port: int) -> bool:
         try:
             sock.bind((host, port))
         except OSError:
+            logger.debug("port %s:%s is in use", host, port)
             return False
     return True
 

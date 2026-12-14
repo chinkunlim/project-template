@@ -97,3 +97,11 @@
 ### [2026-10-21 14:30 UTC] 母版改用新專案的結構 (by `claude-code`)
 - **狀態**: 框架 v3.2.0。母版本身就是一個用自己產生的專案（ADR-001）；`agentctl check` 與全部測試通過。
 - **下一步**: 用 `python3 scripts/update_all.py` 預覽，再把 literature-fetch、literature-parser 更新到 v3.2.0。
+
+### [2026-12-14 08:56 UTC] 完成任務 `TASK-002` — Implement SPEC-003 phase 0 framework fixes (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-003 phase 0 done: R1.1-R1.11 implemented; 15 new acceptance tests, full suite 111 OK
+
+### [2026-12-14 09:00 UTC] 建立任務 `TASK-003`: Implement SPEC-003 phase 1 rule slimming and context loading (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

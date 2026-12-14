@@ -83,7 +83,8 @@ class AppConfig:
         log_to_file: Also write `<data_dir>/logs/app.log` and `errors.log` (default on; tests turn it off).
         timeout_seconds: Timeout for outgoing API calls.
         ollama_base_url: Local Ollama endpoint (always 127.0.0.1, never localhost / 0.0.0.0).
-        data_dir: Root folder for all data, outside the project folder.{extra_attr_docs}
+        data_dir: Root folder for all data, outside the project folder.
+        credentials_dir: Credential files (`~/.config/{dist}/`, permission 700; tests use a temp folder).{extra_attr_docs}
     """
 
     app_env: str = "development"
@@ -91,7 +92,8 @@ class AppConfig:
     log_to_file: bool = True
     timeout_seconds: int = 15
     ollama_base_url: str = "http://127.0.0.1:11434"
-    data_dir: Path = resolve_data_dir(DEFAULT_DATA_DIR){extra_fields}
+    data_dir: Path = resolve_data_dir(DEFAULT_DATA_DIR)
+    credentials_dir: Path = Path.home() / ".config" / "{dist}"{extra_fields}
 
     @property
     def input_dir(self) -> Path:
@@ -163,8 +165,44 @@ def _flag(value: str) -> bool:
     return value.strip().lower() in ("1", "true", "yes", "on")
 
 
+def secure_local_files(credentials_dir: Path) -> None:
+    """Tighten permissions of secrets on every start: `.env` 600, credential folder 700.
+
+    Args:
+        credentials_dir: Folder holding credential files (created when missing).
+    """
+    env_file = PROJECT_ROOT / ".env"
+    if env_file.is_file() and env_file.stat().st_mode & 0o077:
+        env_file.chmod(0o600)
+        logger.info("tightened .env permissions to 600")
+    credentials_dir.mkdir(parents=True, exist_ok=True)
+    if credentials_dir.stat().st_mode & 0o077:
+        credentials_dir.chmod(0o700)
+        logger.info("tightened credential folder permissions to 700")
+
+
+def require_setting(name: str) -> str:
+    """Read a required secret such as an API key; never fall back to a hard-coded default.
+
+    Args:
+        name: Environment variable name, e.g. `SERVICE_API_KEY`.
+
+    Returns:
+        The non-empty value.
+
+    Raises:
+        RuntimeError: When the setting is missing, naming the variable to add to `.env`.
+    """
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"缺少設定 {{name}}：請寫進 .env（不要在程式裡給預設值）")
+    return value
+
+
 def load_config() -> AppConfig:
     """Read and validate configuration from `.env` and environment variables.
+
+    `APP_SKIP_DOTENV=1` (set by the test isolation guard in `tests/__init__.py`) skips the real `.env`.
 
     Returns:
         A populated `AppConfig`.
@@ -172,7 +210,11 @@ def load_config() -> AppConfig:
     Raises:
         ValueError: When a numeric setting is not an integer.
     """
-    load_dotenv_file(PROJECT_ROOT / ".env")
+    if not _flag(os.environ.get("APP_SKIP_DOTENV", "")):
+        load_dotenv_file(PROJECT_ROOT / ".env")
+    raw_credentials = os.environ.get("CREDENTIALS_DIR", "").strip()
+    credentials_dir = Path(raw_credentials or Path.home() / ".config" / "{dist}").expanduser()
+    secure_local_files(credentials_dir)
     data_dir = resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
     logger.debug("config loaded data_dir=%s", data_dir)
     return AppConfig(
@@ -181,7 +223,8 @@ def load_config() -> AppConfig:
         log_to_file=_flag(os.environ.get("LOG_TO_FILE", "true")),
         timeout_seconds=int(os.environ.get("API_TIMEOUT_SECONDS", "15")),
         ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/"),
-        data_dir=data_dir,{extra_loads}
+        data_dir=data_dir,
+        credentials_dir=credentials_dir,{extra_loads}
     )
 '''
 
@@ -205,6 +248,7 @@ from __future__ import annotations
 import contextvars
 import logging
 import os
+import re
 import sys
 import uuid
 from logging.handlers import RotatingFileHandler
@@ -262,6 +306,41 @@ class RunIdFilter(logging.Filter):
         return True
 
 
+_SECRET_QUERY = re.compile(r"(?i)([?&](?:api_?key|key|token|access_token|secret|password|sig)=)[^&\\s'\\"]+")
+_BEARER = re.compile(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
+
+
+def redact(text: str) -> str:
+    \"\"\"Mask tokens in URLs and `Authorization: Bearer` values (SPEC-003 R2.6).
+
+    Args:
+        text: Log message.
+
+    Returns:
+        The message with secret values replaced by `***`.
+    \"\"\"
+    return _BEARER.sub(r"\\1***", _SECRET_QUERY.sub(r"\\1***", text))
+
+
+class RedactFilter(logging.Filter):
+    \"\"\"Mask tokens in every log line, including uvicorn's HTTP access log.\"\"\"
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        \"\"\"Replace the record's message with its redacted form.
+
+        Args:
+            record: Log record being emitted.
+
+        Returns:
+            Always True (nothing is filtered out).
+        \"\"\"
+        message = record.getMessage()
+        cleaned = redact(message)
+        if cleaned != message:
+            record.msg, record.args = cleaned, None
+        return True
+
+
 def _log_uncaught(exc_type: type[BaseException], exc: BaseException, tb: TracebackType | None) -> None:
     \"\"\"Write an uncaught exception with its traceback to the log (Ctrl-C is left alone).
 
@@ -310,6 +389,7 @@ def setup_logging(level: str = "INFO", log_dir: Path | None = None) -> str:
     for handler in handlers:
         handler.setFormatter(formatter)
         handler.addFilter(RunIdFilter())
+        handler.addFilter(RedactFilter())
     logging.basicConfig(level=getattr(logging, level.upper(), logging.INFO), handlers=handlers, force=True)
     logging.captureWarnings(True)
     sys.excepthook = _log_uncaught

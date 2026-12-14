@@ -48,6 +48,7 @@ from project_template.packs.project_docs import (
     build_handoff_md,
     build_readme_md,
 )
+from project_template.packs.security_pack import security_files
 from project_template.packs.stack_config import (
     ADDON_CHOICES,
     STACK_CHOICES,
@@ -148,6 +149,7 @@ def write_project_documents(target_dir: Path, project_name: str, settings: dict[
         ".env.example": build_env_example(project_name, langs, extras.get("data_dir", ""), http_port=http_port),
         ".github/workflows/ci.yml": build_ci_workflow(settings),
         **docs_skeleton(),
+        **security_files(project_name),
     }
     for rel, content in files.items():
         _write_file(target_dir / rel, content)
@@ -165,6 +167,7 @@ def detect_timezone() -> str:
     try:
         target = os.path.realpath("/etc/localtime")
     except OSError:
+        logger.debug("cannot resolve /etc/localtime; using UTC")
         return "UTC"
     return target.split("zoneinfo/", 1)[1] if "zoneinfo/" in target else "UTC"
 

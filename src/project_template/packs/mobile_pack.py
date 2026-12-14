@@ -471,6 +471,7 @@ def scaffold_mobile_pack(target_dir: Path, project_name: str, pnpm_version: str)
 
 BREWFILE = """# System tools for this project (check: `agentctl doctor`; install: `brew bundle --file Brewfile`).
 # Xcode (iOS Simulator) comes from the App Store, not Homebrew.
+brew "gitleaks"          # pre-push scan of outgoing commits for secrets and personal data
 brew "watchman"          # file watching for Metro (recommended by Expo)
 cask "android-studio"    # Android SDK + emulator
 """

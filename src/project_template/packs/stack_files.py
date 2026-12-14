@@ -27,6 +27,13 @@ addons = {addons}
 languages = {languages}
 # Monorepo: list workspace folders, e.g. ["apps/api", "packages/core"]
 workspaces = ["."]
+# "private" | "public": public repos also block emails on push and need SECURITY.md
+# (`agentctl doctor` compares this with GitHub). Never depends on project scale.
+visibility = "private"
+
+[security]
+# Licenses CI refuses (pip-licenses --partial-match)
+license_deny = ["AGPL"]
 
 [architecture]
 # Folders scanned by build_graph.py and review_guard.py
@@ -160,11 +167,41 @@ CI_HEADER = [
     "  push:",
     "  pull_request:",
     "",
+    "# Least privilege: the token can only read the repo (SPEC-003 R2.7)",
+    "permissions:",
+    "  contents: read",
+    "",
     "jobs:",
     "  check:",
     "    runs-on: ubuntu-latest",
     "    steps:",
 ]
+
+
+# Actions pinned to a full commit SHA (a moved tag cannot change what runs); comment = release tag.
+# Update: `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>^{}'`.
+ACTION_PINS = {
+    "actions/checkout": ("11d5960a326750d5838078e36cf38b85af677262", "v4.4.0"),
+    "astral-sh/setup-uv": ("d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86", "v5.4.2"),
+    "pnpm/action-setup": ("fc06bc1257f339d1d5d8b3a19a8cae5388b55320", "v4.4.0"),
+    "actions/setup-node": ("49933ea5288caeca8642d1e84afbd3f7d6820020", "v4.4.0"),
+    "actions/setup-go": ("40f1582b2485089dde7abd97c1529aa768e1baff", "v5.6.0"),
+    "dtolnay/rust-toolchain": ("e3de266d830a87de7ef0d2a8fd0427848d6e58f1", "stable"),
+}
+
+
+def uses(action: str, note: str = "") -> str:
+    """Render a SHA-pinned `uses:` step line.
+
+    Args:
+        action: `owner/repo` key of `ACTION_PINS`.
+        note: Extra comment appended after the tag.
+
+    Returns:
+        YAML line such as `      - uses: actions/checkout@<sha>  # v4.4.0`.
+    """
+    sha, tag = ACTION_PINS[action]
+    return f"      - uses: {action}@{sha}  # {tag}" + (f"; {note}" if note else "")
 
 
 def _toml_list(items: list[str]) -> str:
@@ -292,10 +329,10 @@ def _ci_setup_steps(settings: dict[str, Any]) -> list[str]:
         YAML lines (indented for the `steps:` list).
     """
     langs = settings["languages"]
-    steps = ["      - uses: actions/checkout@v4", "        with:", "          fetch-depth: 0  # full history for the agent audit"]
+    steps = [uses("actions/checkout"), "        with:", "          fetch-depth: 0  # full history for the agent audit"]
     if "python" in langs:
         steps += [
-            "      - uses: astral-sh/setup-uv@v5  # uv installs the Python from .python-version",
+            uses("astral-sh/setup-uv", "uv installs the Python from .python-version"),
             "        with:",
             "          enable-cache: true",
             "      - name: Install Python dependencies (.venv)",
@@ -304,9 +341,9 @@ def _ci_setup_steps(settings: dict[str, Any]) -> list[str]:
     folders = (["."] if settings["base"] in ("node", "gas") else []) + [a for a in ("gas", "mobile") if a in settings["addons"]]
     if folders:
         steps += [
-            "      - uses: pnpm/action-setup@v4  # pnpm version from package.json `packageManager`",
+            uses("pnpm/action-setup", "pnpm version from package.json `packageManager`"),
             "        with:", f"          package_json_file: {folders[0]}/package.json",
-            "      - uses: actions/setup-node@v4", "        with:", "          node-version-file: .nvmrc",
+            uses("actions/setup-node"), "        with:", "          node-version-file: .nvmrc",
         ]
         for folder in folders:
             steps += [
@@ -315,9 +352,34 @@ def _ci_setup_steps(settings: dict[str, Any]) -> list[str]:
                 "        run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi",
             ]
     if settings["base"] == "go":
-        steps += ["      - uses: actions/setup-go@v5", "        with:", '          go-version: "1.21"']
+        steps += [uses("actions/setup-go"), "        with:", '          go-version: "1.21"']
     if settings["base"] == "rust":
-        steps += ["      - uses: dtolnay/rust-toolchain@stable"]
+        steps += [uses("dtolnay/rust-toolchain")]
+    return steps
+
+
+def _ci_audit_steps(settings: dict[str, Any]) -> list[str]:
+    """Render dependency-vulnerability and license steps (SPEC-003 R2.7).
+
+    Args:
+        settings: Output of `project_settings()`; `license_deny` lists refused license names.
+
+    Returns:
+        YAML lines.
+    """
+    steps = []
+    if "python" in settings["languages"]:
+        deny = ";".join(settings.get("license_deny") or ["AGPL"])
+        steps += [
+            "      - name: Dependency vulnerabilities (pip-audit)",
+            "        run: uv run --with pip-audit pip-audit --skip-editable",
+            "      - name: Licenses (refuse [security] license_deny in .agents/project.toml)",
+            f'        run: uv run --with pip-licenses pip-licenses --partial-match --fail-on "{deny}"',
+        ]
+    folders = (["."] if settings["base"] in ("node", "gas") else []) + [a for a in ("gas", "mobile") if a in settings["addons"]]
+    for folder in folders:
+        steps += [f"      - name: Dependency vulnerabilities ({folder}, pnpm audit)", f"        working-directory: {folder}",
+                  "        run: pnpm audit --prod --audit-level high"]
     return steps
 
 
@@ -343,6 +405,7 @@ def build_ci_workflow(settings: dict[str, Any]) -> str:
     ]
     if settings["test"]:
         steps += ["      - name: Tests", f"        run: {settings['test']}"]
+    steps += _ci_audit_steps(settings)
     steps += [
         "      - name: Agent attribution audit (warning only)",
         "        continue-on-error: true",

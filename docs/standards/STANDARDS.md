@@ -19,6 +19,7 @@
 | [`coding/comments.md`](coding/comments.md) | 依任務 | 寫、改、重構程式碼；加註解與 log | `code-review-guard` |
 | [`coding/principles.md`](coding/principles.md) | 依任務 | 設計模組、重構、拆函式 | `code-review-guard` |
 | [`coding/code_review_zero_tolerance.md`](coding/code_review_zero_tolerance.md) | 依任務 | 檢查回報問題、需要重構 | `code-review-guard` |
+| [`security/baseline.md`](security/baseline.md) | 依任務 | 處理秘密、帳密、個資、設定載入、例外、CI、推送 | `code-review-guard` |
 | [`coding/data_guard.md`](coding/data_guard.md) | 依任務 | 修改或寫入資料、文件正文、設定檔 | `tdd-bugfix` |
 | [`architecture/layers.md`](architecture/layers.md) | 依任務 | 新增模組、調整分層、串接外部 API、改儲存層 | `compliance-scanner` |
 | [`architecture/workflow_parity.md`](architecture/workflow_parity.md) | 依任務 | 討論架構流程、設定 graphify | `compliance-scanner` |

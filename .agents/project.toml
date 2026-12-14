@@ -10,6 +10,13 @@ addons = []
 languages = ["python"]
 # Monorepo: list workspace folders, e.g. ["apps/api", "packages/core"]
 workspaces = ["."]
+# "private" | "public": public repos also block emails on push and need SECURITY.md
+# (`agentctl doctor` compares this with GitHub). Never depends on project scale.
+visibility = "public"
+
+[security]
+# Licenses CI refuses (pip-licenses --partial-match)
+license_deny = ["AGPL"]
 
 [architecture]
 # Folders scanned by build_graph.py and review_guard.py

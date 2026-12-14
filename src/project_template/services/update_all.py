@@ -143,6 +143,7 @@ def _toml_project_status(toml_path: Path) -> str:
     try:
         text = toml_path.read_text(encoding="utf-8")
     except OSError:
+        logger.debug("cannot read %s", toml_path)
         return ""
     in_project = False
     for raw in text.splitlines():

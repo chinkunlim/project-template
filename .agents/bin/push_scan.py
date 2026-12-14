@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Pre-push scan of every commit about to leave this computer (SPEC-003 R2.1, R2.8).
+
+Purpose:
+    `.agents/hooks/pre-push` pipes git's ref lines into this script after the user agreed to
+    push. Each outgoing commit is scanned on its own, so a key added in one commit and removed in
+    the next is still caught (it stays in history).
+
+Engines:
+    - gitleaks (installed through `brew bundle --file Brewfile`): built-in rules plus the project
+      `.gitleaks.toml` (email / Taiwan phone / Taiwan national ID). False positives are registered
+      by fingerprint in `.gitleaksignore`.
+    - Fallback when gitleaks is missing: `secret_rules.py` patterns on the added lines. The push is
+      still blocked on findings, and the output says to install gitleaks.
+
+Policy:
+    Secrets, phone numbers and national IDs always block. Emails block in public repos
+    (`[project] visibility = "public"`) and only warn in private ones. Output shows the commit,
+    file, line and rule; secret values are always masked.
+
+Usage:
+    git pre-push hook:  python3 .agents/bin/push_scan.py < (git's stdin)
+    manual:             python3 .agents/bin/push_scan.py --range origin/main..HEAD
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+
+import project_config as pc  # noqa: E402
+import rule_registry  # noqa: E402
+import secret_rules  # noqa: E402
+
+logger = logging.getLogger(__name__)
+ZERO = "0" * 40
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+BASE_CONFIG = ROOT / ".agents" / "lib" / "gitleaks-base.toml"
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One outgoing secret or piece of personal data.
+
+    Attributes:
+        commit: Commit id (full).
+        path: Repo-relative file path.
+        line: Line number in that commit's version of the file.
+        kind: `secret`, `email`, `phone` or `national-id`.
+        label: Human-readable rule name.
+        masked: Masked value (never the original).
+    """
+
+    commit: str
+    path: str
+    line: int
+    kind: str
+    label: str
+    masked: str
+
+
+def git(*args: str) -> str:
+    """Run git in the project root.
+
+    Args:
+        *args: git arguments.
+
+    Returns:
+        Standard output ("" on failure).
+    """
+    res = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False, errors="replace")
+    return res.stdout if res.returncode == 0 else ""
+
+
+def ranges_from_stdin(text: str) -> list[list[str]]:
+    """Turn pre-push stdin lines into `git rev-list` arguments.
+
+    Args:
+        text: Lines `<local ref> <local sha> <remote ref> <remote sha>`.
+
+    Returns:
+        One argument list per pushed ref (deleted refs are skipped).
+    """
+    ranges = []
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) != 4 or parts[1] == ZERO:
+            continue
+        local, remote = parts[1], parts[3]
+        ranges.append([f"{remote}..{local}"] if remote != ZERO else [local, "--not", "--remotes"])
+    return ranges
+
+
+def outgoing_commits(ranges: list[list[str]]) -> list[str]:
+    """List the commits that would be pushed, oldest first, without duplicates.
+
+    Args:
+        ranges: Output of `ranges_from_stdin()` or `[["A..B"]]`.
+
+    Returns:
+        Commit ids.
+    """
+    seen: list[str] = []
+    for args in ranges:
+        for sha in git("rev-list", "--reverse", *args).split():
+            if sha not in seen:
+                seen.append(sha)
+    return seen
+
+
+def _classify(label: str) -> str:
+    """Map a rule label to a finding kind.
+
+    Args:
+        label: Rule id or label.
+
+    Returns:
+        `email`, `phone`, `national-id` or `secret`.
+    """
+    low = label.lower()
+    return next((k for k in ("email", "phone", "national-id") if k in low), "secret")
+
+
+def scan_commit_fallback(sha: str) -> list[Finding]:
+    """Scan the lines one commit adds, using the built-in patterns.
+
+    Args:
+        sha: Commit id.
+
+    Returns:
+        Findings in that commit.
+    """
+    findings, path, line_no = [], "", 0
+    diff = git("show", "--format=", "--unified=0", "--no-color", "--no-renames", "--no-ext-diff", sha)
+    for raw in diff.splitlines():
+        if raw.startswith("+++ "):
+            path = raw[6:] if raw.startswith("+++ b/") else ""
+            continue
+        hunk = HUNK_RE.match(raw)
+        if hunk:
+            line_no = int(hunk.group(1))
+            continue
+        if not raw.startswith("+") or not path:
+            continue
+        text = raw[1:]
+        hits = [("secret", *h) for h in secret_rules.secret_findings(text)]
+        hits += [(kind, kind, masked) for kind, masked in secret_rules.pii_findings(text)]
+        findings += [Finding(sha, path, line_no, kind, label, masked) for kind, label, masked in hits]
+        line_no += 1
+    return findings
+
+
+def gitleaks_config() -> Path | None:
+    """Pick the gitleaks configuration file.
+
+    Returns:
+        Project `.gitleaks.toml`, else the framework base config, else None (gitleaks defaults).
+    """
+    return next((p for p in (ROOT / ".gitleaks.toml", BASE_CONFIG) if p.is_file()), None)
+
+
+def scan_with_gitleaks(exe: str, ranges: list[list[str]]) -> list[Finding] | None:
+    """Scan the outgoing commits with gitleaks.
+
+    Args:
+        exe: Path of the gitleaks binary.
+        ranges: rev-list argument lists.
+
+    Returns:
+        Findings, or None when gitleaks failed to run (the caller then uses the fallback).
+    """
+    findings: list[Finding] = []
+    for args in ranges:
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.json"
+            cmd = [exe, "git", "--no-banner", "--redact", "--exit-code", "0", "--report-format", "json",
+                   "--report-path", str(report), "--log-opts", " ".join(args)]
+            config = gitleaks_config()
+            cmd += ["--config", str(config)] if config else []
+            res = subprocess.run([*cmd, str(ROOT)], cwd=ROOT, capture_output=True, text=True, check=False)
+            if res.returncode != 0 or not report.exists():
+                logger.warning("gitleaks failed rc=%s: %s", res.returncode, res.stderr.strip()[-300:])
+                return None
+            for item in json.loads(report.read_text(encoding="utf-8") or "[]"):
+                rule = str(item.get("RuleID", "secret"))
+                findings.append(Finding(str(item.get("Commit", "")), str(item.get("File", "")), int(item.get("StartLine", 0)),
+                                        _classify(rule), rule, secret_rules.mask(str(item.get("Secret", "")))))
+    return findings
+
+
+def blocking(findings: list[Finding], public: bool) -> tuple[list[Finding], list[Finding]]:
+    """Split findings into those that block the push and those that only warn.
+
+    Args:
+        findings: All findings.
+        public: Whether the repo is public.
+
+    Returns:
+        `(blocking, warnings)`.
+    """
+    block = [f for f in findings if f.kind != "email" or public]
+    return block, [f for f in findings if f not in block]
+
+
+def print_findings(title: str, findings: list[Finding]) -> None:
+    """Print findings grouped by commit (values masked).
+
+    Args:
+        title: Heading line.
+        findings: Findings to show.
+    """
+    print(title)
+    for f in findings:
+        print(f"   {f.commit[:8]}  {f.path}:{f.line}  {f.label}  {f.masked}")
+
+
+def run(ranges: list[list[str]]) -> int:
+    """Scan the outgoing commits and print the verdict.
+
+    Args:
+        ranges: rev-list argument lists.
+
+    Returns:
+        1 when the push must be blocked, else 0.
+    """
+    commits = outgoing_commits(ranges)
+    if not commits:
+        return 0
+    exe = shutil.which("gitleaks")
+    findings = scan_with_gitleaks(exe, ranges) if exe else None
+    engine = "gitleaks"
+    if findings is None:
+        engine = "內建規則（備用）"
+        findings = [f for sha in commits for f in scan_commit_fallback(sha)]
+    public = str(pc.load_config(ROOT).get("project", {}).get("visibility", "private")).lower() == "public"
+    block, warn = blocking(findings, public)
+    if warn:
+        print_findings("⚠️  [RULE-SEC-002] 要推送的 commit 含 email（私人 repo 只警告；公開 repo 會擋下）：", warn)
+    if not exe:
+        print("ℹ️  沒有安裝 gitleaks，已用內建規則掃描；請執行 `brew bundle --file Brewfile` 安裝。")
+    if not block:
+        print(f"✅ 推送前掃描通過（{len(commits)} 個 commit，{engine}）")
+        return 0
+    checks = sorted({"pre-push:pii" if f.kind != "secret" else "pre-push:secrets" for f in block})
+    rule_registry.log_rule_hits(ROOT, [rule_registry.describe(c)[0] for c in checks], source="pre-push")
+    print_findings(f"❌ [PRE-PUSH BLOCKED] 要推送的 commit 含秘密或個資（{engine}）：", block)
+    print("   修正：改寫歷史移除該內容（git rebase -i 或 git commit --amend）並撤銷外洩的金鑰；"
+          "確認是誤判才登記在 .gitleaksignore 或該行加 gitleaks:allow。[RULE-SEC-001] [RULE-SEC-002]")
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments and scan.
+
+    Args:
+        argv: Arguments; defaults to `sys.argv[1:]`.
+
+    Returns:
+        Process exit code.
+    """
+    parser = argparse.ArgumentParser(description="推送前掃描要送出的 commit 是否含秘密或個資")
+    parser.add_argument("--range", help="手動指定範圍，例如 origin/main..HEAD（預設讀 pre-push 的 stdin）")
+    args = parser.parse_args(argv)
+    ranges = [[args.range]] if args.range else ranges_from_stdin(sys.stdin.read())
+    return run(ranges)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

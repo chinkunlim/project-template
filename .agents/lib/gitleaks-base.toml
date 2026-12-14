@@ -1,0 +1,35 @@
+# gitleaks base rules for every project (framework file, replaced by `agentctl update`).
+# Purpose: gitleaks' built-in secret rules plus personal-data rules (SPEC-003 R2.1).
+# Project-specific rules and allowlists go in the root `.gitleaks.toml`, which extends this file.
+# Confirmed false positives: add the fingerprint to `.gitleaksignore` (never the secret itself).
+title = "project_template base rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "pii-email"
+description = "Email address (blocks in public repos, warns in private ones)"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'''
+keywords = ["@"]
+tags = ["pii", "email"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+  '''(?i)@(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|test|localhost|invalid|users\.noreply\.github\.com|anthropic\.com)$''',
+  '''(?i)^(?:no-?reply|user|name|you|your-name|someone|test)@''',
+  '''(?i)\.(?:md|py|js|ts|tsx|json|toml|txt|html|css|ya?ml|sh|png|jpg|svg|lock)$''',
+]
+
+[[rules]]
+id = "pii-phone-tw"
+description = "Taiwan mobile phone number"
+regex = '''\b09\d{2}[- ]?\d{3}[- ]?\d{3}\b'''
+keywords = ["09"]
+tags = ["pii", "phone"]
+
+[[rules]]
+id = "pii-national-id-tw"
+description = "Taiwan national ID number"
+regex = '''\b[A-Z][12]\d{8}\b'''
+tags = ["pii", "national-id"]
