@@ -50,6 +50,7 @@ The template's version is the framework version that projects record in `.agents
 - docs(spec): load task-scoped standards through skills in SPEC-003 phase 1 (by `@claude-code`)
 - docs(spec): wrap skills around CLI commands in SPEC-003 phase 1 (by `@claude-code`)
 - docs(spec): add token-saving workflow requirements R8.18-R8.26 to SPEC-003 (by `@claude-code`)
+- docs(adr): limit supported agents to Claude Code and Antigravity (ADR-007, SPEC-003 R8.27) (by `@claude-code`)
 
 ### Chore
 - chore: sync agent adapters and project tree (by `@antigravity`)

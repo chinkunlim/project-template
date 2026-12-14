@@ -2,7 +2,7 @@
 
 - **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-14
-- **相關任務 / ADR**：[ADR-006](../adr/006-project-scale-and-work-scope.md)（專案規模 `scale` 與工作規模 `scope`）；回饋來源見下方「來源」
+- **相關任務 / ADR**：[ADR-006](../adr/006-project-scale-and-work-scope.md)（專案規模 `scale` 與工作規模 `scope`）、[ADR-007](../adr/007-support-claude-code-and-antigravity-only.md)（只支援 Claude Code 與 Antigravity）；回饋來源見下方「來源」
 - **來源**：`~/Desktop/projects/gemini-notebook-study-studio/docs/TEMPLATE_FEEDBACK.md`（2026-12-14 版，總表 106 條，已對照母版 `198555e`）。回饋的完整說明以該檔同編號小節為準，本規格只寫「收不收、放哪一級、哪個階段、怎麼驗收」。
 
 ## 1. 目標
@@ -119,7 +119,7 @@
 
 - **R8.6 `AGENTS.md` 只放三樣**：核心規則（只列編號與一行斷言）、衝突優先順序、索引表（指向 `STANDARDS.md` 與 skills）。§4「依任務載入」表在 R8.16 完成後移除。指令對照表移到 `agentctl help`（依使用者的口語查得到對應指令）；目錄樹只留在 `PROJECT_TREE.md`；文件位置表併入 `STANDARDS.md`。目標：`AGENTS.md` ≤ 4,000 字。
 - **R8.7 常駐檔案不放會變動的內容**：`AGENTS.md` 與自動產生的 `CLAUDE.md`、`GEMINI.md` 等入口檔不放時間、commit 編號、計數等每次會變的內容，讓提示快取可以重複使用；會變的狀態只放在交接看板與 `agentctl status` 的輸出。
-- **R8.8 依資料夾載入**：`project.toml` 新增 `[context.paths]`，把路徑樣式對應到規範模組（例：`"src/**/entrypoints/http/**" = ["web/fastapi_mcp.md"]`）。`agentctl sync` 依各 Agent 工具的機制產生對應檔案（Claude Code 用子資料夾的 `CLAUDE.md`、Cursor 用帶路徑條件的 rules；沒有這種機制的工具，在索引表寫明「動到這些路徑時讀這份」）。實作時依各工具當時的官方說明確認格式，寫進 `MULTI_AGENT_COLLABORATION.md`。
+- **R8.8 依資料夾載入**：`project.toml` 新增 `[context.paths]`，把路徑樣式對應到規範模組（例：`"src/**/entrypoints/http/**" = ["web/fastapi_mcp.md"]`）。`agentctl sync` 只為 Claude Code 與 Antigravity 產生對應檔案（R8.27）：Claude Code 用子資料夾的 `CLAUDE.md`；Antigravity 若有依路徑套用規則的機制就用它，沒有則在它的入口檔寫明「動到這些路徑時讀這份」。實作時依兩者當時的官方說明確認格式，寫進 `MULTI_AGENT_COLLABORATION.md`。
 - **R8.9 skill 分三層**：`SKILL.md` 的 frontmatter `description` 寫清楚「做什麼、何時觸發」；本文只寫流程步驟，控制在 500 行以內；細節放 `references/`，並在本文寫明「什麼情況才讀哪一份」；可重複執行的檢查放 `scripts/`，讓 Agent 執行腳本看結果，而不是讀規則自己判斷。
 
 - **R8.16 「依任務」的規範改寫成 skill（使用者 2026-12-14 決定加入）**：R8.1 分類為「依任務」的規範，改由 skill 的觸發條件自動載入，不再靠 Agent 查 `AGENTS.md` §4 的表：
@@ -131,9 +131,9 @@
      - 新增模組、分層架構 → `compliance-scanner` 或新增 skill（盤點時決定）
   2. **找不到合適的現有 skill 才新增**：例如「開發 Web／API／MCP」、「環境、依賴、DATA_DIR、安裝更新」、「修改或寫入資料」。新 skill 也算常駐成本（名稱＋描述每次都載入），所以每新增一個，`context report`（R8.15）的常駐大小要重新量測，不得超過 `[context]` 上限。
   3. **觸發條件要寫清楚**：`description` 寫明「做什麼」與「何時觸發」，用使用者實際會說的話（例：「做網頁」「接 Open WebUI」「改資料庫」），避免該觸發時沒觸發。
-  4. **不支援 skill 的 Agent 工具**：`STANDARDS.md` 索引仍保留每份規範的路徑；`agentctl sync` 為不支援 skill 的工具在入口檔產生「做某類工作時讀哪份檔案」的精簡對照，內容由同一份索引產生，不另外手寫。
+  4. **兩個 Agent 工具共用同一組 skill**：Claude Code 與 Antigravity 都透過 ADR-004 的軟連結讀同一份 skill，不各寫一套；`STANDARDS.md` 索引仍保留每份規範的路徑，供人查閱與 `docs lint` 檢查。
   5. **不改成 skill 的規則**：「常駐」的底線留在 `AGENTS.md`；「依路徑」的用 `[context.paths]`（R8.8）；「已由工具檢查」的留在 `scripts/`、hooks 與 `code-review-guard`。
-  6. 完成後移除 `AGENTS.md` §4 表，並由 `docs lint` 檢查：每份「依任務」規範都至少被一個 skill 的 `SKILL.md` 引用，或在不支援 skill 的對照中出現。
+  6. 完成後移除 `AGENTS.md` §4 表，並由 `docs lint` 檢查：每份「依任務」規範都至少被一個 skill 的 `SKILL.md` 引用。
 
 - **R8.17 skill 包成 CLI 使用（使用者 2026-12-14 決定加入）**：能打包成 skill 的工作，可執行的部分一律接上 CLI，`SKILL.md` 只寫「何時用、執行哪個指令、怎麼讀結果」：
   1. **判斷與流程分開**：檢查、產生檔案、改狀態、量測這類有固定步驟的工作，寫成 `agentctl` 子指令或 skill 的 `scripts/`；只有需要判斷的部分（例：設計審查、角色計畫的內容）才留在 `SKILL.md` 文字。
@@ -156,10 +156,19 @@
 - **R8.20 用失敗的測試當規格**：實作階段 Agent 以 `spec_trace`（R4.1）列出尚未通過的驗收場景與失敗測試的輸出為主要依據，只有需要釐清時才用 `agentctl docs show` 讀規格的那一段，不重讀規格全文。寫進 `testing/sdd_bdd_tdd.md` 的對應 skill。
 - **R8.21 先搜尋再讀檔**：規則寫明「先用 `graphify query`、grep 找到位置，再只讀需要的行；不整檔讀入超過 500 行的檔案」。graphify 圖譜過期時 `status` 提示更新（和回饋 B18 一起做）。
 - **R8.22 依工作規模選模型與推理強度**：`MULTI_AGENT_COLLABORATION.md` 寫明建議對照：`feature` 用一般強度；`module` 的規格與計畫、`system` 的設計與審查用最強模型與高推理強度；大範圍搜尋、唯讀掃描、整理 log 交給子代理或較便宜的模型，只回報結論。只寫建議，由使用者在各 Agent 工具中設定；母版不替使用者切換模型。
-- **R8.23 開工自動帶入精簡狀態**：新增 `agentctl status --brief`（≤ 20 行：分支、未提交檔案數、進行中任務、上次的下一步、待你測試數）。`agentctl sync` 為支援 hook 的工具（如 Claude Code 的 SessionStart hook）自動設定開工時執行它；不支援的工具，在入口檔寫明「開工先執行 `agentctl status --brief`」。產生的 hook 設定只寫在專案內，不修改使用者的全域設定。
+- **R8.23 開工自動帶入精簡狀態**：新增 `agentctl status --brief`（≤ 20 行：分支、未提交檔案數、進行中任務、上次的下一步、待你測試數）。`agentctl sync` 為 Claude Code 設定 SessionStart hook，開工時自動執行它；Antigravity 若支援同類的開工 hook 就同樣設定，不支援則在它的入口檔寫明「開工先執行 `agentctl status --brief`」。產生的 hook 設定只寫在專案內，不修改使用者的全域設定。
 - **R8.24 報告寫進檔案，對話只回摘要**：審查報告、掃描結果、計畫、walkthrough 等長內容寫進 repo（`docs/`）或 `DATA_DIR/reports/`，對話中只回結論、數字與檔案連結；寫進 `MULTI_AGENT_COLLABORATION.md`。
 - **R8.25 測試結果快取**：`agentctl check` 以「受測程式＋測試＋相依鎖定檔」的雜湊為鍵，記錄上次通過的結果於 `DATA_DIR/cache/`；鍵相同時開發途中可直接沿用並標示「沿用快取」。pre-commit、`finish`、CI 一律不使用快取。加 `--no-cache` 可強制重跑。
 - **R8.26 用數據決定要精簡哪些規則**：`check`、`code-review-guard`、pre-commit、pre-push 每次擋下時，把規則編號與時間追加到 `DATA_DIR/logs/rule-hits.jsonl`（不記程式內容）。新增 `agentctl docs stats`：列出各規則被擋下的次數。精簡原則：常被違反且只有文字的規則，優先改成工具檢查；**只有「已由工具檢查」且長期沒被違反的規則**才可以把文字縮成一行；`[人工]` 規則不因沒被違反而刪除。每次精簡前後各跑一次 `docs stats` 與 `context report`，數字寫進 PR 或 commit 說明。
+
+**支援的 Agent 工具**
+
+- **R8.27 只支援 Claude Code 與 Antigravity（使用者 2026-12-14 決定，見 [ADR-007](../adr/007-support-claude-code-and-antigravity-only.md)）**：
+  1. 母版的新功能（依資料夾載入、開工 hook、skill、入口檔）只針對這兩個工具設計與測試；本規格所有「各 Agent 工具」都指這兩者。
+  2. `.agents/lib/project_config.py` 的預設 `[agents] adapters` 改為 `["claude", "gemini"]`（`gemini` 產生 `GEMINI.md`，給 Antigravity 讀）；`sync_agent_adapters.py` 不再預設產生 Copilot、Cursor、Windsurf 的入口檔。
+  3. **既有檔案不自動刪除**：母版與子專案已有的 `.github/copilot-instructions.md`、`.cursor/rules/`、`.windsurf/rules/`，由 `agentctl sync --prune --dry-run` 列出，經使用者確認後才刪除；`.github/workflows/` 等非入口檔不受影響。
+  4. `AGENTS.md` 開頭的支援工具說明、`MULTI_AGENT_COLLABORATION.md`、`tree_annotations.py` 同步改成只列這兩個工具。
+  5. 之後要加回其他工具時，以新 ADR 取代 ADR-007，並在 `adapters` 加回對應項目。
 
 **治理與量測**
 
@@ -259,12 +268,13 @@
 | `agentctl docs lint` | 新指令：規範體檢（確定性檢查進 `check`；`--semantic` 產生語意建議報告） | 1 |
 | `agentctl docs show <編號>` | 新指令：只印出指定的一節（SPEC 的 R／S、ADR、ISSUE、回饋編號） | 1 |
 | `agentctl context report` | 新指令：列出常駐內容與各規範模組的大小 | 1 |
-| `AGENTS.md` §4「依任務載入」表 | 移除，改由 skill 觸發條件載入；不支援 skill 的工具由 `sync` 產生對照（R8.16） | 1 |
+| `AGENTS.md` §4「依任務載入」表 | 移除，改由 skill 觸發條件載入（R8.16） | 1 |
 | 各 skill 的 CLI（`agentctl <子指令>`、`scripts/`） | 失敗輸出含規則編號、位置、修正方式、下一步指令；支援 `--json` 與 `--dry-run`（R8.17） | 1 |
 | `agentctl check --changed` | 只檢查 git diff 涉及的檔案（R8.18） | 1 |
 | `agentctl check --no-cache` | 強制重跑，不沿用測試結果快取（R8.25） | 1 |
 | `agentctl status --brief` | ≤ 20 行的開工狀態；`sync` 設定 hook 自動執行（R8.23） | 1 |
 | `agentctl docs stats` | 各規則被擋下的次數（R8.26） | 1 |
+| `agentctl sync --prune` | 列出（`--dry-run`）並經確認後刪除不再支援的入口檔（R8.27） | 1 |
 | `agentctl help` | 使用者口語 → 指令對照表（自 `AGENTS.md` §1 移出） | 1 |
 | `.agents/project.toml` `[context]`、`[context.paths]` | 常駐內容大小上限；路徑樣式對應規範模組 | 1 |
 
@@ -402,7 +412,7 @@
 - **S32（依資料夾載入）**：
   - **Given** `[context.paths]` 設定 `"src/**/entrypoints/http/**" = ["web/fastapi_mcp.md"]`
   - **When** 執行 `agentctl sync`
-  - **Then** 產生 Claude Code 子資料夾規則檔與 Cursor 帶路徑條件的規則；`STANDARDS.md` 索引列出這組對應
+  - **Then** 產生 Claude Code 子資料夾的 `CLAUDE.md` 與 Antigravity 對應的規則或入口檔對照；`STANDARDS.md` 索引列出這組對應
 - **S33（工具錯誤訊息帶規則編號）**：
   - **Given** 一個違反分層規則的 import
   - **When** 執行 `code-review-guard`
@@ -418,7 +428,7 @@
 - **S36（依任務的規範由 skill 載入）**：
   - **Given** 階段 1 完成的母版，`web/fastapi_mcp.md` 已放進某個 skill 的 `references/`
   - **When** 執行 `agentctl docs lint` 與 `agentctl sync`
-  - **Then** `AGENTS.md` 沒有 §4 依任務載入表；每份「依任務」規範都被某個 `SKILL.md` 引用；不支援 skill 的 Agent 工具的入口檔有從索引產生的對照；常駐大小沒有超過 `[context]` 上限
+  - **Then** `AGENTS.md` 沒有 §4 依任務載入表；每份「依任務」規範都被某個 `SKILL.md` 引用；Claude Code 與 Antigravity 讀到的是同一份 skill；常駐大小沒有超過 `[context]` 上限
 - **S37（依任務規範沒有 skill 引用）**：
   - **Given** 一份分類為「依任務」的規範，沒有任何 `SKILL.md` 引用，也不在對照中
   - **When** 執行 `agentctl docs lint`
@@ -463,6 +473,14 @@
   - **Given** 一條標 `[人工]` 的規則，`docs stats` 顯示從沒被違反
   - **When** 有人把它的文字縮成一行或刪除
   - **Then** `docs lint` 回報 `[人工]` 規則的內容不得因沒有命中紀錄而精簡
+- **S48（只產生兩個工具的入口檔）**：
+  - **Given** 一個新建立的專案
+  - **When** 執行 `agentctl sync`
+  - **Then** 只產生 `CLAUDE.md` 與 `GEMINI.md`，沒有 `.github/copilot-instructions.md`、`.cursor/`、`.windsurf/`
+- **S49（舊入口檔不自動刪除）**：
+  - **Given** 一個已有 `.cursor/rules/` 與 `.github/workflows/` 的既有專案
+  - **When** 執行 `agentctl sync --prune --dry-run`
+  - **Then** 只列出 `.cursor/rules/` 等不再支援的入口檔，不刪除任何檔案，也不列出 `.github/workflows/`
 
 ## 6. 回饋編號對照（每條只出現一次）
 
@@ -486,9 +504,10 @@
 
 - **B14 `design-psychology-master`**：先寫基本版，後期繼續優化 → 通用部分併進 `frontend-design`（見 R5.9）。
 - **名稱**：專案規模改名為 `scale`，值為 `feature`／`module`／`system`；另加工作規模 `scope`，用同一組值（見 3.0、R0.7）。
+- **支援的 Agent 工具**：只支援 Claude Code 與 Antigravity，其他工具的入口檔不再產生，既有檔案經確認才刪除（見 R8.27、ADR-007）。
 - **更省 token 的工作方式**：只檢查改到的部分、鷹架產生、以失敗測試為依據、先搜尋再讀檔、依工作規模選模型、開工自動帶入精簡狀態、報告寫進檔案、測試快取、依命中數據精簡規則，全部加入（見 R8.18～R8.26）。
 - **skill 包成 CLI 使用**：固定步驟寫成指令，`SKILL.md` 只寫何時用、執行什麼、怎麼讀結果（見 R8.17）。
-- **依任務的規範改寫成 skill**：優先併入現有 skill，找不到才新增；不支援 skill 的工具由 `sync` 產生對照（見 R8.16）。
+- **依任務的規範改寫成 skill**：優先併入現有 skill，找不到才新增；Claude Code 與 Antigravity 共用同一組 skill（見 R8.16）。
 - **新增階段 1「精簡規則與載入方式」**：排在階段 0 之後、資安底線之前，原本的階段 1～5 依序改為 2～6（見 3.2）。
 - **預設級別**：`system`（新專案與沒寫級別的既有專案皆同，見 R0.1、S2）。
 - **降級**：允許逐級與跨級降級到 `feature`；保護既有承諾的檢查依事實啟用、不受級別影響（見 R0.6、R2.8、S19～S24）。

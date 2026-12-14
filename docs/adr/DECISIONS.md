@@ -18,3 +18,4 @@
 | [ADR-004](004-global-dual-scope-skills-symlink.md) | 全域雙軌 Skills 軟連結映射 (Dual-Scope Global Skills Symlinking) | Accepted | 2026-11-01 | `.agents/skills/*`、`~/.gemini/config/skills/`、`~/.claude/skills/`、`scripts/update_all.py` |
 | [ADR-005](005-support-global-graphify-and-superpowers.md) | 支援全域 Graphify 代碼圖譜與 Superpowers 開發方法論 | Accepted | 2026-11-02 | `packs/stack_config.py`、`docs/standards/LOCAL_AI_ENVIRONMENT.md`、`.gitignore` |
 | [ADR-006](006-project-scale-and-work-scope.md) | 專案規模 scale 與工作規模 scope（feature／module／system） | Accepted | 2026-12-14 | `docs/specs/003-integrate-gemini-feedback.md`、`.agents/project.toml`（`[project] scale`，待實作） |
+| [ADR-007](007-support-claude-code-and-antigravity-only.md) | 只支援 Claude Code 與 Antigravity 兩個 Agent 工具 | Accepted | 2026-12-14 | `.agents/lib/project_config.py`（`[agents] adapters`）、`.agents/bin/sync_agent_adapters.py`、`docs/specs/003-integrate-gemini-feedback.md` R8.27 |

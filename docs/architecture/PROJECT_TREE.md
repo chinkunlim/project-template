@@ -99,6 +99,7 @@ project_template/
 │   │   ├── 004-global-dual-scope-skills-symlink.md
 │   │   ├── 005-support-global-graphify-and-superpowers.md
 │   │   ├── 006-project-scale-and-work-scope.md
+│   │   ├── 007-support-claude-code-and-antigravity-only.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
