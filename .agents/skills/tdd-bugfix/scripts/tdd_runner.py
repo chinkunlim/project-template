@@ -136,7 +136,7 @@ def run_test_suite(root: Path) -> int:
 
         command = str(project_config.load_config(root)["commands"].get("test", "")).strip()
     if not command:
-        command = "uv run python -m unittest discover -s tests -v" if detect_stack(root) == "python" else "node --test"
+        command = "uv run python -m unittest discover -s tests -t . -b" if detect_stack(root) == "python" else "node --test"
     print(f"$ {command}")
     return subprocess.run(command, shell=True, cwd=root, check=False).returncode
 

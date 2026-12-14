@@ -3,7 +3,7 @@
 > 使用者提出「以後每個專案都要這樣」的規則或習慣時，Agent 記在這裡（不直接改模板）。
 > 使用者之後決定是否把它更新到專案模板（`01 project_template`），讓所有新專案都有。
 >
-> - 每條建議一列；**狀態**只用：`待決定`（新建議）、`已採用`（母版已更新）、`不採用`。
+> - 每條建議一列；**狀態**只用：`待決定`（新建議）、`已採用`（母版已更新）、`不採用`、`已整合（移至 <專案或規格> <編號>）`（內容已併入另一份建議，以那份為準）。
 > - 使用者在母版執行 `python3 scripts/collect_feedback.py`，會一次列出所有專案中「待決定」的建議。
 > - 第三級進階建議與跨專案 Web／AI 可推廣能力之整理清冊見 [`docs/FEEDBACK_BACKLOG.md`](FEEDBACK_BACKLOG.md)。
 > - 下方附各項回饋與要求的詳細展開說明。
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 2026-11-04 | **iCloud 規則**：只有使用者在當次要求時才可使用 iCloud，且只同步使用者要的 output；對話紀錄、原稿、log 一律不放；沒主動提到就絕不使用，即使上次有同步過。 | note-studio / TASK-002（使用者原話：不管是什麼專案） | 已採用（`docs/standards/env/icloud_rules.md`） |
 | 2026-11-04 | **Agent 行為鐵律**：只做使用者要求的事、不自作主張（不刪檔、不搬資料夾、不精簡文字）；改格式不改文字（用正文指紋自動檢查）；沒看過實際輸出不可說「修好了」，known-issue 要使用者確認才可標已根治；接手時讀完整 transcript。 | note-studio / TASK-002 | 已採用（`data_guard.md`、`empirical_evidence.md`、`MULTI_AGENT_COLLABORATION.md`） |
-| 2026-11-04 | **使用者需求總表**：每個專案在 `docs/specs/` 維護一份需求總表（逐條附 transcript 出處、落實位置、使用者確認狀態），新要求立刻加入。 | note-studio / TASK-002 | 待決定 |
+| 2026-11-04 | **使用者需求總表**：每個專案在 `docs/specs/` 維護一份需求總表（逐條附 transcript 出處、落實位置、使用者確認狀態），新要求立刻加入。 | note-studio / TASK-002 | 已整合（移至 SPEC-003 R4.3 ROADMAP） |
 | 2026-11-04 | **code-review-guard 支援排除第三方檔案**：目前無法排除 `vendor/`、`*.min.js`，第三方壓縮檔只能放到 `src/` 外面。 | note-studio / TASK-002 | 已採用（v3.6.0 `[quality] exclude_paths` 預設排除 `vendor/` 與 `*.min.*`） |
 | 2026-11-10 | **Transcript 習慣分析與技能/規範沉澱**：分析完整對話 full transcript，提取使用者操作習慣與高效率、低 Token 慣例，沉澱為 Skills 與 standards 規範。 | note-studio / feedback #1 | 已採用（`closeout --habits` + `MULTI_AGENT_COLLABORATION.md`） |
 | 2026-11-10 | **實證檢驗鐵律**：Agent 必須嚴守流程與要求，完成後必須出示實證（snapshot、pilot、虛擬測試），禁絕無實證宣稱完成。 | note-studio / feedback #2 | 已採用（`docs/standards/testing/empirical_evidence.md`） |

@@ -44,12 +44,15 @@ LIVE_START = "<!-- LIVE_STATE_START -->"
 LIVE_END = "<!-- LIVE_STATE_END -->"
 TIMELINE_HEADER = "## 📜 交接與活動時間軸 (Handoff & Activity Timeline)"
 MAX_TIMELINE_ENTRIES = 20
-ACTIVE_STATUSES = ("in_progress", "handed_off", "open")
+ACTIVE_STATUSES = ("in_progress", "handed_off", "open", "waiting_user", "deferred")
 STATUS_BADGES = {
     "in_progress": "🟢 `in_progress`",
     "handed_off": "🟠 `handed_off` (待接手)",
     "open": "⚪ `open`",
+    "waiting_user": "🔵 `waiting_user` (等使用者驗收)",
+    "deferred": "⏸ `deferred` (使用者決定暫停)",
 }
+PARK_STATUSES = {"defer": "deferred", "wait-user": "waiting_user"}
 BOARD_INTRO = (
     "> **AI Agent 開工必讀**：進入對話時請先閱讀下方「即時狀態看板」，確認上一位 Agent 的完成進度、"
     "待接手任務 (`handed_off`) 與注意事項；詳細過程請看本機的 `.agents/conversations/`。"
@@ -551,6 +554,37 @@ def cmd_done(task_id: str, summary: str, agent: str = "") -> int:
     return 0
 
 
+def cmd_park(task_id: str, status: str, reason: str, agent: str = "") -> int:
+    """Park a task: paused by the user (`deferred`) or waiting for the user's own test (`waiting_user`).
+
+    Deferred tasks never block a release; waiting_user tasks block minor and major releases (SPEC-003 R1.1).
+
+    Args:
+        task_id: Task ID such as `TASK-001`.
+        status: `deferred` or `waiting_user`.
+        reason: Why (shown on the board).
+        agent: Agent recording the change (resolved automatically when empty).
+
+    Returns:
+        Process exit code (0 on success).
+    """
+    loaded = _load_task_or_fail(task_id)
+    if not loaded:
+        return 1
+    path, task = loaded
+    if not reason.strip():
+        print("❌ 請用 --reason 寫明原因", file=sys.stderr)
+        return 1
+    actor = agent or task.get("agent") or resolve_agent_identity(root=ROOT, task_id=task_id)[0]
+    task.update({"status": status, "park_reason": reason, "blockers": reason})
+    _record(task, status, agent=actor, summary=reason)
+    save_task(path, task)
+    bullets = [f"**狀態**: {STATUS_BADGES[status]}", f"**原因**: {md_cell(reason)}"]
+    update_handoff_file(f"任務 `{task['id']}` 改為 `{status}` — {md_cell(task.get('title', ''))}", actor, bullets)
+    print(f"✅ `{task['id']}` → `{status}`")
+    return 0
+
+
 def cmd_list() -> int:
     """Print every task card as a plain-text table.
 
@@ -607,6 +641,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_done.add_argument("--agent", default="", help="完成任務的 Agent 名稱")
     p_done.add_argument("--summary", default="", help="完成摘要")
 
+    for name, help_text in (("defer", "使用者決定暫停（不擋發版）"), ("wait-user", "等使用者實機驗收（擋 minor／major 發版）")):
+        p_park = sub.add_parser(name, help=help_text)
+        p_park.add_argument("task_id", help="任務編號，如 TASK-001")
+        p_park.add_argument("--reason", required=True, help="原因")
+        p_park.add_argument("--agent", default="", help="Agent 名稱")
+
     sub.add_parser("list", help="列出所有任務卡")
     return parser
 
@@ -632,6 +672,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_handoff(args.task_id, args.agent, args.to, notes)
     if args.cmd == "done":
         return cmd_done(args.task_id, args.summary, args.agent)
+    if args.cmd in PARK_STATUSES:
+        return cmd_park(args.task_id, PARK_STATUSES[args.cmd], args.reason, args.agent)
     return cmd_list()
 
 

@@ -19,6 +19,7 @@ import logging
 import os
 import re
 import tempfile
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -30,7 +31,8 @@ from project_template.services import update_all
 logger = logging.getLogger(__name__)
 DEFAULT_ROOT = TEMPLATE_ROOT.parent
 FEEDBACK_REL = Path("docs") / "TEMPLATE_FEEDBACK.md"
-CLOSED_STATUSES = {"已採用", "不採用", "adopted", "rejected", "done"}
+# `已整合（移至 <專案> <編號>）`: merged into another project's suggestion, decided there (SPEC-003 R1.6)
+CLOSED_STATUSES = {"已採用", "不採用", "已整合", "adopted", "rejected", "merged", "done"}
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
 
 
@@ -69,7 +71,39 @@ def find_feedback_files(roots: list[Path], depth: int, registered: bool = False)
         Sorted feedback file paths (the template itself is skipped).
     """
     projects = update_all.tracked_projects(roots, depth, registered)
-    return sorted(p / FEEDBACK_REL for p in projects if (p / FEEDBACK_REL).is_file())
+    return drop_archived(sorted(p / FEEDBACK_REL for p in projects if (p / FEEDBACK_REL).is_file()))
+
+
+def is_archived(project: Path) -> bool:
+    """Tell whether a project is marked `[project] archived = true` in `.agents/project.toml`.
+
+    Args:
+        project: Project root directory.
+
+    Returns:
+        True for archived projects (their suggestions were taken over by a successor).
+    """
+    toml_path = project / ".agents" / "project.toml"
+    try:
+        data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return False
+    return bool(data.get("project", {}).get("archived", False))
+
+
+def drop_archived(files: list[Path]) -> list[Path]:
+    """Remove feedback files that belong to archived projects (SPEC-003 R1.6).
+
+    Args:
+        files: `docs/TEMPLATE_FEEDBACK.md` paths.
+
+    Returns:
+        The same list without archived projects' files.
+    """
+    kept = [f for f in files if not is_archived(f.parent.parent)]
+    if len(kept) != len(files):
+        logger.info("skipped %d archived project(s) while collecting feedback", len(files) - len(kept))
+    return kept
 
 
 def framework_version(project: Path) -> str:
@@ -88,8 +122,23 @@ def framework_version(project: Path) -> str:
         return "?"
 
 
+def _cells(line: str) -> list[str]:
+    """Split one Markdown table line into stripped cells (escaped `\\|` stays inside a cell).
+
+    Args:
+        line: A line starting with `|`.
+
+    Returns:
+        Cell texts.
+    """
+    return [c.strip() for c in CELL_SPLIT.split(line.strip().strip("|"))]
+
+
 def parse_rows(text: str) -> list[list[str]]:
-    """Extract the data rows of the Markdown table in a feedback file.
+    """Extract the data rows of the summary table in a feedback file.
+
+    Only the first table whose header starts with `日期` is read, up to the first line that is not
+    a table line; tables in the detailed notes are ignored (SPEC-003 R1.6).
 
     Args:
         text: File content.
@@ -97,14 +146,17 @@ def parse_rows(text: str) -> list[list[str]]:
     Returns:
         Rows as lists of at least four cells (date, suggestion, source, status).
     """
+    lines = text.splitlines()
+    start = next((i for i, ln in enumerate(lines) if ln.strip().startswith("|") and _cells(ln)[0] == "日期"), None)
+    if start is None:
+        return []
     rows = []
-    for line in text.splitlines():
+    for line in lines[start + 1:]:
         if not line.strip().startswith("|"):
-            continue
-        cells = [c.strip() for c in CELL_SPLIT.split(line.strip().strip("|"))]
-        if len(cells) < 4 or set("".join(cells)) <= set("-: ") or cells[0] == "日期":
-            continue
-        rows.append(cells)
+            break
+        cells = _cells(line)
+        if len(cells) >= 4 and not set("".join(cells)) <= set("-: "):
+            rows.append(cells)
     return rows
 
 

@@ -244,7 +244,7 @@ class ScaffoldTest(unittest.TestCase):
     def test_ci_workflow_matches_stack(self) -> None:
         """Each stack gets a CI workflow with its own toolchain and test command."""
         expectations = {
-            "python": ("setup-uv", "uv run python -m unittest discover -s tests -v", "uv sync", "uv run python scripts/agentctl.py check"),
+            "python": ("setup-uv", "uv run python -m unittest discover -s tests -t . -b", "uv sync", "uv run python scripts/agentctl.py check"),
             "node": ("pnpm/action-setup", "node-version-file: .nvmrc", "pnpm install", "python3 scripts/agentctl.py check"),
             "gas": ("pnpm/action-setup", "node --test", "pnpm install", "python3 scripts/agentctl.py check"),
             "go": ("setup-go", "go test ./...", "python3 scripts/agentctl.py check"),
@@ -275,7 +275,7 @@ class ScaffoldTest(unittest.TestCase):
                        "[tool.mypy]", "strict = true", "[project.scripts]"):
             self.assertIn(needle, pyproject)
         toml = (target / ".agents" / "project.toml").read_text(encoding="utf-8")
-        self.assertIn('test = "uv run python -m unittest discover -s tests -v"', toml)
+        self.assertIn('test = "uv run python -m unittest discover -s tests -t . -b"', toml)
         self.assertIn("uv run ruff check .", toml)
         self.assertIn('typecheck = "uv run mypy"', toml)
         self.assertIn("OLLAMA_BASE_URL=http://127.0.0.1:11434", (target / ".env.example").read_text(encoding="utf-8"))
@@ -391,7 +391,7 @@ class WorkflowTest(unittest.TestCase):
         # Run the project's tests with this interpreter instead of `uv run` so unit tests stay offline
         toml = self.root / ".agents" / "project.toml"
         text = toml.read_text(encoding="utf-8")
-        text = text.replace('test = "uv run python -m unittest discover -s tests -v"', f'test = "{PY_CMD} -m unittest discover -s tests -v"')
+        text = text.replace('test = "uv run python -m unittest discover -s tests -t . -b"', f'test = "{PY_CMD} -m unittest discover -s tests -v"')
         toml.write_text(text, encoding="utf-8")
         run(self.root, "git", "commit", "-qam", "chore(test): offline test command\n\nAgent: test-harness")
 
@@ -927,7 +927,7 @@ class RulesAndSafetyTest(unittest.TestCase):
         self.root = Path(self.tmp.name) / "safe"
         scaffold_project(self.root, "safe", stack="python", addons=["ollama", "evals", "api", "db"], license_kind="MIT")
         toml = self.root / ".agents" / "project.toml"
-        toml.write_text(toml.read_text(encoding="utf-8").replace('test = "uv run python -m unittest discover -s tests -v"', 'test = ""'), encoding="utf-8")
+        toml.write_text(toml.read_text(encoding="utf-8").replace('test = "uv run python -m unittest discover -s tests -t . -b"', 'test = ""'), encoding="utf-8")
         run(self.root, "git", "commit", "-qam", "chore(test): offline\n\nAgent: test-harness")
 
     def tearDown(self) -> None:

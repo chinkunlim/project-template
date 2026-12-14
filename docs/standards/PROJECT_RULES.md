@@ -14,7 +14,7 @@
 - 改框架檔案時，同時想清楚**已存在的專案**怎麼拿到這個修改（`scripts/update_all.py`）；改了檔案位置或更新流程，要升 `FRAMEWORK_VERSION`（`.agents/lib/project_config.py`）並同步 `pyproject.toml` 的 `version`。
 - 框架檔案只用 Python 標準函式庫（專案可能還沒有 `.venv`）。只有網頁與 MCP 用 FastAPI / MCP。
 - `scripts/` 的啟動器只負責把 `src/` 加進 import 路徑並呼叫 `entrypoints`，不放邏輯。
-- 改了產生的檔案內容（`packs/`），用 `python3 -m unittest discover -s tests -v` 跑完整測試；需要網路的實裝測試見 README §7。
+- 改了產生的檔案內容（`packs/`），用 `uv run python -m unittest discover -s tests -t . -b` 跑完整測試；需要網路的實裝測試見 README §7。
 - 網頁、JSON API、MCP 三個入口呼叫同一組 `services/template_service.py`；新增功能時三個一起接。
 
 ## 3. 和通用規範不同的例外（要寫理由）

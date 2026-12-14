@@ -1,21 +1,28 @@
 {
   "id": "TASK-002",
   "title": "Implement SPEC-003 phase 0 framework fixes",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
   "paths": [],
-  "done_items": "",
+  "done_items": "SPEC-003 phase 0 done: R1.1-R1.11 implemented; 15 new acceptance tests, full suite 111 OK",
   "todo_items": "",
   "blockers": "",
   "created_at": "2026-12-14 08:49 UTC",
-  "updated_at": "2026-12-14 08:49 UTC",
+  "updated_at": "2026-12-14 08:56 UTC",
   "history": [
     {
       "timestamp": "2026-12-14 08:49 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-14 08:56 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-003 phase 0 done: R1.1-R1.11 implemented; 15 new acceptance tests, full suite 111 OK"
     }
-  ]
+  ],
+  "summary": "SPEC-003 phase 0 done: R1.1-R1.11 implemented; 15 new acceptance tests, full suite 111 OK"
 }

@@ -8,7 +8,9 @@ Purpose:
 Checks:
     1. `agentctl check` passes (and `--evals` when `[commands] evals` is configured).
     2. The test command passes.
-    3. No task card is still open / in progress / handed off.
+    3. No task card is still open / in progress / handed off. `deferred` cards (paused by the user)
+       never block; `waiting_user` cards (waiting for the user's own test) block minor and major
+       releases and a plain completion check, but not a patch release (SPEC-003 R1.1).
     4. README.md and docs/architecture/ARCHITECTURE.md were written for this project.
     5. CHANGELOG.md has entries beyond the initial scaffold.
     6. The working tree is clean (everything committed).
@@ -78,26 +80,65 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
 
 
-def open_tasks() -> list[str]:
-    """List task cards that are not done.
+ALWAYS_BLOCKING = ("open", "in_progress", "handed_off")
+
+
+def blocking_statuses(level: str | None) -> set[str]:
+    """Task statuses that stop a release of this size.
+
+    Args:
+        level: `patch`, `minor`, `major`, or None for a plain completion check.
+
+    Returns:
+        Status names that block.
+    """
+    return set(ALWAYS_BLOCKING) | (set() if level == "patch" else {"waiting_user"})
+
+
+def open_tasks(level: str | None = None, folder: Path | None = None) -> list[str]:
+    """List task cards that block a release of this size.
+
+    Args:
+        level: `patch`, `minor`, `major`, or None for a plain completion check.
+        folder: Task folder (default `.agents/tasks`).
 
     Returns:
         `TASK-NNN (status)` strings.
     """
-    folder = ROOT / ".agents" / "tasks"
+    folder = folder or ROOT / ".agents" / "tasks"
+    blocking = blocking_statuses(level)
     items = []
     for f in sorted(folder.glob("TASK-*.json")) if folder.exists() else []:
         data = json.loads(f.read_text(encoding="utf-8"))
-        if data.get("status") != "done":
+        if data.get("status", "open") in blocking:
             items.append(f"{data.get('id')} ({data.get('status')})")
     return items
 
 
-def run_checks(config: dict) -> list[tuple[bool, str]]:
+def parked_tasks(folder: Path | None = None) -> list[str]:
+    """Task cards that are deferred or waiting for the user (shown as reminders).
+
+    Args:
+        folder: Task folder (default `.agents/tasks`).
+
+    Returns:
+        `TASK-NNN (status)` strings.
+    """
+    folder = folder or ROOT / ".agents" / "tasks"
+    items = []
+    for f in sorted(folder.glob("TASK-*.json")) if folder.exists() else []:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        if data.get("status") in ("deferred", "waiting_user"):
+            items.append(f"{data.get('id')} ({data.get('status')})")
+    return items
+
+
+def run_checks(config: dict, level: str | None = None) -> list[tuple[bool, str]]:
     """Evaluate every completion criterion.
 
     Args:
         config: Loaded project configuration.
+        level: Release size being checked (`patch`, `minor`, `major`), or None for completion.
 
     Returns:
         `(passed, description)` pairs.
@@ -107,7 +148,7 @@ def run_checks(config: dict) -> list[tuple[bool, str]]:
     test = str(commands.get("test", "")).strip()
     untouched = [rel for rel, marker in TEMPLATE_MARKERS.items() if (ROOT / rel).exists() and marker in (ROOT / rel).read_text(encoding="utf-8")]
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
-    tasks = open_tasks()
+    tasks = open_tasks(level)
     dirty = git("status", "--porcelain")
     auditor_script = ROOT / ".agents" / "skills" / "project-auditor" / "scripts" / "audit_project_integrity.py"
     audit_passed = True
@@ -145,6 +186,9 @@ def reminders(config: dict) -> list[str]:
     records = len(list(conv.glob("*.md"))) if conv.exists() else 0
     lines = [f"未推送 commit：{count} 個（要推送請先確認，再 ALLOW_PUSH=1 git push）"]
     lines.append("備份資料資料夾 DATA_DIR（不在 git 裡）")
+    parked = parked_tasks()
+    if parked:
+        lines.append(f"暫停或等使用者驗收的任務：{', '.join(parked)}")
     if records:
         lines.append(f"本機對話紀錄 {records} 個檔案：確認不再需要後 `agentctl conversations prune --before <日期>`")
     return lines
@@ -166,6 +210,9 @@ def release(config: dict, bump: str) -> str:
     version = bump_semver(read_version(ROOT, config), level)
     changelog_file.write_text(release_unreleased(text, version, date.today().isoformat()), encoding="utf-8")
     written = [p.relative_to(ROOT).as_posix() for p in write_version(ROOT, config, version)]
+    if (ROOT / "uv.lock").exists():  # the lock records the project version; CI runs `uv sync --locked`
+        sh(["uv", "lock", "--quiet"])
+        written.append("uv.lock")
     agent, model = resolve_agent_identity("", "", root=ROOT)
     trailers = [f"Agent: {agent}"] + ([f"Model: {model}"] if model else []) + [f"Version: v{version}"]
     safe_agent = re.sub(r"[^a-zA-Z0-9_.-]", "-", agent)
@@ -192,7 +239,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="發布的升版幅度（auto：有 Added 就 minor，否則 patch）")
     args = parser.parse_args(argv)
     config = load_config(ROOT)
-    results = run_checks(config)
+    level = None
+    if args.tag:
+        changelog = ROOT / "CHANGELOG.md"
+        text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
+        level = release_bump(unreleased_entries(text)) if args.bump == "auto" else args.bump
+    results = run_checks(config, level)
     print("\n🧾 專案完成驗收")
     for passed, desc in results:
         print(f"  {'✅' if passed else '❌'} {desc}")

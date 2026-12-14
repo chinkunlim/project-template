@@ -47,7 +47,7 @@ SKILLS = ROOT / ".agents" / "skills"
 LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
 
 FORWARDED = {
-    "task": (SCRIPTS / "agent_task.py", "任務卡：create / claim / handoff / done / list"),
+    "task": (SCRIPTS / "agent_task.py", "任務卡：create / claim / handoff / done / defer / wait-user / list"),
     "commit": (SCRIPTS / "auto_commit.py", "署名 + CHANGELOG Unreleased + 秘密掃描的本機 commit"),
     "closeout": (SKILLS / "session-closeout" / "scripts" / "closeout_runner.py", "結束對話收尾"),
     "audit": (SCRIPTS / "audit_trail.py", "更新 / 查詢 Agent 溯源報告"),
@@ -145,14 +145,30 @@ def print_git_summary() -> None:
     print(f"\n### 🌿 Git：分支 `{branch or '-'}`，未提交檔案 {changed} 個")
 
 
+def framework_version() -> str:
+    """Read the framework version: `framework.lock` in a project, `FRAMEWORK_VERSION` in the template itself.
+
+    Returns:
+        Version string, or `?` when unknown (SPEC-003 R1.8).
+    """
+    lock = ROOT / ".agents" / "framework.lock"
+    if lock.exists():
+        return str(json.loads(lock.read_text(encoding="utf-8")).get("framework_version", "?"))
+    lib = ROOT / ".agents" / "lib" / "project_config.py"
+    if (ROOT / "src" / "project_template").is_dir() and lib.exists():
+        match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', lib.read_text(encoding="utf-8"))
+        if match:
+            return match.group(1)
+    return "?"
+
+
 def cmd_status() -> int:
     """Show everything an agent needs at the start of a session.
 
     Returns:
         Process exit code (always 0).
     """
-    lock = ROOT / ".agents" / "framework.lock"
-    version = json.loads(lock.read_text(encoding="utf-8")).get("framework_version", "?") if lock.exists() else "?"
+    version = framework_version()
     print(f"# {ROOT.name} — agentctl status (framework v{version})\n")
     print_board()
     print_last_handoff()
@@ -298,6 +314,9 @@ def cmd_check(args: list[str] | None = None) -> int:
         run_configured("typecheck"),
         run_configured("dbcheck"),
     ]
+    scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
+    if scanner.exists():  # versions, handoff board freshness, task cards vs board (SPEC-003 R1.4, R1.9)
+        results.append(run_script(scanner, ["--records"]))
     if "--evals" in (args or []):
         results.append(run_configured("evals"))
     if (ROOT / "pyproject.toml").exists():

@@ -68,7 +68,7 @@ python3 scripts/agentctl.py check
 ```
 
 ```bash
-uv run python -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -t . -b
 ```
 
 4. **紀錄**：`MIGRATION.md` 檔案清單把這批的 `☐` 改成 `☑`；重要決策寫 ADR、發現的舊 bug 寫 known-issue（`adr-issue-tracker`）。

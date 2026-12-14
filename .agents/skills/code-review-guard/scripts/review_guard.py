@@ -621,8 +621,107 @@ def paired_call_issues(all_text: str, config: dict) -> list[dict]:
     return issues
 
 
+# Comment prefixes per file type (SPEC-003 R1.5). CSS `#id` is a selector and Markdown `#` is a heading,
+# so they are not comments; file types not listed here are not checked.
+_HASH = ("#",)
+_SLASH = ("//", "/*", "*")
+COMMENT_PREFIXES: dict[str, tuple[str, ...]] = {
+    ".py": ("#", '"""', "'''"), ".sh": _HASH, ".toml": _HASH, ".yml": _HASH, ".yaml": _HASH, ".rb": _HASH,
+    ".js": _SLASH, ".mjs": _SLASH, ".cjs": _SLASH, ".jsx": _SLASH, ".ts": _SLASH, ".tsx": _SLASH, ".gs": _SLASH,
+    ".go": _SLASH, ".rs": _SLASH, ".java": _SLASH, ".kt": _SLASH, ".swift": _SLASH, ".c": _SLASH, ".h": _SLASH,
+    ".cpp": _SLASH, ".css": ("/*", "*/"), ".scss": ("/*", "*/", "//"), ".html": ("<!--",), ".htm": ("<!--",),
+}
+
+
+def _comment_text(rel: str, line: str) -> str:
+    """Return the stripped line when it is a comment in this file's language, else an empty string.
+
+    Args:
+        rel: Repo-relative file path (its suffix selects the comment syntax).
+        line: Source line without the diff marker.
+
+    Returns:
+        The stripped comment line, or `""` when the line is not a comment.
+    """
+    text = line.strip()
+    prefixes = COMMENT_PREFIXES.get(Path(rel).suffix.lower(), ())
+    return text if prefixes and text.startswith(prefixes) else ""
+
+
+def _diff_comment_lines(diff: str) -> tuple[list[str], list[str]]:
+    """Split a unified diff into removed and added comment lines.
+
+    Args:
+        diff: Output of `git diff --unified=0`.
+
+    Returns:
+        `(removed, added)` stripped comment lines.
+    """
+    removed: list[str] = []
+    added: list[str] = []
+    current = ""
+    for ln in diff.splitlines():
+        if ln.startswith(("--- ", "+++ ")):
+            current = ln[6:] if ln[4:6] in ("a/", "b/") else current
+            continue
+        bucket = removed if ln.startswith("-") else added if ln.startswith("+") else None
+        comment = _comment_text(current, ln[1:]) if bucket is not None else ""
+        if comment:
+            bucket.append(comment)
+    return removed, added
+
+
+def _untracked_comment_lines(root: Path) -> list[str]:
+    """Collect comment lines from untracked (new) files, so code moved into a new file counts as kept.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Stripped comment lines of every untracked, non-ignored file.
+    """
+    res = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=root, capture_output=True, text=True)
+    lines: list[str] = []
+    for rel in res.stdout.splitlines() if res.returncode == 0 else []:
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        lines += [c for c in (_comment_text(rel, ln) for ln in text.splitlines()) if c]
+    return lines
+
+
+def count_removed_comments(root: Path, staged_only: bool = False) -> int:
+    """Count comment lines the diff deletes that are not re-added anywhere (moved code is not a deletion).
+
+    Args:
+        root: Project root directory.
+        staged_only: When True, inspect only the staged diff (`--cached`) and ignore untracked files.
+
+    Returns:
+        Number of deleted comment lines that do not reappear in the diff or in new files.
+    """
+    cmd = ["git", "diff", "--cached", "--unified=0"] if staged_only else ["git", "diff", "HEAD", "--unified=0"]
+    res = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+    if res.returncode != 0:
+        return 0
+    removed, added = _diff_comment_lines(res.stdout)
+    if not staged_only:
+        added += _untracked_comment_lines(root)
+    remaining = {}
+    for line in removed:
+        remaining[line] = remaining.get(line, 0) + 1
+    for line in added:
+        if remaining.get(line):
+            remaining[line] -= 1
+    return sum(remaining.values())
+
+
 def removed_comment_issues(root: Path, staged_only: bool = False) -> list[dict]:
     """Warn when the uncommitted diff deletes many existing comment lines.
+
+    Comment syntax depends on the file type, and comments moved verbatim to another file
+    (including a new untracked file) are not counted (SPEC-003 R1.5).
 
     Args:
         root: Project root directory.
@@ -631,14 +730,7 @@ def removed_comment_issues(root: Path, staged_only: bool = False) -> list[dict]:
     Returns:
         An IMPORTANT finding when more than 3 comment lines are deleted, else nothing.
     """
-    cmd = ["git", "diff", "--cached", "--unified=0"] if staged_only else ["git", "diff", "HEAD", "--unified=0"]
-    res = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
-    if res.returncode != 0:
-        return []
-    removed = sum(
-        1 for ln in res.stdout.splitlines()
-        if ln.startswith("-") and not ln.startswith("---") and ln[1:].strip().startswith(("#", "//", '"""', "/*", "*"))
-    )
+    removed = count_removed_comments(root, staged_only)
     if removed <= 3:
         return []
     return [_issue("IMPORTANT", "(git diff)", 1, f"[Surgical] 本次修改刪除了 {removed} 行既有註解；除非是自己剛寫的，否則不要刪除既有註解。")]
