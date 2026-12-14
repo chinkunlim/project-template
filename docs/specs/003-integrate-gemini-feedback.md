@@ -213,6 +213,28 @@
 - **R4.7（A2）**：新增 `docs/plans/_PLAN_TEMPLATE.md` 與 `multi-role-plan` skill：動工前每個角色列「要求／驗收條件／不做什麼」，最後一節記角色衝突由使用者決定。角色數依這次工作的 `scope`（R0.7）：`feature` 不要求、`module` 3 個（PM、QA、資安）、`system` 11 個。
 - **R4.8（A10）**：`legacy-migration` 加「整合或退役舊專案的移植清單」（程式、測試、fixtures、logger 名稱、編號前綴、三個入口、鎖與背景工作、設定、ADR／ISSUE 對照表）。
 
+- **R4.9 習慣沉澱：收工時分類、跨專案定期整合（使用者 2026-12-14 決定加入；不安裝第三方 skill-forge）**：
+  1. **收工時分類**：`session-closeout` 把這次對話中出現的每個使用者習慣、指示偏好與通用規則，分到下列一類並寫明出處（對話日期與摘要位置）：
+
+     | 分類 | 去處 |
+     |---|---|
+     | 只適用本專案 | `docs/standards/PROJECT_RULES.md` |
+     | 每個專案都要 | `docs/TEMPLATE_FEEDBACK.md` 總表（附編號與出處，照 B27） |
+     | 能用程式檢查 | 在 ROADMAP 開 `R-NN`，之後寫成 hook 或 check（規則下沉，R8.4） |
+     | 可重複的固定流程 | skill 草稿（見第 3 點） |
+     | 和現有規則重複或衝突 | 列在收工報告，請使用者決定，不自行修改既有規則 |
+
+  2. **分類是 CLI 加判斷**：`agentctl closeout` 先用程式比對（已有的規則編號、TEMPLATE_FEEDBACK 既有項目、關鍵字重複），只把新出現、需要判斷的項目交給模型分類；比對過的項目不再重複處理（呼應 R8.17）。
+  3. **skill 只產生草稿，不自動啟用**：分類為「可重複的固定流程」時，用已安裝的官方 `anthropic-skills:skill-creator` 或 superpowers `writing-skills` 產生草稿，放在 `.agents/skill-drafts/<名稱>/`。這個資料夾不在 skill 載入路徑上，不建立 ADR-004 的軟連結，也不計入常駐內容。使用者同意後執行 `agentctl skill promote <名稱>`：先檢查有沒有可以併入的現有 skill（R8.16 第 1 點），再移到 `.agents/skills/`、登記 `catalog.json`、重新量測常駐大小（R8.15），超過上限就拒絕並說明。
+  4. **不安裝第三方 skill**：產生與改進 skill 只用已安裝的官方 `skill-creator` 與 superpowers `writing-skills`。日後若要安裝第三方 skill，必須先完整讀過內容（含 `scripts/`），經使用者同意，並以 ADR 記錄來源與版本（E6 提示注入、E7 供應鏈）。
+  5. **跨專案定期整合（不在每次收工做）**：母版新增 `python3 scripts/hub.py feedback-consolidate`：
+     - 收集所有追蹤專案 TEMPLATE_FEEDBACK 總表中「待決定」的項目（沿用 `collect_feedback.py`，含 R1.6 的修正）；
+     - 用程式合併重複項目（相同編號、相同出處、標題高度相似），產生一份整合清單到 `DATA_DIR/reports/feedback-consolidation-<日期>.md`，每項寫明來源專案與建議的去處（母版規範、選用模組、skill、不採用）；
+     - 只把無法用程式判斷是否重複的項目交給模型比對；
+     - 使用者在清單上決定後，由既有的 `hub.py` 回饋指令（`update_feedback_status`，需 `confirm`）回寫各專案的狀態，不由整合指令直接改。
+     - 執行時機：使用者說「整理回饋」時，或 `agentctl status` 提示「待決定的回饋已超過 20 條」時。
+  6. **防止越堆越多**：`docs lint` 對 TEMPLATE_FEEDBACK 檢查：總表每列都要有出處；同一專案「待決定」超過 30 條時提示執行整合；已整合或已採用的項目只保留一行總表與連結，詳細說明可移到 `docs/archive/`。
+
 ### 3.6 階段 5：網頁與 API 模組（只影響 `--with api`／`--with web`）
 
 - **R5.1（C2、C3、C14）**：`entrypoints/composition.py` 單一組裝點；錯誤類型決定狀態碼、統一錯誤格式 `{"detail","code","hint"}`、500 不洩漏內部訊息；MCP `confirm` 統一回傳格式、給 Open WebUI 的精簡 OpenAPI、HEAD 另外註冊。
@@ -275,6 +297,9 @@
 | `agentctl status --brief` | ≤ 20 行的開工狀態；`sync` 設定 hook 自動執行（R8.23） | 1 |
 | `agentctl docs stats` | 各規則被擋下的次數（R8.26） | 1 |
 | `agentctl sync --prune` | 列出（`--dry-run`）並經確認後刪除不再支援的入口檔（R8.27） | 1 |
+| `agentctl closeout`（擴充） | 收工時把習慣分成五類並寫到對應去處（R4.9） | 4 |
+| `agentctl skill promote <名稱>` | 經使用者同意後，把 `.agents/skill-drafts/` 的草稿啟用為正式 skill，並重新量測常駐大小（R4.9） | 4 |
+| `hub.py feedback-consolidate` | 收集所有專案待決定的回饋、合併重複項目，產生整合清單（R4.9） | 4 |
 | `agentctl help` | 使用者口語 → 指令對照表（自 `AGENTS.md` §1 移出） | 1 |
 | `.agents/project.toml` `[context]`、`[context.paths]` | 常駐內容大小上限；路徑樣式對應規範模組 | 1 |
 
@@ -481,6 +506,22 @@
   - **Given** 一個已有 `.cursor/rules/` 與 `.github/workflows/` 的既有專案
   - **When** 執行 `agentctl sync --prune --dry-run`
   - **Then** 只列出 `.cursor/rules/` 等不再支援的入口檔，不刪除任何檔案，也不列出 `.github/workflows/`
+- **S50（收工時分類習慣）**：
+  - **Given** 一次對話中，使用者說了「這個專案的報表都放 reports/」與「以後每個專案推送前都要先列出 commit」
+  - **When** 執行 `agentctl closeout`
+  - **Then** 前者寫進 `PROJECT_RULES.md`，後者寫進 `TEMPLATE_FEEDBACK.md` 總表，兩者都附對話日期與摘要位置
+- **S51（skill 只產生草稿）**：
+  - **Given** 收工時有一個習慣被分類為「可重複的固定流程」
+  - **When** 收工完成
+  - **Then** 草稿出現在 `.agents/skill-drafts/<名稱>/`；`.agents/skills/`、`catalog.json` 與 `~/.claude/skills` 都沒有新增項目；`context report` 的常駐大小不變
+- **S52（啟用 skill 超過常駐上限）**：
+  - **Given** 一份 skill 草稿，啟用後常駐大小會超過 `[context]` 上限
+  - **When** 執行 `agentctl skill promote <名稱>`
+  - **Then** 拒絕啟用，列出目前大小、上限，以及可以併入的現有 skill
+- **S53（跨專案整合重複回饋）**：
+  - **Given** 兩個追蹤專案各有一條出處相同、標題相似的待決定回饋
+  - **When** 執行 `hub.py feedback-consolidate`
+  - **Then** 整合清單中合併成一項並列出兩個來源專案；兩個專案的 TEMPLATE_FEEDBACK 都沒有被修改
 
 ## 6. 回饋編號對照（每條只出現一次）
 
@@ -504,6 +545,7 @@
 
 - **B14 `design-psychology-master`**：先寫基本版，後期繼續優化 → 通用部分併進 `frontend-design`（見 R5.9）。
 - **名稱**：專案規模改名為 `scale`，值為 `feature`／`module`／`system`；另加工作規模 `scope`，用同一組值（見 3.0、R0.7）。
+- **習慣沉澱**：不安裝第三方 skill-forge；收工時把習慣分成五類寫到對應去處，skill 只產生草稿、經同意才啟用；跨專案回饋由 `hub.py feedback-consolidate` 定期整合（見 R4.9）。
 - **支援的 Agent 工具**：只支援 Claude Code 與 Antigravity，其他工具的入口檔不再產生，既有檔案經確認才刪除（見 R8.27、ADR-007）。
 - **更省 token 的工作方式**：只檢查改到的部分、鷹架產生、以失敗測試為依據、先搜尋再讀檔、依工作規模選模型、開工自動帶入精簡狀態、報告寫進檔案、測試快取、依命中數據精簡規則，全部加入（見 R8.18～R8.26）。
 - **skill 包成 CLI 使用**：固定步驟寫成指令，`SKILL.md` 只寫何時用、執行什麼、怎麼讀結果（見 R8.17）。
