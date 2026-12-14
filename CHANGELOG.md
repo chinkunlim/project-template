@@ -46,6 +46,7 @@ The template's version is the framework version that projects record in `.agents
 - docs(adr/test): update adr/test documentation (ADR-002, ADR-003, ADR-004, ADR-005) (by `@antigravity`)
 - docs(standards): eliminate duplicate entry and generalize layout terms (by `@antigravity`)
 - docs(docs): update docs documentation (by `@antigravity`)
+- docs(spec): add SPEC-003 feedback integration plan and ADR-006 project scale and work scope (by `@claude-code`)
 
 ### Chore
 - chore: sync agent adapters and project tree (by `@antigravity`)

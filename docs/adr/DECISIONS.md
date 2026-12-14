@@ -17,3 +17,4 @@
 | [ADR-003](003-module-logger-required.md) | 每個有函式的程式檔都要建立模組 logger（code-review-guard 強制） | Accepted | 2026-10-22 | `.agents/skills/code-review-guard/scripts/review_guard.py`（`logger_required`）、`.agents/lib/project_config.py`、`packs/stack_config.py`、`packs/*_pack.py` |
 | [ADR-004](004-global-dual-scope-skills-symlink.md) | 全域雙軌 Skills 軟連結映射 (Dual-Scope Global Skills Symlinking) | Accepted | 2026-11-01 | `.agents/skills/*`、`~/.gemini/config/skills/`、`~/.claude/skills/`、`scripts/update_all.py` |
 | [ADR-005](005-support-global-graphify-and-superpowers.md) | 支援全域 Graphify 代碼圖譜與 Superpowers 開發方法論 | Accepted | 2026-11-02 | `packs/stack_config.py`、`docs/standards/LOCAL_AI_ENVIRONMENT.md`、`.gitignore` |
+| [ADR-006](006-project-scale-and-work-scope.md) | 專案規模 scale 與工作規模 scope（feature／module／system） | Accepted | 2026-12-14 | `docs/specs/003-integrate-gemini-feedback.md`、`.agents/project.toml`（`[project] scale`，待實作） |

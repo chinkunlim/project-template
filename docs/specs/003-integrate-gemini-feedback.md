@@ -1,0 +1,409 @@
+# SPEC-003：整合 gemini-notebook-study-studio 的母版回饋（分級、資安底線、文件聯動）
+
+- **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
+- **日期**：2026-12-14
+- **相關任務 / ADR**：[ADR-006](../adr/006-project-scale-and-work-scope.md)（專案規模 `scale` 與工作規模 `scope`）；回饋來源見下方「來源」
+- **來源**：`~/Desktop/projects/gemini-notebook-study-studio/docs/TEMPLATE_FEEDBACK.md`（2026-12-14 版，總表 106 條，已對照母版 `198555e`）。回饋的完整說明以該檔同編號小節為準，本規格只寫「收不收、放哪一級、哪個階段、怎麼驗收」。
+
+## 1. 目標
+
+把 gemini-notebook-study-studio 專案實際踩過的 106 條經驗整合進母版，讓新專案**一開始就做對**，不必像該專案那樣事後補（事後改了 249 個 inline 事件、275 個 `style=`、做了 8 輪多角色審核才補齊）。
+
+成功的樣子：
+
+1. **不變重**：小專案照樣輕便。所有新規則依「專案規模分級」（`scale`）啟用，`feature` 級新專案的必做項目不比現在多。
+2. **規則有工具檢查**：每一條收進來的規則，都對應到 `agentctl check`、`agentctl scan`、`agentctl finish`、pre-commit、pre-push 或 CI 其中一個檢查；做不到自動檢查的只當參考文件，不寫成核心規則。
+3. **資安底線對所有專案生效**：推送前掃描秘密與個資、帳密只放 `.env`、測試不碰真資料。
+4. **紀錄系統互相連結**：SPEC、ADR、ISSUE、ROADMAP、任務卡之間有編號雙向引用，並由工具檢查斷鏈。
+5. **規則精簡、按需載入、省 token**：每次對話常駐的內容縮小，同一條規則只寫在一個地方，Agent 只在需要時讀相關規範（階段 1）。
+6. **106 條逐條有結論**：每條都標記為「採用」「選用模組」「不採用」或「另案」，回寫來源專案的 TEMPLATE_FEEDBACK 狀態。
+
+## 2. 使用情境
+
+- **使用者建立新專案**：`new_project --scale feature` 做週末小工具，只拿到最小必要結構；`--scale system` 做要給別人用的系統，拿到全套（多角色計畫、OWASP 對照、一鍵安裝與更新、完成定義清單）。
+- **Agent 開工、寫程式、收工**：依專案的 `scale` 自動決定要檢查哪些項目；收工前 `agentctl docs check` 擋下斷鏈與狀態矛盾。
+- **使用者推送**：pre-push 先掃描要推出去的 commit 內容（秘密、email、個資），有問題就擋下並列出位置。
+- **既有專案升級**：`agentctl update` 同步新框架後，可用 `agentctl scale set <級別>` 升級；母版 `scan` 依各專案的 `scale` 評分，不要求小專案做全套。
+
+## 3. 需求
+
+### 3.0 兩種規模：專案規模與工作規模（所有階段的共同基礎）
+
+同一組詞 `feature`（功能）／`module`（模組）／`system`（系統）用在兩個地方（使用者決定，2026-12-14）：
+
+- **專案規模**（`project.toml` 的 `[project] scale`）：整個 repo 是一個功能、一個模組（多個功能整合），還是一個可以完整投入使用的系統。決定專案的**底線**。
+- **工作規模**（每張任務卡、每份規格的 `scope`）：這次改動是一個功能、一個模組，還是系統層級。決定這次工作**要走多重的流程**（見 R0.7）。
+
+> 不沿用 `tier` 這個名稱：母版 `.agents/skills/catalog.json` 已用 `tier` 表示 skill 安裝類別（core／stack／optional）。
+
+| 專案規模 | 意思 | 適用 | 必做範圍 |
+|---|---|---|---|
+| `feature` | 整個 repo 就是一個功能 | 週末小腳本、個人一次性工具 | DATA_DIR 分離、ISSUE 紀錄、基本測試、資安底線（階段 2） |
+| `module` | 多個功能整合成一個模組 | 會用幾個月的個人工具 | `feature` ＋ 規格、分層檢查、CI、文件聯動基本三件（SPEC／ADR／ISSUE） |
+| `system` | 所有模組整合成可以完整投入使用的系統；除了功能，還包含安裝、更新、資安、維運 | 要給別人用、或公開發布 | `module` ＋ 多角色計畫與審核、完成定義 11 類、OWASP／Twelve-Factor 對照、一鍵安裝與更新、完整文件聯動 |
+
+- **R0.1（使用者決定：預設 system）**：`.agents/project.toml` 新增 `[project] scale = "feature" | "module" | "system"`，**預設 `system`**。既有專案沒有這個欄位時，`agentctl update` 寫入 `scale = "system"`，並同時依 R0.5 記錄基準：更新前就存在的文件只列為「建議補」，所以既有專案不會在更新後瞬間冒出大量錯誤。
+- **R0.2**：`new_project` 新增 `--scale`（預設 `system`）；`agentctl scale show|set <級別>` 查看與調整，升級時列出新增的必做項目。
+- **R0.3**：`check`、`scan`、`finish`、`code-review-guard` 讀取 `scale`，只對該級別的必做項目給錯誤；更高級別的項目只顯示為建議。
+- **R0.4**：兩種規模的決策已寫成 [ADR-006](../adr/006-project-scale-and-work-scope.md)。
+- **R0.5（升級不卡關，使用者 2026-12-14 詢問後加入）**：`agentctl scale set system` 先以 dry-run 列出差距，確認後：
+  1. 補上缺少的範本檔（`SECURITY.md`、`GLOSSARY.md`、`update.sh`、ROADMAP、OWASP／Twelve-Factor 對照段落），**既有檔案一律不覆蓋**；
+  2. 每個差距在 ROADMAP 開一個 `R-NN`（類別「核心」），讓補齊工作有紀錄；
+  3. 記錄升級當下的基準（`.agents/scale-baseline.json`：當時已存在的文件清單；每次升級都重新記錄，降級後再升級也以新的時間點為準）。升級**之前**就存在的文件，文件聯動檢查（R4.4）只列為「建議補」；升級**之後**新增或修改的文件才列為「必須修」。避免升級瞬間冒出大量錯誤。
+  4. `finish` 的完成定義在 ROADMAP 那些 `R-NN` 結束前照常列為未完成（不放寬發版標準）。
+- **R0.6（降級不留暗傷：system → module → feature，含直接 system → feature；使用者 2026-12-14 要求全部解決）**
+
+  **核心原則**：級別只決定「新工作要走多重的流程」；凡是**保護既有承諾**的檢查（資料、使用者、公開內容、已發布版本、既有測試），一律依「事實」啟用，不依級別，降級也不會關掉。
+
+  | 依事實啟用的保護 | 判斷依據 | 降級後 |
+  |---|---|---|
+  | 資安底線（階段 2） | 一律 | 照常執行 |
+  | 公開 repo 規則（R2.8） | `[project] visibility = "public"` 與 GitHub 實際可見度 | 照常執行 |
+  | 已發布版本的安裝、更新、資料遷移、備份還原檢查（G1、C10） | repo 有 `v*` 版本標籤（代表可能已有人安裝） | 照常執行，避免已安裝的人無法更新或遺失資料 |
+  | 測試數量只增不減 | 一律 | 刪除測試檔要在 commit 訊息寫原因與 `Refs`，否則擋下 |
+  | 交接看板與任務卡 | 一律 | 照常維護（Agent 交接靠它，也是新對話不必重讀全部文件的關鍵） |
+  | 已 Accepted 的 ADR | 一律 | 仍受核心規則 3 約束，降級不會讓舊決定失效 |
+
+  **降級流程**（`agentctl scale set <module|feature> --reason "<原因>"`）：
+  1. **不刪除任何檔案**：`SECURITY.md`、`GLOSSARY.md`、`update.sh`、CI workflow、規格、ROADMAP 都保留；CI workflow 照常執行，不自動停用。
+  2. **先以 dry-run 列出影響**：哪些檢查從「錯誤」變成「建議」、哪些檔案從此沒有工具維護、哪些保護因為上表的事實而**繼續生效**。
+  3. **必須寫原因**：`--reason` 必填；原因寫進 CHANGELOG Unreleased、交接看板，並追加到 `.agents/scale-history.json`（日期、從哪級到哪級、原因、操作的 Agent）。
+  4. **過時提醒**：不再由工具維護的文件在開頭加一行「最後一次由 <級別> 級檢查：YYYY-MM-DD」。降到 `module` 時標在 `GLOSSARY.md`、OWASP／Twelve-Factor 對照；降到 `feature` 時再加上 `ARCHITECTURE.md`、`SPECS.md`、ROADMAP。
+  5. **跨級降級等於逐級降級**：`system → feature` 依序套用 `system → module` 與 `module → feature` 兩段的處理，dry-run 一次列出兩段的影響，結果和分兩次降級完全相同。
+  6. **進行中的工作**：有 `in_progress` 的任務卡時，dry-run 列出這些卡片；降級後它們的驗收條件維持建立當時的級別，不因降級而變鬆。
+  7. **重新升級**：依 R0.5 以新的時間點記錄基準，並列出降級期間累積的「建議」項目，讓使用者決定哪些要補。
+
+- **R0.7（工作規模，使用者 2026-12-14 決定加入）**：每張任務卡與每份規格標記 `scope = feature | module | system`，決定這次工作的流程：
+
+  | 工作規模 | 判斷條件（符合任一即是） | 流程 |
+  |---|---|---|
+  | `feature` | 只動一個模組內部；不改 API、資料結構、對外入口；修 bug、內部重構 | TDD（`tdd-bugfix`）；是 bug 就寫 ISSUE；不需要規格與多角色計畫 |
+  | `module` | 新增功能；改 API、資料結構或 MCP 工具；動到兩個以上模組 | SDD → BDD → TDD：先寫規格（含 Given/When/Then），3 個角色計畫（PM、QA、資安）；有架構取捨就寫 ADR |
+  | `system` | 新增或拆分模組；改分層、部署、安裝更新、存取模式；要發版 | `module` 的全部 ＋ 11 個角色計畫與審核、完成定義檢查（R3.2） |
+
+  1. **建立時決定**：`agentctl task create "<標題>" --scope <規模>`；Agent 依上表提出建議，使用者可改。沒給時由 Agent 依上表判斷並寫明理由。
+  2. **工作規模不能超過專案規模**：在 `feature` 專案裡開 `module` 或 `system` 的工作，提示「這個專案可能該升級」（列出 `agentctl scale set` 的 dry-run），不擋下。
+  3. **防止低報**：`check` 比對實際的改動與任務卡的 `scope`：標 `feature` 卻改到 API、資料結構、對外入口或兩個以上模組時，要求改標規模或寫明理由。
+  4. **專案的底線不因工作規模降低**：在 `system` 專案裡做 `feature` 工作，只是流程變輕；資安、測試、文件聯動等專案底線照常檢查。
+  5. 這條取代並擴充核心規則 16 的兩級分法（修 bug／重構走 TDD；新功能走 SDD→BDD→TDD），`AGENTS.md` 核心規則依 R8.6 的格式同步改寫。
+
+### 3.1 階段 0：框架修正（來源專案已實作，直接併回）
+
+- **R1.1（B6）**：任務卡新增 `deferred`（使用者暫停）與 `waiting_user`（等使用者驗收）狀態，`finish` 認得這兩種狀態。
+- **R1.2（B7）**：`finish --tag` 發版時同步更新 `uv.lock` 內本專案的版本。
+- **R1.3（B8）**：預設測試指令改為 `uv run python -m unittest discover -s tests -t . -b`（母版與各 pack 範本、`compliance-scanner`、`tdd-bugfix` 一致）。
+- **R1.4（B9）**：任務卡狀態只能經 `agentctl` 修改；`check` 比對任務卡與交接看板，不一致時報錯。
+- **R1.5（B15）**：`code-review-guard` 的「刪除註解」檢查依副檔名判斷註解語法（CSS `#id`、Markdown `#` 標題不算註解）；檔案拆分搬移的註解（含未追蹤的新檔）不算刪除。
+- **R1.6（B16、B26）**：`collect_feedback.py` 只讀「總表」那一張表、認得「已整合」狀態、略過已封存的專案。
+- **R1.7（2026-12-14 全面掃描發現）母版版本對不起來**：`pyproject.toml` 與 `FRAMEWORK_VERSION` 是 3.6.0，但 CHANGELOG 最後一個版本段落是 3.4.0、最後一個 git 標籤是 `v3.3.0`（之後 38 個 commit）；3.5.0、3.6.0 是在 Unreleased 裡直接改版號，沒有走 `finish --tag`。各子專案的 `framework.lock` 記錄 3.6.0，卻找不到對應的標籤與變更說明。開始階段 0 之前，先把現況整理成正式的 3.6.0 版本（CHANGELOG 段落＋標籤），之後只能經 `finish --tag` 改版號；`scan` 檢查三處版本與最新標籤一致（關聯 ISSUE-003）。
+- **R1.8（全面掃描發現）`agentctl status` 在母版顯示 `framework v?`**：母版本身沒有 `.agents/framework.lock`，`cmd_status` 讀不到版本。母版要改讀 `FRAMEWORK_VERSION`。
+- **R1.9（全面掃描發現）交接看板過期**：看板的「最新 Git Commit」停在 `ae06985`，實際 HEAD 是 `198555e`（最後一次 commit 沒有更新看板）。`check` 比對看板與 HEAD，落後時提示（和 R1.4 一起做）。
+- **R1.10（全面掃描發現）`scan` 的盲點**：本次 `agentctl scan` 給 100／100，卻沒有發現 R1.7～R1.9。`compliance-scanner` 加上版本一致性、看板新鮮度兩項檢查。
+- **R1.11（全面掃描發現）回饋清單部分重複**：`docs/FEEDBACK_BACKLOG.md` 有 13 條待決定。其中 7 條（A1～A5、B1、C1）來自 notebooklm-batch-studio，已整合進 gemini 的 TEMPLATE_FEEDBACK，逐條對到本規格的編號後標示「已由 SPEC-003 取代」；B2（note-studio「使用者需求總表」，即母版自己 TEMPLATE_FEEDBACK 唯一一條待決定）對到 R4.3 的 ROADMAP，改為已整合；其餘 5 條（C2～C6，note-studio 的版本發布、生成狀態、提示詞驗證、瀏覽器選擇器、資料搬移）**不在本規格範圍**，保留在 BACKLOG 待日後決定。
+
+### 3.2 階段 1：精簡規則與載入方式（使用者 2026-12-14 決定加入）
+
+- **為什麼排在這裡**：階段 2～6 都會新增規則。先定好「規則寫在哪、怎麼寫、何時載入」，後面的規則一次寫對，不必先塞進現有的大檔再搬。
+- **現況（2026-12-14 量測）**：`AGENTS.md` 約 1.2 萬字，每次對話都載入；交接看板 113 行，開工必讀；`docs/standards/` 共 118 KB，而且**新舊兩套並存**：舊的大檔 `CODING_PRINCIPLES.md`（15 KB）、`ARCHITECTURE_RULES.md`（11.7 KB）、`TESTING_AND_QUALITY.md`，和新的 `coding/`、`architecture/`、`testing/` 模組談同樣的規則，`AGENTS.md` 兩邊都有連結（核心規則 1 指向 `CODING_PRINCIPLES.md` §0，§4 指向 `coding/*.md`），改一邊忘另一邊就會矛盾。
+- **編號說明**：R 編號是固定編號，不隨階段順序改變；本階段的需求用 R8.x。
+
+**規則的格式與位置**
+
+- **R8.1 盤點分類**：`AGENTS.md`、`docs/standards/` 與各 skill 裡的每一條規則，標記成四類之一：「常駐」（每次對話都要知道的底線）、「依路徑」（動到某些資料夾才需要）、「依任務」（做某類工作才需要）、「已由工具檢查」。盤點結果寫進 `docs/standards/STANDARDS.md`，它成為唯一索引：每份規範一列，只寫「名稱＋一句話觸發條件＋路徑＋負責的檢查」。
+- **R8.2 每條規則有固定編號，只寫在一個地方**：規則編號如 `RULE-CODE-001`；完整內容只在一個規範檔，其他文件（含 skill）只引用編號，不重寫內容。舊大檔（`CODING_PRINCIPLES.md`、`ARCHITECTURE_RULES.md`、`TESTING_AND_QUALITY.md` 等）的內容拆進對應模組後刪除，所有連結改指向模組。
+- **R8.3 規則的寫法**：用「必須／禁止／當 <條件> 就 <動作>」的條列斷言，一條一行；理由與案例只留一句，詳細出處用 ADR、ISSUE 編號連結，不在規範檔裡講故事。
+- **R8.4 能用工具檢查的就交給工具**：每條規則標上負責的檢查（例：`[檢查：review_guard:layers]`）或 `[人工]`。有工具負責的規則，規範檔只留一行加檢查名稱；工具違規時的錯誤訊息要寫出規則編號與修正方式，讓 Agent 從錯誤訊息就知道怎麼改，不必事先讀規則。階段 2～6 新增的規則一律照這個格式。
+- **R8.5 衝突時的優先順序**：寫進 `AGENTS.md` 開頭：使用者當下的明確指令（和已 Accepted 的 ADR 衝突時，先停下來問，核心規則 3）＞ ADR ＞ `PROJECT_RULES.md` ＞ `AGENTS.md` 核心規則 ＞ `docs/standards/` ＞ skill 內文。skill 不得自行訂出和上層相反的規則；需要例外時寫在 `PROJECT_RULES.md` 並附依據。
+
+**載入方式**
+
+- **R8.6 `AGENTS.md` 只放三樣**：核心規則（只列編號與一行斷言）、衝突優先順序、索引表（指向 `STANDARDS.md` 與 skills）。指令對照表移到 `agentctl help`（依使用者的口語查得到對應指令）；目錄樹只留在 `PROJECT_TREE.md`；文件位置表併入 `STANDARDS.md`。目標：`AGENTS.md` ≤ 4,000 字。
+- **R8.7 常駐檔案不放會變動的內容**：`AGENTS.md` 與自動產生的 `CLAUDE.md`、`GEMINI.md` 等入口檔不放時間、commit 編號、計數等每次會變的內容，讓提示快取可以重複使用；會變的狀態只放在交接看板與 `agentctl status` 的輸出。
+- **R8.8 依資料夾載入**：`project.toml` 新增 `[context.paths]`，把路徑樣式對應到規範模組（例：`"src/**/entrypoints/http/**" = ["web/fastapi_mcp.md"]`）。`agentctl sync` 依各 Agent 工具的機制產生對應檔案（Claude Code 用子資料夾的 `CLAUDE.md`、Cursor 用帶路徑條件的 rules；沒有這種機制的工具，在索引表寫明「動到這些路徑時讀這份」）。實作時依各工具當時的官方說明確認格式，寫進 `MULTI_AGENT_COLLABORATION.md`。
+- **R8.9 skill 分三層**：`SKILL.md` 的 frontmatter `description` 寫清楚「做什麼、何時觸發」；本文只寫流程步驟，控制在 500 行以內；細節放 `references/`，並在本文寫明「什麼情況才讀哪一份」；可重複執行的檢查放 `scripts/`，讓 Agent 執行腳本看結果，而不是讀規則自己判斷。
+
+**對話與輸出**
+
+- **R8.10 一個階段一個乾淨的對話**：規劃、實作、驗證分開進行（新對話或子代理），每個階段只載入需要的規範與工具；交接只靠任務卡、規格編號（R／S）與計畫檔，不靠前一段對話的記憶。寫進 `MULTI_AGENT_COLLABORATION.md`。
+- **R8.11 交接看板精簡**：`LATEST.md` 的即時看板＋最近一次交接控制在 40 行內，較舊的交接紀錄移到 `.agents/handoff/archive/`；`agentctl status` 只印看板、進行中任務與下一步。
+- **R8.12 指令只在失敗時輸出細節**：`check`、`scan`、測試在全部通過時各只印一行摘要，失敗時才印細節；`--verbose` 可看完整輸出。
+- **R8.13 大文件按編號讀取**：新增 `agentctl docs show <編號>`，只印出一節（例：`SPEC-003 R0.7`、`ADR-005`、TEMPLATE_FEEDBACK 的 `A2`），不必把整份文件讀進對話。
+
+**治理與量測**
+
+- **R8.14 `agentctl docs lint`（規範體檢）**：和 R4.4 的 `docs check`（連結）互補，檢查規則本身：
+  1. **確定性檢查**（`check` 與 CI 都跑）：同一規則編號定義在兩個檔案、規則沒有編號、標註的檢查名稱不存在、引用已刪除的檔案或指令、`AGENTS.md` 與 `SKILL.md` 超過大小上限、常駐檔案含有會變動的內容。
+  2. **語意檢查**（手動或排程，不進每次 CI）：交給推理能力較強的模型掃描所有規範與 skill，找出不同檔案之間條件相反或互相矛盾的規則、重複但措辭不同的規則、過時的規則；只產生建議報告（放 `DATA_DIR/reports/`），**不自動修改**任何文件，由使用者決定。
+- **R8.15 量測**：新增 `agentctl context report`，列出每次對話常駐的內容大小（`AGENTS.md`、入口檔、交接看板）與各規範模組的大小；上限寫在 `project.toml` 的 `[context]`（如 `always_loaded_max_chars`），超過時 `check` 報錯。重構前後各跑一次，貼出數字當證據（核心規則 2）。
+
+### 3.3 階段 2：資安底線（所有級別）
+
+- **R2.1（E15）**：pre-push 掃描「要推出去的所有 commit」的內容與新增檔案：API key、token、私鑰、email、電話、身分證字號格式；發現時擋下並列出 commit、檔案與行號，輸出遮蔽秘密原文。
+  - **工具（使用者決定：有現成工具就用現成工具）**：採用 `gitleaks`。理由：能直接掃描一段 commit 範圍（pre-push 需要的正是「要推出去的 commit」）、可遮蔽輸出、可用設定檔擴充規則。
+  - **安裝**：寫進母版與新專案的 `Brewfile`（`brew "gitleaks"`），由 `brew bundle` 安裝；這是 `ENVIRONMENT_AND_DEPENDENCIES.md` §5 允許的系統工具做法。Agent 執行安裝前仍須徵求使用者同意。
+  - **規則**：專案根目錄 `.gitleaks.toml` 沿用 gitleaks 內建規則，再加 email、台灣手機號碼、身分證字號格式；已確認的誤判用 gitleaks 的忽略機制登記（登記指紋，不登記原文）。
+  - **沒有安裝 gitleaks 時**：pre-push 不放行，改用母版現有的 `SECRET_PATTERN` 做最低限度掃描，並提示執行 `brew bundle`；`agentctl doctor` 回報缺少。
+  - 實作時以當時 gitleaks 版本的官方說明確認子指令與參數，寫進 `docs/standards/GIT_AND_VERSIONING.md`。
+- **R2.2（E16）**：`code-review-guard` 擋下程式、測試、前端、預設值中出現的帳號、密碼、PIN、含金鑰網址；設定缺少時程式要明確報錯，不可使用寫死的預設帳密。
+- **R2.3（E11、E3）**：`new_project` 建立時完成「開工第一天資安清單」：`.gitignore` 含 `.env` 與憑證、`.env` 與憑證資料夾權限 600／700、伺服器啟動時再次收緊權限。
+- **R2.4（F1）**：所有新專案附測試隔離守衛 `tests/__init__.py`：DATA_DIR 與登入資料夾指向暫存目錄、不讀真正的 `.env`、擋下非本機網路連線。
+- **R2.5（C1）**：只有 `config` 層可以呼叫設定載入函式；`AppConfig` 集中所有 DATA_DIR 子路徑；由 `code-review-guard` 檢查。
+- **R2.6（C16）**：每個 `except` 都要記 log，禁止 `except: pass` 與空的 `except Exception`；HTTP 存取 log 遮蔽 token。
+- **R2.7（E7）**：`module` 以上的 CI 範本含 `pip-audit`／`pnpm audit`、GitHub Actions 以 SHA 鎖版、workflow 預設 `permissions: contents: read`、授權檢查（預設禁用 AGPL，可在 `project.toml` 調整）。
+- **R2.8（E10、E12）**：`system` 級附 `SECURITY.md` 範本。公開 repo 的規則（去識別化檢查、「公開版預設資料夾名稱不同」、`SECURITY.md` 必備）**依「repo 是否公開」啟用，不依級別**：以 `[project] visibility = "public"` 設定，`agentctl doctor` 用 `gh repo view` 比對實際可見度，不一致時報錯。這樣任何級別的公開 repo 都不會因為降級而失去保護。
+
+### 3.4 階段 3：分級落地、完成定義與協作流程
+
+- **R3.1（A12）**：實作 3.0 節的分級。
+- **R3.2（B21）**：`agentctl finish` 依 `scale` 逐項檢查完成定義 11 類（三個入口、安裝與更新、資料、第一次使用、可觀察性、測試與 CI、資安、文件、給別人用、介面、發版）；能自動檢查的自動檢查，不能的列成使用者勾選清單；`new_project` 結束時印出該級別的完成定義。
+- **R3.3（G1）**：`module` 以上附 `update.sh`（可重跑、不覆蓋設定、先停服務、備份、依版本標籤更新、遷移），補齊核心規則 14 的「更新」部分。
+- **R3.4（F2、F3、F4、F7、F8）**：CI 範本（檢查與端到端兩個 job 平行）、`scripts/ci_status.py --wait`（推送後等 HEAD 的 CI 結果）、覆蓋率總門檻與個別模組下限、快速測試組、README 數字由測試比對。
+- **R3.5（B11、B13）**：`system` 級附功能盤點 `feature_inventory.py`、發版前功能檢討、`release_tag.py`（取該版 CHANGELOG 建立 GitHub Release）。
+- **R3.6（A1、A9、A11、B5、B18、B22）**：依 R8.2～R8.4 的格式寫成有編號的規則，放進 `MULTI_AGENT_COLLABORATION.md`（只有屬於「常駐」的才進 `AGENTS.md` 核心規則）；「手工」視為「收工」的對照放進 `agentctl help`：設定與驗證一律做成指令（附 `--dry-run`）；「手工」視為「收工」；多個 Agent 共用資料夾時收工只提交自己的檔案；一次只有一個 AI 寫程式、平行用 worktree；開工先查 graphify 圖譜並檢查圖譜新鮮度；各 Agent 工具的外掛與 MCP 設定由 `agentctl sync` 對齊；新專案的 DATA_DIR、登入資料夾、埠號一律以新名稱命名，`doctor` 檢查不與其他已登記專案重複。
+
+### 3.5 階段 4：文件聯動與規格追蹤
+
+- **R4.1（B1）**：`spec_trace.py`：測試以 `@spec SPEC-NNN Sx` 標註；`module` 以上的 CI 擋下沒有測試的驗收場景；被取代的場景標 `[Superseded by ADR-NNN]`。
+- **R4.2（B2、B3）**：規格範本必寫「不做什麼」、需求 R 與驗收 S 編號；ISSUE 範本把「防回歸測試」設為必填、根因寫到程式層級、程式碼註解加 `Refs: ISSUE-NNN`、外部根因只能標「已規避」。
+- **R4.3（B19、B23、B24、B10）**：新增 `docs/ROADMAP.md` 範本（固定編號 `R-NN`、`#NN`；不刪除只改狀態，含「放棄」「被取代」與原因；「待你測試」清單）與 `docs/plans/`（實作計畫每版一檔、附 Mermaid 心智圖）；Agent 每步更新，`status` 開工時顯示。
+- **R4.4（B25）**：`agentctl docs check`（併入 `check` 與 `project-auditor`）：斷鏈、缺少的反向連結、孤兒文件、編號衝突、狀態矛盾；結果分「必須修」與「建議補」，`closeout` 前不得有「必須修」。必須連結的範圍依 `scale`：`module` 只檢查 SPEC／ADR／ISSUE 三者，`system` 檢查聯動表全部。
+- **R4.5（B25）**：`adr-issue-tracker` 的 `--add-adr`、`--add-issue` 加 `--roadmap`，自動在 ROADMAP 開對應項目；`--supersedes ADR-NNN` 時列出受影響的 ROADMAP 項目。
+- **R4.6（B12、B27）**：`system` 級附 `docs/architecture/GLOSSARY.md`；`session-closeout` 比對對話中的通用規則與 TEMPLATE_FEEDBACK，沒有對應編號的列出來。
+- **R4.7（A2）**：新增 `docs/plans/_PLAN_TEMPLATE.md` 與 `multi-role-plan` skill：動工前每個角色列「要求／驗收條件／不做什麼」，最後一節記角色衝突由使用者決定。角色數依這次工作的 `scope`（R0.7）：`feature` 不要求、`module` 3 個（PM、QA、資安）、`system` 11 個。
+- **R4.8（A10）**：`legacy-migration` 加「整合或退役舊專案的移植清單」（程式、測試、fixtures、logger 名稱、編號前綴、三個入口、鎖與背景工作、設定、ADR／ISSUE 對照表）。
+
+### 3.6 階段 5：網頁與 API 模組（只影響 `--with api`／`--with web`）
+
+- **R5.1（C2、C3、C14）**：`entrypoints/composition.py` 單一組裝點；錯誤類型決定狀態碼、統一錯誤格式 `{"detail","code","hint"}`、500 不洩漏內部訊息；MCP `confirm` 統一回傳格式、給 Open WebUI 的精簡 OpenAPI、HEAD 另外註冊。
+- **R5.2（C8、C9、C10、C12、C13、C15、G5、G6）**：併入既有 `db_pack`：冪等鍵中介層、SQLite 預設值（WAL、`busy_timeout`、外鍵、`UTCDateTime`）、還原只用 backup API 與回復演練、完整匯出匯入、偏好存伺服器、時間存 UTC、資料保留政策、加密異地備份（不得寫到 iCloud 路徑）。
+- **R5.3（C5、C6）**：單一背景排程器與背景工作佇列範本（規劃與執行分開、啟動時救回卡住的工作、冷卻與重試上限）。
+- **R5.4（D1、D2、D3、D4）**：`--with web` 預設嚴格 CSP（`script-src 'self'`、`style-src 'self'`），範本附 `data-on-*` 分派器與 `data-style`；禁用 `prompt/confirm/alert`；不可信內容顯示工具組（`escHtml`、`safeHttpUrl`、沙箱 iframe）。
+- **R5.5（D5、D6、D7、D8、D9、D11、D14）**：`@ts-check` 與從 OpenAPI 產生型別；script 合併與版本快取；`apiFetch`、共用狀態元件、第一次使用畫面；無障礙基本要求；RWD 常見問題清單；檔案與資料夾選擇器範本；本機周邊服務預設關閉。
+- **R5.6（E1、E2、E4、E14）**：請求大小上限中介層；空 Host 回 400 與遠端裝置 session；路徑安全工具；`ACCESS_MODE = open | token | login` 三種存取模式。
+- **R5.7（A3、A6、A7、F5、F6、F9）**：原型關卡改為「使用者線框圖或 3～5 版 HTML 原型」並附 `mockups_gallery.html`；`scripts/ui_snapshots.py` 一次拍 3 種尺寸 × 2 種模式；路徑欄位一律用選的（附 `test_path_pickers.py`）；瀏覽器端到端範本（CSP 違規 0、主控台錯誤 0）；隔離驗收伺服器；外部服務假物件與契約測試。
+- **R5.8（G3、G4）**：埠號被占用時列出占用程式；自動產生 `.claude/launch.json` 與 `.vscode/mcp.json`。
+- **R5.9（B14，使用者決定：先寫基本版，後期再優化）**：把 `design-psychology-master` 的**通用部分**併進母版 `frontend-design` skill，成為「認知與版面審查」一節：
+  1. 設計師與心理學家雙角色檢查清單（視覺焦點單一、間距一致、8pt 網格與 60-30-10 配色；畫面焦點不超過 3 個、沒有誘發焦慮的倒數或警報、動態不干擾閱讀、使用者可自訂）；
+  2. 格式塔原則、認知負荷、情感設計三層的簡要說明與檢查方式；
+  3. 去掉學習平台專屬的例子（學生、測驗、導讀），改成通用例子；
+  4. 能自動檢查的項目（間距是否為 8 的倍數、對比度）併進現有 `taste_auditor.py`，不另外新增 `design_audit.py`，避免兩套標準。
+  - 基本版只求可用，後續優化另開 ROADMAP 項目；來源專案保留原 skill，不受影響。
+
+### 3.7 階段 6：規範文件與選用測試
+
+- **R6.1（B17）**：新增規範檔，內容取自回饋同編號小節：`security/owasp_top10.md`（E8）、`security/day_one.md`（E11）、`security/prompt_injection.md`（E6）、`architecture/twelve_factor.md`（E9）、`architecture/access_modes.md`（E14）、`coding/crud.md`（C18）、`coding/patterns.md`（C19）、`coding/observability.md`（C17）、`coding/external_services.md`（C7）、`coding/browser_automation.md`（E13、E5）；擴充 `coding/principles.md` 的 Atomic 一節（C11）與 `coding/data_guard.md`（B4：Spike、Dry-run、只封存不刪除）。
+- **R6.2**：新檔依 R8.1 的格式加入 `STANDARDS.md` 索引（名稱、觸發條件、路徑、負責的檢查），需要依資料夾載入的加進 `[context.paths]`（R8.8）；`AGENTS.md` 不另外列出；`compliance-scanner` 對 `system` 級檢查 `ARCHITECTURE.md` 有沒有填 OWASP 與 Twelve-Factor 對照。
+- **R6.3（C4）**：技術債上限只減不增（Mixin、`except Exception`、未型別提示的數量記在 `project.toml`，只能往下調）。檔案行數上限**維持現行** `max_file_lines = 500`、`hard_max_file_lines = 800`，不採用回饋建議的 450 行（使用者決定，2026-12-14）。
+- **R6.4（A4、F10）**：`[testing.optional]` 開關：`crud`、`load`（Locust／k6，只對隔離伺服器）、`security`（Bandit、Semgrep、ZAP baseline）、`a11y`（axe）、`visual`（截圖比對）；由 `agentctl check --extra` 執行，不進每次 CI。附測試工具總覽。
+- **R6.5（A5）**：和 AI 對話的方法寫進 `MULTI_AGENT_COLLABORATION.md`，當參考，不做成強制規則。
+
+### 3.8 選用模組（預設關閉，之後有需要再做）
+
+- **R7.1**：D10（PWA 與離線）、D12（版面參考線與拖拉微調）、D13（平板與 Apple Pencil）、D15（靜態 Demo 與 GitHub Pages）、G2（macOS App 與開機啟動）、A8（報告與簡報範本）列為選用模組，本規格只登記、不實作；各自之後另開規格。
+
+### 3.9 不做 (Out of scope)
+
+- **B20**：不改用 Gherkin 檔與 Cucumber（回饋本身的結論），維持「規格內 Given/When/Then＋`@spec` 標註＋`spec_trace`」。
+- **G7**：BART 專案遷移與 GAS 網頁範本補強是另一個專案的工作，另開規格。
+- 不直接把來源專案的程式整包複製進母版；每條都要改寫成母版的 pack 或框架腳本，並補母版自己的測試。
+- 不在本規格內修改任何子專案；子專案經 `agentctl update` 取得新框架。
+
+## 4. 介面 / API
+
+| 介面 | 變更 | 階段 |
+|---|---|---|
+| `.agents/project.toml` | 新增 `[project] scale`、`[testing.optional]`、`[quality]` 技術債上限 | 0、3、6 |
+| `new_project` | 新增 `--scale feature\|module\|system`；結束時印出完成定義 | 3 |
+| `agentctl scale show\|set` | 新指令：查看與調整分級；升級補範本並記錄基準（R0.5），降級須 `--reason`（R0.6） | 3 |
+| `[project] visibility` | `private`／`public`；公開 repo 規則依此啟用，`doctor` 比對 GitHub 實際可見度 | 2 |
+| `agentctl docs check` | 新指令：文件聯動檢查，併入 `check` 與 `closeout` | 4 |
+| `agentctl check --extra` | 執行 `[testing.optional]` 開啟的測試 | 6 |
+| `agentctl finish` | 依 `scale` 檢查完成定義 11 類 | 3 |
+| `agentctl task create --scope` | 工作規模 `feature\|module\|system`，寫進任務卡；規格範本開頭加「工作規模」欄（R0.7） | 0 |
+| `agentctl task defer\|wait-user` | 新狀態 `deferred`、`waiting_user`（沿用來源專案 `agent_task.py` 的子指令名稱，若不同以來源為準） | 0 |
+| pre-push hook | 掃描要推出去的 commit 內容 | 2 |
+| `adr-issue-tracker` | 新增 `--roadmap`、`--supersedes` | 4 |
+| MCP `create_project` | 新增 `scale` 參數（預設 `system`） | 3 |
+| `agentctl docs lint` | 新指令：規範體檢（確定性檢查進 `check`；`--semantic` 產生語意建議報告） | 1 |
+| `agentctl docs show <編號>` | 新指令：只印出指定的一節（SPEC 的 R／S、ADR、ISSUE、回饋編號） | 1 |
+| `agentctl context report` | 新指令：列出常駐內容與各規範模組的大小 | 1 |
+| `agentctl help` | 使用者口語 → 指令對照表（自 `AGENTS.md` §1 移出） | 1 |
+| `.agents/project.toml` `[context]`、`[context.paths]` | 常駐內容大小上限；路徑樣式對應規範模組 | 1 |
+
+錯誤情況：
+
+- `scale` 值不合法：`agentctl` 回報可用值並以非零結束碼結束，不自行改成預設值。
+- pre-push 掃描發現疑似秘密：擋下推送，列出 commit、檔案、行號與命中的規則名稱，不在輸出中印出秘密原文。
+
+## 5. 驗收標準 (BDD Given / When / Then)
+
+- **S1（分級：小專案不變重）**：
+  - **Given** 用 `new_project --scale feature` 建立的新專案
+  - **When** 執行 `agentctl check` 與 `agentctl scan`
+  - **Then** 不要求 ROADMAP、SPEC、多角色計畫、OWASP 對照；只檢查 DATA_DIR、ISSUE、測試與資安底線，且全部通過
+- **S2（分級：沒寫 scale 的既有專案）**：
+  - **Given** 一個 `project.toml` 沒有 `scale` 的既有專案，原本 `agentctl check` 全部通過
+  - **When** 執行 `agentctl update` 後再跑 `agentctl check`
+  - **Then** `project.toml` 寫入 `scale = "system"` 並記錄基準；原本通過的檢查依然通過，更新前就存在的文件缺漏只顯示為建議
+- **S3（分級：不合法的值）**：
+  - **Given** `project.toml` 寫了 `scale = "huge"`
+  - **When** 執行任何 `agentctl` 子指令
+  - **Then** 回報可用值 `feature|module|system` 並以非零結束碼結束
+- **S4（框架修正：任務卡新狀態）**：
+  - **Given** 一張 `in_progress` 的任務卡
+  - **When** 執行 `agentctl task defer TASK-NNN` 再執行 `agentctl finish`
+  - **Then** 卡片狀態為 `deferred`，`finish` 將它列為「使用者暫停」而不是未完成錯誤
+- **S5（框架修正：發版同步 uv.lock）**：
+  - **Given** 一個有 `uv.lock` 的專案，CHANGELOG 有 Unreleased 內容
+  - **When** 執行 `agentctl finish --tag`
+  - **Then** `pyproject.toml` 與 `uv.lock` 中本專案的版本一致，`uv sync --locked` 成功
+- **S6（框架修正：刪除註解不誤判）**：
+  - **Given** 一個 CSS 檔刪掉一條 `#header {}` 規則，以及一個 Python 檔把函式連同註解搬到新檔
+  - **When** 執行 `code-review-guard`
+  - **Then** 兩者都不回報「刪除註解」
+- **S7（資安：推送前擋下秘密）**：
+  - **Given** 要推送的第二個 commit 新增了一行含 `sk-` 開頭金鑰的程式，第三個 commit 又刪掉它
+  - **When** 執行 `git push`
+  - **Then** pre-push 擋下推送，指出第二個 commit 的檔案與行號，輸出中不出現金鑰原文
+- **S8（資安：程式中寫死帳密）**：
+  - **Given** `services/` 裡有 `password = "abc123"` 作為預設值
+  - **When** 執行 `code-review-guard`
+  - **Then** 回報 CRITICAL，commit 被擋下
+- **S9（資安：測試隔離）**：
+  - **Given** 新專案的測試嘗試讀寫 DATA_DIR 並連線到外部網址
+  - **When** 執行預設測試指令
+  - **Then** DATA_DIR 指向暫存目錄、真正的 `.env` 未被讀取、外部連線被擋下並使測試失敗
+- **S10（完成定義）**：
+  - **Given** 一個 `system` 級專案缺少 `update.sh` 與 `SECURITY.md`
+  - **When** 執行 `agentctl finish`
+  - **Then** 列出這兩項為未完成並以非零結束碼結束；同一狀況在 `feature` 級專案不列為錯誤
+- **S11（文件聯動：斷鏈）**：
+  - **Given** 一份 ADR 引用了不存在的 `ISSUE-099`
+  - **When** 執行 `agentctl docs check`
+  - **Then** 列為「必須修」，`closeout` 拒絕執行直到修正
+- **S12（文件聯動：缺反向連結）**：
+  - **Given** ADR-007 寫明起因是 ISSUE-003，但 ISSUE-003 沒有提到 ADR-007
+  - **When** 執行 `agentctl docs check`
+  - **Then** 列為「建議補」（`module`）或「必須修」（`system`）
+- **S13（規格追蹤）**：
+  - **Given** SPEC-NNN 有場景 S1、S2，測試只標註了 `@spec SPEC-NNN S1`
+  - **When** `module` 級專案的 CI 執行 `spec_trace.py`
+  - **Then** 回報 S2 沒有測試並使 CI 失敗；S2 標為 `[Superseded by ADR-NNN]` 時不回報
+- **S14（網頁模組：嚴格 CSP）**：
+  - **Given** 用 `--with api --with web` 建立的新專案
+  - **When** 執行範本內附的瀏覽器端到端測試
+  - **Then** 回應標頭含 `script-src 'self'` 與 `style-src 'self'`，CSP 違規數與主控台錯誤數皆為 0
+- **S15（選用測試）**：
+  - **Given** `[testing.optional]` 只開啟 `security`
+  - **When** 執行 `agentctl check --extra`
+  - **Then** 只執行 Bandit 與 Semgrep；一般 `agentctl check` 不執行它們，耗時不增加
+- **S16（106 條都有結論）**：
+  - **Given** 本規格全部階段完成
+  - **When** 執行 `collect_feedback.py` 讀取來源專案的 TEMPLATE_FEEDBACK
+  - **Then** 106 條沒有任何一條仍是「待決定」；每條是「已採用」「不採用」，或註明「選用模組／另案」及對應規格
+- **S17（從 module 升級到 system 不卡關）**：
+  - **Given** 一個 `module` 級專案，已有 5 份 ADR（其中 2 份缺少反向連結），沒有 `SECURITY.md`
+  - **When** 執行 `agentctl scale set system` 並確認
+  - **Then** 補上 `SECURITY.md` 等範本、不覆蓋任何既有檔案；ROADMAP 新增對應的 `R-NN`；那 2 份舊 ADR 的缺漏只列為「建議補」，`closeout` 不被擋下；升級後新寫的 ADR 若缺反向連結則列為「必須修」
+- **S18（推送掃描：沒裝 gitleaks）**：
+  - **Given** 電腦上沒有安裝 gitleaks，要推送的 commit 含 `ghp_` 開頭的 token
+  - **When** 執行 `git push`
+  - **Then** pre-push 用備用規則擋下推送，並提示執行 `brew bundle` 安裝 gitleaks
+- **S19（從 system 降級到 module）**：
+  - **Given** 一個 `system` 級的私人 repo，有 `SECURITY.md` 與 `GLOSSARY.md`
+  - **When** 執行 `agentctl scale set module`（沒有 `--reason`），再執行 `agentctl scale set module --reason "改為個人使用"`
+  - **Then** 第一次因缺少原因而拒絕；第二次成功，所有檔案保留，`GLOSSARY.md` 開頭加上「最後一次由 system 級檢查」日期，CHANGELOG 記錄原因，資安底線檢查照常執行
+- **S20（公開 repo 降級後仍受保護）**：
+  - **Given** 一個 `visibility = "public"` 的 `system` 級專案
+  - **When** 降級到 `module` 後，新增一個含真實 email 的測試 fixture 並推送
+  - **Then** 公開 repo 規則仍然生效，推送被擋下
+- **S21（設計審查基本版）**：
+  - **Given** 一個 CSS 檔使用 `margin: 13px` 且文字對比度 3:1
+  - **When** 執行 `frontend-design` 的審查（`taste_auditor.py`）
+  - **Then** 兩項都被列出，並附對應的設計規則說明
+- **S22（直接從 system 降到 feature）**：
+  - **Given** 一個 `system` 級、有 `v1.0.0` 標籤的私人 repo
+  - **When** 執行 `agentctl scale set feature --reason "只剩自己用"`
+  - **Then** dry-run 同時列出 system→module 與 module→feature 的影響；完成後所有檔案保留，`ARCHITECTURE.md`、`SPECS.md`、ROADMAP 開頭加上過時提醒，`scale-history.json` 新增一筆；因為有版本標籤，`update.sh` 與資料遷移檢查仍然生效
+- **S23（feature 級刪除測試）**：
+  - **Given** 一個 `feature` 級專案
+  - **When** commit 刪除一個測試檔，訊息沒有寫原因與 `Refs`
+  - **Then** pre-commit 擋下
+- **S24（降級時有進行中的任務）**：
+  - **Given** 一個 `system` 級專案有一張 `in_progress` 任務卡，驗收要求 11 角色計畫
+  - **When** 降級到 `module`
+  - **Then** dry-run 列出這張卡；降級後 `finish` 仍依建立當時的 `system` 級檢查這張卡
+- **S25（工作規模：小改動走輕流程）**：
+  - **Given** 一個 `system` 專案，要修一個只在 `services/` 單一模組內的 bug
+  - **When** 執行 `agentctl task create "修正日期顯示" --scope feature`，修完後執行 `agentctl check`
+  - **Then** 不要求規格與多角色計畫；要求有先失敗再通過的測試與 ISSUE；資安與文件聯動等專案底線照常檢查
+- **S26（工作規模：低報被抓到）**：
+  - **Given** 一張 `scope = feature` 的任務卡
+  - **When** 實際改動修改了 HTTP 路由的參數與資料庫模型
+  - **Then** `check` 要求把 `scope` 改為 `module` 或寫明理由
+- **S27（工作規模超過專案規模）**：
+  - **Given** 一個 `feature` 專案
+  - **When** 建立 `--scope system` 的任務卡
+  - **Then** 卡片建立成功，並提示可能需要 `agentctl scale set`，附上 dry-run 結果
+- **S28（常駐內容縮小）**：
+  - **Given** 階段 1 完成的母版
+  - **When** 執行 `agentctl context report`
+  - **Then** `AGENTS.md` ≤ 4,000 字、交接看板＋最近一次交接 ≤ 40 行，且重構前後的數字都有紀錄；常駐檔案中沒有時間、commit 編號等會變動的內容
+- **S29（同一規則定義兩次）**：
+  - **Given** `RULE-CODE-001` 同時完整寫在 `coding/principles.md` 和某個 `SKILL.md`
+  - **When** 執行 `agentctl docs lint`
+  - **Then** 回報錯誤，指出兩個位置，`check` 不通過
+- **S30（標註的檢查不存在）**：
+  - **Given** 一條規則標註 `[檢查：review_guard:no_such_rule]`
+  - **When** 執行 `agentctl docs lint`
+  - **Then** 回報檢查名稱不存在
+- **S31（舊大檔拆除）**：
+  - **Given** `CODING_PRINCIPLES.md` 的規則已拆進 `coding/` 模組
+  - **When** 刪除舊檔並執行 `agentctl docs check` 與 `docs lint`
+  - **Then** 沒有任何連結指向已刪除的檔案，每條規則只在一個模組有完整內容
+- **S32（依資料夾載入）**：
+  - **Given** `[context.paths]` 設定 `"src/**/entrypoints/http/**" = ["web/fastapi_mcp.md"]`
+  - **When** 執行 `agentctl sync`
+  - **Then** 產生 Claude Code 子資料夾規則檔與 Cursor 帶路徑條件的規則；`STANDARDS.md` 索引列出這組對應
+- **S33（工具錯誤訊息帶規則編號）**：
+  - **Given** 一個違反分層規則的 import
+  - **When** 執行 `code-review-guard`
+  - **Then** 錯誤訊息包含規則編號與修正方式
+- **S34（成功時輸出精簡）**：
+  - **Given** 全部檢查都會通過的專案
+  - **When** 執行 `agentctl check`（不加 `--verbose`）
+  - **Then** 每項檢查只印一行摘要
+- **S35（語意體檢只給建議）**：
+  - **Given** 兩份規範對同一情境寫了相反的要求
+  - **When** 執行 `agentctl docs lint --semantic`
+  - **Then** 在 `DATA_DIR/reports/` 產生建議報告，列出兩處位置；不修改任何文件
+
+## 6. 回饋編號對照（每條只出現一次）
+
+- **階段 1（精簡規則與載入方式）**：沒有對應的回饋編號；來源是 2026-12-14 對話中的全面掃描結果與使用者提供的搜尋建議。
+- **階段 0**：B6、B7、B8、B9、B15、B16、B26
+- **階段 2**：C1、C16、E3、E7、E10、E11、E12、E15、E16、F1
+- **階段 3**：A1、A9、A11、A12、B5、B11、B13、B18、B21、B22、F2、F3、F4、F7、F8、G1
+- **階段 4**：A2、A10、B1、B2、B3、B10、B12、B19、B23、B24、B25、B27
+- **階段 5**：A3、A6、A7、B14、C2、C3、C5、C6、C8、C9、C10、C12、C13、C14、C15、D1、D2、D3、D4、D5、D6、D7、D8、D9、D11、D14、E1、E2、E4、E14、F5、F6、F9、G3、G4、G5、G6
+- **階段 6**：A4、A5、B4、B17、C4、C7、C11、C17、C18、C19、E5、E6、E8、E9、E13、F10
+- **選用模組（只登記）**：A8、D10、D12、D13、D15、G2
+- **不做／另案**：B20（不採用）、G7（另案）
+
+## 7. 決定紀錄與未決問題
+
+### 已決定（使用者，2026-12-14）
+
+- **C4 檔案行數上限**：維持 `max_file_lines = 500`、`hard_max_file_lines = 800`（見 R6.3）。
+- **R2.1 秘密掃描工具**：有現成工具就用現成工具 → 採用 `gitleaks`，經 `Brewfile` 安裝（見 R2.1）。
+- **階段順序**：全部依序推進：階段 0 → 1 → 2 → 3 → 4 → 5 → 6，前一階段的驗收場景全部通過才開始下一階段；選用模組（3.8）不在本規格內實作。
+
+- **B14 `design-psychology-master`**：先寫基本版，後期繼續優化 → 通用部分併進 `frontend-design`（見 R5.9）。
+- **名稱**：專案規模改名為 `scale`，值為 `feature`／`module`／`system`；另加工作規模 `scope`，用同一組值（見 3.0、R0.7）。
+- **新增階段 1「精簡規則與載入方式」**：排在階段 0 之後、資安底線之前，原本的階段 1～5 依序改為 2～6（見 3.2）。
+- **預設級別**：`system`（新專案與沒寫級別的既有專案皆同，見 R0.1、S2）。
+- **降級**：允許逐級與跨級降級到 `feature`；保護既有承諾的檢查依事實啟用、不受級別影響（見 R0.6、R2.8、S19～S24）。
+
+### 未決問題
+
+（目前沒有未決問題。）

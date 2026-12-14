@@ -98,6 +98,7 @@ project_template/
 │   │   ├── 003-module-logger-required.md
 │   │   ├── 004-global-dual-scope-skills-symlink.md
 │   │   ├── 005-support-global-graphify-and-superpowers.md
+│   │   ├── 006-project-scale-and-work-scope.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -115,6 +116,7 @@ project_template/
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
 │   │   ├── 002-master-child-linkage.md
+│   │   ├── 003-integrate-gemini-feedback.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
