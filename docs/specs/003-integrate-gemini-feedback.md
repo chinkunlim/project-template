@@ -149,6 +149,18 @@
 - **R8.12 指令只在失敗時輸出細節**：`check`、`scan`、測試在全部通過時各只印一行摘要，失敗時才印細節；`--verbose` 可看完整輸出。
 - **R8.13 大文件按編號讀取**：新增 `agentctl docs show <編號>`，只印出一節（例：`SPEC-003 R0.7`、`ADR-005`、TEMPLATE_FEEDBACK 的 `A2`），不必把整份文件讀進對話。
 
+**更省 token 的工作方式（使用者 2026-12-14 決定全部加入）**
+
+- **R8.18 只檢查改到的部分**：新增 `agentctl check --changed`，只對 git diff 涉及的檔案跑 code-review-guard、lint 與相關測試，開發途中使用；commit 前（pre-commit）與 CI 一律跑完整檢查，不得用 `--changed` 取代。
+- **R8.19 鷹架產生，AI 只填業務邏輯**：樣板程式（新模組、HTTP 路由＋MCP 工具＋網頁三入口、adapter、測試骨架、規格與計畫範本）一律由 `agentctl` 或 pack 的產生指令建立，Agent 只寫業務邏輯；`SKILL.md` 寫明「先跑哪個產生指令」。產生的程式本身要有母版測試。
+- **R8.20 用失敗的測試當規格**：實作階段 Agent 以 `spec_trace`（R4.1）列出尚未通過的驗收場景與失敗測試的輸出為主要依據，只有需要釐清時才用 `agentctl docs show` 讀規格的那一段，不重讀規格全文。寫進 `testing/sdd_bdd_tdd.md` 的對應 skill。
+- **R8.21 先搜尋再讀檔**：規則寫明「先用 `graphify query`、grep 找到位置，再只讀需要的行；不整檔讀入超過 500 行的檔案」。graphify 圖譜過期時 `status` 提示更新（和回饋 B18 一起做）。
+- **R8.22 依工作規模選模型與推理強度**：`MULTI_AGENT_COLLABORATION.md` 寫明建議對照：`feature` 用一般強度；`module` 的規格與計畫、`system` 的設計與審查用最強模型與高推理強度；大範圍搜尋、唯讀掃描、整理 log 交給子代理或較便宜的模型，只回報結論。只寫建議，由使用者在各 Agent 工具中設定；母版不替使用者切換模型。
+- **R8.23 開工自動帶入精簡狀態**：新增 `agentctl status --brief`（≤ 20 行：分支、未提交檔案數、進行中任務、上次的下一步、待你測試數）。`agentctl sync` 為支援 hook 的工具（如 Claude Code 的 SessionStart hook）自動設定開工時執行它；不支援的工具，在入口檔寫明「開工先執行 `agentctl status --brief`」。產生的 hook 設定只寫在專案內，不修改使用者的全域設定。
+- **R8.24 報告寫進檔案，對話只回摘要**：審查報告、掃描結果、計畫、walkthrough 等長內容寫進 repo（`docs/`）或 `DATA_DIR/reports/`，對話中只回結論、數字與檔案連結；寫進 `MULTI_AGENT_COLLABORATION.md`。
+- **R8.25 測試結果快取**：`agentctl check` 以「受測程式＋測試＋相依鎖定檔」的雜湊為鍵，記錄上次通過的結果於 `DATA_DIR/cache/`；鍵相同時開發途中可直接沿用並標示「沿用快取」。pre-commit、`finish`、CI 一律不使用快取。加 `--no-cache` 可強制重跑。
+- **R8.26 用數據決定要精簡哪些規則**：`check`、`code-review-guard`、pre-commit、pre-push 每次擋下時，把規則編號與時間追加到 `DATA_DIR/logs/rule-hits.jsonl`（不記程式內容）。新增 `agentctl docs stats`：列出各規則被擋下的次數。精簡原則：常被違反且只有文字的規則，優先改成工具檢查；**只有「已由工具檢查」且長期沒被違反的規則**才可以把文字縮成一行；`[人工]` 規則不因沒被違反而刪除。每次精簡前後各跑一次 `docs stats` 與 `context report`，數字寫進 PR 或 commit 說明。
+
 **治理與量測**
 
 - **R8.14 `agentctl docs lint`（規範體檢）**：和 R4.4 的 `docs check`（連結）互補，檢查規則本身：
@@ -249,6 +261,10 @@
 | `agentctl context report` | 新指令：列出常駐內容與各規範模組的大小 | 1 |
 | `AGENTS.md` §4「依任務載入」表 | 移除，改由 skill 觸發條件載入；不支援 skill 的工具由 `sync` 產生對照（R8.16） | 1 |
 | 各 skill 的 CLI（`agentctl <子指令>`、`scripts/`） | 失敗輸出含規則編號、位置、修正方式、下一步指令；支援 `--json` 與 `--dry-run`（R8.17） | 1 |
+| `agentctl check --changed` | 只檢查 git diff 涉及的檔案（R8.18） | 1 |
+| `agentctl check --no-cache` | 強制重跑，不沿用測試結果快取（R8.25） | 1 |
+| `agentctl status --brief` | ≤ 20 行的開工狀態；`sync` 設定 hook 自動執行（R8.23） | 1 |
+| `agentctl docs stats` | 各規則被擋下的次數（R8.26） | 1 |
 | `agentctl help` | 使用者口語 → 指令對照表（自 `AGENTS.md` §1 移出） | 1 |
 | `.agents/project.toml` `[context]`、`[context.paths]` | 常駐內容大小上限；路徑樣式對應規範模組 | 1 |
 
@@ -415,6 +431,38 @@
   - **Given** 某個 `SKILL.md` 寫了 `agentctl no-such-command`
   - **When** 執行 `agentctl docs lint`
   - **Then** 回報指令不存在
+- **S40（只檢查改到的部分）**：
+  - **Given** 只修改了 `services/a.py` 的專案，`services/b.py` 有一個既有的違規
+  - **When** 執行 `agentctl check --changed`，再執行 `git commit`
+  - **Then** `--changed` 只檢查 `a.py` 與它的測試；commit 時 pre-commit 跑完整檢查並抓到 `b.py` 的違規
+- **S41（鷹架產生三入口）**：
+  - **Given** 一個 `--with api` 專案
+  - **When** 用產生指令新增一個資源
+  - **Then** HTTP 路由、MCP 工具（含 `confirm`）、網頁呼叫、測試骨架一次產生，且產生後 `agentctl check` 通過
+- **S42（以失敗測試為依據）**：
+  - **Given** SPEC-NNN 有 3 個場景，其中 1 個尚未通過
+  - **When** 執行 `spec_trace`
+  - **Then** 只列出未通過的場景編號與失敗測試輸出，並附 `agentctl docs show SPEC-NNN Sx` 指令
+- **S43（開工精簡狀態）**：
+  - **Given** 執行過 `agentctl sync` 的專案
+  - **When** 在支援 SessionStart hook 的工具開新對話
+  - **Then** 自動帶入 `agentctl status --brief` 的輸出（≤ 20 行）；使用者家目錄的全域設定沒有被修改
+- **S44（測試快取只在開發途中使用）**：
+  - **Given** 上次 `agentctl check` 全部通過，之後沒有任何程式變更
+  - **When** 再執行 `agentctl check`，接著執行 `git commit`
+  - **Then** `check` 標示「沿用快取」；pre-commit 不使用快取，完整重跑
+- **S45（測試快取失效）**：
+  - **Given** 上次通過後修改了一行受測程式
+  - **When** 執行 `agentctl check`
+  - **Then** 重新執行測試，不沿用快取
+- **S46（規則命中紀錄）**：
+  - **Given** pre-commit 擋下一次 `RULE-CODE-001` 違規
+  - **When** 執行 `agentctl docs stats`
+  - **Then** `RULE-CODE-001` 的次數加一；`rule-hits.jsonl` 只有規則編號與時間，沒有程式內容
+- **S47（不准刪人工規則）**：
+  - **Given** 一條標 `[人工]` 的規則，`docs stats` 顯示從沒被違反
+  - **When** 有人把它的文字縮成一行或刪除
+  - **Then** `docs lint` 回報 `[人工]` 規則的內容不得因沒有命中紀錄而精簡
 
 ## 6. 回饋編號對照（每條只出現一次）
 
@@ -438,6 +486,7 @@
 
 - **B14 `design-psychology-master`**：先寫基本版，後期繼續優化 → 通用部分併進 `frontend-design`（見 R5.9）。
 - **名稱**：專案規模改名為 `scale`，值為 `feature`／`module`／`system`；另加工作規模 `scope`，用同一組值（見 3.0、R0.7）。
+- **更省 token 的工作方式**：只檢查改到的部分、鷹架產生、以失敗測試為依據、先搜尋再讀檔、依工作規模選模型、開工自動帶入精簡狀態、報告寫進檔案、測試快取、依命中數據精簡規則，全部加入（見 R8.18～R8.26）。
 - **skill 包成 CLI 使用**：固定步驟寫成指令，`SKILL.md` 只寫何時用、執行什麼、怎麼讀結果（見 R8.17）。
 - **依任務的規範改寫成 skill**：優先併入現有 skill，找不到才新增；不支援 skill 的工具由 `sync` 產生對照（見 R8.16）。
 - **新增階段 1「精簡規則與載入方式」**：排在階段 0 之後、資安底線之前，原本的階段 1～5 依序改為 2～6（見 3.2）。
