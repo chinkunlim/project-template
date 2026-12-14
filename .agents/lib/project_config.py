@@ -64,7 +64,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "commands": {"test": "", "lint": "", "typecheck": "", "dbcheck": "", "evals": ""},
     "skills": {"enabled": []},  # empty list = every skill installed in .agents/skills
     "agents": {
-        "adapters": ["claude", "gemini", "copilot", "cursor", "windsurf"],
+        # Only Claude Code and Antigravity (GEMINI.md) are supported (ADR-007, SPEC-003 R8.27)
+        "adapters": ["claude", "gemini"],
         "skill_link_dirs": [".claude/skills"],
         "require_agent_attribution": True,
     },
@@ -72,6 +73,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "git": {"push_reminder_threshold": 5},
     "release": {"version_files": []},  # empty list = auto-detect
     "tree": {"agents_md_depth": 2, "annotations": {}},
+    # Size budgets for what every conversation loads, and path-scoped standards (SPEC-003 R8.8, R8.15)
+    "context": {
+        "agents_md_max_chars": 4000,
+        "board_max_lines": 40,
+        "skill_md_max_lines": 500,
+        "always_loaded_max_chars": 12000,
+        "paths": {},
+    },
+    # Extra "user says -> command" rows for `agentctl help` (framework rows live in docs_tool.py)
+    "help": {"intents": []},
     "project_rules": {"paired_calls": [], "forbidden_imports": []},
 }
 

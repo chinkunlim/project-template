@@ -70,3 +70,8 @@ python3 scripts/agentctl.py scan --json
 - **C / F (<70)**：存在嚴重違規（如循環依賴、破壞分層、測試失敗）。
 
 報告結尾會附帶明確的下一步改善動作指令，引導使用者或 Agent 快速完成修復。
+
+## 相關規範（需要時才讀）
+
+- 新增模組、調整分層、串接外部 API 時：[`docs/standards/architecture/layers.md`](../../../docs/standards/architecture/layers.md)
+- 討論架構流程、設定 graphify 時：[`docs/standards/architecture/workflow_parity.md`](../../../docs/standards/architecture/workflow_parity.md)

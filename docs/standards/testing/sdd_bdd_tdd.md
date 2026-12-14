@@ -1,6 +1,11 @@
 # SDD、BDD 與 TDD 分級開發流程 (SDD / BDD / TDD Workflow)
 
-> **任務載入時機**：規劃新功能、撰寫規格、實作功能或修復 Bug 時必讀。
+> **何時讀**：實作新功能、修 bug、寫規格或驗收場景時（由 `tdd-bugfix` skill 載入）。
+
+## 規則
+
+- **RULE-TEST-020**：修 bug 或內部重構：先寫會失敗的測試重現問題，再做最小修改讓它通過（TDD）。[人工]
+- **RULE-TEST-021**：新功能、API 變更或跨模組改動：先寫 `docs/specs/NNN-*.md`，用 Given／When／Then 列驗收場景，再逐一轉成失敗測試與最小實作（核心規則 RULE-CORE-016 的細節）。[人工]
 
 ---
 

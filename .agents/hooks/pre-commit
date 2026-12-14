@@ -17,13 +17,19 @@
 # Bypass in an emergency (not recommended): git commit --no-verify
 # =============================================================================
 set -u
+# Record which rule blocked the commit (rule ID and time only, SPEC-003 R8.26); never fails the hook.
+hit() {
+  P="$(command -v python3 || command -v python || true)"
+  [ -n "$P" ] && [ -f .agents/lib/rule_registry.py ] && "$P" .agents/lib/rule_registry.py hit "$1" >/dev/null 2>&1 || true
+}
 
 SECRET_PATTERN='AIza[0-9A-Za-z_-]{20,}|[0-9]{8,10}:AA[0-9A-Za-z_-]{30,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|(^|[^A-Za-z0-9])sk-ant-[0-9A-Za-z_-]{20,}|(^|[^A-Za-z0-9])sk-(proj-)?[0-9A-Za-z_-]{20,}|(AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}|-----BEGIN ([A-Z]+ )?PRIVATE KEY'
 
 # 1. Secrets on added lines (works before the first commit too)
 if git diff --cached -U0 --no-color --diff-filter=ACMR \
     | grep -E '^\+' | grep -vE '^\+\+\+' | grep -Eq "$SECRET_PATTERN"; then
-  echo "❌ [PRE-COMMIT BLOCKED] Potential secret/token detected in staged changes."
+  hit pre-commit:secrets
+  echo "❌ [PRE-COMMIT BLOCKED] Potential secret/token detected in staged changes. [RULE-CORE-005]"
   echo "   Move it to .env (never committed) and read it in the config layer."
   exit 1
 fi
@@ -32,7 +38,8 @@ fi
 if git diff --cached --name-only --diff-filter=ACMR \
     | grep -E '(^|/)(\.env(\..+)?|\.clasprc\.json)$|\.(pem|key|jks|keystore|p8|p12|mobileprovision)$' \
     | grep -vE '(^|/)\.env\.example$' | grep -q .; then
-  echo "❌ [PRE-COMMIT BLOCKED] Credential or signing file (.env / .clasprc.json / *.pem / *.key / *.jks / *.p12 ...) is staged."
+  hit pre-commit:credential_files
+  echo "❌ [PRE-COMMIT BLOCKED] [RULE-CORE-005] Credential or signing file (.env / .clasprc.json / *.pem / *.key / *.jks / *.p12 ...) is staged."
   exit 1
 fi
 
@@ -41,7 +48,8 @@ PY="$(command -v python3 || command -v python || true)"
 # 3. Data files and very large files
 if [ -n "$PY" ] && [ -f .agents/bin/check_staged.py ]; then
   if ! "$PY" .agents/bin/check_staged.py; then
-    echo "❌ [PRE-COMMIT BLOCKED] Data or oversized files are staged (move data to DATA_DIR)."
+    hit pre-commit:data_files
+    echo "❌ [PRE-COMMIT BLOCKED] Data or oversized files are staged (move data to DATA_DIR). [RULE-CORE-006]"
     exit 1
   fi
 fi

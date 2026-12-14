@@ -49,9 +49,15 @@ python3 scripts/agentctl.py check
 
 ## 3. 修正方式
 
-- 缺少註解：依 [`CODING_PRINCIPLES.md`](../../../docs/standards/CODING_PRINCIPLES.md) §0 的範本補上。
+- 缺少註解：依 [`coding/comments.md`](../../../docs/standards/coding/comments.md) 的範本補上。
 - 分層違規：把讀環境變數的程式移到 `config` 層，再把值當參數傳下去。
 - 函式過長：抽出子函式（一個函式只做一件事），用 early return 減少巢狀。
 - 用了 `print`：改成模組 logger（`logger = logging.getLogger(__name__)`）；CLI 要給使用者看的結果才放在 `entrypoints`。
-- 缺少模組 logger：照訊息的寫法在檔案開頭建立（各語言寫法見 `docs/standards/CODING_PRINCIPLES.md` §0.4）；純函式的層可在 `[quality] logger_exempt_layers` 排除。
+- 缺少模組 logger：照訊息的寫法在檔案開頭建立（各語言寫法見 `docs/standards/coding/comments.md`）；純函式的層可在 `[quality] logger_exempt_layers` 排除。
 - 舊專案遷移：從 `legacy/` 原樣 `git mv` 進來的檔案，pre-commit 只放行那一次 commit 的註解、大小、分層與 print 問題；下一個 commit 必須補齊（見 `legacy-migration` skill）。
+
+## 相關規範（需要時才讀）
+
+- 寫或改程式、補註解與 log 時：[`docs/standards/coding/comments.md`](../../../docs/standards/coding/comments.md)
+- 設計模組、拆函式、重構時：[`docs/standards/coding/principles.md`](../../../docs/standards/coding/principles.md)
+- 本工具回報問題、需要重構時：[`docs/standards/coding/code_review_zero_tolerance.md`](../../../docs/standards/coding/code_review_zero_tolerance.md)

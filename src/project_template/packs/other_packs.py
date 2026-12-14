@@ -238,5 +238,5 @@ def scaffold_generic_pack(target_dir: Path, project_name: str) -> None:
         _write(
             target_dir / "src" / layer / "LAYER.md",
             f"# `{layer}` layer ({project_name})\n\nPut `{layer}` modules here, or change `[architecture]` in `.agents/project.toml`.\n"
-            "Every program file that defines functions creates a module logger (docs/standards/CODING_PRINCIPLES.md §0.4).\n",
+            "Every program file that defines functions creates a module logger (docs/standards/coding/comments.md).\n",
         )

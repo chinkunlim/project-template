@@ -121,13 +121,13 @@ class ScaffoldTest(unittest.TestCase):
         self.assertEqual(guard.returncode, 0, guard.stdout)
 
     def test_agents_md_blocks_are_generated(self) -> None:
-        """Bug 2: the tree block and the skills block in AGENTS.md are filled in."""
+        """AGENTS.md stays small (no tree or skills copy, SPEC-003 R8.6); GEMINI.md lists the skills."""
         target = self.base / "blocks"
         scaffold_project(target, "blocks", stack="python", init_git_repo=False)
         agents = (target / "AGENTS.md").read_text(encoding="utf-8")
-        tree = agents.split("<!-- TREE_START -->", 1)[1].split("<!-- TREE_END -->", 1)[0]
-        self.assertIn(".agents/", tree)
-        self.assertIn("session-closeout", agents.split("<!-- SKILLS_START -->", 1)[1])
+        self.assertNotIn("<!-- TREE_START -->", agents)
+        self.assertNotIn("<!-- SKILLS_START -->", agents)
+        self.assertIn(".agents/", (target / "docs" / "architecture" / "PROJECT_TREE.md").read_text(encoding="utf-8"))
         self.assertIn("session-closeout", (target / "GEMINI.md").read_text(encoding="utf-8"))
         self.assertEqual(run(target, ".agents/bin/update_tree.py", "--check").returncode, 0)
 
@@ -502,12 +502,10 @@ class WorkflowTest(unittest.TestCase):
         claude = (self.root / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("@AGENTS.md", claude)
         self.assertNotIn("核心規則", claude, "Claude imports AGENTS.md instead of a copy")
-        for rel in ("GEMINI.md", ".github/copilot-instructions.md", ".cursor/rules/00-project-constitution.mdc"):
-            text = (self.root / rel).read_text(encoding="utf-8")
-            self.assertIn("12. **Custom rule**: say hello.", text, rel)
-            self.assertIn("## 2. 核心規則", text, rel)
-        cursor = (self.root / ".cursor/rules/00-project-constitution.mdc").read_text(encoding="utf-8")
-        self.assertIn("](../../docs/standards/CODING_PRINCIPLES.md)", cursor, "links are rewritten for nested files")
+        gemini = (self.root / "GEMINI.md").read_text(encoding="utf-8")  # only Claude Code + Antigravity (ADR-007)
+        self.assertIn("12. **Custom rule**: say hello.", gemini)
+        self.assertIn("## 3. 核心規則", gemini)
+        self.assertFalse((self.root / ".cursor").exists())
 
     def test_release_turns_unreleased_into_version_and_tag(self) -> None:
         """`finish --tag` release step: Unreleased → [0.2.0], version files bumped, commit + local tag."""
@@ -951,7 +949,7 @@ class RulesAndSafetyTest(unittest.TestCase):
         self.assertEqual(run(self.root, ".agents/skills/code-review-guard/scripts/review_guard.py").returncode, 0)
         self.assertEqual(run(self.root, "evals/run_evals.py").returncode, 0)
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        for needle in ("使用者說什麼 → 執行什麼", "出示執行證據", "決策衝突要停下來問", "即時記錄", "TEMPLATE_FEEDBACK.md", "PROJECT_RULES.md"):
+        for needle in ("status --brief", "RULE-CORE-002", "RULE-CORE-003", "RULE-CORE-004", "TEMPLATE_FEEDBACK.md", "PROJECT_RULES.md"):
             self.assertIn(needle, agents)
 
     def test_english_commit_and_cjk_warning(self) -> None:

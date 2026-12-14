@@ -43,7 +43,7 @@ from project_config import md_cell, resolve_agent_identity  # noqa: E402
 LIVE_START = "<!-- LIVE_STATE_START -->"
 LIVE_END = "<!-- LIVE_STATE_END -->"
 TIMELINE_HEADER = "## 📜 交接與活動時間軸 (Handoff & Activity Timeline)"
-MAX_TIMELINE_ENTRIES = 20
+MAX_TIMELINE_ENTRIES = 3  # older entries go to ARCHIVE.md so the board stays short (SPEC-003 R8.11)
 ACTIVE_STATUSES = ("in_progress", "handed_off", "open", "waiting_user", "deferred")
 STATUS_BADGES = {
     "in_progress": "🟢 `in_progress`",

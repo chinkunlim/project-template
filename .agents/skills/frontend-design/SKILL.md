@@ -108,3 +108,8 @@ python3 .agents/skills/frontend-design/scripts/taste_auditor.py --preset warm-cr
 ```bash
 python3 .agents/skills/frontend-design/scripts/taste_auditor.py --audit src/
 ```
+
+## 相關規範（需要時才讀）
+
+- 設計或修改網頁介面時：[`docs/standards/web/taste_design.md`](../../../docs/standards/web/taste_design.md)
+- 撰寫 HTML／CSS／JS 時：[`docs/standards/web/modern_web_guidance.md`](../../../docs/standards/web/modern_web_guidance.md)

@@ -82,7 +82,7 @@ DEFAULT_LAYERS = ["entrypoints", "adapters", "services", "domain", "config"]
 UV_TEST = "uv run python -m unittest discover -s tests -t . -b"
 UV_LINT = "uv run ruff check . && uv run ruff format --check ."
 UV_TYPECHECK = "uv run mypy"
-FLASK_RULE = "flask:新專案一律使用 FastAPI（見 docs/standards/ARCHITECTURE_RULES.md）"
+FLASK_RULE = "flask:新專案一律使用 FastAPI（見 docs/standards/architecture/layers.md）"
 
 # base stack -> (source_roots, layers, test command, lint command, version files)
 BASE_SETTINGS: dict[str, tuple[list[str], list[str], str, str, list[str]]] = {

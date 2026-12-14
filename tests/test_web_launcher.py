@@ -385,10 +385,10 @@ class WebLauncherTest(unittest.TestCase):
         self.assertTrue(res_off["removed"])
         self.assertFalse(plist_path.exists())
 
-        for doc in ("AGENTS.md", "GEMINI.md"):
-            content = (TEMPLATE_ROOT / doc).read_text(encoding="utf-8")
-            self.assertIn("python3 scripts/hub.py start", content, doc)
-            self.assertIn("python3 scripts/hub.py launch", content, doc)
+        helped = subprocess.run([sys.executable, "scripts/agentctl.py", "help", "網頁"], cwd=TEMPLATE_ROOT,
+                                capture_output=True, text=True).stdout  # user words -> commands (SPEC-003 R8.6)
+        self.assertIn("python3 scripts/hub.py start", helped)
+        self.assertIn("python3 scripts/hub.py launch", helped)
 
 
 if __name__ == "__main__":

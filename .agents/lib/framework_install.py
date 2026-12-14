@@ -227,7 +227,9 @@ def _extract_rules_block(agents_md: Path) -> str:
 
 
 def _rule_numbers(block: str) -> set[int]:
-    """Extract numbered core rule indices (`N. **...`) from an AGENTS.md rules block.
+    """Extract core rule numbers from an AGENTS.md rules block.
+
+    Recognises `**RULE-CORE-NNN**` (SPEC-003 R8.2) and the older numbered form `N. **...`.
 
     Args:
         block: Text extracted by `_extract_rules_block()`.
@@ -235,7 +237,8 @@ def _rule_numbers(block: str) -> set[int]:
     Returns:
         Set of integer rule numbers found.
     """
-    return {int(m.group(1)) for m in re.finditer(r"^\s*(\d+)\.\s+\*\*", block, flags=re.M)}
+    ids = {int(m) for m in re.findall(r"\*\*RULE-CORE-(\d{3})\*\*", block)}
+    return ids or {int(m.group(1)) for m in re.finditer(r"^\s*(\d+)\.\s+\*\*", block, flags=re.M)}
 
 
 def _load_project_cfg(project_root: Path) -> dict:
@@ -273,7 +276,7 @@ def _check_rules_drift(project_root: Path, template_root: Path | None) -> list[s
     if not proj_block:
         return ["AGENTS.md 缺少 <!-- RULES_START -->..<!-- RULES_END --> 規則區段（請補齊後執行 agentctl sync）"]
     expected_nums = set(range(1, 16))
-    need_scan = (project_root / ".agents" / "skills" / "compliance-scanner").is_dir()
+    need_scan = False  # `agentctl help` maps user words to commands now (SPEC-003 R8.6)
     if template_root and (template_root / "AGENTS.md").is_file():
         tpl_block = _extract_rules_block(template_root / "AGENTS.md")
         expected_nums = _rule_numbers(tpl_block) or expected_nums

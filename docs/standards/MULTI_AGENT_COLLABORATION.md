@@ -1,32 +1,38 @@
 # Agent 輪流接力協作規範 (Sequential Multi-Agent Handoff)
 
-> **AI Agent 載入時機**：開始一段新對話、接手別人的任務、要把任務交給下一位 Agent，或結束對話時。
->
-> **前提**：同一時間只有一個 Agent 在修改程式。不同 Agent（Claude Code、Gemini/Antigravity、Cursor、Windsurf、Copilot、Codex）或同一個 Agent 的不同對話**輪流**接手，所以重點是「交接清楚、紀錄可追溯」，不是平行鎖定。
+> **何時讀**：開始新對話、接手或交接任務、收工時（由 `session-closeout` skill 載入）。只支援 Claude Code 與 Antigravity（ADR-007）；同一時間只有一個 Agent 修改程式，不同 Agent 或同一個 Agent 的不同對話**輪流**接手。
 
----
+## 規則
+
+- **RULE-COLLAB-001**：任務卡狀態只能經 `agentctl task` 修改，commit 一律用 `agentctl commit`，讓交接看板與任務卡保持一致；`agentctl check` 會比對兩者。[檢查：scan:records]
+- **RULE-COLLAB-002**：開工先執行 `agentctl status --brief`（Claude Code 由 SessionStart hook 自動帶入），再讀 `PROJECT_RULES.md`；`TEMPLATE_FEEDBACK.md` 等長文件只用 `agentctl docs show <編號>` 讀需要的那一節。[人工]
+- **RULE-COLLAB-003**：規劃、實作、驗證分開進行（新對話或子代理），每個階段只載入需要的規範；交接只靠任務卡、規格編號（R／S）與計畫檔，不靠前一段對話的記憶。[人工]
+- **RULE-COLLAB-004**：找程式先用 `graphify query` 或 grep 定位，再只讀需要的行；不把超過 500 行的檔案整份讀進對話。[人工]
+- **RULE-COLLAB-005**：依工作規模選模型與推理強度：`feature` 用一般強度；`module` 的規格與計畫、`system` 的設計與審查用最強模型與高推理強度；大範圍搜尋、唯讀掃描、整理 log 交給子代理或較便宜的模型，只回報結論。母版只給建議，不替使用者切換模型。[人工]
+- **RULE-COLLAB-006**：審查報告、掃描結果、計畫等長內容寫進 `docs/` 或 `DATA_DIR/reports/`，對話中只回結論、數字與檔案連結。[人工]
+- **RULE-COLLAB-007**：能做成指令的工作（檢查、產生檔案、改狀態、量測）寫成 `agentctl` 子指令或 skill 的 `scripts/`，`SKILL.md` 只寫何時用、執行哪個指令、怎麼讀結果；指令失敗時輸出規則編號、位置、修正方式與下一步。[人工]
+- **RULE-COLLAB-008**：開發途中用 `agentctl check --changed`（只查改到的檔案）與 `--tests`（程式沒變就沿用快取）；commit 前、`finish` 與 CI 一律跑完整檢查，不用快取。[人工]
+- **RULE-COLLAB-009**：樣板程式（新專案、HTTP＋MCP＋網頁入口、adapter、測試骨架、規格與計畫範本）先用產生指令建立（`new_project`、`api-adapter-scaffold`），Agent 只寫業務邏輯。[人工]
+- **RULE-COLLAB-010**：實作階段以未通過的驗收場景與失敗測試的輸出為依據；需要釐清時用 `agentctl docs show SPEC-NNN Sx` 只讀那一段，不重讀整份規格。[人工]
 
 ## 1. 單一規則來源
 
 | 角色 | 檔案 | 維護方式 |
 |---|---|---|
-| 規則與設定（唯一來源） | `AGENTS.md`、`.agents/project.toml` | 手動修改 |
-| Claude Code 入口 | `CLAUDE.md`（`@AGENTS.md`）、`.claude/skills/` | `agentctl sync` 自動產生 |
-| Gemini / Antigravity | `GEMINI.md` | 自動產生 |
-| GitHub Copilot | `.github/copilot-instructions.md` | 自動產生 |
-| Cursor / Windsurf | `.cursor/rules/`、`.windsurf/rules/` | 自動產生 |
+| 規則與設定（唯一來源） | `AGENTS.md`、`.agents/project.toml`、`docs/standards/` | 手動修改，`agentctl docs lint` 檢查 |
+| Claude Code 入口 | `CLAUDE.md`（`@AGENTS.md`）、`.claude/skills/`、`.claude/settings.json`（開工 hook）、`[context.paths]` 資料夾內的 `CLAUDE.md` | `agentctl sync` 自動產生 |
+| Antigravity 入口 | `GEMINI.md`（規則段落、skills 索引、依路徑載入的對照） | `agentctl sync` 自動產生 |
 
-`CLAUDE.md` 直接匯入 `AGENTS.md`；其他入口檔**複製** `AGENTS.md` 裡 `<!-- RULES_START -->` 到 `<!-- RULES_END -->` 的規則段落，再附上 Skills 索引。所以規則只改 `AGENTS.md`，再執行 `agentctl sync`，所有工具就會一致。
+規則只改 `AGENTS.md` 或 `docs/standards/`，再執行 `agentctl sync`。不再支援的工具入口檔（Copilot、Cursor、Windsurf）用 `agentctl sync --prune --dry-run` 列出，確認後加 `--yes` 刪除。
 
-## 2. 開工（每次對話開始與冷啟動協議 Bootstrapping Protocol）
+## 2. 開工
 
 ```bash
-python3 scripts/agentctl.py status
+python3 scripts/agentctl.py status --brief
 ```
 
-會顯示：交接看板 (`.agents/handoff/LATEST.md`) 的即時狀態、所有進行中/待接手任務、**上一次的交接紀錄**（目標、下一步，在 git 裡）、這台電腦最新對話摘要的「下一步」、未提交的檔案數。接著：
+只印 20 行內：分支、未提交檔案數、進行中任務、上次的下一步。需要完整看板與交接紀錄時用 `agentctl status`。接著：
 
-- **新 Session 冷啟動約束**：Agent 進入新對話時，必須先閱讀 `LATEST.md` 與使用者個人操作習慣（`PROJECT_RULES.md`、`docs/TEMPLATE_FEEDBACK.md`），消弭跨對話默契斷層，嚴禁未看規則即盲目動工。
 - 有 `handed_off` 任務 → 讀它的 TODO 與 blockers，再 `agentctl task claim TASK-NNN --agent <你>`。
 - 開始新工作 → `agentctl task create "標題" --paths src/... --agent <你>`（`paths` 是給下一位 Agent 的提示，不是鎖）。
 - 除錯前先查歷史：`grep -rn "<關鍵字>" docs/known-issues .agents/conversations`（後者只在本機）。

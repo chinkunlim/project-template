@@ -181,8 +181,7 @@ def sync_agents_md(summary: str, check_only: bool) -> bool:
         return False
     agents_text = AGENTS_FILE.read_text(encoding="utf-8")
     if not TREE_BLOCK_RE.search(agents_text):
-        print("⚠️ AGENTS.md 缺少 `<!-- TREE_START -->` / `<!-- TREE_END -->` 標記，略過摘要樹更新。", file=sys.stderr)
-        return False
+        return False  # AGENTS.md no longer embeds a tree (SPEC-003 R8.6); PROJECT_TREE.md is the only tree
     updated = TREE_BLOCK_RE.sub(lambda m: m.group(1) + summary + m.group(2), agents_text)
     return _write_if_changed(AGENTS_FILE, updated, check_only)
 

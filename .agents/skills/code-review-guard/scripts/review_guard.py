@@ -106,7 +106,42 @@ def _issue(severity: str, rel: str, line: int, msg: str) -> dict:
     Returns:
         Finding dictionary.
     """
-    return {"severity": severity, "file": rel, "line": line, "msg": msg}
+    return {"severity": severity, "file": rel, "line": line, "msg": msg, **_rule_info(msg)}
+
+
+NEXT_COMMAND = "python3 scripts/agentctl.py check --changed"
+
+
+def _registry():
+    """Import `.agents/lib/rule_registry.py` (SPEC-003 R8.4), or None when this project lacks it.
+
+    Returns:
+        The `rule_registry` module, or None.
+    """
+    try:
+        import rule_registry  # type: ignore
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+        try:
+            import rule_registry  # type: ignore
+        except ImportError:
+            return None
+    return rule_registry
+
+
+def _rule_info(msg: str) -> dict:
+    """Attach the rule ID, check name, fix and next command to a finding (SPEC-003 R8.4, R8.17).
+
+    Args:
+        msg: Finding message.
+
+    Returns:
+        Extra fields: `check`, `rule`, `fix`, `next_command` (empty strings when unknown).
+    """
+    registry = _registry()
+    check = registry.check_for_message(msg) if registry else ""
+    rule, fix = registry.describe(check) if registry else ("", "")
+    return {"check": check, "rule": rule, "fix": fix, "next_command": NEXT_COMMAND}
 
 
 def _load_project_cfg(root: Path) -> tuple[dict, object]:
@@ -901,20 +936,22 @@ def _audit_single_file(f: Path, text: str, rel: str, layer: str | None, ctx: tup
     return issues
 
 
-def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool = False) -> tuple[list[dict], bool]:
-    """Audit the project (or only staged files when `staged_only` is True).
+def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool = False,
+               only_files: set[str] | None = None) -> tuple[list[dict], bool]:
+    """Audit the project (or only staged files when `staged_only` is True, or only `only_files`).
 
     Args:
         root: Project root directory.
         allow_legacy_moves: Defer docs/size/layer findings of files staged as unchanged moves out of `legacy/`.
         staged_only: When True, emit per-file issues only for currently staged files (paired calls still scan all).
+        only_files: Repo-relative files to review (`agentctl check --changed`); None reviews everything.
 
     Returns:
         Tuple of findings and whether the review passed (no blocking CRITICAL findings).
     """
     config, pc_mod = _load_project_cfg(root)
     patterns = getattr(pc_mod, "SECRET_PATTERNS", FALLBACK_SECRET_PATTERNS)
-    staged_set = (staged_source_files(root) | head_legacy_moves(root)) if staged_only else None
+    staged_set = (staged_source_files(root) | head_legacy_moves(root)) if staged_only else only_files
     issues: list[dict] = []
     all_text = ""
     for f in iter_source_files(root, config, pc_mod):
@@ -947,7 +984,8 @@ def print_report(issues: list[dict], quiet: bool) -> None:
             print("✅ 沒有發現問題（註解、分層、秘密、函式大小皆符合設定）。")
     for item in shown:
         icon = "🚨" if item["severity"] == "CRITICAL" else "⚠️"
-        print(f"  {icon} [{item['severity']}] {item['file']}:L{item['line']} ➔ {item['msg']}")
+        rule = f" [{item['rule']}] 修正：{item['fix']}" if item.get("rule") else ""
+        print(f"  {icon} [{item['severity']}] {item['file']}:L{item['line']} ➔ {item['msg']}{rule}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -966,8 +1004,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--staged", action="store_true", help="只檢查已暫存 (staged) 的檔案，避免受其他並行修改干擾")
     parser.add_argument("--allow-legacy-moves", action="store_true",
                         help="本次 commit 從 legacy/ 原樣搬入的檔案，註解/大小/分層問題先降為警告（給 pre-commit 使用）")
+    parser.add_argument("--files", nargs="*", default=None, help="只檢查這些檔案（agentctl check --changed 使用）")
     args = parser.parse_args(argv)
-    issues, passed = run_review(Path(args.target).resolve(), args.allow_legacy_moves, staged_only=args.staged)
+    root = Path(args.target).resolve()
+    only = set(args.files) if args.files is not None else None
+    issues, passed = run_review(root, args.allow_legacy_moves, staged_only=args.staged, only_files=only)
+    registry = _registry()
+    if registry and not passed:  # rule-hit statistics (SPEC-003 R8.26): rule ID and time only
+        registry.log_rule_hits(root, [i.get("rule", "") for i in issues if i["severity"] == "CRITICAL"], "review_guard")
     if args.json:
         print(json.dumps({"passed": passed, "issues": issues}, ensure_ascii=False, indent=2))
     else:

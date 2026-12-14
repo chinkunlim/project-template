@@ -176,7 +176,7 @@ TODO: 用幾句話或一張圖說明主要元件、資料流與外部服務。
 
 ## 分層
 
-見 `.agents/project.toml` 的 `[architecture] layers` 與 [`ARCHITECTURE_RULES.md`](../standards/ARCHITECTURE_RULES.md)。
+見 `.agents/project.toml` 的 `[architecture] layers` 與 [`architecture/layers.md`](../standards/architecture/layers.md)。
 """
 
 

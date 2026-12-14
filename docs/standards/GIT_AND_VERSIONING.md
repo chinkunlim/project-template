@@ -1,6 +1,14 @@
 # Git、版本與收尾規範 (Git, Versioning & Closeout)
 
-> **AI Agent 載入時機**：準備 commit、發版，或使用者說「結束對話 / 收工 / 今天先這樣 / wrap up」時。
+> **何時讀**：commit、發版、推送、收工時（由 `session-closeout` skill 載入）。
+
+## 規則
+
+- **RULE-GIT-001**：commit 訊息一律英文（Conventional Commits），標題不加日期；文件內容可以用中文。[檢查：auto_commit:english]
+- **RULE-GIT-002**：未經使用者明確同意不得 `git push`；使用者說「收工」代表同意推送（`closeout`），說先不要推送時加 `--no-push`。[檢查：pre-push:consent]
+- **RULE-GIT-003**：不用 `--no-verify` 繞過 hook；新電腦先執行 `agentctl doctor --fix` 啟用 `.agents/hooks`。[人工]
+- **RULE-GIT-004**：版本號只在 `agentctl finish --tag` 時升級；平常的 commit 只寫進 CHANGELOG 的 Unreleased。[檢查：scan:records]
+- **RULE-GIT-005**：未推送的 commit 累積到 `[git] push_reminder_threshold` 或收工時，主動詢問使用者是否推送。[人工]
 
 ---
 

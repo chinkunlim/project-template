@@ -12,6 +12,8 @@
 if [ "${ALLOW_PUSH:-0}" = "1" ]; then
   exit 0
 fi
-echo "❌ [PRE-PUSH BLOCKED] This project is local-first: push only after the user explicitly agrees."
+P="$(command -v python3 || command -v python || true)"
+[ -n "$P" ] && [ -f .agents/lib/rule_registry.py ] && "$P" .agents/lib/rule_registry.py hit pre-push:consent >/dev/null 2>&1 || true
+echo "❌ [PRE-PUSH BLOCKED] [RULE-CORE-010] This project is local-first: push only after the user explicitly agrees."
 echo "   Approved?  ALLOW_PUSH=1 git push"
 exit 1

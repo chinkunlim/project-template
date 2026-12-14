@@ -554,6 +554,14 @@
 - **預設級別**：`system`（新專案與沒寫級別的既有專案皆同，見 R0.1、S2）。
 - **降級**：允許逐級與跨級降級到 `feature`；保護既有承諾的檢查依事實啟用、不受級別影響（見 R0.6、R2.8、S19～S24）。
 
+### 實作時的調整（階段 1，2026-12-14）
+
+- **R8.16**：規範檔仍集中在 `docs/standards/`（由框架同步到各專案，是唯一來源），skill 的 `SKILL.md` 以路徑引用並寫明何時讀；沒有把檔案搬進各 skill 的 `references/`，避免專案沒裝某個 skill 時規範跟著消失。`STANDARDS.md` 索引的「由誰載入」欄寫 skill 名稱，該 skill 沒安裝的專案不檢查這份規範。
+- **R8.18、S40**：pre-commit 原本就只檢查已暫存的檔案（避免受其他並行修改干擾），所以「完整檢查」由 `agentctl check`（不加 `--changed`）、`finish` 與 CI 負責。
+- **R8.25、S44**：`agentctl check` 預設不跑測試（母版自己的測試會呼叫 `check`，避免遞迴）；加 `--tests` 才跑 `[commands] test` 並使用快取。
+- **R8.11**：舊交接紀錄移到既有的 `.agents/handoff/ARCHIVE.md`，`LATEST.md` 只保留最近 3 筆。
+- **RULE-CORE-016**：沿用現行兩級（TDD／SDD→BDD→TDD），改成三級工作規模留到階段 3（R0.7、R3.1）。
+
 ### 未決問題
 
 （目前沒有未決問題。）

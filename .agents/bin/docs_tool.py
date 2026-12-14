@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Read documents by ID, count rule hits, measure what every conversation loads, map user words to commands.
+
+Usage (through agentctl):
+    python3 scripts/agentctl.py docs show <ID> [<sub-ID>] [--file PATH]   # SPEC-003 R0.7, ADR-005, RULE-CORE-001, A2
+    python3 scripts/agentctl.py docs lint [...]                          # see docs_lint.py
+    python3 scripts/agentctl.py docs stats [--json]                      # rule hits (SPEC-003 R8.26)
+    python3 scripts/agentctl.py context report [--json]                  # always-loaded sizes (SPEC-003 R8.15)
+    python3 scripts/agentctl.py help [<words>]                           # user words -> command (SPEC-003 R8.6)
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+import logging
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+sys.path.insert(0, str(ROOT / ".agents" / "bin"))
+
+from project_config import load_config  # noqa: E402
+import rule_registry  # noqa: E402
+
+logger = logging.getLogger(__name__)
+LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
+A = "python3 scripts/agentctl.py"
+INTENTS: list[tuple[str, str]] = [
+    ("開工、接手、繼續上次的（每次對話開始）", f"{A} status --brief"),
+    ("新工作、新功能", f'{A} task create "標題" --agent <名字> --scope <feature|module|system>'),
+    ("接手 TASK-NNN", f"{A} task claim TASK-NNN --agent <名字>"),
+    ("檢查一下、跑測試", f"{A} check --tests（開發途中可加 --changed）"),
+    ("存檔、commit", f"{A} commit --agent <名字> --model <模型>（訊息用英文）"),
+    ("去上課、先暫停、等一下回來", f'{A} pause "<English reason>"'),
+    ("換人做、交給 Antigravity", f"{A} task handoff TASK-NNN --to <agent> --done-items ... --todo-items ..."),
+    ("暫停這個任務、等我測試", f'{A} task defer|wait-user TASK-NNN --reason "..."'),
+    ("結束對話、收工、手工、今天先這樣", f"先更新所有 md（session-closeout skill），再 {A} closeout --agent <名字> --goal ... --next ..."),
+    ("推上去", f"先列出未推送的 commit 並確認，同意後 {A} commit --push"),
+    ("出版本、專案完成了", f"{A} finish（要發布再加 --tag）"),
+    ("做一個網頁、給 Open WebUI / Ollama / Agent 用", "先依 LOCAL_AI_ENVIRONMENT.md §2 的清單確認，再做 FastAPI + MCP（RULE-CORE-013）"),
+    ("架構合規嗎、專案健檢、全面掃描、有沒有更新", f"{A} scan"),
+    ("環境怪怪的、換電腦了", f"{A} doctor --fix"),
+    ("讀某一節規格或決策", f"{A} docs show SPEC-NNN R1.2 / ADR-NNN / RULE-CORE-001"),
+    ("規範體檢", f"{A} docs lint（--semantic 產生語意建議報告）"),
+    ("目前載入多少內容", f"{A} context report"),
+]
+
+
+def find_one(folder: Path, number: str) -> Path | None:
+    """Find `NNN-*.md` in a folder.
+
+    Args:
+        folder: Folder such as `docs/specs`.
+        number: Three-digit number.
+
+    Returns:
+        The file, or None.
+    """
+    return next(iter(sorted(folder.glob(f"{number}-*.md"))), None)
+
+
+def block_after(lines: list[str], start: int) -> str:
+    """Return the bullet block starting at `start` (until the next bullet at the same or lower indent).
+
+    Args:
+        lines: File lines.
+        start: Index of the first line of the block.
+
+    Returns:
+        The block text.
+    """
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    out = [lines[start]]
+    for line in lines[start + 1:]:
+        stripped = line.lstrip()
+        if line.startswith("#") or (stripped.startswith(("- ", "* ")) and len(line) - len(stripped) <= indent):
+            break
+        out.append(line)
+    return "\n".join(out).rstrip()
+
+
+def show_spec(number: str, sub: str) -> str:
+    """Show a spec, or one requirement / scenario of it.
+
+    Args:
+        number: Three-digit spec number.
+        sub: Requirement or scenario ID such as `R0.7` or `S5`; empty for the whole file.
+
+    Returns:
+        Text, or an empty string when not found.
+    """
+    path = find_one(ROOT / "docs" / "specs", number)
+    if path is None:
+        return ""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not sub:
+        return "\n".join(lines)
+    pattern = re.compile(rf"^\s*[-*]\s+\*\*{re.escape(sub)}(?![\d.])")
+    start = next((i for i, ln in enumerate(lines) if pattern.match(ln)), None)
+    return block_after(lines, start) if start is not None else ""
+
+
+def show_rule(rule_id: str) -> str:
+    """Show a rule definition.
+
+    Args:
+        rule_id: ID such as `RULE-CORE-001`.
+
+    Returns:
+        `file:Lnn` and the rule block, or an empty string.
+    """
+    import docs_lint  # noqa: E402
+
+    rule = next((r for r in docs_lint.collect_rules(ROOT) if r.rule_id == rule_id), None)
+    if rule is None:
+        return ""
+    lines = (ROOT / rule.file).read_text(encoding="utf-8").splitlines()
+    return f"{rule.file}:L{rule.line}\n{block_after(lines, rule.line - 1)}"
+
+
+def show_heading(path: Path, item: str) -> str:
+    """Show a `### <item>.` section of a Markdown file (TEMPLATE_FEEDBACK items such as `A2`).
+
+    Args:
+        path: Markdown file.
+        item: Item ID.
+
+    Returns:
+        The section, or an empty string.
+    """
+    if not path.exists():
+        return ""
+    text = path.read_text(encoding="utf-8")
+    match = re.search(rf"^### {re.escape(item)}[.．\s].*?(?=^#{{2,3}} |\Z)", text, re.M | re.S)
+    return match.group(0).rstrip() if match else ""
+
+
+def show(ident: str, sub: str = "", file: str = "") -> str:
+    """Dispatch `docs show` by ID shape.
+
+    Args:
+        ident: SPEC-NNN, ADR-NNN, ISSUE-NNN, RULE-…, or a feedback item such as `A2`.
+        sub: Optional requirement / scenario ID for specs.
+        file: Markdown file for feedback items (default `docs/TEMPLATE_FEEDBACK.md`).
+
+    Returns:
+        Text, or an empty string when not found.
+    """
+    kind = re.match(r"(SPEC|ADR|ISSUE)-(\d{3})$", ident)
+    if kind and kind.group(1) == "SPEC":
+        return show_spec(kind.group(2), sub)
+    if kind:
+        folder = ROOT / "docs" / ("adr" if kind.group(1) == "ADR" else "known-issues")
+        path = find_one(folder, kind.group(2))
+        return path.read_text(encoding="utf-8") if path else ""
+    if ident.startswith("RULE-"):
+        return show_rule(ident)
+    return show_heading(Path(file) if file else ROOT / "docs" / "TEMPLATE_FEEDBACK.md", ident)
+
+
+def rule_stats() -> Counter:
+    """Count rule hits recorded in `DATA_DIR/logs/rule-hits.jsonl`.
+
+    Returns:
+        Rule ID -> number of hits.
+    """
+    path = rule_registry.hits_file(ROOT)
+    counts: Counter = Counter()
+    if path is None or not path.exists():
+        return counts
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            counts[json.loads(line)["rule"]] += 1
+        except (ValueError, KeyError):
+            continue
+    return counts
+
+
+def board_lines(root: Path) -> int:
+    """Lines an agent reads from the board at start: live section plus the newest handoff entry.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Line count (0 without a board).
+    """
+    board = root / ".agents" / "handoff" / "LATEST.md"
+    if not board.exists():
+        return 0
+    text = board.read_text(encoding="utf-8")
+    live = text.split(LIVE_START, 1)[-1].split(LIVE_END, 1)[0] if LIVE_START in text else ""
+    entries = text.split(LIVE_END, 1)[-1].split("\n### ")[1:]
+    return len(live.strip().splitlines()) + (len(entries[0].strip().splitlines()) + 1 if entries else 0)
+
+
+def skill_descriptions(root: Path) -> int:
+    """Total length of the skill descriptions every conversation loads.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Characters.
+    """
+    total = 0
+    for skill in (root / ".agents" / "skills").glob("*/SKILL.md"):
+        front = skill.read_text(encoding="utf-8").split("---")
+        total += len(front[1]) if len(front) > 2 else 0
+    return total
+
+
+def context_report(root: Path) -> dict:
+    """Measure what every conversation loads, against the `[context]` budgets.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Report dict (sizes, limits, volatile hits, `within_limits`).
+    """
+    import docs_lint  # noqa: E402
+
+    limits = load_config(root).get("context", {})
+    agents = root / "AGENTS.md"
+    agents_chars = len(agents.read_text(encoding="utf-8")) if agents.exists() else 0
+    skills = skill_descriptions(root)
+    std = root / "docs" / "standards"
+    report = {
+        "agents_md_chars": agents_chars,
+        "skill_description_chars": skills,
+        "always_loaded_chars": agents_chars + skills,
+        "board_lines": board_lines(root),
+        "volatile": [f"{rel}: {hit}" for rel, hit in docs_lint.volatile_hits(root)],
+        "modules": {p.relative_to(std).as_posix(): len(p.read_text(encoding="utf-8")) for p in sorted(std.rglob("*.md"))},
+        "limits": limits,
+    }
+    report["within_limits"] = (
+        agents_chars <= int(limits.get("agents_md_max_chars", 4000))
+        and report["always_loaded_chars"] <= int(limits.get("always_loaded_max_chars", 12000))
+        and report["board_lines"] <= int(limits.get("board_max_lines", 40))
+        and not report["volatile"]
+    )
+    return report
+
+
+def print_context(report: dict) -> None:
+    """Print a context report for humans.
+
+    Args:
+        report: Output of `context_report()`.
+    """
+    lim = report["limits"]
+    print(f"AGENTS.md：{report['agents_md_chars']} 字（上限 {lim.get('agents_md_max_chars')}）")
+    print(f"skill 描述：{report['skill_description_chars']} 字；每次常駐合計 {report['always_loaded_chars']} 字（上限 {lim.get('always_loaded_max_chars')}）")
+    print(f"交接看板＋最近一次交接：{report['board_lines']} 行（上限 {lim.get('board_max_lines')}）")
+    for hit in report["volatile"]:
+        print(f"❌ 會變動的內容：{hit}")
+    print(f"規範模組（需要時才讀）：{len(report['modules'])} 份，共 {sum(report['modules'].values())} 字")
+    print("✅ 在預算內" if report["within_limits"] else "❌ 超過預算")
+
+
+def print_help(words: str) -> None:
+    """Print the user-words -> command table (framework rows plus `[help] intents`).
+
+    Args:
+        words: Optional filter; rows whose words contain it are shown.
+    """
+    extra = [(str(i.get("words", "")), str(i.get("command", ""))) for i in load_config(ROOT).get("help", {}).get("intents", [])]
+    rows = [r for r in INTENTS + extra if not words or words in r[0] or words in r[1]]
+    for said, command in rows or INTENTS + extra:
+        print(f"「{said}」 → {command}")
+    if not words:
+        print(f"\n子指令一覽：{A} --help")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command-line entry point.
+
+    Args:
+        argv: Arguments; defaults to `sys.argv[1:]`.
+
+    Returns:
+        Process exit code.
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    command, rest = (args[0], args[1:]) if args else ("", [])
+    if command == "lint":
+        import docs_lint  # noqa: E402
+
+        return docs_lint.main(rest)
+    if command == "help":
+        print_help(" ".join(rest))
+        return 0
+    parser = argparse.ArgumentParser(prog=f"agentctl docs {command}")
+    parser.add_argument("ident", nargs="?", default="")
+    parser.add_argument("sub", nargs="?", default="")
+    parser.add_argument("--file", default="")
+    parser.add_argument("--json", action="store_true")
+    opts = parser.parse_args(rest)
+    if command == "show":
+        text = show(opts.ident, opts.sub, opts.file)
+        print(text or f"❌ 找不到 {opts.ident} {opts.sub}".rstrip())
+        return 0 if text else 1
+    if command == "stats":
+        counts = rule_stats()
+        print(json.dumps(dict(counts.most_common()), ensure_ascii=False) if opts.json else
+              "\n".join(f"{rule}: {n}" for rule, n in counts.most_common()) or "（尚無規則命中紀錄）")
+        return 0
+    if command == "context":
+        report = context_report(ROOT)
+        print(json.dumps(report, ensure_ascii=False, indent=2)) if opts.json else print_context(report)
+        return 0 if report["within_limits"] else 1
+    print("用法：agentctl docs show|lint|stats、agentctl context report、agentctl help [說法]", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

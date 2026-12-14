@@ -76,4 +76,33 @@ agents_md_depth = 2
 # Paired calls that must appear together, e.g. [["acquire_lock", "release_lock"]]
 paired_calls = []
 # Modules this project must not import ("module:reason"); checked by code-review-guard
-forbidden_imports = ["flask:新專案一律使用 FastAPI（見 docs/standards/ARCHITECTURE_RULES.md）"]
+forbidden_imports = ["flask:新專案一律使用 FastAPI（見 docs/standards/architecture/layers.md）"]
+
+# Template-only "user says -> command" rows shown by `agentctl help` (SPEC-003 R8.6)
+[[help.intents]]
+words = '啟動母版網頁、開啟總控台、啟動網頁'
+command = 'python3 scripts/hub.py start（背景啟動 http://127.0.0.1:8766、就緒後開瀏覽器並立即返回）'
+
+[[help.intents]]
+words = '關閉母版網頁、停止總控台'
+command = 'python3 scripts/hub.py stop（加 --all 一併停止所有子專案網頁）'
+
+[[help.intents]]
+words = '查看網頁狀態、哪些網頁開著'
+command = 'python3 scripts/hub.py status'
+
+[[help.intents]]
+words = '啟動 <專案名> 網頁、開啟 <專案名>'
+command = 'python3 scripts/hub.py launch <專案名>（未啟動則背景啟動並開啟頁面）'
+
+[[help.intents]]
+words = '停止 <專案名> 網頁、停止全部子網頁'
+command = 'python3 scripts/hub.py stop-project <專案名> / python3 scripts/hub.py stop-all'
+
+[[help.intents]]
+words = '開啟 / 關閉總控台開機常駐'
+command = 'python3 scripts/hub.py autostart on / python3 scripts/hub.py autostart off'
+
+[[help.intents]]
+words = '從母版更新各專案 Graphify / 掃描狀態 / 寫建議'
+command = 'python3 scripts/hub.py graphify [專案] / python3 scripts/hub.py scan [專案] / python3 scripts/hub.py feedback-add <專案> "<內容>"'

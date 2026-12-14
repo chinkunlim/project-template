@@ -68,3 +68,10 @@ python3 scripts/agentctl.py closeout --agent <你的名字> --model <模型> \
 1. 打開剛產生的摘要，**補完所有 `TODO(...)` 欄位**（摘要不進 git，不需要再 commit）。
 2. 若任務還沒完成，先執行 `agentctl task handoff TASK-NNN --done-items ... --todo-items ... --blockers ...`（這會產生新的修改：再 `agentctl commit --push`）。
 3. 回報使用者：更新了哪些文件、commit、推送到哪個 repo（或為什麼沒推送）。
+
+## 相關規範（需要時才讀）
+
+- commit、發版、推送、收工時：[`docs/standards/GIT_AND_VERSIONING.md`](../../../docs/standards/GIT_AND_VERSIONING.md)
+- 開工、交接、收工時：[`docs/standards/MULTI_AGENT_COLLABORATION.md`](../../../docs/standards/MULTI_AGENT_COLLABORATION.md)
+- 設計安裝與更新流程時：[`docs/standards/env/install_and_update.md`](../../../docs/standards/env/install_and_update.md)
+- 使用者要求同步到 iCloud 時：[`docs/standards/env/icloud_rules.md`](../../../docs/standards/env/icloud_rules.md)

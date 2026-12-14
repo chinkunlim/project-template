@@ -23,3 +23,8 @@ python3 .agents/skills/api-adapter-scaffold/scripts/scaffold_adapter.py \
   --category search \
   --name brave_search
 ```
+
+## 相關規範（需要時才讀）
+
+- 做網頁、API、MCP 或資料庫時：[`docs/standards/web/fastapi_mcp.md`](../../../docs/standards/web/fastapi_mcp.md)
+- 使用者要網頁或接 Open WebUI／Ollama 時（先確認需求）：[`docs/standards/LOCAL_AI_ENVIRONMENT.md`](../../../docs/standards/LOCAL_AI_ENVIRONMENT.md)

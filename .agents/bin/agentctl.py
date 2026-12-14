@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project ro
 SCRIPTS = ROOT / ".agents" / "bin"
 SKILLS = ROOT / ".agents" / "skills"
 LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
+LOCAL_COMMANDS = {"status", "sync", "check", "pause", "docs", "context", "help"}
 
 FORWARDED = {
     "task": (SCRIPTS / "agent_task.py", "任務卡：create / claim / handoff / done / defer / wait-user / list"),
@@ -162,12 +163,61 @@ def framework_version() -> str:
     return "?"
 
 
-def cmd_status() -> int:
+def active_tasks() -> list[dict]:
+    """Load task cards that are not done.
+
+    Returns:
+        Task dicts (open, in progress, handed off, waiting for the user, deferred).
+    """
+    folder = ROOT / ".agents" / "tasks"
+    cards = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("TASK-*.json"))] if folder.exists() else []
+    return [c for c in cards if c.get("status", "open") != "done"]
+
+
+def last_next_step() -> str:
+    """Read the "下一步" line of the newest handoff entry.
+
+    Returns:
+        The text, or an empty string.
+    """
+    handoff = ROOT / ".agents" / "handoff" / "LATEST.md"
+    text = handoff.read_text(encoding="utf-8") if handoff.exists() else ""
+    entry = (text.split(LIVE_END, 1)[-1].split("\n### ")[1:] or [""])[0]
+    match = re.search(r"\*\*下一步\*\*[:：]\s*(.+)", entry)
+    return match.group(1).strip()[:200] if match else ""
+
+
+def print_brief() -> None:
+    """Print at most 20 lines: version, git, active tasks, last next step (SPEC-003 R8.23)."""
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    changed = len([ln for ln in subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if ln.strip()])
+    tasks = active_tasks()
+    print(f"# {ROOT.name} — status (framework v{framework_version()})")
+    print(f"分支 `{branch or '-'}`，未提交 {changed} 個檔案")
+    print(f"進行中／待處理任務 {len(tasks)} 張" + ("：" if tasks else ""))
+    for task in tasks[:8]:
+        print(f"- {task.get('id')} `{task.get('status')}` {task.get('title', '')[:80]}")
+    waiting = sum(1 for t in tasks if t.get("status") == "waiting_user")
+    if waiting:
+        print(f"等你驗收：{waiting} 張")
+    step = last_next_step()
+    if step:
+        print(f"上次的下一步：{step}")
+    print("完整狀態：agentctl status；說法對照：agentctl help")
+
+
+def cmd_status(brief: bool = False) -> int:
     """Show everything an agent needs at the start of a session.
+
+    Args:
+        brief: Print the ≤ 20-line summary used by the SessionStart hook.
 
     Returns:
         Process exit code (always 0).
     """
+    if brief:
+        print_brief()
+        return 0
     version = framework_version()
     print(f"# {ROOT.name} — agentctl status (framework v{version})\n")
     print_board()
@@ -209,119 +259,29 @@ def cmd_pause(args: list[str]) -> int:
     return 0
 
 
-def cmd_sync() -> int:
+def cmd_sync(args: list[str] | None = None) -> int:
     """Regenerate entry files, the skills index and the directory tree.
+
+    Args:
+        args: Options for `sync_agent_adapters.py` (`--prune`, `--dry-run`, `--yes`).
 
     Returns:
         0 when every generator succeeded, otherwise 1.
     """
-    results = [run_script(SCRIPTS / name, []) for name in ("sync_agent_adapters.py", "update_tree.py")]
+    results = [run_script(SCRIPTS / "sync_agent_adapters.py", list(args or [])), run_script(SCRIPTS / "update_tree.py", [])]
     return 0 if all(r == 0 for r in results) else 1
 
 
-def split_commands(command: str) -> list[str]:
-    """Split a shell command on top-level `&&` (parenthesised sub-shells stay whole).
-
-    Args:
-        command: Command such as `uv run mypy && (cd mobile && pnpm exec tsc --noEmit)`.
-
-    Returns:
-        The parts, stripped.
-    """
-    parts, depth, current = [], 0, ""
-    i = 0
-    while i < len(command):
-        ch = command[i]
-        depth += {"(": 1, ")": -1}.get(ch, 0)
-        if depth == 0 and command.startswith("&&", i):
-            parts.append(current.strip())
-            current, i = "", i + 2
-            continue
-        current += ch
-        i += 1
-    return [p for p in [*parts, current.strip()] if p]
-
-
-def missing_tool_hint(part: str) -> str:
-    """Tell why one command part cannot run yet (its project-local tools are not installed).
-
-    Args:
-        part: One part from `split_commands()`.
-
-    Returns:
-        A hint, or an empty string when the part can run.
-    """
-    if "uv run" in part and not (ROOT / ".venv").exists():
-        return "尚未建立 .venv"
-    if "uv run" in part:
-        sys.path.insert(0, str(ROOT / ".agents" / "lib"))
-        from project_config import venv_moved  # noqa: E402
-
-        if venv_moved(ROOT):
-            return "專案資料夾移動過，.venv 要重建（python3 scripts/agentctl.py doctor --fix）"
-    folder = re.match(r"\(\s*cd\s+(\S+)\s*&&\s*pnpm\s", part)
-    if folder and not (ROOT / folder.group(1) / "node_modules").exists():
-        return f"尚未安裝 {folder.group(1)}/node_modules"
-    return ""
-
-
-def run_configured(name: str) -> int:
-    """Run a `[commands]` entry (`lint`, `typecheck`, `dbcheck`) from `.agents/project.toml`.
-
-    Parts whose project-local tools are missing (`uv run` without `.venv`, `(cd x && pnpm ...)`
-    without `x/node_modules`) are skipped with a hint, so `check` never creates environments
-    or downloads tools on its own; the other parts still run.
-
-    Args:
-        name: Key under `[commands]`.
-
-    Returns:
-        The command's exit code (0 when it is not configured or everything was skipped).
-    """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
-    from project_config import load_config  # noqa: E402
-
-    command = str(load_config(ROOT)["commands"].get(name, "")).strip()
-    runnable = []
-    for part in split_commands(command):
-        hint = missing_tool_hint(part)
-        if hint:
-            fix = "" if "doctor --fix" in hint else "（先執行 python3 scripts/agentctl.py setup --install）"
-            print(f"ℹ️ 略過 {name}（{part}）：{hint}{fix}")
-        else:
-            runnable.append(part)
-    if not runnable:
-        return 0
-    joined = " && ".join(runnable)
-    print(f"$ {joined}")
-    return subprocess.run(joined, shell=True, cwd=ROOT, check=False).returncode
-
-
 def cmd_check(args: list[str] | None = None) -> int:
-    """Run the quality gates without committing.
+    """Run the quality gates without committing (details in `.agents/bin/check_runner.py`).
 
     Args:
-        args: Extra flags; `--evals` also runs `[commands] evals`.
+        args: Flags passed to `check_runner.py` (`--verbose`, `--json`, `--changed`, `--tests`, `--no-cache`, `--evals`).
 
     Returns:
         0 when every gate passes, otherwise 1.
     """
-    results = [
-        run_script(SKILLS / "code-review-guard" / "scripts" / "review_guard.py", [str(ROOT)]),
-        run_script(SCRIPTS / "update_tree.py", []),  # local: refresh the tree; CI uses --check
-        run_script(SCRIPTS / "build_graph.py", []),  # layer direction (report is git-ignored)
-        run_configured("lint"),
-        run_configured("typecheck"),
-        run_configured("dbcheck"),
-    ]
-    scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
-    if scanner.exists():  # versions, handoff board freshness, task cards vs board (SPEC-003 R1.4, R1.9)
-        results.append(run_script(scanner, ["--records"]))
-    if "--evals" in (args or []):
-        results.append(run_configured("evals"))
-    if (ROOT / "pyproject.toml").exists():
-        results.append(run_script(SCRIPTS / "setup_env.py", ["--check"]))
-    return 0 if all(r == 0 for r in results) else 1
+    return run_script(SCRIPTS / "check_runner.py", list(args or []))
 
 
 def print_help() -> None:
@@ -340,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
     """
     args = list(sys.argv[1:] if argv is None else argv)
-    if not args or args[0] in ("-h", "--help", "help"):
+    if not args or args[0] in ("-h", "--help"):
         print_help()
         return 0
     command, rest = args[0], args[1:]
@@ -348,9 +308,14 @@ def main(argv: list[str] | None = None) -> int:
         return run_script(FORWARDED[command][0], rest)
     if command == "check":
         return cmd_check(rest)
-    local = {"status": cmd_status, "sync": cmd_sync}
-    if command in local:
-        return local[command]()
+    if command in ("docs", "help"):  # SPEC-003 R8.6, R8.13, R8.14, R8.26
+        return run_script(SCRIPTS / "docs_tool.py", rest if command == "docs" else ["help", *rest])
+    if command == "context":  # `agentctl context report` (SPEC-003 R8.15)
+        return run_script(SCRIPTS / "docs_tool.py", ["context", *[a for a in rest if a != "report"]])
+    if command == "status":
+        return cmd_status("--brief" in rest)
+    if command == "sync":
+        return cmd_sync(rest)
     if command == "pause":
         return cmd_pause(rest)
     print(f"❌ 未知的子指令：{command}", file=sys.stderr)

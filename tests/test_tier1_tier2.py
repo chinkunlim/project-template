@@ -168,7 +168,7 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
         self.assertEqual(info["template_version"], "3.6.0")
 
         agents = self.root / "AGENTS.md"
-        agents.write_text(agents.read_text(encoding="utf-8").replace("15. **", "15. "), encoding="utf-8")
+        agents.write_text(agents.read_text(encoding="utf-8").replace("**RULE-CORE-015**", "RULE-CORE-015"), encoding="utf-8")
         toml = self.root / ".agents" / "project.toml"
         toml.write_text(toml.read_text(encoding="utf-8").replace('"compliance-scanner", ', ""), encoding="utf-8")
 

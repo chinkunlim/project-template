@@ -33,4 +33,4 @@ scripts/*.py（啟動器：agentctl、hub、web_ui、template_mcp、init_project
 
 ## 分層
 
-見 `.agents/project.toml` 的 `[architecture] layers` 與 [`ARCHITECTURE_RULES.md`](../standards/ARCHITECTURE_RULES.md)。
+見 `.agents/project.toml` 的 `[architecture] layers` 與 [`architecture/layers.md`](../standards/architecture/layers.md)。

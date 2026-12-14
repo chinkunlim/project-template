@@ -44,3 +44,12 @@ python3 .agents/skills/tdd-bugfix/scripts/tdd_runner.py --verify
 1. **RED**：執行 `tdd_runner.py --new-test <name>` 建立測試與 fixtures 靜態樣本，填入預期斷言並執行 `--verify` **親眼確認它失敗**。
 2. **GREEN**：在 `src/` 撰寫通過測試所需的**最小原子化實作**，再次執行 `--verify` 確認全套測試 100% 綠燈。
 3. **REFACTOR**：在保持全綠的前提下，使用 `code-review-guard` 檢查並消除重複程式碼（DRY）與過長函式（Atomic）。
+
+## 相關規範（需要時才讀）
+
+- 決定走 TDD 或先寫規格時：[`docs/standards/testing/sdd_bdd_tdd.md`](../../../docs/standards/testing/sdd_bdd_tdd.md)
+- 寫測試、準備測試樣本時：[`docs/standards/testing/virtual_testing.md`](../../../docs/standards/testing/virtual_testing.md)
+- 回報完成或 commit 前：[`docs/standards/testing/empirical_evidence.md`](../../../docs/standards/testing/empirical_evidence.md)
+- 修改或寫入資料、文件正文時：[`docs/standards/coding/data_guard.md`](../../../docs/standards/coding/data_guard.md)
+- 規劃資料路徑與產出目錄時：[`docs/standards/env/data_dir_layout.md`](../../../docs/standards/env/data_dir_layout.md)
+- 安裝或升級套件、執行工具時：[`docs/standards/ENVIRONMENT_AND_DEPENDENCIES.md`](../../../docs/standards/ENVIRONMENT_AND_DEPENDENCIES.md)

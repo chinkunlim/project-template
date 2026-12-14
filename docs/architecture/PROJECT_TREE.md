@@ -11,8 +11,11 @@ project_template/
 │   │   ├── audit_trail.py
 │   │   ├── auto_commit.py
 │   │   ├── build_graph.py
+│   │   ├── check_runner.py
 │   │   ├── check_staged.py
 │   │   ├── conversations.py
+│   │   ├── docs_lint.py
+│   │   ├── docs_tool.py
 │   │   ├── doctor.py
 │   │   ├── finish.py
 │   │   ├── setup_env.py
@@ -20,6 +23,7 @@ project_template/
 │   │   ├── update_framework.py
 │   │   └── update_tree.py
 │   ├── handoff/                            # [交接紀錄] 頂部即時狀態看板 + 歷史交接時間軸，開工前必讀
+│   │   ├── ARCHIVE.md                      # [歷史交接歸檔] 超過 20 筆之舊交接紀錄自動歸檔
 │   │   └── LATEST.md                       # [即時交接看板] 目前分支、進行中/待接手任務、已完成與待辦事項
 │   ├── hooks/                              # [版本控管的 git hooks] 由 core.hooksPath 啟用（pre-commit、pre-push）
 │   │   ├── graphify-refresh.sh
@@ -31,6 +35,7 @@ project_template/
 │   ├── lib/                                # 框架共用 Python 函式庫 (設定載入、目錄樹註解)
 │   │   ├── framework_install.py
 │   │   ├── project_config.py
+│   │   ├── rule_registry.py
 │   │   └── tree_annotations.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)
 │   │   ├── adr-issue-tracker/              # [Skill] ADR 與 Known Issues 自動編號與索引
@@ -75,23 +80,17 @@ project_template/
 │   │   └── skills.lock.json
 │   ├── tasks/                              # [任務卡] 建立、接手、交接、完成 (agentctl task)
 │   │   ├── TASK-001-skill.json
-│   │   └── TASK-002-implement-spec-003-phase-0-frame.json
+│   │   ├── TASK-002-implement-spec-003-phase-0-frame.json
+│   │   └── TASK-003-implement-spec-003-phase-1-rule-.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   └── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
-├── .cursor/                                # [Agent 轉接] Cursor 規則 (自動產生)
-│   └── rules/
-│       └── 00-project-constitution.mdc
 ├── .github/                                # 【自動化護欄層】CI、PR 範本與 Copilot 入口
-│   ├── workflows/                          # CI/CD 自動化檢查工作流程
-│   │   └── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
-│   └── copilot-instructions.md             # [Agent 轉接檔] GitHub Copilot 入口 (自動產生)
+│   └── workflows/                          # CI/CD 自動化檢查工作流程
+│       └── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
 ├── .vscode/
 │   ├── extensions.json
 │   ├── launch.json
 │   └── settings.json
-├── .windsurf/                              # [Agent 轉接] Windsurf 規則 (自動產生)
-│   └── rules/
-│       └── 00-project-constitution.md
 ├── docs/                                   # 【工程知識庫】架構、規格、決策、已知問題、維運、規範
 │   ├── adr/                                # [架構決策庫] 一決定一檔案
 │   │   ├── 001-template-uses-project-layout.md
@@ -123,11 +122,11 @@ project_template/
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
 │   │   ├── architecture/
-│   │   │   ├── layers.md
+│   │   │   ├── layers.md                   # 分層依賴與系統架構守則
 │   │   │   └── workflow_parity.md
 │   │   ├── coding/
 │   │   │   ├── code_review_zero_tolerance.md
-│   │   │   ├── comments.md
+│   │   │   ├── comments.md                 # 註解規範、Karpathy 原則、SOLID、DRY、Atomic
 │   │   │   ├── data_guard.md
 │   │   │   └── principles.md
 │   │   ├── env/
@@ -142,15 +141,13 @@ project_template/
 │   │   │   ├── fastapi_mcp.md
 │   │   │   ├── modern_web_guidance.md
 │   │   │   └── taste_design.md
-│   │   ├── ARCHITECTURE_RULES.md           # 分層依賴與系統架構守則
-│   │   ├── CODING_PRINCIPLES.md            # 註解規範、Karpathy 原則、SOLID、DRY、Atomic
 │   │   ├── ENVIRONMENT_AND_DEPENDENCIES.md # uv / pnpm / Brewfile / 127.0.0.1 環境與依賴規範
 │   │   ├── GIT_AND_VERSIONING.md           # Local Git、變更片段、發布與收尾規範
 │   │   ├── LOCAL_AI_ENVIRONMENT.md
 │   │   ├── MULTI_AGENT_COLLABORATION.md    # Agent 輪流接力：開工、交接、收尾與溯源
 │   │   ├── PROJECT_RULES.md
-│   │   ├── STANDARDS.md
-│   │   └── TESTING_AND_QUALITY.md          # 測試金字塔與 DoD 驗收清單
+│   │   ├── rules.lock.json
+│   │   └── STANDARDS.md
 │   ├── FEEDBACK_BACKLOG.md
 │   └── TEMPLATE_FEEDBACK.md
 ├── scripts/                                # 【專案腳本】agentctl.py 是框架的單一入口；其餘放本專案自己的腳本
@@ -235,6 +232,7 @@ project_template/
 │   ├── test_framework.py
 │   ├── test_master_linkage.py
 │   ├── test_spec003_phase0.py
+│   ├── test_spec003_phase1.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig
