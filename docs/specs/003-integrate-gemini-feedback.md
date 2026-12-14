@@ -135,6 +135,13 @@
   5. **不改成 skill 的規則**：「常駐」的底線留在 `AGENTS.md`；「依路徑」的用 `[context.paths]`（R8.8）；「已由工具檢查」的留在 `scripts/`、hooks 與 `code-review-guard`。
   6. 完成後移除 `AGENTS.md` §4 表，並由 `docs lint` 檢查：每份「依任務」規範都至少被一個 skill 的 `SKILL.md` 引用，或在不支援 skill 的對照中出現。
 
+- **R8.17 skill 包成 CLI 使用（使用者 2026-12-14 決定加入）**：能打包成 skill 的工作，可執行的部分一律接上 CLI，`SKILL.md` 只寫「何時用、執行哪個指令、怎麼讀結果」：
+  1. **判斷與流程分開**：檢查、產生檔案、改狀態、量測這類有固定步驟的工作，寫成 `agentctl` 子指令或 skill 的 `scripts/`；只有需要判斷的部分（例：設計審查、角色計畫的內容）才留在 `SKILL.md` 文字。
+  2. **輸出給 Agent 讀**：成功時一行摘要；失敗時每個問題列出規則編號、位置（檔案:行號）、修正方式、下一步要執行的指令。加 `--json` 時輸出同樣欄位的 JSON，讓 Agent 不必解析文字。
+  3. **先預覽再執行**：會修改檔案的指令都有 `--dry-run`（呼應回饋 A1）。
+  4. **和其他入口共用同一份實作**：CLI、MCP 工具、HTTP 路由呼叫同一組 `services/`（核心規則 13），skill 不另外寫一套邏輯。
+  5. `docs lint` 檢查：`SKILL.md` 提到的指令都存在；同一段檢查邏輯沒有同時寫在 `SKILL.md` 文字與腳本兩處。
+
 **對話與輸出**
 
 - **R8.10 一個階段一個乾淨的對話**：規劃、實作、驗證分開進行（新對話或子代理），每個階段只載入需要的規範與工具；交接只靠任務卡、規格編號（R／S）與計畫檔，不靠前一段對話的記憶。寫進 `MULTI_AGENT_COLLABORATION.md`。
@@ -241,6 +248,7 @@
 | `agentctl docs show <編號>` | 新指令：只印出指定的一節（SPEC 的 R／S、ADR、ISSUE、回饋編號） | 1 |
 | `agentctl context report` | 新指令：列出常駐內容與各規範模組的大小 | 1 |
 | `AGENTS.md` §4「依任務載入」表 | 移除，改由 skill 觸發條件載入；不支援 skill 的工具由 `sync` 產生對照（R8.16） | 1 |
+| 各 skill 的 CLI（`agentctl <子指令>`、`scripts/`） | 失敗輸出含規則編號、位置、修正方式、下一步指令；支援 `--json` 與 `--dry-run`（R8.17） | 1 |
 | `agentctl help` | 使用者口語 → 指令對照表（自 `AGENTS.md` §1 移出） | 1 |
 | `.agents/project.toml` `[context]`、`[context.paths]` | 常駐內容大小上限；路徑樣式對應規範模組 | 1 |
 
@@ -399,6 +407,14 @@
   - **Given** 一份分類為「依任務」的規範，沒有任何 `SKILL.md` 引用，也不在對照中
   - **When** 執行 `agentctl docs lint`
   - **Then** 回報這份規範無法被載入
+- **S38（skill 的 CLI 輸出可直接照做）**：
+  - **Given** 一個違反分層規則的專案
+  - **When** 執行 `agentctl check --json`
+  - **Then** 每個問題都有規則編號、檔案與行號、修正方式、下一步指令欄位；Agent 不必讀規範檔就能修正
+- **S39（SKILL.md 引用不存在的指令）**：
+  - **Given** 某個 `SKILL.md` 寫了 `agentctl no-such-command`
+  - **When** 執行 `agentctl docs lint`
+  - **Then** 回報指令不存在
 
 ## 6. 回饋編號對照（每條只出現一次）
 
@@ -422,6 +438,7 @@
 
 - **B14 `design-psychology-master`**：先寫基本版，後期繼續優化 → 通用部分併進 `frontend-design`（見 R5.9）。
 - **名稱**：專案規模改名為 `scale`，值為 `feature`／`module`／`system`；另加工作規模 `scope`，用同一組值（見 3.0、R0.7）。
+- **skill 包成 CLI 使用**：固定步驟寫成指令，`SKILL.md` 只寫何時用、執行什麼、怎麼讀結果（見 R8.17）。
 - **依任務的規範改寫成 skill**：優先併入現有 skill，找不到才新增；不支援 skill 的工具由 `sync` 產生對照（見 R8.16）。
 - **新增階段 1「精簡規則與載入方式」**：排在階段 0 之後、資安底線之前，原本的階段 1～5 依序改為 2～6（見 3.2）。
 - **預設級別**：`system`（新專案與沒寫級別的既有專案皆同，見 R0.1、S2）。
