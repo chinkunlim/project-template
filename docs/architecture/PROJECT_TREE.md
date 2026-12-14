@@ -74,7 +74,8 @@ project_template/
 │   │   ├── catalog.json                    # [Skills 目錄] 各 skill 的分層 (core/stack/optional)、觸發時機與指令
 │   │   └── skills.lock.json
 │   ├── tasks/                              # [任務卡] 建立、接手、交接、完成 (agentctl task)
-│   │   └── TASK-001-skill.json
+│   │   ├── TASK-001-skill.json
+│   │   └── TASK-002-implement-spec-003-phase-0-frame.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   └── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 ├── .cursor/                                # [Agent 轉接] Cursor 規則 (自動產生)
@@ -230,8 +231,10 @@ project_template/
 │       │   └── web_process.py
 │       └── __init__.py
 ├── tests/                                  # 【測試層】單元與整合測試
+│   ├── __init__.py
 │   ├── test_framework.py
 │   ├── test_master_linkage.py
+│   ├── test_spec003_phase0.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

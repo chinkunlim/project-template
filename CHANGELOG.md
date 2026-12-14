@@ -6,6 +6,10 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-14
+
+> 補發版（SPEC-003 R1.7）：3.5.0 與 3.6.0 的版號當時直接在 Unreleased 中修改、沒有經過 `finish --tag`。本段收錄 3.4.0 之後到 2026-12-14 的全部變更（含 3.5.0），並補上 `v3.6.0` 標籤。
+
 ### Added
 - feat(standards): implement Progressive Disclosure standards modularization into 10 task-focused sub-modules (by `@Antigravity`)
 - feat(agents): rewrite AGENTS.md §4 with task-based progressive routing table to prevent token bloat (by `@Antigravity`)
