@@ -87,6 +87,24 @@ def next_number(folder: Path) -> int:
     return max([0, *nums]) + 1
 
 
+def fill_section(content: str, heading: str, text: str) -> str:
+    """Replace the first paragraph under `## <heading>` with `text`, taken literally.
+
+    A function replacement keeps backslashes in `text` (regex notes such as `\\w`) as they are;
+    a plain replacement string would treat them as escapes and crash (ISSUE-008 follow-up).
+
+    Args:
+        content: Record text rendered from the template.
+        heading: Heading without `## `, e.g. `2. 根本原因`.
+        text: Paragraph to put under it.
+
+    Returns:
+        Updated record text.
+    """
+    pattern = rf"## {re.escape(heading)}\n\n[^\n#]+"
+    return re.sub(pattern, lambda _m: f"## {heading}\n\n{text}", content, count=1)
+
+
 def slugify(slug: str) -> str:
     """Normalise a slug to lower-case ASCII words joined by `-`.
 
@@ -154,17 +172,16 @@ def create_record(root: Path, kind: str, args: argparse.Namespace) -> Path:
     content = render_record(folder, spec["fallback"], values)
     if kind == "issue":
         if getattr(args, "cause", None):
-            content = re.sub(r"## 2\. 根本原因\n\n[^\n#]+", f"## 2. 根本原因\n\n{args.cause}", content)
+            content = fill_section(content, "2. 根本原因", args.cause)
         if getattr(args, "fix", None):
-            fix_text = f"{args.fix}（相關程式碼註解加 `Refs: ISSUE-{num}`）"
-            content = re.sub(r"## 3\. 修正或規避方式\n\n[^\n#]+", f"## 3. 修正或規避方式\n\n{fix_text}", content)
+            content = fill_section(content, "3. 修正或規避方式", f"{args.fix}（相關程式碼註解加 `Refs: ISSUE-{num}`）")
         if getattr(args, "prevention", None):
-            content = re.sub(r"## 4\. 防回歸\n\n[^\n#]+", f"## 4. 防回歸\n\n{args.prevention}", content)
+            content = fill_section(content, "4. 防回歸", args.prevention)
     elif kind == "adr":
         if getattr(args, "decision", None):
-            content = re.sub(r"## 3\. 決策與理由\n\n[^\n#]+", f"## 3. 決策與理由\n\n{args.decision}", content)
+            content = fill_section(content, "3. 決策與理由", args.decision)
         if getattr(args, "consequences", None):
-            content = re.sub(r"## 4\. 影響與代價\n\n[^\n#]+", f"## 4. 影響與代價\n\n{args.consequences}", content)
+            content = fill_section(content, "4. 影響與代價", args.consequences)
 
     target.write_text(content, encoding="utf-8")
     link = f"[{spec['prefix']}-{num}]({target.name})"

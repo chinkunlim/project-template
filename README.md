@@ -277,7 +277,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->178<!-- /fact --> 個測試、<!-- fact:skills -->9<!-- /fact --> 個 skill、<!-- fact:rules -->157<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
+母版目前有 <!-- fact:tests -->180<!-- /fact --> 個測試、<!-- fact:skills -->9<!-- /fact --> 個 skill、<!-- fact:rules -->157<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
 
 ```bash
 python3 tests/test_framework.py -v

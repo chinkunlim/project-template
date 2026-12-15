@@ -142,6 +142,7 @@ project_template/
 │   │   ├── 005-secret-regex-lookbehind-false-positive.md
 │   │   ├── 006-graphify-closeout-and-hook-detach.md
 │   │   ├── 007-gitleaks-lockfile-hash-false-positive.md
+│   │   ├── 008-gitleaks-email-rule-escaped-newline.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── specs/                              # [功能規格書] PRD / API Contract

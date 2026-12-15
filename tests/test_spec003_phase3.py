@@ -403,6 +403,17 @@ class ToolsTest(TempCase):
         self.assertIn(("MCP", "add_item", "src/app/entrypoints/routes.py"), rows)
         self.assertIn(("CLI", "sync", "src/app/entrypoints/routes.py"), rows)
 
+    def test_tracker_keeps_backslashes(self) -> None:
+        """ISSUE-008 follow-up: regex text such as `\\w` in --cause / --fix is written as-is, not parsed."""
+        repo = project("feature", self.tmp)
+        res = run(repo, ".agents/skills/adr-issue-tracker/scripts/tracker_cli.py", "--add-issue", "regex-note", "--title", "t",
+                  "--cause", r"lookbehind (?<![\w.+\\-])", "--fix", r"use \d+", "--prevention", r"test \n case")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        text = next((repo / "docs" / "known-issues").glob("*-regex-note.md")).read_text(encoding="utf-8")
+        self.assertIn(r"(?<![\w.+\\-])", text)
+        self.assertIn(r"use \d+", text)
+        self.assertIn(r"test \n case", text)
+
     def test_release_notes_section(self) -> None:
         """R3.5: the GitHub Release body is the CHANGELOG section of that version."""
         text = "# Changelog\n\n## [1.1.0] - 2026-12-15\n\n### Added\n- thing\n\n## [1.0.0] - 2026-12-01\n\n- old\n"

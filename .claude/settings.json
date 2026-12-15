@@ -63,6 +63,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agentctl.py\" status --brief"
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agentctl.py\" status --brief"
+          }
+        ]
       }
     ]
   }

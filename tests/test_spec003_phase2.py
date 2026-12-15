@@ -148,6 +148,17 @@ class PushScanTest(ProjectCase):
         self.assertNotEqual(public.returncode, 0, public.stdout + public.stderr)
 
     @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")
+    def test_gitleaks_email_rule_matches_fallback(self) -> None:
+        """ISSUE-008: `\\n@mcp.tool` in code is not an email for gitleaks either; real emails still are."""
+        commit_file(self.repo, "src/code.py", "S = 'pass\\n\\n@mcp.tool()'\n", "feat: code")
+        commit_file(self.repo, "tests/fixtures/p.json", '{"mail": "jane.doe' + AT_GMAIL + '"}\n', "test: fixture")
+        res = run(self.repo, ".agents/bin/push_scan.py", "--range", "origin/main..HEAD")
+        out = res.stdout + res.stderr
+        self.assertEqual(res.returncode, 0, out)  # private repo: emails only warn
+        self.assertIn("tests/fixtures/p.json", out)
+        self.assertNotIn("src/code.py", out)
+
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")
     def test_fresh_project_passes_gitleaks(self) -> None:
         """ISSUE-007: hashes in .agents/framework.lock are not reported as keys by gitleaks."""
         res = run(self.repo, ".agents/bin/push_scan.py", "--range", "HEAD")
