@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Documentation
+- docs(plan): add the multi-role plan for SPEC-005 (TASK-012) (`TASK-012`, by `@claude-code`)
+
 ## [3.8.1] - 2026-12-15
 
 ### Fixed

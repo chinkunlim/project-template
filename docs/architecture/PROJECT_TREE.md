@@ -137,7 +137,8 @@ project_template/
 │   │   ├── TASK-008-spec-003-phase-6-standards-debt-.json
 │   │   ├── TASK-009-release-v3-7-0-spec-003-complete.json
 │   │   ├── TASK-010-v3-7-1-ci-fixes-and-superpowers-.json
-│   │   └── TASK-011-implement-spec-004-release-safet.json
+│   │   ├── TASK-011-implement-spec-004-release-safet.json
+│   │   └── TASK-012-implement-spec-005-shared-io-and.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -185,6 +186,7 @@ project_template/
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
 │   │   ├── 001-spec-004-release-safety-and-agent-effici.md
+│   │   ├── 002-spec-005-shared-io-and-run-status.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
