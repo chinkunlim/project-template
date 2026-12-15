@@ -175,14 +175,14 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False) -> l
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
     tasks = open_tasks(level)
     dirty = git("status", "--porcelain")
-    auditor_script = ROOT / ".agents" / "skills" / "project-auditor" / "scripts" / "audit_project_integrity.py"
+    auditor_script = ROOT / ".agents" / "bin" / "audit_project_integrity.py"
     audit_passed = True
     audit_msg = "對話紀錄與架構/已知問題檔案審計通過"
     if auditor_script.exists():
         audit_res = sh([sys.executable, str(auditor_script), "--strict"])
         audit_passed = (audit_res.returncode == 0)
         if not audit_passed:
-            audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 .agents/skills/project-auditor/scripts/audit_project_integrity.py 查看）"
+            audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 .agents/bin/audit_project_integrity.py 查看）"
 
     return [
         (sh([sys.executable, "scripts/agentctl.py", "check", *check_args]).returncode == 0, "agentctl check 通過" + ("（含 evals）" if check_args else "")),

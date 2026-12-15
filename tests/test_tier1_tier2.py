@@ -17,7 +17,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / "src"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
-sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
+sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 
 import framework_install  # noqa: E402
 import project_config  # noqa: E402
@@ -171,11 +171,11 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
         agents = self.root / "AGENTS.md"
         agents.write_text(agents.read_text(encoding="utf-8").replace("**RULE-CORE-015**", "RULE-CORE-015"), encoding="utf-8")
         toml = self.root / ".agents" / "project.toml"
-        toml.write_text(toml.read_text(encoding="utf-8").replace('"compliance-scanner", ', ""), encoding="utf-8")
+        toml.write_text(toml.read_text(encoding="utf-8").replace('"code-review-guard", ', ""), encoding="utf-8")
 
         drift = framework_install.detect_framework_drift(self.root, TEMPLATE_ROOT)
         self.assertTrue(any("15" in item for item in drift), drift)
-        self.assertTrue(any("compliance-scanner" in item for item in drift), drift)
+        self.assertTrue(any("code-review-guard" in item for item in drift), drift)
 
         dry = _run(self.root, "scripts/agentctl.py", "update", "--from", str(TEMPLATE_ROOT), "--dry-run")
         self.assertEqual(dry.returncode, 0, dry.stderr)

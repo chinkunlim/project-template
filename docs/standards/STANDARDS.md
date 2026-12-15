@@ -22,8 +22,8 @@
 | [`coding/code_review_zero_tolerance.md`](coding/code_review_zero_tolerance.md) | 依任務 | 檢查回報問題、需要重構 | `code-review-guard` |
 | [`security/baseline.md`](security/baseline.md) | 依任務 | 處理秘密、帳密、個資、設定載入、例外、CI、推送 | `code-review-guard` |
 | [`coding/data_guard.md`](coding/data_guard.md) | 依任務 | 修改或寫入資料、文件正文、設定檔 | `tdd-bugfix` |
-| [`architecture/layers.md`](architecture/layers.md) | 依任務 | 新增模組、調整分層、串接外部 API、改儲存層 | `compliance-scanner` |
-| [`architecture/workflow_parity.md`](architecture/workflow_parity.md) | 依任務 | 討論架構流程、設定 graphify | `compliance-scanner` |
+| [`architecture/layers.md`](architecture/layers.md) | 依任務 | 新增模組、調整分層、串接外部 API、改儲存層 | `code-review-guard` |
+| [`architecture/workflow_parity.md`](architecture/workflow_parity.md) | 依任務 | 討論架構流程、設定 graphify | `multi-role-plan` |
 | [`web/fastapi_mcp.md`](web/fastapi_mcp.md) | 依任務 | 做網頁、API、MCP、資料庫 | `api-adapter-scaffold` |
 | [`LOCAL_AI_ENVIRONMENT.md`](LOCAL_AI_ENVIRONMENT.md) | 依任務 | 要網頁或接 Open WebUI／Ollama／其他 Agent | `api-adapter-scaffold` |
 | [`web/taste_design.md`](web/taste_design.md) | 依任務 | 設計或修改網頁介面 | `frontend-design` |
@@ -33,7 +33,7 @@
 | [`security/prompt_injection.md`](security/prompt_injection.md) | 依任務 | AI 讀外部內容或顯示 AI 產出 | `code-review-guard` |
 | [`coding/patterns.md`](coding/patterns.md) | 依任務 | 設計模組、加背景工作、拆大檔 | `code-review-guard` |
 | [`coding/observability.md`](coding/observability.md) | 依任務 | 長工作、外部呼叫、重試迴圈、log | `code-review-guard` |
-| [`architecture/twelve_factor.md`](architecture/twelve_factor.md) | 依任務 | 部署、設定、日誌、填 Twelve-Factor 對照 | `compliance-scanner` |
+| [`architecture/twelve_factor.md`](architecture/twelve_factor.md) | 依任務 | 部署、設定、日誌、填 Twelve-Factor 對照 | `multi-role-plan` |
 | [`architecture/access_modes.md`](architecture/access_modes.md) | 依任務 | 給其他裝置或其他人用 | `api-adapter-scaffold` |
 | [`coding/crud.md`](coding/crud.md) | 依任務 | 新增或修改一種資料的 CRUD | `api-adapter-scaffold` |
 | [`coding/external_services.md`](coding/external_services.md) | 依任務 | 串接外部 API、非官方套件 | `api-adapter-scaffold` |

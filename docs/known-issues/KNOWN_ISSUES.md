@@ -24,3 +24,5 @@
 | [ISSUE-009](009-readme-facts-counts-ignored-files.md) | 🟢 已根治 (Resolved) | README 測試數量把 git 忽略的檔案也算進去 | 本機數 230、CI 數 229，CI 的 check 失敗 | .agents/bin/readme_facts.py |
 | [ISSUE-010](010-session-hook-duplicated-on-sync.md) | 🟢 已根治 (Resolved) | agentctl sync 每次都再加一份 SessionStart hook | 累積 13 份 hook，每次開對話執行 13 次 status --brief，浪費 token | .agents/bin/sync_agent_adapters.py |
 | [ISSUE-011](011-commit-does-not-refresh-handoff-board.md) | 🟢 已根治 (Resolved) | agentctl commit 不更新交接看板 | 任務完成後的每個 commit 都被警告沒有更新看板 | .agents/bin/auto_commit.py、.agents/bin/agent_task.py |
+| [ISSUE-012](012-spec-trace-fixture-and-moved-scenarios.md) | 🟢 已根治 (Resolved) | 規格追蹤把測試樣本字串當成真的標註，且不認得移到別份規格的場景 | SPEC-005 顯示 1/8 有測試；已移走的場景仍列為缺測試 | .agents/bin/spec_trace.py |
+| [ISSUE-013](013-changed-tests-silently-passed.md) | 🟢 已根治 (Resolved) | check --changed 找不到相關測試時直接算通過 | 改到的程式沒有測試提到檔名時一個測試都沒跑就通過 | .agents/lib/test_select.py |

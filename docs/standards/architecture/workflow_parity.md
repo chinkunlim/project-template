@@ -1,6 +1,6 @@
 # 使用者視角流程對齊與知識圖譜純淨化 (Workflow Parity & Graphify Hygiene)
 
-> **何時讀**：討論架構功能、變更管線、重構流程或設定 graphify 時（由 `compliance-scanner` skill 載入）。
+> **何時讀**：討論架構功能、變更管線、重構流程或設定 graphify 時（由 `multi-role-plan` skill 載入）。
 
 
 ## 規則

@@ -55,10 +55,12 @@ INTENTS: list[tuple[str, str]] = [
     ("刪掉測試檔", f'{A} commit --reason "<為什麼刪>" --refs ISSUE-NNN'),
     ("做一個網頁、給 Open WebUI / Ollama / Agent 用", "先依 LOCAL_AI_ENVIRONMENT.md §2 的清單確認，再做 FastAPI + MCP（RULE-CORE-013）"),
     ("架構合規嗎、專案健檢、全面掃描、有沒有更新", f"{A} scan"),
+    ("結案前稽核、對話紀錄有沒有漏記 ADR 或 ISSUE", "python3 .agents/bin/audit_project_integrity.py（--fix 補建；agentctl finish 會自動執行）"),
     ("環境怪怪的、換電腦了", f"{A} doctor --fix"),
     ("讀某一節規格或決策", f"{A} docs show SPEC-NNN R1.2 / ADR-NNN / RULE-CORE-001"),
     ("規範體檢", f"{A} docs lint（--semantic 產生語意建議報告）"),
     ("目前載入多少內容", f"{A} context report"),
+    ("token 用太多、Agent 環境有沒有重複、skill 重疊", f"{A} doctor --agents（重複 hook、同名或失效的全域 skill、MCP 數量、常駐字數；--json）"),
 ]
 
 
@@ -251,6 +253,11 @@ def context_report(root: Path) -> dict:
         "modules": {p.relative_to(std).as_posix(): len(p.read_text(encoding="utf-8")) for p in sorted(std.rglob("*.md"))},
         "limits": limits,
     }
+    import agent_env  # noqa: E402  (global skills: shown, never part of the pass/fail budget — SPEC-004 R4.5)
+
+    others = [g for g in agent_env.global_skills(Path.home()) if g["name"] not in agent_env.project_skills(root)]
+    report["global_skill_chars"] = sum(g["chars"] for g in others)
+    report["global_skill_count"] = len(others)
     report["within_limits"] = (
         agents_chars <= int(limits.get("agents_md_max_chars", 4000))
         and report["always_loaded_chars"] <= int(limits.get("always_loaded_max_chars", 12000))
@@ -269,6 +276,8 @@ def print_context(report: dict) -> None:
     lim = report["limits"]
     print(f"AGENTS.md：{report['agents_md_chars']} 字（上限 {lim.get('agents_md_max_chars')}）")
     print(f"skill 描述：{report['skill_description_chars']} 字；每次常駐合計 {report['always_loaded_chars']} 字（上限 {lim.get('always_loaded_max_chars')}）")
+    print(f"這台電腦的全域 skill：{report.get('global_skill_count', 0)} 個、描述 {report.get('global_skill_chars', 0)} 字"
+          "（每台電腦不同，不算進預算；`agentctl doctor --agents` 看重複與同名）")
     print(f"交接看板＋最近一次交接：{report['board_lines']} 行（上限 {lim.get('board_max_lines')}）")
     for hit in report["volatile"]:
         print(f"❌ 會變動的內容：{hit}")

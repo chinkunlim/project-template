@@ -19,7 +19,7 @@ TEMPLATE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TEMPLATE_ROOT / "src"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
-sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
+sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 
 import project_config  # noqa: E402
 import review_guard  # noqa: E402
@@ -171,7 +171,7 @@ class TestCommandTest(unittest.TestCase):
         self.assertEqual(UV_TEST, "uv run python -m unittest discover -s tests -t . -b")
         toml = (TEMPLATE_ROOT / ".agents" / "project.toml").read_text(encoding="utf-8")
         self.assertIn(f'test = "{UV_TEST}"', toml)
-        for rel in (".agents/skills/compliance-scanner/scripts/scan_compliance.py",
+        for rel in (".agents/bin/scan_compliance.py",
                     ".agents/skills/tdd-bugfix/scripts/tdd_runner.py"):
             text = (TEMPLATE_ROOT / rel).read_text(encoding="utf-8")
             self.assertNotIn("discover -s tests -v", text, rel)

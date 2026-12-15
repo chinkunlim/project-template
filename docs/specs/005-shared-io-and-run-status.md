@@ -108,3 +108,5 @@ with RunLock("nightly-import"):
 ## 7. 未決問題
 
 - 母版本身的總控台網頁要不要也接 SSE 進度（R2.3）？實作階段 2 時再決定。
+
+> 相關：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)（建立本規格時發現測試樣本撞號）。

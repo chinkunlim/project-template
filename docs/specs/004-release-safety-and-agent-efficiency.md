@@ -1,6 +1,6 @@
 # SPEC-004：安全發版、重跑不變、快速回饋與 Agent 效率
 
-- **狀態**：Draft
+- **狀態**：Implemented
 - **日期**：2026-12-15
 - **相關任務 / ADR**：TASK-010 / ADR-008（方法論交給 superpowers）、ISSUE-003、ISSUE-009、ISSUE-010
 - **工作規模**：system（理由：改發版流程、安裝更新與每個專案都會收到的框架檔；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
@@ -188,3 +188,5 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 ## 7. 未決問題
 
 - 依 RULE-CORE-016，system 級工作在實作前要寫多角色計畫（`agentctl plan`）；規格確認後先寫計畫再動工。
+
+> 實作紀錄：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)、[ISSUE-013](../known-issues/013-changed-tests-silently-passed.md) 是實作時發現並根治的問題。

@@ -8,6 +8,7 @@ project_template/
 │   ├── bin/                                # [框架腳本] commit、任務、收尾、doctor、update…（由 agentctl 呼叫）
 │   │   ├── agent_task.py
 │   │   ├── agentctl.py
+│   │   ├── audit_project_integrity.py
 │   │   ├── audit_trail.py
 │   │   ├── auto_commit.py
 │   │   ├── build_graph.py
@@ -28,6 +29,7 @@ project_template/
 │   │   ├── release_tag.py
 │   │   ├── resource_new.py
 │   │   ├── scale_cmd.py
+│   │   ├── scan_compliance.py
 │   │   ├── security_check.py
 │   │   ├── setup_env.py
 │   │   ├── skill_cmd.py
@@ -53,6 +55,7 @@ project_template/
 │   │   │   ├── ROADMAP.md
 │   │   │   ├── SECURITY.md
 │   │   │   └── update.sh
+│   │   ├── agent_env.py
 │   │   ├── debt.py
 │   │   ├── dod.py
 │   │   ├── framework_install.py
@@ -79,20 +82,25 @@ project_template/
 │   │   │   │   └── scaffold_adapter.py
 │   │   │   └── SKILL.md
 │   │   ├── code-review-guard/              # [Skill] 註解、分層、秘密與函式大小靜態審查
+│   │   │   ├── references/
+│   │   │   │   └── checks_and_fixes.md
 │   │   │   ├── scripts/
 │   │   │   │   ├── guard_security.py
 │   │   │   │   └── review_guard.py
 │   │   │   └── SKILL.md
-│   │   ├── compliance-scanner/
-│   │   │   ├── scripts/
-│   │   │   │   └── scan_compliance.py
-│   │   │   └── SKILL.md
 │   │   ├── frontend-design/                # [Skill] Web App 響應式架構、無障礙檢查與視覺品味 (Anti-Slop) 審查
+│   │   │   ├── references/
+│   │   │   │   ├── taste_and_review.md
+│   │   │   │   └── tools.md
 │   │   │   ├── scripts/
 │   │   │   │   ├── frontend_tool.py
 │   │   │   │   └── taste_auditor.py
 │   │   │   └── SKILL.md
 │   │   ├── legacy-migration/
+│   │   │   ├── references/
+│   │   │   │   ├── batch_steps.md
+│   │   │   │   ├── deps_and_finish.md
+│   │   │   │   └── modes.md
 │   │   │   ├── scripts/
 │   │   │   │   └── migration_status.py
 │   │   │   ├── FLASK_TO_FASTAPI.md
@@ -104,11 +112,11 @@ project_template/
 │   │   │   ├── scripts/
 │   │   │   │   └── new_plan.py
 │   │   │   └── SKILL.md
-│   │   ├── project-auditor/
-│   │   │   ├── scripts/
-│   │   │   │   └── audit_project_integrity.py
-│   │   │   └── SKILL.md
 │   │   ├── session-closeout/               # [Skill] 收尾：測試、對話紀錄（逐字稿＋摘要）、交接、Commit
+│   │   │   ├── references/
+│   │   │   │   ├── closeout_steps.md
+│   │   │   │   ├── docs_checklist.md
+│   │   │   │   └── habits.md
 │   │   │   ├── scripts/
 │   │   │   │   └── closeout_runner.py
 │   │   │   └── SKILL.md
@@ -170,6 +178,8 @@ project_template/
 │   │   ├── 009-readme-facts-counts-ignored-files.md
 │   │   ├── 010-session-hook-duplicated-on-sync.md
 │   │   ├── 011-commit-does-not-refresh-handoff-board.md
+│   │   ├── 012-spec-trace-fixture-and-moved-scenarios.md
+│   │   ├── 013-changed-tests-silently-passed.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

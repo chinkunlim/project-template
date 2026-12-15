@@ -294,7 +294,7 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
         gates.append(("spec trace", [py, str(SCRIPTS / "spec_trace.py")]))
     if (SCRIPTS / "scale_cmd.py").exists():  # files the scale requires + task work scope (SPEC-003 R0.3, R0.7)
         gates.append(("scale", [py, str(SCRIPTS / "scale_cmd.py"), "check"]))
-    scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
+    scanner = SCRIPTS / "scan_compliance.py"
     if scanner.exists():  # versions, handoff board freshness, task cards vs board (SPEC-003 R1.4, R1.9)
         gates.append(("records", [py, str(scanner), "--records"]))
     if (ROOT / "pyproject.toml").exists():

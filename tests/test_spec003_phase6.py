@@ -77,7 +77,7 @@ class MappingTest(Case):
         repo = project("system", self.tmp)
         gaps = sc.mapping_gaps(repo)
         self.assertTrue(any("待填" in g for g in gaps), gaps)
-        scan = run(repo, ".agents/skills/compliance-scanner/scripts/scan_compliance.py", "--skip-tests")
+        scan = run(repo, ".agents/bin/scan_compliance.py", "--skip-tests")
         self.assertIn("OWASP／Twelve-Factor", scan.stdout)
 
     def test_upgrade_adds_sections_without_overwriting(self) -> None:

@@ -51,6 +51,13 @@ def load_catalog(template_root: Path) -> dict[str, dict]:
     return json.loads(path.read_text(encoding="utf-8")).get("skills", {})
 
 
+# Skills the template no longer ships, and what replaces them (SPEC-004 R4.2, ADR-008)
+RETIRED_SKILLS = {
+    "compliance-scanner": "agentctl scan（全面掃描）、agentctl check（日常檢查）",
+    "project-auditor": "agentctl finish（發版前稽核）、python3 .agents/bin/audit_project_integrity.py",
+}
+
+
 def select_skills(catalog: dict[str, dict], languages: list[str], requested: list[str]) -> list[str]:
     """Choose which skills a project gets.
 

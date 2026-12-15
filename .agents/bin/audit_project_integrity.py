@@ -8,9 +8,9 @@ Purpose:
     has been recorded in permanent documentation with zero omissions and no leftover TODOs.
 
 Usage:
-    python3 .agents/skills/project-auditor/scripts/audit_project_integrity.py
-    python3 .agents/skills/project-auditor/scripts/audit_project_integrity.py --fix
-    python3 .agents/skills/project-auditor/scripts/audit_project_integrity.py --json
+    python3 .agents/bin/audit_project_integrity.py
+    python3 .agents/bin/audit_project_integrity.py --fix
+    python3 .agents/bin/audit_project_integrity.py --json
 """
 from __future__ import annotations
 

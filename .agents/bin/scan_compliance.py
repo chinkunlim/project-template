@@ -12,7 +12,7 @@ Purpose:
 
 Usage:
     python3 scripts/agentctl.py scan
-    python3 .agents/skills/compliance-scanner/scripts/scan_compliance.py [--fix] [--json] [--strict]
+    python3 .agents/bin/scan_compliance.py [--fix] [--json] [--strict]
 """
 from __future__ import annotations
 

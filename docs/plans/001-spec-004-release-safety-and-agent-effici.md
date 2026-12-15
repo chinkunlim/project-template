@@ -3,7 +3,7 @@
 - **工作規模**：system（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-011 / SPEC-004
 - **日期**：2026-12-15
-- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：完成 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -123,8 +123,8 @@ mindmap
 
 > 每一步走 TDD（先寫會失敗的測試），完成一個階段就 commit，並在這裡打勾。
 
-1. [ ] 階段 1：R1.1 版本一致檢查與還原 → R1.6 寫死版號檢查 → R1.2 乾淨 worktree → R1.3 漏洞掃描 → R1.4／R1.5 `release push`（S1–S6）
-2. [ ] 階段 2：R2.1 冪等測試 → R2.2 規則寫進 `data_guard.md` → R2.3 `update` 清重複（S7、S8）
-3. [ ] 階段 3：R3.1 `test --changed`（graphify → import → 命名）→ R3.2 `--json` 與一行輸出 → R3.3（S9–S11、S18、S19）
-4. [ ] 階段 4：R4.1 `doctor --agents` → R4.2 移除 2 個 skill 與說法對應 → R4.3 SKILL.md 60 行 → R4.4 入口檔不放會變的內容 → R4.5 常駐預算（S12–S15）
+1. [x] 階段 1：R1.1 版本一致檢查與還原 → R1.6 寫死版號檢查 → R1.2 乾淨 worktree → R1.3 漏洞掃描 → R1.4／R1.5 `release push`（S1–S6）
+2. [x] 階段 2：R2.1 冪等測試 → R2.2 規則寫進 `data_guard.md` → R2.3 `update` 清重複（S7、S8）
+3. [x] 階段 3：R3.1 `test --changed`（graphify → import → 命名）→ R3.2 `--json` 與一行輸出 → R3.3（S9–S11、S18、S19）
+4. [x] 階段 4：R4.1 `doctor --agents` → R4.2 移除 2 個 skill 與說法對應 → R4.3 SKILL.md 60 行 → R4.4 入口檔不放會變的內容 → R4.5 常駐預算（S12–S15）
 5. [ ] 全部測試、`check`、SPEC-004 改 Implemented、發 v3.8.0

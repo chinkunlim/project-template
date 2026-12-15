@@ -37,7 +37,6 @@ TAG = re.compile(r"\[(?:檢查：([^\]]+)|(人工))\]")
 INDEX_ROW = re.compile(r"^\|\s*\[`([^`]+)`\]\([^)]*\)\s*\|\s*([^|]+?)\s*\|[^|]*\|([^|]*)\|?")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 AGENTCTL_CMD = re.compile(r"agentctl(?:\.py)?\s+([a-z][a-z-]*)")
-VOLATILE = (re.compile(r"\b20\d\d-\d\d-\d\d[ T]\d\d:\d\d"), re.compile(r"`[0-9a-f]{7,40}`"))
 CATEGORIES = {"常駐", "依路徑", "依任務", "工具檢查"}
 LOCK_REL = "docs/standards/rules.lock.json"
 LOCAL_COMMANDS = {"status", "sync", "check", "pause", "docs", "context", "help"}
@@ -147,7 +146,62 @@ def index_issues(root: Path) -> tuple[list[str], list[str]]:
     errors += [f"{rel} 沒有登記在 STANDARDS.md 索引（請加一列：名稱、類別、觸發條件、負責的 skill／檢查）" for rel in sorted(files - set(rows))]
     task = [rel for rel, cat in rows.items() if cat == "依任務"]
     errors += [msg for rel in task if (msg := _loader_issue(root, rel, loaders.get(rel, [])))]
+    errors += skill_length_issues(root) + entry_file_issues(root)
     return errors, task
+
+
+SKILL_MAX_LINES = 60  # SPEC-004 R4.3: every skill's description and body is read often; details live in references/
+
+
+def skill_length_issues(root: Path) -> list[str]:
+    """SKILL.md files longer than the limit (SPEC-004 R4.3).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        One error per long SKILL.md.
+    """
+    errors = []
+    for path in sorted((root / ".agents" / "skills").glob("*/SKILL.md")):
+        count = len(path.read_text(encoding="utf-8").splitlines())
+        if count > SKILL_MAX_LINES:
+            rel = path.relative_to(root).as_posix()
+            errors.append(f"{rel} 有 {count} 行（上限 {SKILL_MAX_LINES}）：把細節整段移到同一個 skill 的 references/，SKILL.md 留一行說明何時讀")
+    return errors
+
+
+ENTRY_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
+# Content that changes from day to day; in an entry file it breaks the prompt cache of every session
+VOLATILE_PATTERNS = (
+    (re.compile(r"\b\d{4}-\d{2}-\d{2}\b"), "日期"),
+    (re.compile(r"\bv\d+\.\d+\.\d+\b"), "版本號"),
+    (re.compile(r"\b\d+\s*(?:個測試|個檔案|條規則|tests?\b|files?\b|rules?\b)"), "數量"),
+    (re.compile(r"`[0-9a-f]{7,40}`"), "commit"),
+)
+
+
+def entry_file_issues(root: Path) -> list[str]:
+    """Day-to-day facts in the files every session loads first (SPEC-004 R4.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        One error per finding, with the line.
+    """
+    errors = []
+    for name in ENTRY_FILES:
+        path = root / name
+        if not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for pattern, kind in VOLATILE_PATTERNS:
+                found = pattern.search(line)
+                if found:
+                    errors.append(f"{name}:{number} 有會變動的{kind}「{found.group(0)}」：入口檔每次對話都會載入，"
+                                  "內容一變 prompt cache 就失效；改由 SessionStart hook（agentctl status --brief）提供")
+    return errors
 
 
 def _loader_issue(root: Path, rel: str, skills: list[str]) -> str:
@@ -165,6 +219,13 @@ def _loader_issue(root: Path, rel: str, skills: list[str]) -> str:
         An error message, or `""` when fine.
     """
     folder = root / ".agents" / "skills"
+    catalog_file = folder / "catalog.json"
+    if catalog_file.is_file():  # a loader the template no longer ships (retired skill) is an error, not "not applicable"
+        data = json.loads(catalog_file.read_text(encoding="utf-8"))
+        known = set(data.get("skills", data))
+        gone = [s for s in skills if s not in known and not (folder / s / "SKILL.md").exists()]
+        if gone:
+            return f"依任務的規範 {rel} 由已不存在的 skill 載入：{', '.join(gone)}；在 STANDARDS.md 改成現有的 skill 並在它的 SKILL.md 引用"
     installed = [s for s in skills if (folder / s / "SKILL.md").exists()]
     if skills and not installed:
         return ""
@@ -232,12 +293,11 @@ def budget_issues(root: Path) -> list[str]:
     for skill in sorted((root / ".agents" / "skills").glob("*/SKILL.md")):
         if len(skill.read_text(encoding="utf-8").splitlines()) > int(limits.get("skill_md_max_lines", 500)):
             errors.append(f"{skill.relative_to(root).as_posix()} 超過 {limits.get('skill_md_max_lines', 500)} 行（細節移到 references/）")
-    errors += [f"{rel} 含有會變動的內容（{hit}），會讓提示快取失效" for rel, hit in volatile_hits(root)]
     return errors
 
 
 def volatile_hits(root: Path) -> list[tuple[str, str]]:
-    """Find times and commit hashes in the always-loaded entry files.
+    """Find dates, versions, counts and commit hashes in the always-loaded entry files (for `context report`).
 
     Args:
         root: Project root directory.
@@ -246,10 +306,10 @@ def volatile_hits(root: Path) -> list[tuple[str, str]]:
         `(file, matched text)` pairs.
     """
     hits = []
-    for rel in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+    for rel in ENTRY_FILES:
         path = root / rel
         text = path.read_text(encoding="utf-8") if path.exists() else ""
-        hits += [(rel, m.group(0)) for pattern in VOLATILE for m in pattern.finditer(text)]
+        hits += [(rel, m.group(0)) for pattern, _kind in VOLATILE_PATTERNS for m in pattern.finditer(text)]
     return hits
 
 

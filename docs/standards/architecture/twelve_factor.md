@@ -1,6 +1,6 @@
 # Twelve-Factor 對照規範 (The Twelve-Factor App)
 
-> **何時讀**：設計部署、設定、背景工作、日誌或管理指令；填 `ARCHITECTURE.md` 的 Twelve-Factor 對照（由 `compliance-scanner` skill 載入）。來源：回饋 E9。
+> **何時讀**：設計部署、設定、背景工作、日誌或管理指令；填 `ARCHITECTURE.md` 的 Twelve-Factor 對照（由 `multi-role-plan` skill 載入）。來源：回饋 E9。
 
 Twelve-Factor（12factor.net）是寫網路服務的十二條原則。本機工具不一定每條都適用，但逐條判斷能確保最重要的幾條不漏。`system` 級專案在 `ARCHITECTURE.md` 的「Twelve-Factor 對照」每條寫「照做／調整／不適用」與理由；範本預設已照做的不必再寫理由。
 

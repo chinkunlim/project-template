@@ -42,3 +42,4 @@ ADR-005 讓 superpowers 成為全域外掛（Claude Code 與 Antigravity 都有�
 - 同步修改：`.agents/skills/tdd-bugfix/SKILL.md`。
 
 - 後續：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md) 階段 4 依這個分工檢查重疊的 skill。
+- 後續（2026-12-15）：SPEC-004 R4.2 移除 `compliance-scanner` 與 `project-auditor`（功能已由 `agentctl check`／`scan`／`finish` 涵蓋，程式移到 `.agents/bin/`）；`agentctl update` 移除專案中未修改的檔案、修改過的封存到 `.agents/retired/`。

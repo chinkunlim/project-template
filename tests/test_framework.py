@@ -510,7 +510,7 @@ class WorkflowTest(unittest.TestCase):
 
     def test_commit_keeps_the_handoff_board_current(self) -> None:
         """Commits with no task command in between still update the board (no "skipped the board" hint)."""
-        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
         import scan_compliance
 
         board_file = self.root / ".agents" / "handoff" / "LATEST.md"

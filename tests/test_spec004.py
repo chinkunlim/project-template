@@ -112,7 +112,7 @@ class RecordsGateTest(Case):
 
     def test_check_fails_on_hardcoded_version(self) -> None:
         """@spec SPEC-004 S6: the records gate fails (not just warns) on a hard-coded current version."""
-        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
         import scan_compliance
 
         shutil.copytree(TEMPLATE_ROOT / ".agents" / "lib", self.tmp / ".agents" / "lib",
@@ -274,6 +274,147 @@ class IdempotencyTest(Case):
         self.assertEqual(starts.count(ours), 1)
         self.assertIn(mine, starts)
         self.assertIn("2 份重複", res.stdout)
+
+
+class RetiredSkillsTest(IdempotencyTest):
+    """Phase 4: R4.2 (reuses the scaffolded project)."""
+
+    def test_writers_change_nothing_the_second_time(self) -> None:
+        """Covered by IdempotencyTest; not repeated here."""
+
+    def test_update_removes_duplicate_hooks_and_keeps_the_users(self) -> None:
+        """Covered by IdempotencyTest; not repeated here."""
+
+    def test_update_retires_the_two_skills(self) -> None:
+        """@spec SPEC-004 S13: unmodified retired skills are removed, modified ones archived, commands still work."""
+        import hashlib
+
+        lock_path = self.root / ".agents" / "framework.lock"
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        for name, script in (("compliance-scanner", "scan_compliance.py"), ("project-auditor", "audit_project_integrity.py")):
+            folder = self.root / ".agents" / "skills" / name
+            (folder / "scripts").mkdir(parents=True, exist_ok=True)
+            for rel, text in ((f".agents/skills/{name}/SKILL.md", f"---\nname: {name}\n---\n"),
+                              (f".agents/skills/{name}/scripts/{script}", "print('old')\n")):
+                (self.root / rel).write_text(text, encoding="utf-8")
+                lock["files"][rel] = hashlib.sha256(text.encode()).hexdigest()
+        lock_path.write_text(json.dumps(lock), encoding="utf-8")
+        edited = self.root / ".agents" / "skills" / "project-auditor" / "SKILL.md"
+        edited.write_text(edited.read_text(encoding="utf-8") + "my own note\n", encoding="utf-8")
+        toml = self.root / ".agents" / "project.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace('enabled = ["', 'enabled = ["compliance-scanner", "project-auditor", "', 1),
+                        encoding="utf-8")
+        res = run(self.root, "scripts/agentctl.py", "update", "--from", str(TEMPLATE_ROOT))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertFalse((self.root / ".agents" / "skills" / "compliance-scanner").exists())
+        self.assertFalse((self.root / ".agents" / "skills" / "project-auditor").exists())
+        archived = self.root / ".agents" / "retired" / "project-auditor" / "SKILL.md"
+        self.assertIn("my own note", archived.read_text(encoding="utf-8"))
+        self.assertNotIn("compliance-scanner", toml.read_text(encoding="utf-8"))
+        self.assertIn("agentctl scan", res.stdout)
+        self.assertIn(".agents/retired/project-auditor", res.stdout)
+        self.assertEqual(run(self.root, "scripts/agentctl.py", "scan", "--records").returncode, 0)
+
+
+class RetiredLoaderTest(Case):
+    """Phase 4: a standard must not be loaded by a skill that no longer exists (R4.2)."""
+
+    def test_unknown_loader_skill_is_an_error(self) -> None:
+        """A loader skill missing from the catalog is reported; one merely not installed is not."""
+        import docs_lint
+
+        skills = self.tmp / ".agents" / "skills"
+        skills.mkdir(parents=True)
+        (skills / "catalog.json").write_text(json.dumps({"skills": {"web-only": {"tier": "addon"}}}), encoding="utf-8")
+        self.assertIn("compliance-scanner", docs_lint._loader_issue(self.tmp, "architecture/layers.md", ["compliance-scanner"]))
+        self.assertEqual(docs_lint._loader_issue(self.tmp, "web/ui.md", ["web-only"]), "")
+
+
+class SkillLengthTest(Case):
+    """Phase 4: R4.3."""
+
+    def test_long_skill_is_reported(self) -> None:
+        """@spec SPEC-004 S14: a SKILL.md over 60 lines is an error that points to references/."""
+        import docs_lint
+
+        folder = self.tmp / ".agents" / "skills" / "long"
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text("---\nname: long\n---\n" + "line\n" * 70, encoding="utf-8")
+        errors = docs_lint.skill_length_issues(self.tmp)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("references/", errors[0])
+
+    def test_template_skills_fit(self) -> None:
+        """Every template SKILL.md is within the limit."""
+        import docs_lint
+
+        self.assertEqual(docs_lint.skill_length_issues(TEMPLATE_ROOT), [])
+
+
+class EntryFileTest(Case):
+    """Phase 4: R4.4."""
+
+    def test_changing_content_in_entry_files_is_reported(self) -> None:
+        """@spec SPEC-004 S15: dates, counts and versions in AGENTS.md are errors; addresses are fine."""
+        import docs_lint
+
+        (self.tmp / "AGENTS.md").write_text("# A\n\n- 更新於 2026-12-15\n- 目前 253 個測試\n- 框架 v3.7.1\n- 只綁 127.0.0.1\n",
+                                            encoding="utf-8")
+        errors = docs_lint.entry_file_issues(self.tmp)
+        self.assertEqual(len(errors), 3, errors)
+        self.assertTrue(all("hook" in e for e in errors))
+        self.assertFalse(any("127.0.0.1" in e for e in errors))
+
+    def test_template_entry_files_are_stable(self) -> None:
+        """The template's own entry files pass."""
+        import docs_lint
+
+        self.assertEqual(docs_lint.entry_file_issues(TEMPLATE_ROOT), [])
+
+
+class AgentEnvTest(Case):
+    """Phase 4: R4.1 and R4.5."""
+
+    def setUp(self) -> None:
+        """A project and a fake home folder."""
+        super().setUp()
+        import agent_env
+
+        self.env = agent_env
+        self.root, self.home = self.tmp / "proj", self.tmp / "home"
+        skill = self.root / ".agents" / "skills" / "code-review-guard"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text("---\nname: code-review-guard\ndescription: Static review before commit\n---\nbody\n",
+                                        encoding="utf-8")
+        (self.root / "AGENTS.md").write_text("# rules\n", encoding="utf-8")
+        (self.root / ".mcp.json").write_text(json.dumps({"mcpServers": {"a": {"command": "x"}, "b": {"command": "y"}}}),
+                                             encoding="utf-8")
+        hook = {"matcher": "startup", "hooks": [{"type": "command", "command": "echo hi"}]}
+        (self.home / ".claude" / "skills" / "code-review-guard").mkdir(parents=True)
+        (self.home / ".claude" / "skills" / "code-review-guard" / "SKILL.md").write_text(
+            "---\nname: code-review-guard\ndescription: Old copy of the review\n---\n", encoding="utf-8")
+        (self.home / ".claude" / "skills" / "brainstorming").mkdir()
+        (self.home / ".claude" / "skills" / "brainstorming" / "SKILL.md").write_text(
+            "---\nname: brainstorming\ndescription: Explore ideas before building\n---\n", encoding="utf-8")
+        (self.home / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"SessionStart": [hook, hook]}}),
+                                                            encoding="utf-8")
+        (self.home / ".claude" / "skills" / "project-auditor").symlink_to(self.tmp / "gone", target_is_directory=True)
+
+    def test_doctor_agents_lists_the_problems(self) -> None:
+        """@spec SPEC-004 S12: duplicate hooks, same-name global skills, MCP servers and loaded size are reported."""
+        report = self.env.agent_report(self.root, self.home)
+        self.assertTrue(any("echo hi" in f and "2" in f for f in report["duplicate_hooks"]), report["duplicate_hooks"])
+        self.assertEqual([s["name"] for s in report["same_name_skills"]], ["code-review-guard"])
+        self.assertEqual(report["mcp_servers"], ["a", "b"])
+        self.assertGreater(report["always_loaded_chars"], 0)
+        self.assertGreater(report["global_skill_chars"], 0)
+        self.assertTrue(report["fixes"])
+        self.assertEqual([Path(p).name for p in report["broken_links"]], ["project-auditor"])
+
+    def test_global_skills_do_not_change_the_budget_check(self) -> None:
+        """@spec SPEC-004 S12: global skills are listed apart; they never decide pass or fail (differs per computer)."""
+        report = self.env.agent_report(self.root, self.home)
+        self.assertEqual(report["project_skill_chars"] + report["agents_md_chars"], report["project_loaded_chars"])
 
 
 class OutputTest(IdempotencyTest):

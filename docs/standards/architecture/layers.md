@@ -1,6 +1,6 @@
 # 系統分層架構與工程守則 (Architecture Layers & Guardrails)
 
-> **何時讀**：新增模組、調整 import、規劃系統邊界、修改 `[architecture] layers`、串接外部 API 或修改儲存層時（由 `compliance-scanner` skill 載入）。單向分層本身是核心規則 `RULE-CORE-007`。
+> **何時讀**：新增模組、調整 import、規劃系統邊界、修改 `[architecture] layers`、串接外部 API 或修改儲存層時（由 `code-review-guard` skill 載入）。單向分層本身是核心規則 `RULE-CORE-007`。
 
 ## 規則
 

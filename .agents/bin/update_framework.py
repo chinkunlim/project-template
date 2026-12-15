@@ -124,6 +124,52 @@ def apply_plan(plan: dict[str, list[str]], mapping: dict[str, Path], installer) 
     return plan["update"] + plan["add"] + plan["same"]
 
 
+def retire_skills(root: Path, lock_files: dict[str, str], retired: dict[str, str], sha256_of, dry_run: bool) -> list[str]:
+    """Remove skills the template no longer ships; keep what the project changed (SPEC-004 R4.2).
+
+    Files still identical to what was installed are deleted (git history has them); files the
+    project edited are moved to `.agents/retired/<skill>/` (RULE-DATA-008). The skill is also taken
+    out of `[skills] enabled`.
+
+    Args:
+        root: Project root directory.
+        lock_files: Destination path -> SHA-256 recorded at install time.
+        retired: Skill name -> replacement command (from the template's `framework_install`).
+        sha256_of: Hash function taking a `Path`.
+        dry_run: Only describe what would happen.
+
+    Returns:
+        Messages for the user.
+    """
+    messages = []
+    for name, replacement in retired.items():
+        folder = root / ".agents" / "skills" / name
+        if not folder.is_dir():
+            continue
+        kept = []
+        for path in sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+            rel = path.relative_to(root).as_posix()
+            if lock_files.get(rel) == sha256_of(path):
+                if not dry_run:
+                    path.unlink()
+            else:
+                kept.append(rel)
+                if not dry_run:
+                    target = root / ".agents" / "retired" / path.relative_to(root / ".agents" / "skills")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(path), target)
+        if not dry_run:
+            shutil.rmtree(folder, ignore_errors=True)  # only caches and empty folders are left
+            toml = root / ".agents" / "project.toml"
+            if toml.is_file():
+                text = toml.read_text(encoding="utf-8")
+                toml.write_text(re.sub(rf'"{re.escape(name)}",\s*|,\s*"{re.escape(name)}"', "", text), encoding="utf-8")
+        verb = "會移除" if dry_run else "已移除"
+        note = f"；你改過的 {len(kept)} 個檔案{'會' if dry_run else '已'}封存到 .agents/retired/{name}/" if kept else ""
+        messages.append(f"🧹 {verb} skill {name}（母版已不再提供，改用 {replacement}）{note}")
+    return messages
+
+
 def adopt_scale(root: Path) -> str:
     """Write `scale = "system"` when the project has no scale yet, and record the baseline.
 
@@ -179,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     mapping = installer.framework_file_map(template_dir, skills)
     lock = installer.read_lock(ROOT)
     plan = classify(mapping, lock.get("files", {}), installer.sha256_of)
+    retired = getattr(installer, "RETIRED_SKILLS", {})
+    plan["removed"] = [r for r in plan["removed"] if not any(r.startswith(f".agents/skills/{n}/") for n in retired)]
 
     print(f"📦 框架 v{lock.get('framework_version', '?')} ➔ v{version}（skills: {', '.join(skills)}）")
     print_plan(plan)
@@ -187,12 +235,16 @@ def main(argv: list[str] | None = None) -> int:
         print("⚠️ 偵測到專案自有設定與母版規則漂移（需手動對齊）：")
         for item in drift:
             print(f"  ⚠️ {item}")
+    for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=True) if args.dry_run else []:
+        print(message)
     if args.dry_run:
         toml = ROOT / ".agents" / "project.toml"
         if toml.is_file() and not re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
             print('📐 會寫入 [project] scale = "system" 並記錄基準（更新前就缺的檔案只列為建議）')
         return 0
     current = apply_plan(plan, mapping, installer)
+    for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False):
+        print(message)
     kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in plan["conflict"]}
     installer.write_lock(ROOT, template_dir, version, skills, current)
     if kept:  # keep the original install hash so conflicts stay detectable next time

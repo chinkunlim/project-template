@@ -25,6 +25,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import stat
@@ -469,6 +470,40 @@ def run_checks(fix: bool) -> list[tuple[str, str]]:
     ]
 
 
+def print_agent_report(as_json: bool) -> int:
+    """`doctor --agents`: what the AI agents load on this computer and the duplicates (SPEC-004 R4.1).
+
+    Args:
+        as_json: Print JSON instead of text.
+
+    Returns:
+        0 (advice only: global settings differ per computer).
+    """
+    import agent_env
+
+    report = agent_env.agent_report(ROOT, Path.home())
+    if as_json:
+        print(json.dumps(report, ensure_ascii=False, default=str))
+        return 0
+    print(f"🤖 Agent 環境 — {ROOT.name}")
+    print(f"  每次對話常駐：約 {report['always_loaded_chars']} 字（AGENTS.md {report['agents_md_chars']}＋專案 skill "
+          f"{report['project_skill_chars']}＋全域 skill {report['global_skill_chars']}，全域 {report['global_skill_count']} 個）")
+    print(f"  MCP server：{len(report['mcp_servers'])} 個" + (f"（{', '.join(report['mcp_servers'])}）" if report["mcp_servers"] else ""))
+    for line in report["duplicate_hooks"]:
+        print(f"  ⚠️ {line}")
+    for link in report["broken_links"]:
+        print(f"  ⚠️ 失效的全域 skill 連結：{link}")
+    for skill in report["same_name_skills"]:
+        print(f"  ⚠️ 全域 skill 和專案同名但內容不同：~/{skill['dir']}/{skill['name']}")
+    if report["linked_skills"]:
+        print(f"  ℹ️ 全域連結到本專案的 skill（同一份，不重複）：{', '.join(report['linked_skills'])}")
+    for fix in report["fixes"]:
+        print(f"  👉 {fix}")
+    if not report["duplicate_hooks"] and not report["same_name_skills"]:
+        print("  ✅ 沒有重複的 hook 或同名 skill")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the doctor report.
 
@@ -480,7 +515,11 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="檢查（並修復）這台電腦上的專案環境")
     parser.add_argument("--fix", action="store_true", help="自動修復：啟用 hooks、重建 skills 連結、建立 .env")
+    parser.add_argument("--agents", action="store_true", help="只檢查 Agent 環境：重複 hook、同名 skill、MCP 與常駐字數")
+    parser.add_argument("--json", action="store_true", help="搭配 --agents：輸出 JSON")
     args = parser.parse_args(argv)
+    if args.agents:
+        return print_agent_report(args.json)
     icons = {"OK": "✅", "WARN": "⚠️ ", "FAIL": "❌"}
     results = run_checks(args.fix)
     print(f"🩺 Doctor — {ROOT.name} ({sys.platform})")
