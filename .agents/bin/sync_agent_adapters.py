@@ -357,6 +357,8 @@ def write_session_hook(root: Path) -> list[str]:
     if len(ours) == 1:
         return []
     # Keep the user's own hooks and exactly one of ours
+    if len(ours) > 1:  # SPEC-004 R2.3: say what was cleaned
+        print(f"🧹 清掉 {len(ours) - 1} 份重複的 SessionStart hook（保留一份框架的與你自己加的 hook）")
     hooks["SessionStart"] = [s for s in starts if s not in ours] + [ours[0] if ours else
                              {"matcher": "startup", "hooks": [{"type": "command", "command": BRIEF_COMMAND}]}]
     path.parent.mkdir(parents=True, exist_ok=True)

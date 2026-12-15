@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 import shlex
 import shutil
 import subprocess
@@ -17,6 +19,9 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 
 import release_tools  # noqa: E402
+
+sys.path.insert(0, str(TEMPLATE_ROOT / "src"))
+from project_template.services.scaffold import scaffold_project  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -203,6 +208,72 @@ class ReleasePushTest(Case):
         source = (TEMPLATE_ROOT / ".agents" / "lib" / "release_tools.py").read_text(encoding="utf-8")
         for forbidden in ('"tag", "-d"', '"--delete"', '"tag", "-f"'):
             self.assertNotIn(forbidden, source)
+
+
+def run(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run a framework script (or any command) in `cwd`.
+
+    Args:
+        cwd: Working directory.
+        *args: Command; a leading `.py` path runs with the current Python.
+
+    Returns:
+        The completed process.
+    """
+    cmd = [sys.executable, *args] if args[0].endswith(".py") else list(args)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, "AI_AGENT_NAME": "tester"})
+
+
+class IdempotencyTest(Case):
+    """Phase 2: R2.1 and R2.3."""
+
+    def setUp(self) -> None:
+        """Scaffold and commit one project."""
+        super().setUp()
+        self.root = self.tmp / "idem"
+        scaffold_project(self.root, "idem", stack="python")
+        self.commit_all()
+
+    def commit_all(self) -> None:
+        """Commit every change without running the project's hooks."""
+        git(self.root, "add", "-A")
+        subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "chore: snapshot"],
+                       cwd=self.root, check=True, capture_output=True)
+
+    def test_writers_change_nothing_the_second_time(self) -> None:
+        """@spec SPEC-004 S7: sync, update, scale set, inventory and readme facts are idempotent."""
+        commands = [
+            ("scripts/agentctl.py", "sync"),
+            ("scripts/agentctl.py", "update", "--from", str(TEMPLATE_ROOT)),
+            ("scripts/agentctl.py", "scale", "set", "system", "--yes"),
+            ("scripts/agentctl.py", "inventory"),
+            (".agents/bin/readme_facts.py", "--fix"),
+        ]
+        for cmd in commands:  # each command on its own: f(f(x)) == f(x)
+            first = run(self.root, *cmd)
+            self.assertEqual(first.returncode, 0, f"{cmd}: {first.stdout}{first.stderr}")
+            self.commit_all()
+            run(self.root, *cmd)
+            changed = git(self.root, "status", "--porcelain")
+            self.assertEqual(changed, "", f"second run of {' '.join(cmd)} changed files")
+
+    def test_update_removes_duplicate_hooks_and_keeps_the_users(self) -> None:
+        """@spec SPEC-004 S8: duplicated framework hooks are cleaned, the user's own hook is kept and reported."""
+        import sync_agent_adapters
+
+        settings = self.root / ".claude" / "settings.json"
+        ours = {"matcher": "startup", "hooks": [{"type": "command", "command": sync_agent_adapters.BRIEF_COMMAND}]}
+        mine = {"matcher": "startup", "hooks": [{"type": "command", "command": "echo hello"}]}
+        data = json.loads(settings.read_text(encoding="utf-8")) if settings.exists() else {}
+        data.setdefault("hooks", {})["SessionStart"] = [ours, mine, ours, ours]
+        settings.parent.mkdir(exist_ok=True)
+        settings.write_text(json.dumps(data), encoding="utf-8")
+        res = run(self.root, "scripts/agentctl.py", "update", "--from", str(TEMPLATE_ROOT))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        starts = json.loads(settings.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
+        self.assertEqual(starts.count(ours), 1)
+        self.assertIn(mine, starts)
+        self.assertIn("2 份重複", res.stdout)
 
 
 if __name__ == "__main__":

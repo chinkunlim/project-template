@@ -649,6 +649,11 @@
     "manual": true,
     "len": 84
   },
+  "RULE-DATA-009": {
+    "file": "docs/standards/coding/data_guard.md",
+    "manual": true,
+    "len": 177
+  },
   "RULE-DOCS-001": {
     "file": "docs/standards/STANDARDS.md",
     "manual": false,

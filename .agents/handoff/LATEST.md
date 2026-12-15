@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 13:16 UTC`
+- **最後更新時間**: `2026-12-15 13:18 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `04bec11 docs(plan): add the multi-role plan for SPEC-004 and record SPEC-005 decisions [agent:claude-code]`
+- **最新 Git Commit**: `a77bcd6 feat(release): verify versions, test in a clean checkout, scan dependencies and push branch and tag atomically (SPEC-004 phase 1) (TASK-011) [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

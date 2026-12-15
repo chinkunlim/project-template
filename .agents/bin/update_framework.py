@@ -204,7 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     if adopted:
         print(adopted)
     for script in ("sync_agent_adapters.py", "update_tree.py"):
-        subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / script)], cwd=ROOT, check=False, capture_output=True)
+        res = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / script)], cwd=ROOT, check=False,
+                             capture_output=True, text=True)
+        for line in res.stdout.splitlines():  # cleanups of leftovers from older versions (SPEC-004 R2.3)
+            if line.startswith("🧹"):
+                print(line)
     print(f"✅ 已更新 {len(plan['update']) + len(plan['add'])} 個檔案；{len(plan['conflict'])} 個衝突請手動合併 (*.template)。")
     return 0
 
