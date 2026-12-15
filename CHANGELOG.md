@@ -6,6 +6,8 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-15
+
 ### Fixed
 - fix(release): bump FRAMEWORK_VERSION on release, count only non-ignored tests, stop duplicating the SessionStart hook (TASK-009) (`TASK-009`, by `@claude-code`)
 
