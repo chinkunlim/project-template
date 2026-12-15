@@ -156,3 +156,7 @@
 ### [2026-12-15 06:19 UTC] 建立任務 `TASK-009`: Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 06:19 UTC] 完成任務 `TASK-009` — Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: v3.7.0 tagged: SPEC-003 phases 0-6 and junior-project-hub feedback; all 111 template feedback items decided

@@ -100,11 +100,11 @@ with RunLock("nightly-import"):
   - **When** 執行 `code-review-guard`
   - **Then** 提醒改用 `atomic_write`，並附規則編號
 
-## 6. 未決問題
+## 6. 已決定的問題（2026-12-15，使用者同意建議）
 
-1. **工具放在哪裡**：
-   - (a) `.agents/lib/`：框架檔，`agentctl update` 會更新；但專案的 `src/` 引用框架資料夾，違反分層。
-   - (b) 產生到專案的 `src/<pkg>/utils/`：專案擁有、符合分層；但之後的修正要靠 `update` 提示，不會自動更新。
-   - 建議 (b)，檔案開頭標示來源版本，`update` 比對後提示有新版。
-2. **執行狀態存哪裡**：SQLite（查詢與並行較好）還是 JSON 檔（簡單、好看）？建議 SQLite，存在 `DATA_DIR/runs/runs.db`。
-3. 母版本身的總控台網頁要不要也接 SSE 進度（R2.3）？
+1. **工具放在專案的 `src/<pkg>/utils/`**（`fileio.py`、`run_status.py`），由 scaffold 產生、專案擁有，符合分層；檔案開頭標示來源版本（例：`# generated-by: project-template 3.8.0`），`agentctl update` 比對後提示有新版，不自動覆蓋。母版自己的程式放在 `src/project_template/utils/`。
+2. **執行狀態存 SQLite**：`DATA_DIR/runs/runs.db`（WAL 模式），log 仍在 `DATA_DIR/logs/`，以 `run_id` 串起。
+
+## 7. 未決問題
+
+- 母版本身的總控台網頁要不要也接 SSE 進度（R2.3）？實作階段 2 時再決定。

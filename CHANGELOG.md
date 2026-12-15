@@ -14,6 +14,7 @@ The template's version is the framework version that projects record in `.agents
 - docs(skills): let superpowers own the TDD method and keep tdd-bugfix project-specific (ADR-008) (TASK-010) (`TASK-010`, by `@claude-code`)
 - docs(spec): add SPEC-004 draft for release safety, idempotent writers, fast feedback and agent efficiency (TASK-010) (`TASK-010`, by `@claude-code`)
 - docs(spec): record SPEC-004 decisions (graphify-first test selection) and split shared IO and run status into SPEC-005 (by `@claude-code`)
+- docs(plan): add the multi-role plan for SPEC-004 and record SPEC-005 decisions (by `@claude-code`)
 
 ## [3.7.1] - 2026-12-15
 

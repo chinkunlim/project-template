@@ -5,18 +5,24 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 12:55 UTC`
+- **最後更新時間**: `2026-12-15 13:06 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `22695d3 fix(commit): refresh the handoff board in every agentctl commit [agent:claude-code]`
+- **最新 Git Commit**: `dad6aef docs(spec): record SPEC-004 decisions (graphify-first test selection) and split shared IO and run status into SPEC-005 [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
-> 目前無進行中或待接手任務。可執行 `python3 scripts/agentctl.py task create "任務名稱" --agent <name>` 建立任務。
+| 任務 | 狀態 | 目前/上一位 Agent | 建議接手 | 相關範圍 | 已完成 | 待辦與卡點 |
+|---|---|---|---|---|---|---|
+| **TASK-011**<br/>Implement SPEC-004 release safety and agent efficiency | 🟢 `in_progress` | `claude-code` | `-` | - | - | - |
 
 <!-- LIVE_STATE_END -->
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
+
+### [2026-12-15 13:06 UTC] 建立任務 `TASK-011`: Implement SPEC-004 release safety and agent efficiency (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
 
 ### [2026-12-15 07:02 UTC] 完成任務 `TASK-010` — v3.7.1 CI fixes and superpowers skill split (ADR-008) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
@@ -25,7 +31,3 @@
 ### [2026-12-15 07:02 UTC] 建立任務 `TASK-010`: v3.7.1 CI fixes and superpowers skill split (ADR-008) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
-
-### [2026-12-15 06:19 UTC] 完成任務 `TASK-009` — Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
-- **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: v3.7.0 tagged: SPEC-003 phases 0-6 and junior-project-hub feedback; all 111 template feedback items decided
