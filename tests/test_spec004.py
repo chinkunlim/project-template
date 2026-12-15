@@ -417,6 +417,40 @@ class AgentEnvTest(Case):
         self.assertEqual(report["project_skill_chars"] + report["agents_md_chars"], report["project_loaded_chars"])
 
 
+class LockTimestampTest(Case):
+    """Phase 2 follow-up: the framework lock keeps its time when nothing changed (found by CI on v3.8.0)."""
+
+    def test_unchanged_install_keeps_the_lock_as_is(self) -> None:
+        """@spec SPEC-004 S7: writing the same lock again does not change the file (no new timestamp)."""
+        import framework_install
+
+        (self.tmp / "a.txt").write_text("a\n", encoding="utf-8")
+        path = framework_install.write_lock(self.tmp, TEMPLATE_ROOT, "1.0.0", ["x"], ["a.txt"])
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["installed_at"] = "2020-01-01T00:00:00Z"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        before = path.read_text(encoding="utf-8")
+        framework_install.write_lock(self.tmp, TEMPLATE_ROOT, "1.0.0", ["x"], ["a.txt"])
+        self.assertEqual(path.read_text(encoding="utf-8"), before)
+        (self.tmp / "a.txt").write_text("b\n", encoding="utf-8")
+        framework_install.write_lock(self.tmp, TEMPLATE_ROOT, "1.0.0", ["x"], ["a.txt"])
+        self.assertNotIn("2020-01-01", path.read_text(encoding="utf-8"), "a real change records a new time")
+
+    def test_kept_conflict_hashes_do_not_rewrite_the_lock(self) -> None:
+        """A project with a changed framework file keeps the same lock on every update."""
+        import framework_install
+
+        (self.tmp / "a.txt").write_text("a\n", encoding="utf-8")
+        keep = {"b.txt": "0" * 64}
+        path = framework_install.write_lock(self.tmp, TEMPLATE_ROOT, "1.0.0", [], ["a.txt"], keep=keep)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["files"]["b.txt"], "0" * 64)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["installed_at"] = "2020-01-01T00:00:00Z"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        framework_install.write_lock(self.tmp, TEMPLATE_ROOT, "1.0.0", [], ["a.txt"], keep=keep)
+        self.assertIn("2020-01-01", path.read_text(encoding="utf-8"))
+
+
 class OutputTest(IdempotencyTest):
     """Phase 3: R3.2 (reuses the scaffolded project)."""
 

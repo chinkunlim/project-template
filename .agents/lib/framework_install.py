@@ -174,7 +174,8 @@ def template_commit(template_root: Path) -> str:
     return head.stdout.strip() + ("+dirty" if dirty else "")
 
 
-def write_lock(target_root: Path, template_root: Path, version: str, skills: list[str], files: list[str]) -> Path:
+def write_lock(target_root: Path, template_root: Path, version: str, skills: list[str], files: list[str],
+               keep: dict[str, str] | None = None) -> Path:
     """Record the installed framework state in `.agents/framework.lock`.
 
     Args:
@@ -183,6 +184,7 @@ def write_lock(target_root: Path, template_root: Path, version: str, skills: lis
         version: Framework version string.
         skills: Installed skill names.
         files: Repo-relative framework files to hash.
+        keep: Recorded hashes to keep as they are (files the project changed, so conflicts stay detectable).
 
     Returns:
         Path of the lock file.
@@ -192,9 +194,12 @@ def write_lock(target_root: Path, template_root: Path, version: str, skills: lis
         "template_commit": template_commit(template_root),
         "installed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "skills": sorted(skills),
-        "files": {rel: sha256_of(target_root / rel) for rel in sorted(files)},
+        "files": dict(sorted({**{rel: sha256_of(target_root / rel) for rel in files}, **(keep or {})}.items())),
     }
     path = target_root / LOCK_RELATIVE_PATH
+    previous = read_lock(target_root) if path.exists() else {}
+    if {k: v for k, v in previous.items() if k != "installed_at"} == {k: v for k, v in lock.items() if k != "installed_at"}:
+        return path  # nothing changed: keep the file (and its time) so `update` is idempotent (SPEC-004 R2.1)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path

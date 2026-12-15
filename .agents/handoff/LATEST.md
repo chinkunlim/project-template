@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 13:37 UTC`
+- **最後更新時間**: `2026-12-15 14:05 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `22b0d3d feat(agents): add doctor --agents, retire compliance-scanner and project-auditor, cap SKILL.md at 60 lines and keep entry files stable (SPEC-004 phase 4) (TASK-011) [agent:claude-code]`
+- **最新 Git Commit**: `a5d2286 chore(release): v3.8.0 [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

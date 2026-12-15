@@ -180,6 +180,7 @@ project_template/
 │   │   ├── 011-commit-does-not-refresh-handoff-board.md
 │   │   ├── 012-spec-trace-fixture-and-moved-scenarios.md
 │   │   ├── 013-changed-tests-silently-passed.md
+│   │   ├── 014-framework-lock-timestamp-not-idempotent.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

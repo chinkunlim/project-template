@@ -276,6 +276,11 @@ def release(config: dict, bump: str) -> str:
     safe_agent = re.sub(r"[^a-zA-Z0-9_.-]", "-", agent)
     trailers.append(f"Co-Authored-By: {agent} <agent+{safe_agent}@local>")
     message = f"chore(release): v{version} [agent:{agent}]\n\n" + "\n".join(trailers)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import agent_task  # noqa: E402  (the release commit carries a current handoff board, like `agentctl commit`)
+
+    if agent_task.refresh_board(agent, root=ROOT):
+        written.append(".agents/handoff/LATEST.md")
     sh(["git", "add", "--", "CHANGELOG.md", *written])
     sh(["git", "commit", "-q", "-m", message])
     sh(["git", "tag", "-a", f"v{version}", "-m", f"Release v{version}"])

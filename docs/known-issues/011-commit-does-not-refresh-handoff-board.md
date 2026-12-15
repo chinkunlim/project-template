@@ -21,3 +21,5 @@
 
 - **測試**：`tests/test_framework.py::WorkflowTest::test_commit_keeps_the_handoff_board_current`
 - **檔案**：`.agents/bin/auto_commit.py`、`.agents/bin/agent_task.py`
+
+- 後續：[ISSUE-014](014-framework-lock-timestamp-not-idempotent.md) 補上 `finish --tag` 的發版 commit 也更新看板。

@@ -532,6 +532,10 @@ class WorkflowTest(unittest.TestCase):
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertRegex(changelog, r"## \[Unreleased\]\s+## \[0\.2\.0\] - \d{4}-\d{2}-\d{2}\s+### Added")
         self.assertIn('version = "0.2.0"', (self.root / "pyproject.toml").read_text(encoding="utf-8"))
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
+        import scan_compliance
+
+        self.assertEqual(scan_compliance.board_freshness_issues(self.root), [], "the release commit updates the board")
         self.assertEqual(run(self.root, "git", "tag", "--list").stdout.strip(), "v0.2.0")
         self.assertIn("chore(release): v0.2.0", run(self.root, "git", "log", "-1", "--pretty=%s").stdout)
         self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")

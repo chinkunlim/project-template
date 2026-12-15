@@ -246,12 +246,15 @@ def main(argv: list[str] | None = None) -> int:
     for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False):
         print(message)
     kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in plan["conflict"]}
-    installer.write_lock(ROOT, template_dir, version, skills, current)
-    if kept:  # keep the original install hash so conflicts stay detectable next time
-        lock_path = ROOT / installer.LOCK_RELATIVE_PATH
-        data = json.loads(lock_path.read_text(encoding="utf-8"))
-        data["files"].update(kept)
-        lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:  # keep the original install hash of conflicts so they stay detectable next time
+        installer.write_lock(ROOT, template_dir, version, skills, current, keep=kept)
+    except TypeError:  # a template older than SPEC-004 has no `keep`
+        installer.write_lock(ROOT, template_dir, version, skills, current)
+        if kept:
+            lock_path = ROOT / installer.LOCK_RELATIVE_PATH
+            data = json.loads(lock_path.read_text(encoding="utf-8"))
+            data["files"].update(kept)
+            lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     adopted = adopt_scale(ROOT)
     if adopted:
         print(adopted)
