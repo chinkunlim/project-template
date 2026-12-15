@@ -148,3 +148,11 @@
 ### [2026-12-15 05:22 UTC] 建立任務 `TASK-008`: SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 05:22 UTC] 完成任務 `TASK-008` — SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent
+
+### [2026-12-15 06:19 UTC] 建立任務 `TASK-009`: Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

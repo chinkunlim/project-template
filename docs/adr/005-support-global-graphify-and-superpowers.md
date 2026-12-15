@@ -39,3 +39,7 @@
 ## 相關文件
 
 - 被這些文件引用：[SPEC-002](../specs/002-master-child-linkage.md)
+
+## 後續
+
+- [ADR-008](008-superpowers-owns-methodology-template-skills-own-project-rules.md)：superpowers 負責方法論，母版 skill 只寫本專案的做法（2026-12-15）。

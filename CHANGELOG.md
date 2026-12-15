@@ -9,6 +9,9 @@ The template's version is the framework version that projects record in `.agents
 ### Fixed
 - fix(deps): upgrade opentelemetry-api to 1.46.1 for CVE-2026-126360 (TASK-009) (`TASK-009`, by `@claude-code`)
 
+### Documentation
+- docs(skills): let superpowers own the TDD method and keep tdd-bugfix project-specific (ADR-008) (TASK-010) (`TASK-010`, by `@claude-code`)
+
 ## [3.7.1] - 2026-12-15
 
 ### Fixed

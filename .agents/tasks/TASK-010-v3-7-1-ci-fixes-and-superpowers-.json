@@ -1,0 +1,32 @@
+{
+  "id": "TASK-010",
+  "title": "v3.7.1 CI fixes and superpowers skill split (ADR-008)",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "v3.7.1 released (FRAMEWORK_VERSION, README count, SessionStart hook); opentelemetry-api CVE fixed; tdd-bugfix keeps only project-specific parts (ADR-008)",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-15 07:02 UTC",
+  "scope": "feature",
+  "scope_reason": "ci fixes and one skill rewrite",
+  "scale_at_create": "system",
+  "base_commit": "d8ebe1176ff720495f539daa88f0924aed7c85aa",
+  "updated_at": "2026-12-15 07:02 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-15 07:02 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 07:02 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "v3.7.1 released (FRAMEWORK_VERSION, README count, SessionStart hook); opentelemetry-api CVE fixed; tdd-bugfix keeps only project-specific parts (ADR-008)"
+    }
+  ],
+  "summary": "v3.7.1 released (FRAMEWORK_VERSION, README count, SessionStart hook); opentelemetry-api CVE fixed; tdd-bugfix keeps only project-specific parts (ADR-008)"
+}
