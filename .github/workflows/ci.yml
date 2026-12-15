@@ -1,7 +1,10 @@
 # =============================================================================
 # CI — the template itself (same renderer as new projects: packs/stack_files.py)
-# Runs on every push and pull request: framework checks + lint, tests, agent audit.
-# Same as `python3 scripts/agentctl.py check` + `[commands] test` locally.
+# Runs on every push and pull request. Jobs run in parallel (SPEC-003 R3.4):
+#   check: framework checks + lint + dependency/license audit + agent audit
+#   tests: [commands] test (Python under coverage, gated by [testing] coverage_min)
+#   e2e:   [commands] e2e, only when configured
+# After pushing, `python3 scripts/agentctl.py ci --wait` waits for this run's result.
 # =============================================================================
 name: CI
 
@@ -29,8 +32,6 @@ jobs:
         run: uv run python scripts/agentctl.py tree --check
       - name: Framework checks (comments, layers, secrets, deps, lint, types)
         run: uv run python scripts/agentctl.py check
-      - name: Tests
-        run: uv run python -m unittest discover -s tests -t . -b
       - name: Dependency vulnerabilities (pip-audit)
         run: uv run --with pip-audit pip-audit --skip-editable
       - name: Licenses (refuse [security] license_deny in .agents/project.toml)
@@ -38,3 +39,18 @@ jobs:
       - name: Agent attribution audit (warning only)
         continue-on-error: true
         run: uv run python scripts/agentctl.py audit --verify
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0  # full history for the agent audit
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2; uv installs the Python from .python-version
+        with:
+          enable-cache: true
+      - name: Install Python dependencies (.venv)
+        run: if [ -f uv.lock ]; then uv sync --locked; else uv sync; fi
+      - name: Tests (Python under coverage)
+        run: uv run --with coverage coverage run --source=src -m unittest discover -s tests -t . -b
+      - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)
+        run: uv run --with coverage coverage json -q -o coverage.json && python3 .agents/bin/coverage_gate.py coverage.json

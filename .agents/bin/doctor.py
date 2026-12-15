@@ -441,6 +441,19 @@ def check_security(fix: bool) -> list[tuple[str, str]]:
     return [(status, message) for status, _check, message in security_check.run_checks(fix, online=True)]
 
 
+def check_peers() -> list[tuple[str, str]]:
+    """Warn when DATA_DIR, the credential folder or the HTTP port equals another registered project's (RULE-COLLAB-016).
+
+    Returns:
+        `(status, message)` results (empty when there is no registry or nothing is shared).
+    """
+    try:
+        import peers
+    except ImportError:
+        return []
+    return [("WARN", f"[RULE-COLLAB-016] {msg}：改成以本專案名稱命名的資料夾或另一個埠號") for msg in peers.collisions(ROOT)]
+
+
 def run_checks(fix: bool) -> list[tuple[str, str]]:
     """Run every check in order.
 
@@ -452,7 +465,7 @@ def run_checks(fix: bool) -> list[tuple[str, str]]:
     """
     return [
         check_python(), *check_git(fix), *check_skill_links(fix), *check_env_file(fix), *check_data_dir(fix),
-        *check_toolchain(fix), *check_host_hygiene(), *check_security(fix),
+        *check_toolchain(fix), *check_host_hygiene(), *check_security(fix), *check_peers(),
     ]
 
 

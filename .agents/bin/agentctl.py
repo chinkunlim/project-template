@@ -24,6 +24,10 @@ Sub-commands:
     update    Update framework files from the template              (update_framework.py)
     migration Legacy migration progress / acceptance (--verify)     (legacy-migration skill)
     scan      Comprehensive architecture & template compliance scan (scan_compliance.py)
+    scale     Project scale: show / set feature|module|system (scale_cmd.py, ADR-006)
+    ci        GitHub Actions result of HEAD; --wait waits for it (ci_status.py, read-only)
+    inventory Feature inventory docs/architecture/FEATURES.md (feature_inventory.py)
+    release   GitHub Release notes from CHANGELOG; --yes publishes (release_tag.py)
 
 Framework scripts live in `.agents/bin/`; the project's `scripts/` folder only holds this
 command's thin launcher (`scripts/agentctl.py`) plus the project's own scripts.
@@ -61,6 +65,10 @@ FORWARDED = {
     "graph": (SCRIPTS / "build_graph.py", "依賴圖與分層違規（寫 GRAPH_REPORT.md）"),
     "migration": (SKILLS / "legacy-migration" / "scripts" / "migration_status.py", "舊專案遷移進度與驗收 (--verify)"),
     "scan": (SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py", "全面掃描專案架構與母版合規性 (--fix / --json)"),
+    "inventory": (SCRIPTS / "feature_inventory.py", "功能盤點：產生 docs/architecture/FEATURES.md（--check 比對）"),
+    "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 該版內容建立 GitHub Release（預設預覽，--yes 需使用者同意）"),
+    "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
+    "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),
 }
 
 
@@ -187,6 +195,21 @@ def last_next_step() -> str:
     return match.group(1).strip()[:200] if match else ""
 
 
+def graph_staleness() -> str:
+    """Warn when the graphify graph is older than the last commit (RULE-COLLAB-014).
+
+    Returns:
+        A hint line, or "" when the graph is fresh or not built.
+    """
+    graph = ROOT / "graphify-out" / "graph.json"
+    if not graph.is_file():
+        return ""
+    last = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if last.isdigit() and graph.stat().st_mtime < int(last):
+        return "⚠️ graphify 圖譜比最新的 commit 舊：先執行 `graphify update .`（只重新解析程式，不花 token）再用它查程式"
+    return ""
+
+
 def print_brief() -> None:
     """Print at most 20 lines: version, git, active tasks, last next step (SPEC-003 R8.23)."""
     branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -203,6 +226,9 @@ def print_brief() -> None:
     step = last_next_step()
     if step:
         print(f"上次的下一步：{step}")
+    stale = graph_staleness()
+    if stale:
+        print(stale)
     print("完整狀態：agentctl status；說法對照：agentctl help")
 
 
@@ -284,6 +310,25 @@ def cmd_check(args: list[str] | None = None) -> int:
     return run_script(SCRIPTS / "check_runner.py", list(args or []))
 
 
+def scale_error() -> str:
+    """Validate `[project] scale` before any sub-command runs (SPEC-003 R0.1, S3).
+
+    Returns:
+        An error message, or "" when the value is valid (or the config cannot be read here).
+    """
+    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    try:
+        import scale
+        from project_config import load_config
+    except ImportError:
+        return ""
+    try:
+        scale.project_scale(load_config(ROOT))
+    except scale.ScaleError as exc:
+        return f"❌ {exc}（請修正 .agents/project.toml，不會自動改成預設值）"
+    return ""
+
+
 def print_help() -> None:
     """Print the list of sub-commands."""
     print(__doc__.split("Usage:")[0].strip())
@@ -304,6 +349,10 @@ def main(argv: list[str] | None = None) -> int:
         print_help()
         return 0
     command, rest = args[0], args[1:]
+    problem = scale_error()
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
     if command in FORWARDED:
         return run_script(FORWARDED[command][0], rest)
     if command == "check":

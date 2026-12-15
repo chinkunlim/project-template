@@ -13,6 +13,8 @@ workspaces = ["."]
 # "private" | "public": public repos also block emails on push and need SECURITY.md
 # (`agentctl doctor` compares this with GitHub). Never depends on project scale.
 visibility = "public"
+# Project scale: feature | module | system (ADR-006; `agentctl scale set` changes it)
+scale = "system"
 
 [security]
 # Licenses CI refuses (pip-licenses --partial-match)
@@ -50,12 +52,23 @@ logger_exempt_layers = []
 test = "uv run python -m unittest discover -s tests -t . -b"
 # The template keeps its own layout (many text templates), so it is linted but not auto-formatted
 lint = "uv run ruff check ."
+# Fast subset for `agentctl check --tests --quick` (empty = tests related to changed files)
+test_quick = ""
+# End-to-end tests; when set, CI runs them as a parallel job (SPEC-003 R3.4)
+e2e = ""
 # Static type check (mypy strict for Python); leave empty to disable
 typecheck = "uv run mypy"
 # Database migrations up to date and matching the ORM models (Alembic)
 dbcheck = ""
 # Output-quality evaluation (`agentctl check --evals`)
 evals = ""
+
+[testing]
+# Whole-project coverage percent CI requires (0 = only report it); raise it as tests grow
+coverage_min = 0
+
+[testing.coverage_modules]
+# Per-module minimums, e.g. "src/my_app/services" = 90
 
 [skills]
 # Installed skills; `agentctl update` keeps exactly these up to date

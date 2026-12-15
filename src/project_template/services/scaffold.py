@@ -33,9 +33,11 @@ from typing import Any
 
 from project_template.config.framework import (
     FRAMEWORK_VERSION,
+    dod_checklist,
     framework_file_map,
     install_files,
     load_catalog,
+    scale_lib,
     select_skills,
     write_lock,
 )
@@ -61,7 +63,9 @@ from project_template.packs.stack_config import (
 )
 from project_template.services.web_launcher import allocate_http_port
 
-__all__ = ["ADDON_CHOICES", "DEFAULT_DESCRIPTION", "STACK_CHOICES", "ScaffoldOptions", "scaffold_project", "skill_catalog"]
+__all__ = ["ADDON_CHOICES", "DEFAULT_DESCRIPTION", "SCALE_CHOICES", "STACK_CHOICES", "ScaffoldOptions", "dod_checklist",
+           "scaffold_project", "skill_catalog"]
+SCALE_CHOICES = scale_lib.SCALES
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +87,7 @@ class ScaffoldOptions:
         force: Allow scaffolding into a non-empty folder (no automatic commit then).
         data_dir: Explicit data folder; None defaults to `../../projects-data/<name>`.
         http_port: Explicit HTTP port for `--with api`; auto-allocated when None.
+        scale: Project scale `feature` / `module` / `system` (ADR-006); decides the files it gets.
     """
 
     stack: str = "python"
@@ -95,6 +100,7 @@ class ScaffoldOptions:
     force: bool = False
     data_dir: Path | None = None
     http_port: int | None = None
+    scale: str = "system"
 
 
 def _write_file(path: Path, content: str) -> None:
@@ -298,6 +304,7 @@ def _finalize_scaffold(
     if not shareable:
         _write_private_dotenv(target_dir, data_value)
     installed = install_files(target_dir, framework_file_map(TEMPLATE_ROOT, skills))
+    scale_lib.add_missing_files(target_dir, sorted(scale_lib.required_files(target_dir, {}, settings["scale"])), project_name)
     stack_opts = {"description": opts.description, "timezone": opts.timezone or detect_timezone(), "license": opts.license_kind, "http_port": str(http_port)}
     generate_stack_files(target_dir, project_name, settings, stack_opts)
     write_lock(target_dir, TEMPLATE_ROOT, FRAMEWORK_VERSION, skills, installed)
@@ -333,6 +340,7 @@ def scaffold_project(
     target_dir = target_dir.resolve()
     pre_existing = ensure_target_is_safe(target_dir, opts.force)
     settings = project_settings(project_name, opts.stack, opts.addons)
+    settings["scale"] = scale_lib.validate(opts.scale)
     http_port = _attach_web_metadata(project_name, target_dir, settings, opts.http_port)
     target_dir.mkdir(parents=True, exist_ok=True)
     return _finalize_scaffold(

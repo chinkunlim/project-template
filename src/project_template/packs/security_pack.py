@@ -3,9 +3,11 @@
 
 Purpose:
     Day-one security checklist for `new_project` (R2.1, R2.3, R2.4, R2.8): `Brewfile` with
-    gitleaks, the project `.gitleaks.toml`, `SECURITY.md`, and the Python test isolation guard
+    gitleaks, the project `.gitleaks.toml` and the Python test isolation guard
     `tests/__init__.py`. The `.gitignore` entries live in `stack_files.GITIGNORE_COMMON`; `.env`
     permissions are tightened by `agentctl doctor --fix` and again by `config.settings` at startup.
+    `SECURITY.md` depends on the project scale and visibility, so it comes from
+    `.agents/lib/scale_templates/` (`scale.required_files`).
 """
 from __future__ import annotations
 
@@ -22,30 +24,6 @@ GITLEAKS_TOML = """# Project gitleaks config (SPEC-003 R2.1). The framework rule
 # add project-only rules or allowlists below. Confirmed false positives: fingerprint in .gitleaksignore.
 [extend]
 path = ".agents/lib/gitleaks-base.toml"
-"""
-
-SECURITY_MD = """# Security Policy — {name}
-
-## 回報安全問題
-
-請**不要**開公開的 issue。請用 GitHub 的私下回報：repo 頁面 → **Security** → **Report a vulnerability**。
-回報內容請附：受影響的版本、重現步驟、可能的影響。收到後會先確認，再告知修正時程。
-
-## 支援的版本
-
-只有最新版本會收到安全修正。
-
-## 本專案的資安底線
-
-- 秘密（API key、token、密碼）只放 `.env`（權限 600）與 `~/.config/{name}/`（權限 700），不進 git。
-- 每次推送前，`gitleaks` 會掃描要送出的所有 commit，含秘密或個資就擋下。
-- 本機服務只綁 `127.0.0.1`。
-- CI 會做依賴漏洞稽核與授權檢查，GitHub Actions 以 commit SHA 鎖版，權限只有 `contents: read`。
-
-## 公開 repo
-
-`.agents/project.toml` 的 `[project] visibility = "public"` 時：推送前也會擋下 email，
-且必須保留本檔。`agentctl doctor` 會比對 GitHub 上的實際可見度。
 """
 
 PY_TEST_GUARD = '''"""Test package with the TEST ISOLATION GUARD (SPEC-003 R2.4). Keep this file.
@@ -146,7 +124,7 @@ def security_files(project_name: str) -> dict[str, str]:
     """Return the security baseline files of a new project.
 
     Args:
-        project_name: Project name (used in `SECURITY.md` and the credential folder path).
+        project_name: Project name (for the log line).
 
     Returns:
         Mapping of repo-relative path -> file content.
@@ -155,5 +133,4 @@ def security_files(project_name: str) -> dict[str, str]:
     return {
         "Brewfile": BREWFILE,
         ".gitleaks.toml": GITLEAKS_TOML,
-        "SECURITY.md": SECURITY_MD.replace("{name}", project_name),
     }

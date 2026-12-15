@@ -12,6 +12,7 @@ Commands:
                is still working on unless `--force`).
     handoff    Pause a task and record done items, remaining TODOs and blockers.
     done       Mark a task finished with a summary.
+    scope      Set or change a card's work scope (feature / module / system), with `--reason`.
     list       Print every task card.
     checklist  Create `.agents/tasks/TASK-NNN-checklist.md` for cross-session live verification.
 
@@ -19,7 +20,8 @@ Every command refreshes `.agents/handoff/LATEST.md`: a live board at the top plu
 timeline of the last 20 events (older events move to `.agents/handoff/ARCHIVE.md`).
 
 Usage:
-    python3 scripts/agentctl.py task create "Add login API" --paths src/app/services --agent claude-code
+    python3 scripts/agentctl.py task create "Add login API" --paths src/app/services --agent claude-code --scope module
+    python3 scripts/agentctl.py task scope TASK-001 feature --reason "only the date formatter changes"
     python3 scripts/agentctl.py task handoff TASK-001 --done-items "..." --todo-items "..." --to cursor
     python3 scripts/agentctl.py task claim TASK-001 --agent cursor
     python3 scripts/agentctl.py task done TASK-001 --summary "..."
@@ -38,7 +40,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
-from project_config import md_cell, resolve_agent_identity  # noqa: E402
+from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
+import work_scope  # noqa: E402
 
 LIVE_START = "<!-- LIVE_STATE_START -->"
 LIVE_END = "<!-- LIVE_STATE_END -->"
@@ -400,7 +403,7 @@ def _record(task: dict, action: str, **details: str) -> None:
     task.setdefault("history", []).append({"timestamp": now, "action": action, **details})
 
 
-def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False) -> int:
+def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False, scope: tuple[str, str] = ("", "")) -> int:
     """Create a task card, optionally claiming it immediately or generating a verification checklist.
 
     Args:
@@ -408,6 +411,7 @@ def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False
         paths: Files or folders the task is about (informational, helps the next agent).
         agent: Agent to assign right away; empty leaves the task `open`.
         checklist: Also generate `.agents/tasks/TASK-NNN-checklist.md` when True.
+        scope: `(work scope, reason)`; the scope may be "" until decided (SPEC-003 R0.7).
 
     Returns:
         Process exit code (0 on success).
@@ -426,6 +430,7 @@ def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False
         "todo_items": "",
         "blockers": "",
         "created_at": _now_iso(),
+        **work_scope.card_fields(ROOT, load_config(ROOT), *scope),
     }
     _record(task, "created_and_claimed" if resolved else "created", agent=resolved or "system")
     path = tasks_dir() / f"{task_id}-{_slugify(title)}.json"
@@ -438,7 +443,46 @@ def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False
         resolved or "system",
         [f"**狀態**: `{task['status']}`", f"**相關範圍**: `{md_cell(', '.join(paths) or '-')}`"],
     )
-    print(f"✅ 已建立任務卡 `{task_id}` ({path.relative_to(ROOT)})")
+    print(f"✅ 已建立任務卡 `{task_id}` ({path.relative_to(ROOT)})" + (f"，工作規模 {scope[0]}" if scope[0] else ""))
+    _scope_hints(scope[0], task["scale_at_create"])
+    return 0
+
+
+def _scope_hints(scope: str, project_scale: str) -> None:
+    """Print work-scope advice, with the `scale set` dry-run when the scope exceeds the project (S27).
+
+    Args:
+        scope: The card's work scope ("" when not decided).
+        project_scale: The project's scale.
+    """
+    advice = work_scope.scope_advice(scope, project_scale)
+    for line in advice:
+        print(line)
+    if scope and advice:
+        subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "scale_cmd.py"), "set", scope], cwd=ROOT, check=False)
+
+
+def cmd_scope(task_id: str, scope: str, reason: str) -> int:
+    """Set or change a card's work scope (SPEC-003 R0.7).
+
+    Args:
+        task_id: Task id such as `TASK-001`.
+        scope: `feature`, `module` or `system`.
+        reason: Why (needed to keep a scope lower than the changes suggest).
+
+    Returns:
+        Process exit code.
+    """
+    loaded = _load_task_or_fail(task_id)
+    if not loaded:
+        return 1
+    path, task = loaded
+    old = task.get("scope", "")
+    task.update(scope=scope, scope_reason=reason)
+    _record(task, "scope_changed", scope=f"{old or '-'} -> {scope}", reason=reason or "-")
+    save_task(path, task)
+    print(f"✅ {task_id} 工作規模：{old or '未標'} → {scope}" + (f"（理由：{reason}）" if reason else ""))
+    _scope_hints(scope, task.get("scale_at_create") or work_scope.sc.project_scale(load_config(ROOT)))
     return 0
 
 
@@ -618,6 +662,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_create.add_argument("--paths", nargs="+", default=[], help="此任務主要涉及的目錄或檔案（供下一位 Agent 參考）")
     p_create.add_argument("--agent", default="", help="立即指派給特定 Agent")
     p_create.add_argument("--checklist", action="store_true", help="同步建立 TASK-NNN-checklist.md 跨會話實機驗收清單")
+    p_create.add_argument("--scope", choices=["feature", "module", "system"], default="", help="工作規模（R0.7）")
+    p_create.add_argument("--scope-reason", default="", help="為什麼是這個工作規模")
+
+    p_scope = sub.add_parser("scope", help="設定或修改任務的工作規模")
+    p_scope.add_argument("task_id", help="任務編號，如 TASK-001")
+    p_scope.add_argument("level", choices=["feature", "module", "system"], help="工作規模")
+    p_scope.add_argument("--reason", default="", help="理由（標得比改動低時必填）")
 
     p_checklist = sub.add_parser("checklist", help="為既有任務建立跨會話實機驗收清單 (TASK-NNN-checklist.md)")
     p_checklist.add_argument("task_id", help="任務編號，如 TASK-001")
@@ -662,7 +713,10 @@ def main(argv: list[str] | None = None) -> int:
     """
     args = build_parser().parse_args(argv)
     if args.cmd == "create":
-        return cmd_create(args.title or args.title_pos or "Untitled Task", args.paths, args.agent, checklist=args.checklist)
+        return cmd_create(args.title or args.title_pos or "Untitled Task", args.paths, args.agent,
+                          checklist=args.checklist, scope=(args.scope, args.scope_reason))
+    if args.cmd == "scope":
+        return cmd_scope(args.task_id, args.level, args.reason)
     if args.cmd == "checklist":
         return cmd_checklist(args.task_id, force=args.force)
     if args.cmd == "claim":

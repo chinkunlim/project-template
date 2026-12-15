@@ -274,6 +274,36 @@
     "manual": true,
     "len": 84
   },
+  "RULE-COLLAB-011": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": true,
+    "len": 129
+  },
+  "RULE-COLLAB-012": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": true,
+    "len": 98
+  },
+  "RULE-COLLAB-013": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": true,
+    "len": 62
+  },
+  "RULE-COLLAB-014": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": false,
+    "len": 111
+  },
+  "RULE-COLLAB-015": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": false,
+    "len": 122
+  },
+  "RULE-COLLAB-016": {
+    "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
+    "manual": false,
+    "len": 98
+  },
   "RULE-CORE-001": {
     "file": "AGENTS.md",
     "manual": false,
@@ -342,7 +372,7 @@
   "RULE-CORE-014": {
     "file": "AGENTS.md",
     "manual": false,
-    "len": 48
+    "len": 61
   },
   "RULE-CORE-015": {
     "file": "AGENTS.md",
@@ -351,8 +381,8 @@
   },
   "RULE-CORE-016": {
     "file": "AGENTS.md",
-    "manual": true,
-    "len": 93
+    "manual": false,
+    "len": 172
   },
   "RULE-DATA-001": {
     "file": "docs/standards/coding/data_guard.md",
@@ -607,6 +637,11 @@
   "RULE-TEST-021": {
     "file": "docs/standards/testing/sdd_bdd_tdd.md",
     "manual": true,
+    "len": 110
+  },
+  "RULE-TEST-022": {
+    "file": "docs/standards/testing/sdd_bdd_tdd.md",
+    "manual": false,
     "len": 110
   },
   "RULE-UI-001": {

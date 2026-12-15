@@ -250,6 +250,32 @@ def check_environment_and_data(root: Path) -> dict[str, Any]:
     }
 
 
+def scale_findings(root: Path) -> list[str]:
+    """Files the project scale requires (update.sh, SECURITY.md, ...), as errors only (SPEC-003 R0.3).
+
+    Items of higher scales and gaps recorded before `agentctl update` adopted the scale are
+    suggestions and are left to `agentctl scale show`.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Finding lines (empty when the scale library is not installed).
+    """
+    lib = root / ".agents" / "lib"
+    if not (lib / "scale.py").is_file():
+        return []
+    sys.path.insert(0, str(lib))
+    import scale  # type: ignore
+    from project_config import load_config  # type: ignore
+
+    try:
+        errors, _suggestions = scale.file_findings(root, load_config(root))
+    except scale.ScaleError as exc:
+        return [f"【專案規模】{exc}"]
+    return [f"【專案規模】{line.removeprefix('❌ ')}" for line in errors]
+
+
 def check_iron_laws(root: Path) -> dict[str, Any]:
     """Validate compliance with core iron laws, especially Rule 14 and Rule 13.
 
@@ -279,6 +305,8 @@ def check_iron_laws(root: Path) -> dict[str, Any]:
             findings.append("【鐵律 14】README.md 缺少後期平滑更新說明。")
     else:
         findings.append("【鐵律 14】缺少 README.md 說明文件。")
+
+    findings += scale_findings(root)
 
     # Check Rule 9: 127.0.0.1 binding (no 0.0.0.0)
     src_dir = root / "src"

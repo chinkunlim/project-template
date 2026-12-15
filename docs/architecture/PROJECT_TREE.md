@@ -11,14 +11,21 @@ project_template/
 │   │   ├── audit_trail.py
 │   │   ├── auto_commit.py
 │   │   ├── build_graph.py
+│   │   ├── check_commit_msg.py
 │   │   ├── check_runner.py
 │   │   ├── check_staged.py
+│   │   ├── ci_status.py
 │   │   ├── conversations.py
+│   │   ├── coverage_gate.py
 │   │   ├── docs_lint.py
 │   │   ├── docs_tool.py
 │   │   ├── doctor.py
+│   │   ├── feature_inventory.py
 │   │   ├── finish.py
 │   │   ├── push_scan.py
+│   │   ├── readme_facts.py
+│   │   ├── release_tag.py
+│   │   ├── scale_cmd.py
 │   │   ├── security_check.py
 │   │   ├── setup_env.py
 │   │   ├── sync_agent_adapters.py
@@ -28,6 +35,7 @@ project_template/
 │   │   ├── ARCHIVE.md                      # [歷史交接歸檔] 超過 20 筆之舊交接紀錄自動歸檔
 │   │   └── LATEST.md                       # [即時交接看板] 目前分支、進行中/待接手任務、已完成與待辦事項
 │   ├── hooks/                              # [版本控管的 git hooks] 由 core.hooksPath 啟用（pre-commit、pre-push）
+│   │   ├── commit-msg
 │   │   ├── graphify-refresh.sh
 │   │   ├── post-checkout
 │   │   ├── post-commit
@@ -35,12 +43,22 @@ project_template/
 │   │   ├── pre-commit
 │   │   └── pre-push
 │   ├── lib/                                # 框架共用 Python 函式庫 (設定載入、目錄樹註解)
+│   │   ├── scale_templates/
+│   │   │   ├── GLOSSARY.md
+│   │   │   ├── ROADMAP.md
+│   │   │   ├── SECURITY.md
+│   │   │   └── update.sh
+│   │   ├── dod.py
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
+│   │   ├── peers.py
 │   │   ├── project_config.py
+│   │   ├── roadmap.py
 │   │   ├── rule_registry.py
+│   │   ├── scale.py
 │   │   ├── secret_rules.py
-│   │   └── tree_annotations.py
+│   │   ├── tree_annotations.py
+│   │   └── work_scope.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)
 │   │   ├── adr-issue-tracker/              # [Skill] ADR 與 Known Issues 自動編號與索引
 │   │   │   ├── scripts/
@@ -87,9 +105,12 @@ project_template/
 │   │   ├── TASK-001-skill.json
 │   │   ├── TASK-002-implement-spec-003-phase-0-frame.json
 │   │   ├── TASK-003-implement-spec-003-phase-1-rule-.json
-│   │   └── TASK-004-spec-003-phase-2-security-baseli.json
+│   │   ├── TASK-004-spec-003-phase-2-security-baseli.json
+│   │   └── TASK-005-spec-003-phase-3-project-scale-w.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
-│   └── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
+│   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
+│   ├── scale-baseline.json
+│   └── scale-history.json
 ├── .github/                                # 【自動化護欄層】CI、PR 範本與 Copilot 入口
 │   └── workflows/                          # CI/CD 自動化檢查工作流程
 │       └── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
@@ -110,6 +131,8 @@ project_template/
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
 │   │   ├── ARCHITECTURE.md                 # 系統架構總覽 (手動) 與自動報告索引
+│   │   ├── FEATURES.md
+│   │   ├── GLOSSARY.md
 │   │   └── PROJECT_TREE.md                 # 完整檔案結構樹 (自動產生)
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
@@ -118,6 +141,7 @@ project_template/
 │   │   ├── 004-closeout-symlink-root-detection.md
 │   │   ├── 005-secret-regex-lookbehind-false-positive.md
 │   │   ├── 006-graphify-closeout-and-hook-detach.md
+│   │   ├── 007-gitleaks-lockfile-hash-false-positive.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── specs/                              # [功能規格書] PRD / API Contract
@@ -157,6 +181,7 @@ project_template/
 │   │   ├── rules.lock.json
 │   │   └── STANDARDS.md
 │   ├── FEEDBACK_BACKLOG.md
+│   ├── ROADMAP.md
 │   └── TEMPLATE_FEEDBACK.md
 ├── scripts/                                # 【專案腳本】agentctl.py 是框架的單一入口；其餘放本專案自己的腳本
 │   ├── agentctl.py                         # [單一入口] 轉呼叫 .agents/bin/agentctl.py
@@ -243,6 +268,7 @@ project_template/
 │   ├── test_spec003_phase0.py
 │   ├── test_spec003_phase1.py
 │   ├── test_spec003_phase2.py
+│   ├── test_spec003_phase3.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig
@@ -260,5 +286,6 @@ project_template/
 ├── opencode.json                           # [AI 工具] OpenCode 的專案設定（MCP）
 ├── pyproject.toml                          # [PEP 621 單一真相來源] Python 中繼資料、依賴分組、pytest 與 ruff 設定
 ├── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
-└── SECURITY.md
+├── SECURITY.md
+└── update.sh
 ```

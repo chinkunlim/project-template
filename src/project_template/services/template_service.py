@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from project_template.config.framework import FRAMEWORK_VERSION, load_catalog
+from project_template.config.framework import FRAMEWORK_VERSION, load_catalog, scale_lib
 from project_template.config.logging_setup import set_run_id
 from project_template.config.settings import TEMPLATE_ROOT, child_env
 from project_template.packs.stack_config import (
@@ -287,6 +287,9 @@ def create_steps(body: dict[str, Any]) -> tuple[str, list[tuple[list[str], Path]
     argv += ["--timezone", str(body["timezone"]).strip()] if str(body.get("timezone") or "").strip() else []
     argv += ["--data-dir", str(Path(str(body["data_dir"])).expanduser())] if body.get("data_dir") else []
     argv += ["--http-port", str(int(body["http_port"]))] if body.get("http_port") else []
+    if body.get("scale") and body["scale"] not in scale_lib.SCALES:
+        raise ValueError("scale 只能是 " + "|".join(scale_lib.SCALES))
+    argv += ["--scale", str(body.get("scale") or "system")]
     steps = [(argv, TEMPLATE_ROOT)]
     steps += [([PY, "scripts/agentctl.py", "doctor", "--fix"], target)] if body.get("doctor", True) else []
     steps += [([PY, "scripts/agentctl.py", "setup", "--install"], target)] if body.get("setup") else []

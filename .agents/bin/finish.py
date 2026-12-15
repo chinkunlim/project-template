@@ -14,6 +14,8 @@ Checks:
     4. README.md and docs/architecture/ARCHITECTURE.md were written for this project.
     5. CHANGELOG.md has entries beyond the initial scaffold.
     6. The working tree is clean (everything committed).
+    7. The completion definition for the project scale (`.agents/lib/dod.py`, SPEC-003 R3.2):
+       auto-checked items must pass; manual items are printed as a checklist for the user.
     With `--tag` (only when every check passes) it also releases: the `## [Unreleased]`
     entries become `## [X.Y.Z] - date` (minor when something was Added, otherwise patch;
     override with `--bump`), the version files are bumped, a `chore(release)` commit is made
@@ -39,6 +41,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
+import dod  # noqa: E402
 from project_config import (  # noqa: E402
     bump_semver,
     load_config,
@@ -224,6 +227,25 @@ def release(config: dict, bump: str) -> str:
     return f"v{version}"
 
 
+def print_dod(config: dict) -> list[tuple[bool, str]]:
+    """Print the completion definition for the project scale (SPEC-003 R3.2).
+
+    Args:
+        config: Loaded project configuration.
+
+    Returns:
+        `(passed, description)` pairs of the auto-checked items.
+    """
+    report = dod.evaluate(ROOT, config)
+    carried = f"；進行中的任務維持建立時的級別：{', '.join(report['carried'])}" if report["carried"] else ""
+    print(f"\n📐 完成定義（{report['scale']} 級{carried}）")
+    for ok, category, text in report["results"]:
+        print(f"  {'✅' if ok else '❌'} {category}：{text}")
+    for category, text in report["manual"]:
+        print(f"  ☐ {category}：{text}（請使用者確認）")
+    return [(ok, f"{category}：{text}") for ok, category, text in report["results"]]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the completion report and optionally tag the release.
 
@@ -248,6 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n🧾 專案完成驗收")
     for passed, desc in results:
         print(f"  {'✅' if passed else '❌'} {desc}")
+    results += print_dod(config)
     for line in reminders(config):
         print(f"  💡 {line}")
     ok = all(p for p, _ in results)

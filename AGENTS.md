@@ -29,9 +29,9 @@
 - **RULE-CORE-011**：「以後每個專案都要這樣」寫進 `docs/TEMPLATE_FEEDBACK.md`；只適用本專案的寫進 `PROJECT_RULES.md`。[人工]
 - **RULE-CORE-012**：有函式的程式檔建立模組 logger；記錄開始與結束、外部呼叫、跳過與重試、例外，不記秘密與個資。Python 每個模組用 `logger = logging.getLogger(__name__)`，只有 entrypoints 可 `print`，log 檔在 `DATA_DIR/logs/`，用 run id 追蹤一次執行。[檢查：review_guard:logging]
 - **RULE-CORE-013**：使用者要網頁、API 或給 AI 工具用時，先依 [`LOCAL_AI_ENVIRONMENT.md`](docs/standards/LOCAL_AI_ENVIRONMENT.md) §2 確認需求，再用 FastAPI，同一組 `services` 接 HTTP、MCP、網頁三個入口；改資料的 MCP 工具要有 `confirm`。[人工]
-- **RULE-CORE-014**：專案最後要能一鍵安裝與平滑更新，不覆蓋使用者設定與資料。[檢查：scan:iron_laws]
+- **RULE-CORE-014**：專案最後要能一鍵安裝與平滑更新，不覆蓋使用者設定與資料。[檢查：scan:iron_laws, scale:files]
 - **RULE-CORE-015**：檢查回報的任何警告或錯誤，當次就修正，不忽略、不延後。[人工]
-- **RULE-CORE-016**：修 bug 或重構走 TDD（先寫失敗測試）；新功能、API 變更或跨模組改動先寫 `docs/specs/` 規格（Given／When／Then）再走 BDD → TDD。[人工]
+- **RULE-CORE-016**：任務卡標工作規模（`task create --scope`）：`feature` 修 bug／重構走 TDD；`module` 新功能、改 API／資料結構／MCP、跨模組先寫 `docs/specs/` 規格再 BDD → TDD；`system` 改分層、部署、安裝更新或發版，另加多角色計畫與完成定義。[檢查：scale:scope]
 <!-- RULES_END -->
 
 ## 4. 索引

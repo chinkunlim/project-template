@@ -14,6 +14,12 @@
 - **RULE-COLLAB-008**：開發途中用 `agentctl check --changed`（只查改到的檔案）與 `--tests`（程式沒變就沿用快取）；commit 前、`finish` 與 CI 一律跑完整檢查，不用快取。[人工]
 - **RULE-COLLAB-009**：樣板程式（新專案、HTTP＋MCP＋網頁入口、adapter、測試骨架、規格與計畫範本）先用產生指令建立（`new_project`、`api-adapter-scaffold`），Agent 只寫業務邏輯。[人工]
 - **RULE-COLLAB-010**：實作階段以未通過的驗收場景與失敗測試的輸出為依據；需要釐清時用 `agentctl docs show SPEC-NNN Sx` 只讀那一段，不重讀整份規格。[人工]
+- **RULE-COLLAB-011**：設定與驗證一律做成指令並附 `--dry-run`（或預設預覽、`--yes` 才執行），先讓使用者看到會改什麼；例：`agentctl scale set`、`sync --prune`、`update --dry-run`、`release`。[人工]
+- **RULE-COLLAB-012**：多個 Agent 共用同一個資料夾時，收工只提交自己的檔案（`agentctl commit --task TASK-NNN` 或 `--paths`），別人未完成的修改不提交也不還原。[人工]
+- **RULE-COLLAB-013**：同一時間只有一個 AI 寫程式；要平行開發就各用一個 git worktree（各自的分支），合併前經使用者同意。[人工]
+- **RULE-COLLAB-014**：開工先看 graphify 圖譜是否比最新 commit 舊（`agentctl status --brief` 會提示），舊了先 `graphify update .` 再用它查程式。[檢查：status:graph]
+- **RULE-COLLAB-015**：專案的 MCP 伺服器只寫在 `.agents/mcp_config.json`（Antigravity 讀它），Claude Code 的 `.mcp.json` 由 `agentctl sync` 產生，不手改。[檢查：sync:mcp]
+- **RULE-COLLAB-016**：新專案的 DATA_DIR、憑證資料夾與 HTTP 埠號以新專案的名稱命名，不沿用舊專案；`agentctl doctor` 比對已登記的其他專案，重複就警告。[檢查：doctor:peers]
 
 ## 1. 單一規則來源
 

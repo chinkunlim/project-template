@@ -244,7 +244,8 @@ class ScaffoldTest(unittest.TestCase):
     def test_ci_workflow_matches_stack(self) -> None:
         """Each stack gets a CI workflow with its own toolchain and test command."""
         expectations = {
-            "python": ("setup-uv", "uv run python -m unittest discover -s tests -t . -b", "uv sync", "uv run python scripts/agentctl.py check"),
+            # Python tests run under coverage in CI's parallel `tests` job (SPEC-003 R3.4)
+            "python": ("setup-uv", "coverage run --source=src -m unittest discover -s tests -t . -b", "uv sync", "uv run python scripts/agentctl.py check"),
             "node": ("pnpm/action-setup", "node-version-file: .nvmrc", "pnpm install", "python3 scripts/agentctl.py check"),
             "gas": ("pnpm/action-setup", "node --test", "pnpm install", "python3 scripts/agentctl.py check"),
             "go": ("setup-go", "go test ./...", "python3 scripts/agentctl.py check"),

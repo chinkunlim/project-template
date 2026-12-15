@@ -12,6 +12,8 @@ Purpose:
       - new in the template           -> added
       - removed from the template     -> reported only (never deleted automatically)
     Skills follow `[skills] enabled` in `.agents/project.toml` (core skills are always kept).
+    A project without `[project] scale` gets `scale = "system"` and a baseline: files and
+    documents it was already missing are only suggestions afterwards (SPEC-003 R0.1, S2).
     Project-owned files (`.agents/project.toml`, `AGENTS.md`, `README.md`, `src/`, `docs/`
     except `docs/standards/`, tests) are never touched.
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -121,6 +124,27 @@ def apply_plan(plan: dict[str, list[str]], mapping: dict[str, Path], installer) 
     return plan["update"] + plan["add"] + plan["same"]
 
 
+def adopt_scale(root: Path) -> str:
+    """Write `scale = "system"` when the project has no scale yet, and record the baseline.
+
+    Args:
+        root: Project root (its `.agents/lib` was just updated).
+
+    Returns:
+        A message for the user, or "" when the project already had a scale.
+    """
+    toml = root / ".agents" / "project.toml"
+    if not toml.is_file() or re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
+        return ""
+    sys.path.insert(0, str(root / ".agents" / "lib"))
+    import scale as sc
+
+    toml.write_text(sc.set_project_scale(toml.read_text(encoding="utf-8"), sc.DEFAULT_SCALE), encoding="utf-8")
+    base = sc.record_baseline(root, load_config(root), sc.DEFAULT_SCALE, "update")
+    missing = f"；更新前就缺的 {', '.join(base['missing'])} 先列為建議" if base["missing"] else ""
+    return f"📐 已寫入 [project] scale = \"system\" 並記錄基準{missing}（agentctl scale show 查看）"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
@@ -164,6 +188,9 @@ def main(argv: list[str] | None = None) -> int:
         for item in drift:
             print(f"  ⚠️ {item}")
     if args.dry_run:
+        toml = ROOT / ".agents" / "project.toml"
+        if toml.is_file() and not re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
+            print('📐 會寫入 [project] scale = "system" 並記錄基準（更新前就缺的檔案只列為建議）')
         return 0
     current = apply_plan(plan, mapping, installer)
     kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in plan["conflict"]}
@@ -173,6 +200,9 @@ def main(argv: list[str] | None = None) -> int:
         data = json.loads(lock_path.read_text(encoding="utf-8"))
         data["files"].update(kept)
         lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    adopted = adopt_scale(ROOT)
+    if adopted:
+        print(adopted)
     for script in ("sync_agent_adapters.py", "update_tree.py"):
         subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / script)], cwd=ROOT, check=False, capture_output=True)
     print(f"✅ 已更新 {len(plan['update']) + len(plan['add'])} 個檔案；{len(plan['conflict'])} 個衝突請手動合併 (*.template)。")

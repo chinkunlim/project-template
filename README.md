@@ -196,6 +196,8 @@ my_app/
    - 主機只需要 git、uv、nvm（Node + corepack pnpm）；手機 App 另需 Xcode 與 Android Studio（見第 0 節）。hook 納入版本控管；`.claude/skills` 由 `agentctl doctor --fix` 重建；`agentctl setup --install` 一鍵安裝。
 5. **資料和程式分開**：輸入、輸出、資料庫、log 都在 `.env` 的 `DATA_DIR`（預設是相對路徑 `../../projects-data/<專案>`：`projects/` 旁邊的 `projects-data/`；外接硬碟時寫絕對路徑）；pre-commit 擋下 PDF、壓縮檔、資料庫與超過 10 MB 的檔案。
 6. **Git 安全**：commit 訊息一律英文；pre-push hook 擋下未經同意的 push（`ALLOW_PUSH=1` 才放行）；`agentctl pause` 中途離開、`agentctl finish` 專案完成驗收。
+7. **專案規模與工作規模**（ADR-006）：`new_project --scale feature|module|system`（預設 `system`）決定底線，`agentctl scale show|set` 查看與調整（升級補範本、降級必須寫原因，資安等保護依事實繼續生效）；任務卡用 `--scope` 標這次工作的大小，`agentctl check` 會抓低報。`agentctl finish` 依規模檢查 11 類完成定義；`system` 級附 `update.sh`、`SECURITY.md`、名詞表與 ROADMAP。
+8. **CI 與發版工具**：CI 的檢查與測試是兩個平行 job，Python 測試在 coverage 下執行並受 `[testing] coverage_min` 把關；推送後 `agentctl ci --wait` 等結果；`agentctl inventory` 產生功能盤點；`agentctl release vX.Y.Z` 用 CHANGELOG 該版內容建立 GitHub Release（預設預覽）。
 7. **AGENTS.md**：「使用者說什麼 → 執行什麼」對照表；核心規則包括出示執行證據、與 ADR 衝突要先問、錯誤與決策即時記錄、通用規則回寫模板（`docs/TEMPLATE_FEEDBACK.md`）；專案特有規則寫 `docs/standards/PROJECT_RULES.md`（模板更新不會覆蓋）。
 8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案，衝突檔另存 `*.template`。
    - **從 v3.0 升級**：v3.1 把框架腳本從 `scripts/` 搬到 `.agents/bin/`、hooks 搬到 `.agents/hooks/`。`update` 會把舊的 `scripts/*.py` 列為「母版已移除」（不會自動刪除）；接著執行 `python3 scripts/agentctl.py doctor --fix` 切換 hooks（`scripts/update_all.py --apply` 會自動做這一步），確認後再自行刪除舊檔。
@@ -274,6 +276,8 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 ---
 
 ## 7. 驗證框架本身
+
+母版目前有 <!-- fact:tests -->178<!-- /fact --> 個測試、<!-- fact:skills -->9<!-- /fact --> 個 skill、<!-- fact:rules -->157<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
 
 ```bash
 python3 tests/test_framework.py -v

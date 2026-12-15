@@ -248,16 +248,20 @@ def test_gate(args: argparse.Namespace, files: list[str]) -> GateResult:
     """Run (or reuse) the project's tests.
 
     Args:
-        args: Parsed options (`changed`, `no_cache`, `verbose`).
+        args: Parsed options (`changed`, `quick`, `no_cache`, `verbose`). `--quick` runs
+            `[commands] test_quick`, or the tests related to the changed files when it is empty.
         files: Changed files (used with `--changed`).
 
     Returns:
         The gate result.
     """
+    quick, _quick_hints = configured_command("test_quick") if args.quick else ("", [])
+    if quick:  # the project's fast subset (SPEC-003 R3.4); never cached, never replaces the full run in CI
+        return run_gate("tests (--quick)", quick, ROOT, args.verbose)
     command, hints = configured_command("test")
     if not command:
         return GateResult("tests", 0, "\n".join(["ℹ️ 未設定或無法執行 [commands] test", *hints]))
-    if args.changed:
+    if args.changed or args.quick:
         modules = related_test_modules(ROOT, files)
         if not modules:
             return GateResult("tests (--changed)", 0, "✅ tests (--changed)：沒有相關的測試模組")
@@ -296,6 +300,11 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
         gates.append(("docs lint", [py, str(docs_tool), "lint"]))
     if (SCRIPTS / "security_check.py").exists():  # .gitignore, permissions, test guard, CI, public repo (SPEC-003 R2)
         gates.append(("security", [py, str(SCRIPTS / "security_check.py")]))
+    readme = ROOT / "README.md"
+    if (SCRIPTS / "readme_facts.py").exists() and readme.is_file() and "<!-- fact:" in readme.read_text(encoding="utf-8"):
+        gates.append(("readme facts", [py, str(SCRIPTS / "readme_facts.py")]))  # SPEC-003 R3.4 (F8)
+    if (SCRIPTS / "scale_cmd.py").exists():  # files the scale requires + task work scope (SPEC-003 R0.3, R0.7)
+        gates.append(("scale", [py, str(SCRIPTS / "scale_cmd.py"), "check"]))
     scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
     if scanner.exists():  # versions, handoff board freshness, task cards vs board (SPEC-003 R1.4, R1.9)
         gates.append(("records", [py, str(scanner), "--records"]))
@@ -313,7 +322,7 @@ def run_all(args: argparse.Namespace) -> list[GateResult]:
     Returns:
         Results in run order.
     """
-    files = changed_files(ROOT) if args.changed else []
+    files = changed_files(ROOT) if args.changed or args.quick else []
     results = [run_gate(name, cmd, ROOT, args.verbose) for name, cmd in build_gates(args, files)]
     for name in ("lint", "typecheck", "dbcheck") + (("evals",) if args.evals else ()):
         command, hints = configured_command(name)
@@ -340,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="執行品質檢查（成功只印一行）")
     for flag, text in (("--verbose", "成功時也印完整輸出"), ("--json", "輸出 JSON"),
                        ("--changed", "只檢查 git diff 涉及的檔案"), ("--tests", "也執行 [commands] test"),
+                       ("--quick", "搭配 --tests：只跑快速測試組（[commands] test_quick，未設定時跑改到的檔案相關測試）"),
                        ("--no-cache", "不沿用測試結果快取"), ("--evals", "也執行 [commands] evals")):
         parser.add_argument(flag, action="store_true", help=text)
     args = parser.parse_args(argv)

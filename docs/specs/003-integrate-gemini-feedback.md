@@ -572,6 +572,20 @@
 - **R2.7、R2.8 與規模**：專案規模（R0.1）在階段 3 才落地，所以 CI 加固與 `SECURITY.md` 目前對所有新專案都產生（預設規模本來就是 `system`）；階段 3 再依規模調整 CI 加固。公開 repo 規則依 `visibility` 啟用，已與規模無關。對既有專案，CI 加固與測試守衛先列為警告（WARN），等 `agentctl update` 後補上，避免更新後立刻無法 commit。
 - **母版本身**：GitHub 上是公開 repo，已設 `visibility = "public"` 並補上 `SECURITY.md`。
 
+### 實作時的調整（階段 3，2026-12-15）
+
+- **R0.2 補齊**：`agentctl scale set <目前級別>` 在缺少範本檔時等於「補齊」（同升級的步驟：補檔、開 ROADMAP、記錄基準），讓預設 `system` 但檔案不齊的專案（含母版自己）不必先降級再升級。
+- **R0.3 `code-review-guard`**：程式品質與資安規則（註解、帳密、設定層、例外處理）不分規模；隨規模變動的是分層方向——`feature` 級的分層違規由 `build_graph` 列為警告，`module` 以上才擋下。`scan` 把規模要求的檔案併入「核心鐵律」。
+- **R0.5、S17 的文件聯動部分**：基準（`.agents/scale-baseline.json`）與 `scale.is_pre_baseline()` 已實作；「舊 ADR 缺反向連結只列建議」由階段 4 的 `agentctl docs check`（R4.4）使用這個基準判斷。
+- **R0.6 第 6 點、S24**：降級時把進行中的任務卡記在 `scale-history.json`；在下一次發版（新的 `v*` 標籤）之前，`finish` 依這些卡片建立時的級別檢查完成定義。
+- **S23**：只有 git 的 `commit-msg` hook 看得到 commit 訊息，所以「刪測試檔要寫 `Reason:` 與 `Refs:`」放在 `.agents/hooks/commit-msg`，不是 pre-commit；`agentctl commit --reason ... --refs ...` 會寫好這兩行。新增規則 RULE-TEST-022。
+- **R3.2 完成定義**：能自動檢查的項目（DATA_DIR、測試、資安、`update.sh`、CI、規格索引、`SECURITY.md`、名詞表、ROADMAP 核心項目、功能盤點）由 `.agents/lib/dod.py` 檢查；三個入口、第一次使用、給別人用、介面、可觀察性、發版說明列為使用者勾選清單。
+- **R3.3 `update.sh`**：`module` 級以上產生；已有 `v*` 標籤時不論規模都必須存在。預設切到最新版本標籤；開發中的 repo 用 `--branch`（`git pull --ff-only`）；`--dry-run` 只列步驟。
+- **R3.4**：CI 拆成平行的 `check` 與 `tests` 兩個 job，`[commands] e2e` 有設定時再加 `e2e` job（瀏覽器端到端測試由階段 5 提供）；覆蓋率用 `uv run --with coverage`（不新增依賴），`[testing] coverage_min` 預設 0（只回報），由專案逐步調高；快速測試組是 `[commands] test_quick`，用 `agentctl check --tests --quick` 執行，未設定時跑改到的檔案相關的測試；README 數字用 `<!-- fact:名稱 -->` 標記，由 `check` 的 `readme facts` 關卡比對。
+- **R3.5**：`agentctl inventory` 產生 `docs/architecture/FEATURES.md`，`system` 級的 `finish` 要求它是最新的（發版前功能檢討）；`agentctl release` 預設只預覽，`--yes` 需要使用者同意且 tag 已在 GitHub 上。
+- **R3.6**：新增 RULE-COLLAB-011～016；「手工」在階段 1 已加入 `agentctl help` 的收工說法；MCP 伺服器以 `.agents/mcp_config.json`（Antigravity）為唯一來源，`agentctl sync` 產生 Claude Code 的 `.mcp.json`；`doctor` 比對已登記專案的 DATA_DIR、憑證資料夾與 HTTP 埠號。
+- **發現並修正的問題**：安裝 gitleaks 後，新專案的 `.agents/framework.lock` 雜湊被誤判成金鑰，第一次推送就被擋下（ISSUE-007）；用系統內建的 Python 3.9 執行 pre-push 時，簡易 TOML 解析器讀不懂 `[[help.intents]]`（已支援 arrays of tables）。
+
 ### 未決問題
 
 （目前沒有未決問題。）

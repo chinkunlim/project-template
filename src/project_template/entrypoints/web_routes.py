@@ -57,6 +57,7 @@ class CreateIn(BaseModel):
     setup: bool = False
     check: bool = False
     http_port: int | None = Field(default=None, description="Optional HTTP port for --with api (auto-allocated when empty)")
+    scale: str = Field(default="system", description="Project scale: feature | module | system (ADR-006)")
     confirm: bool = Field(default=False, description="Must be true: the user agreed to create the project")
 
 

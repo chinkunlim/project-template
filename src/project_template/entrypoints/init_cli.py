@@ -20,7 +20,14 @@ from pathlib import Path
 from project_template.adapters.project_registry import register as register_project
 from project_template.config.logging_setup import FILE_ONLY, run_command
 from project_template.packs.stack_config import ADDON_CHOICES, STACK_CHOICES
-from project_template.services.scaffold import DEFAULT_DESCRIPTION, ScaffoldOptions, scaffold_project, skill_catalog
+from project_template.services.scaffold import (
+    DEFAULT_DESCRIPTION,
+    SCALE_CHOICES,
+    ScaffoldOptions,
+    dod_checklist,
+    scaffold_project,
+    skill_catalog,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +71,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--http-port", type=int, default=None, help="FastAPI 本機埠號（--with api 時未指定會自動選不衝突埠號）")
     parser.add_argument("--force", action="store_true", help="允許寫入非空資料夾（可能覆蓋同名檔案）")
+    parser.add_argument(
+        "--scale", choices=SCALE_CHOICES, default="system",
+        help="專案規模：feature（一個功能）、module（一個模組）、system（完整系統，預設）；之後可用 agentctl scale set 調整",
+    )
     args = parser.parse_args(argv)
     if not args.list_skills and not args.target:
         parser.error("--target is required")
@@ -108,6 +119,7 @@ def _main(argv: list[str] | None) -> int:
         force=args.force,
         data_dir=Path(args.data_dir) if args.data_dir else None,
         http_port=args.http_port,
+        scale=args.scale,
     )
     try:
         skills = scaffold_project(target_dir, project_name, opts)
@@ -119,5 +131,8 @@ def _main(argv: list[str] | None) -> int:
     extras = f" + {', '.join(args.addons)}" if args.addons else ""
     print(f"✅ 已建立 '{project_name}' (stack={args.stack}{extras}, skills={', '.join(skills)})：{target_dir}")
     register_project(target_dir, "init")
+    print(f"📐 專案規模 {args.scale} 的完成定義（agentctl finish 會逐項檢查）：")
+    for line in dod_checklist(args.scale):
+        print(f"   {line}")
     print("   下一步：cd 進去後執行 `python3 scripts/agentctl.py status`")
     return 0

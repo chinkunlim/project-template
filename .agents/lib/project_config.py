@@ -33,7 +33,8 @@ FRAMEWORK_VERSION = "3.6.0"
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
     # visibility: "private" | "public" — public repos also block emails on push (SPEC-003 R2.8)
-    "project": {"name": "", "languages": [], "workspaces": [], "visibility": "private"},
+    # scale: "feature" | "module" | "system" — the project's baseline (ADR-006, SPEC-003 R0.1)
+    "project": {"name": "", "languages": [], "workspaces": [], "visibility": "private", "scale": "system"},
     # Licenses CI refuses (pip-licenses --partial-match); SPEC-003 R2.7
     "security": {"license_deny": ["AGPL"]},
     "architecture": {
@@ -64,7 +65,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "require_logger": False,
         "logger_exempt_layers": [],
     },
-    "commands": {"test": "", "lint": "", "typecheck": "", "dbcheck": "", "evals": ""},
+    # test_quick: fast subset for `agentctl check --tests --quick`; e2e: CI's parallel end-to-end job (SPEC-003 R3.4)
+    "commands": {"test": "", "test_quick": "", "e2e": "", "lint": "", "typecheck": "", "dbcheck": "", "evals": ""},
+    # coverage_min: whole-project percent CI requires (0 = report only); coverage_modules: {"src/x/services": 90}
+    "testing": {"coverage_min": 0, "coverage_modules": {}},
     "skills": {"enabled": []},  # empty list = every skill installed in .agents/skills
     "agents": {
         # Only Claude Code and Antigravity (GEMINI.md) are supported (ADR-007, SPEC-003 R8.27)

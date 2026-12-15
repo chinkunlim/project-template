@@ -208,6 +208,37 @@ def update_agents_md(root: Path, skills_md: str) -> None:
             agents.write_text(updated, encoding="utf-8")
 
 
+def write_claude_mcp(root: Path) -> list[str]:
+    """Generate Claude Code's `.mcp.json` from Antigravity's `.agents/mcp_config.json` (SPEC-003 R3.6).
+
+    `.agents/mcp_config.json` is the single source for the project's MCP servers. Claude Code
+    starts servers from another folder, so relative script paths get `${CLAUDE_PROJECT_DIR:-.}/`.
+    Servers that exist only in `.mcp.json` are kept and reported, never deleted.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `[".mcp.json"]` when written, else [].
+    """
+    source = root / ".agents" / "mcp_config.json"
+    if not source.is_file():
+        return []
+    servers = json.loads(source.read_text(encoding="utf-8")).get("mcpServers", {})
+    target = root / ".mcp.json"
+    current = json.loads(target.read_text(encoding="utf-8")).get("mcpServers", {}) if target.is_file() else {}
+    merged = {name: {**cfg, "args": [f"${{CLAUDE_PROJECT_DIR:-.}}/{a}" if (root / a).is_file() else a for a in cfg.get("args", [])]}
+              for name, cfg in servers.items()}
+    extra = sorted(set(current) - set(merged))
+    for name in extra:
+        merged[name] = current[name]
+        print(f"ℹ️ .mcp.json 的 MCP 伺服器 `{name}` 不在 .agents/mcp_config.json：請加進去，兩個工具才會一致")
+    if merged == current:
+        return []
+    target.write_text(json.dumps({"mcpServers": merged}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return [".mcp.json"]
+
+
 def sync_adapters(root: Path) -> list[str]:
     """Write every configured entry file, the AGENTS.md skills block, and skill links.
 
@@ -245,7 +276,7 @@ def sync_adapters(root: Path) -> list[str]:
         written.append(rel)
     update_agents_md(root, skills_md)
     if "claude" in config["agents"].get("adapters", []):
-        written += write_session_hook(root) + write_nested_rules(root, config)
+        written += write_session_hook(root) + write_nested_rules(root, config) + write_claude_mcp(root)
     return written + link_skill_dirs(root, list(config["agents"].get("skill_link_dirs", [])))
 
 

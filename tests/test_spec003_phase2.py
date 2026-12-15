@@ -147,6 +147,13 @@ class PushScanTest(ProjectCase):
         public = self.push()
         self.assertNotEqual(public.returncode, 0, public.stdout + public.stderr)
 
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")
+    def test_fresh_project_passes_gitleaks(self) -> None:
+        """ISSUE-007: hashes in .agents/framework.lock are not reported as keys by gitleaks."""
+        res = run(self.repo, ".agents/bin/push_scan.py", "--range", "HEAD")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("gitleaks", res.stdout)
+
     def test_clean_push_passes_and_consent_is_still_required(self) -> None:
         """R2.1: clean commits pass the scan; without consent the push is still refused."""
         commit_file(self.repo, "notes.txt", "contact: user@example.com\n", "docs: notes")

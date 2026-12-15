@@ -47,6 +47,12 @@ CHECKS: dict[str, tuple[str, str]] = {
     "review_guard:except": ("RULE-SEC-007", "在 except 內用 logger.warning/exception 記錄後再處理，或直接 raise"),
     "security:ci": ("RULE-SEC-009", "CI 加上依賴稽核、授權檢查、`permissions: contents: read`，actions 用 commit SHA 鎖版"),
     "security:public": ("RULE-SEC-010", "公開 repo 要有 SECURITY.md；[project] visibility 要與 GitHub 一致"),
+    "scale:files": ("RULE-CORE-014", "執行 `agentctl scale set <目前級別> --yes` 補上這個級別需要的範本檔（不覆蓋既有檔案）"),
+    "scale:scope": ("RULE-CORE-016", "改標工作規模 `agentctl task scope TASK-NNN <規模>`，或加 --reason 寫明為什麼維持較低的規模"),
+    "commit-msg:test_removal": ("RULE-TEST-022", "commit 訊息加 `Reason:` 與 `Refs:`（agentctl commit --reason ... --refs ...）"),
+    "status:graph": ("RULE-COLLAB-014", "執行 `graphify update .`（只重新解析程式，不花 token）"),
+    "sync:mcp": ("RULE-COLLAB-015", "把 MCP 伺服器寫進 .agents/mcp_config.json，再執行 `agentctl sync`"),
+    "doctor:peers": ("RULE-COLLAB-016", "把 .env 的 DATA_DIR／CREDENTIALS_DIR 或 [web] port 改成本專案自己的"),
     "docs_lint": ("RULE-DOCS-001", "依 `agentctl docs lint` 的訊息修正規範文件"),
 }
 

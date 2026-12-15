@@ -7,6 +7,18 @@ title = "project_template base rules"
 [extend]
 useDefault = true
 
+# Files that only hold content hashes (framework install state, rule lock, dependency locks).
+# Their hex digests next to paths such as `secret_rules.py` look like keys to gitleaks'
+# generic-api-key rule and blocked every new project's first push (ISSUE-007).
+[[allowlists]]
+description = "hash-only lock files"
+paths = [
+  '''(^|/)\.agents/framework\.lock$''',
+  '''(^|/)docs/standards/rules\.lock\.json$''',
+  '''(^|/)uv\.lock$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+]
+
 [[rules]]
 id = "pii-email"
 description = "Email address (blocks in public repos, warns in private ones)"

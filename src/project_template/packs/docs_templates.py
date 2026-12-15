@@ -132,6 +132,7 @@ SPEC_TEMPLATE = """# SPEC-NNN：<功能名稱>
 - **狀態**：Draft <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：YYYY-MM-DD
 - **相關任務 / ADR**：TASK-NNN / ADR-NNN
+- **工作規模**：feature | module | system（理由：…；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
 
 ## 1. 目標
 

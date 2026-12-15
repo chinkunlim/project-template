@@ -60,3 +60,7 @@ build/
 .local/
 .claude/settings.local.json
 .claude/launch.json
+
+# Coverage output (CI writes it; coverage_gate.py reads it)
+.coverage
+coverage.json

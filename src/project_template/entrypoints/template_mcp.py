@@ -44,6 +44,7 @@ class CreateProjectOptions:
         skills: Optional extra skills, e.g. legacy-migration.
         install: Also install dependencies inside the project (needs internet).
         http_port: Explicit FastAPI HTTP port when `api` add-on is enabled.
+        scale: Project scale feature | module | system (default system, ADR-006).
     """
 
     stack: str = "python"
@@ -53,6 +54,7 @@ class CreateProjectOptions:
     skills: list[str] = field(default_factory=list)
     install: bool = False
     http_port: int | None = None
+    scale: str = "system"
 
 
 @dataclass
@@ -231,6 +233,7 @@ def create_project(
         "setup": opts.install,
         "check": True,
         "http_port": opts.http_port,
+        "scale": opts.scale,
     }
     title, steps = ts.create_steps(body)
     return _run(title, steps) if confirm else _pending(title, steps)

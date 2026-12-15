@@ -1,0 +1,32 @@
+{
+  "id": "TASK-005",
+  "title": "SPEC-003 phase 3: project scale, work scope, completion definition, CI and release tools",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "R0.1-R0.7, R3.1-R3.6 implemented; S1-S3, S10, S17, S19, S22-S27 covered by tests/test_spec003_phase3.py; ISSUE-007 fixed",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-15 00:36 UTC",
+  "scope": "system",
+  "scope_reason": "changes install/update, CI and release flow",
+  "scale_at_create": "system",
+  "base_commit": "28243199d084fbd3eaae2734cee9df6d20d76f35",
+  "updated_at": "2026-12-15 00:36 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-15 00:36 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 00:36 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "R0.1-R0.7, R3.1-R3.6 implemented; S1-S3, S10, S17, S19, S22-S27 covered by tests/test_spec003_phase3.py; ISSUE-007 fixed"
+    }
+  ],
+  "summary": "R0.1-R0.7, R3.1-R3.6 implemented; S1-S3, S10, S17, S19, S22-S27 covered by tests/test_spec003_phase3.py; ISSUE-007 fixed"
+}

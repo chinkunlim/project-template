@@ -167,10 +167,11 @@ def local_module_names(source_roots: list[Path]) -> set[str]:
         source_roots: Directories to scan.
 
     Returns:
-        Names of packages and modules defined under the source roots (and `src/`).
+        Names of packages and modules defined under the source roots, `src/` and the framework
+        library `.agents/lib/` (imported directly, e.g. `import scale`).
     """
     names: set[str] = set()
-    for base in [*source_roots, ROOT / "src"]:
+    for base in [*source_roots, ROOT / "src", ROOT / ".agents" / "lib"]:
         if base.is_dir():
             names.add(base.name)
             names.update(p.stem for p in base.rglob("*.py"))

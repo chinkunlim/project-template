@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-12-15",
+    "from": "system",
+    "to": "system",
+    "reason": "補齊母版自己的 system 級範本檔",
+    "agent": "claude-code",
+    "tasks": []
+  }
+]

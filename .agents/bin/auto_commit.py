@@ -67,6 +67,7 @@ class CommitPlan:
     bump: str
     version: str
     changes: list[tuple[str, str]] = field(default_factory=list)
+    trailers: list[str] = field(default_factory=list)  # e.g. `Reason: ...`, `Refs: ISSUE-012` (SPEC-003 S23)
 
 
 class FileSnapshot:
@@ -304,6 +305,7 @@ def build_commit_message(plan: CommitPlan) -> str:
     trailers = [f"Agent: {plan.agent}"]
     trailers += [f"Model: {plan.model}"] if plan.model else []
     trailers += [f"Task: {plan.task}"] if plan.task else []
+    trailers += plan.trailers
     trailers.append(f"Version: v{plan.version}")
     safe_agent = re.sub(r"[^a-zA-Z0-9_.-]", "-", plan.agent)
     trailers.append(f"Co-Authored-By: {plan.agent} <agent+{safe_agent}@local>")
@@ -453,7 +455,9 @@ def build_plan(args: argparse.Namespace, config: dict, changes: list[tuple[str, 
     if task and task not in summary:
         summary = f"{summary} ({task})"
     bump = bump if args.bump == "auto" else args.bump
-    return CommitPlan(agent, model, task, commit_type, scope, summary, bullets, bump, read_version(ROOT, config), changes)
+    extra = [f"Reason: {args.reason.strip()}"] if args.reason.strip() else []
+    extra += [f"Refs: {', '.join(args.refs)}"] if args.refs else []
+    return CommitPlan(agent, model, task, commit_type, scope, summary, bullets, bump, read_version(ROOT, config), changes, extra)
 
 
 def refresh_generated_docs() -> None:
@@ -482,6 +486,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="none = 不寫 CHANGELOG（交接、純文件）；版本號只在 finish --tag 時升級")
     parser.add_argument("--paths", nargs="+", default=[], help="只提交這些路徑")
     parser.add_argument("--task", default="", help="綁定任務編號 (如 TASK-001)，只提交該任務 paths 內的檔案")
+    parser.add_argument("--reason", default="", help="寫進訊息的 Reason: 行（刪除測試檔時必填）")
+    parser.add_argument("--refs", nargs="+", default=[], help="寫進訊息的 Refs: 行，如 ISSUE-012 ADR-008")
     parser.add_argument("--dry-run", action="store_true", help="只預覽，不修改任何檔案")
     parser.add_argument("--closeout", action="store_true", help="輸出結束對話收尾報告")
     parser.add_argument("--push", action="store_true", help="Commit 後推送至遠端（只有使用者明確同意時才可使用）")

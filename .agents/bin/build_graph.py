@@ -306,7 +306,7 @@ def render_report(modules: list[dict], edges: list[dict], violations: list[str],
 
 
 def main() -> int:
-    """Build the graph, write the report and JSON, and exit 1 on layer violations.
+    """Build the graph, write the report and JSON, and exit 1 on layer violations (warnings at feature scale).
 
     Returns:
         Process exit code.
@@ -321,6 +321,10 @@ def main() -> int:
     GRAPH_JSON_FILE.parent.mkdir(parents=True, exist_ok=True)
     GRAPH_JSON_FILE.write_text(json.dumps(graph, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    if violations and config.get("project", {}).get("scale") == "feature":  # layering is a module-level duty (SPEC-003 R0.3)
+        print("\n".join("⚠️ " + v.removeprefix("❌ ") for v in violations))
+        print("⚠️ feature 級專案的分層違規只列為建議；升到 module 級後會擋下（agentctl scale set module）。")
+        return 0
     if violations:
         print("\n".join(violations), file=sys.stderr)
         return 1
