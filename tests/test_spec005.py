@@ -264,14 +264,15 @@ class RunStatusTest(Case):
         lines = []
         for n, phase in enumerate(("download", "parse", "save"), 1):
             self.clock.now += 1
-            run.step(phase, n=n, message=f"{phase} token=abcd1234secret")
+            fake = "abcd1234" + "secret"  # built at runtime: a sample, not a credential (.gitleaksignore)
+            run.step(phase, n=n, message=f"{phase} token={fake}")
             lines.append(f"INFO run={run.run_id} {phase}")
         (self.logs / "app.log").write_text("\n".join(lines * 3) + "\n", encoding="utf-8")
         data = json.loads(self.cmd.render_json(self.rs.get_run(self.db, run.run_id, now=self.clock()), self.logs, tail=5))
         self.assertEqual((data["phase"], data["progress"], data["total"]), ("save", 3, 3))
         self.assertEqual(data["heartbeat_at"], self.clock.now)
         self.assertEqual(len(data["log"]), 5)
-        self.assertNotIn("abcd1234secret", data["message"], "secrets are masked (RULE-CODE-075)")
+        self.assertNotIn("abcd1234" + "secret", data["message"], "secrets are masked (RULE-CODE-075)")
         run.finish(ok=True)
         self.assertEqual(self.rs.get_run(self.db, run.run_id, now=self.clock())["status"], "done")
 

@@ -1,0 +1,4 @@
+# Confirmed false positives only: one line per finding (commit:file:rule:line). Write why above each.
+# tests/test_spec005.py line 198 in 69a2073: fake `token=…` sample proving run_status masks secrets (SPEC-005 S7);
+# later commits build the value at runtime so it no longer appears as a literal.
+69a20737f3bfcdc464bc8f32d043646bb4b4b936:tests/test_spec005.py:generic-api-key:198
