@@ -13,3 +13,4 @@
 | [`001-project-web-launcher.md`](001-project-web-launcher.md) | Implemented | 總控台網頁整合各專案 FastAPI 啟動器、MCP/OpenAPI 三入口與 `scripts/hub.py` 單一指令集 |
 | [`002-master-child-linkage.md`](002-master-child-linkage.md) | Implemented | 清除母版全部 Code Review Guard 警告，並實作母版⇄子專案自動發現 Web、更新 Graphify、狀態掃描與回饋雙向連動 |
 | [`003-integrate-gemini-feedback.md`](003-integrate-gemini-feedback.md) | Implemented | 整合 gemini-notebook-study-studio 的 106 條母版回饋：專案規模與工作規模、精簡規則與載入方式、資安底線、完成定義、文件聯動、網頁模組與規範文件，分 7 個階段 |
+| [`004-release-safety-and-agent-efficiency.md`](004-release-safety-and-agent-efficiency.md) | Draft | 發版前在乾淨環境做完 CI 的檢查、產生檔案的指令重跑不變、只跑受影響的測試、Agent 環境檢查與減少常駐內容，分 5 個階段 |

@@ -173,6 +173,7 @@ project_template/
 │   │   ├── 001-project-web-launcher.md
 │   │   ├── 002-master-child-linkage.md
 │   │   ├── 003-integrate-gemini-feedback.md
+│   │   ├── 004-release-safety-and-agent-efficiency.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

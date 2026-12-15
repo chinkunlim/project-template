@@ -623,3 +623,5 @@
 ### 未決問題
 
 （目前沒有未決問題。）
+
+> 後續：[SPEC-004](004-release-safety-and-agent-efficiency.md) 處理 v3.7.x 發版發現的問題與 Agent 效率。

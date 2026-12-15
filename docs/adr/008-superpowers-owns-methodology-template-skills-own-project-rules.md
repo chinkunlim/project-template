@@ -40,3 +40,5 @@ ADR-005 讓 superpowers 成為全域外掛（Claude Code 與 Antigravity 都有�
 - `tdd-bugfix` 從 56 行縮到 37 行。
 - 沒有安裝 superpowers 的電腦，`tdd-bugfix` 保留一句 TDD 鐵律作為底線。
 - 同步修改：`.agents/skills/tdd-bugfix/SKILL.md`。
+
+- 後續：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md) 階段 4 依這個分工檢查重疊的 skill。

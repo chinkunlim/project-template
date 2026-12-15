@@ -11,6 +11,7 @@ The template's version is the framework version that projects record in `.agents
 
 ### Documentation
 - docs(skills): let superpowers own the TDD method and keep tdd-bugfix project-specific (ADR-008) (TASK-010) (`TASK-010`, by `@claude-code`)
+- docs(spec): add SPEC-004 draft for release safety, idempotent writers, fast feedback and agent efficiency (TASK-010) (`TASK-010`, by `@claude-code`)
 
 ## [3.7.1] - 2026-12-15
 

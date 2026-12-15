@@ -45,3 +45,5 @@ v3.7.0 照舊用 `finish --tag`，CI 的 `test_template_version_is_the_framework
 
 防回歸：`tests/test_release_fixes.py::FrameworkVersionTest`。
 
+
+- 後續：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md) 把這類問題（發版前在乾淨環境做完 CI 的檢查）列為需求。

@@ -21,3 +21,5 @@
 
 - **測試**：`tests/test_release_fixes.py::ReadmeFactsTest`
 - **檔案**：`.agents/bin/readme_facts.py`
+
+- 後續：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md) 把這類問題（發版前在乾淨環境做完 CI 的檢查）列為需求。
