@@ -1,12 +1,12 @@
 {
   "id": "TASK-011",
   "title": "Implement SPEC-004 release safety and agent efficiency",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
   "paths": [],
-  "done_items": "",
+  "done_items": "SPEC-004 implemented: safe release (clean checkout, version check, vulnerability scan, release push), idempotency tests, test --changed with graphify, doctor --agents, two skills retired, SKILL.md <= 60 lines",
   "todo_items": "",
   "blockers": "",
   "created_at": "2026-12-15 13:06 UTC",
@@ -14,12 +14,19 @@
   "scope_reason": "changes the release flow, install/update and framework files every project receives",
   "scale_at_create": "system",
   "base_commit": "dad6aef5e7cf1241c83cfb065269fe17704e9f16",
-  "updated_at": "2026-12-15 13:06 UTC",
+  "updated_at": "2026-12-15 13:37 UTC",
   "history": [
     {
       "timestamp": "2026-12-15 13:06 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 13:37 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-004 implemented: safe release (clean checkout, version check, vulnerability scan, release push), idempotency tests, test --changed with graphify, doctor --agents, two skills retired, SKILL.md <= 60 lines"
     }
-  ]
+  ],
+  "summary": "SPEC-004 implemented: safe release (clean checkout, version check, vulnerability scan, release push), idempotency tests, test --changed with graphify, doctor --agents, two skills retired, SKILL.md <= 60 lines"
 }
