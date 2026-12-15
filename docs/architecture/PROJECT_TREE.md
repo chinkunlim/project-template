@@ -28,6 +28,7 @@ project_template/
 │   │   ├── readme_facts.py
 │   │   ├── release_tag.py
 │   │   ├── resource_new.py
+│   │   ├── runs_cmd.py
 │   │   ├── scale_cmd.py
 │   │   ├── scan_compliance.py
 │   │   ├── security_check.py
@@ -255,7 +256,8 @@ project_template/
 │       ├── adapters/
 │       │   ├── storage/
 │       │   │   ├── __init__.py
-│       │   │   └── fileio.py
+│       │   │   ├── fileio.py
+│       │   │   └── run_status.py
 │       │   ├── __init__.py
 │       │   └── project_registry.py
 │       ├── config/

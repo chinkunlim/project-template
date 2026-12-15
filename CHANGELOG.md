@@ -8,6 +8,7 @@ The template's version is the framework version that projects record in `.agents
 
 ### Added
 - feat(storage): add shared atomic_write, file_lock and RunLock; feedback writes keep permissions under a lock (SPEC-005 step 1) (TASK-012) (`TASK-012`, by `@claude-code`)
+- feat(runs): record run progress and heartbeats in SQLite and add agentctl runs with stuck detection (SPEC-005 step 4) (TASK-012) (`TASK-012`, by `@claude-code`)
 
 ### Documentation
 - docs(plan): add the multi-role plan for SPEC-005 (TASK-012) (`TASK-012`, by `@claude-code`)

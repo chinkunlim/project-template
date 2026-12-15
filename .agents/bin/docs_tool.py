@@ -45,6 +45,7 @@ INTENTS: list[tuple[str, str]] = [
     ("發版並推送、推送發版、推 tag", f"{A} finish --tag 後先 {A} release push 預覽，使用者同意再加 --yes（分支與 tag 一起推送並等 CI；失敗只往前修）"),
     ("專案變大了、升級、降級、改規模", f'{A} scale show；{A} scale set <feature|module|system>（先看 dry-run，降級加 --reason "..."，確認後 --yes）'),
     ("這次工作算多大、改工作規模", f'{A} task scope TASK-NNN <feature|module|system> --reason "..."'),
+    ("工作跑到哪了、是不是卡住了", f"{A} runs（列出執行與可能卡住的）；{A} runs <run_id> --tail 50（進度與該次 log）"),
     ("CI 過了嗎、等 CI", f"{A} ci --wait（只讀）"),
     ("發 GitHub Release", f"{A} release vX.Y.Z（先預覽；使用者同意且 tag 已推送後加 --yes）"),
     ("文件連結對不對、文件聯動檢查", f"{A} docs check（必須修的項目沒清完，closeout 不會執行）"),

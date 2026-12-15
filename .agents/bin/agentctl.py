@@ -22,6 +22,7 @@ Sub-commands:
     finish    Completion check; --tag releases Unreleased → vX.Y.Z   (finish.py)
     doctor    Verify / repair this computer's setup                 (doctor.py)
     test      Run tests; --changed runs only those related to the changes (test_cmd.py)
+    runs      Progress, heartbeat and stuck runs of long jobs (runs_cmd.py)
     update    Update framework files from the template              (update_framework.py)
     migration Legacy migration progress / acceptance (--verify)     (legacy-migration skill)
     scan      Comprehensive architecture & template compliance scan (scan_compliance.py)
@@ -63,6 +64,7 @@ FORWARDED = {
     "conversations": (SCRIPTS / "conversations.py", "本機對話紀錄：list / prune --before <日期>"),
     "finish": (SCRIPTS / "finish.py", "專案完成驗收（--tag：Unreleased → 新版本、升版、本機 tag）"),
     "doctor": (SCRIPTS / "doctor.py", "檢查並修復這台電腦的環境 (--fix)"),
+    "runs": (SCRIPTS / "runs_cmd.py", "長工作的進度、心跳與可能卡住的執行（DATA_DIR/runs/runs.db；--json、--tail）"),
     "test": (SCRIPTS / "test_cmd.py", "執行測試；--changed 只跑和修改相關的測試（graphify → import），--json"),
     "update": (SCRIPTS / "update_framework.py", "從母版更新框架檔案 (--from <template>)"),
     "setup": (SCRIPTS / "setup_env.py", "建立 / 檢查隔離環境（--install / --check）"),

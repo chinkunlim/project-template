@@ -138,5 +138,85 @@ class LockTest(Case):
             pass  # released after the first run ended
 
 
+class FakeClock:
+    """A clock the test moves by hand (no sleeps, no timing luck)."""
+
+    def __init__(self, now: float = 1_000_000.0) -> None:
+        """Start at a fixed time.
+
+        Args:
+            now: Starting time in seconds.
+        """
+        self.now = now
+
+    def __call__(self) -> float:
+        """Current fake time.
+
+        Returns:
+            Seconds.
+        """
+        return self.now
+
+
+class RunStatusTest(Case):
+    """Phase 2: R2, R2.1 and R2.2."""
+
+    def setUp(self) -> None:
+        """A database and a log folder in the temporary DATA_DIR."""
+        super().setUp()
+        from project_template.adapters.storage import run_status
+
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
+        import runs_cmd
+
+        self.rs, self.cmd = run_status, runs_cmd
+        self.db, self.logs = self.tmp / "runs" / "runs.db", self.tmp / "logs"
+        self.logs.mkdir()
+        self.clock = FakeClock()
+
+    def test_silent_run_is_marked_stuck(self) -> None:
+        """@spec SPEC-005 S6: no heartbeat past max(3 x interval, 2 x expected) marks the run as possibly stuck."""
+        run = self.rs.start_run(self.db, self.rs.RunPlan("import", total=10, expected_seconds=60, interval_seconds=5), clock=self.clock)
+        (self.logs / "app.log").write_text(f"10:00 INFO run={run.run_id} step one\n10:01 INFO run=other noise\n",
+                                          encoding="utf-8")
+        self.clock.now += 119
+        self.assertFalse(self.rs.list_runs(self.db, now=self.clock())[0]["stuck"])
+        self.clock.now += 2  # 121 s > max(15, 120)
+        rows = self.rs.list_runs(self.db, now=self.clock())
+        self.assertTrue(rows[0]["stuck"])
+        out = self.cmd.render(rows, self.logs, tail=3)
+        self.assertIn("可能卡住", out)
+        self.assertIn("step one", out)
+        self.assertNotIn("noise", out)
+
+    def test_one_run_as_json_with_log_tail(self) -> None:
+        """@spec SPEC-005 S7: one run's phase, progress, heartbeat and last log lines come out as JSON."""
+        run = self.rs.start_run(self.db, self.rs.RunPlan("import", total=3, interval_seconds=5), clock=self.clock)
+        lines = []
+        for n, phase in enumerate(("download", "parse", "save"), 1):
+            self.clock.now += 1
+            run.step(phase, n=n, message=f"{phase} token=abcd1234secret")
+            lines.append(f"INFO run={run.run_id} {phase}")
+        (self.logs / "app.log").write_text("\n".join(lines * 3) + "\n", encoding="utf-8")
+        data = json.loads(self.cmd.render_json(self.rs.get_run(self.db, run.run_id, now=self.clock()), self.logs, tail=5))
+        self.assertEqual((data["phase"], data["progress"], data["total"]), ("save", 3, 3))
+        self.assertEqual(data["heartbeat_at"], self.clock.now)
+        self.assertEqual(len(data["log"]), 5)
+        self.assertNotIn("abcd1234secret", data["message"], "secrets are masked (RULE-CODE-075)")
+        run.finish(ok=True)
+        self.assertEqual(self.rs.get_run(self.db, run.run_id, now=self.clock())["status"], "done")
+
+    def test_unknown_schema_is_a_hint_not_an_error(self) -> None:
+        """A database whose schema the framework does not know gives a hint (PLAN-002 conflict 3)."""
+        self.rs.start_run(self.db, self.rs.RunPlan("import"), clock=self.clock)
+        import sqlite3
+
+        with sqlite3.connect(self.db) as conn:
+            conn.execute("UPDATE meta SET value = '99' WHERE key = 'schema_version'")
+        code, text = self.cmd.load(self.db)
+        self.assertEqual(code, 0)
+        self.assertIn("schema_version 99", text)
+
+
 if __name__ == "__main__":
     unittest.main()

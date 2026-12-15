@@ -50,13 +50,13 @@
 
 ```python
 from <pkg>.adapters.storage.fileio import atomic_write, file_lock, RunLock
-from <pkg>.adapters.storage.run_status import start_run
+from <pkg>.adapters.storage.run_status import RunPlan, start_run
 
 atomic_write(path, text)
 with file_lock(path, timeout=10):
     ...
 with RunLock("nightly-import"):
-    run = start_run("nightly-import", total=120, expected_seconds=1800)
+    run = start_run(data_dir / "runs" / "runs.db", RunPlan("nightly-import", total=120, expected_seconds=1800))
     run.step("download", n=1, message="下載第 1 份")
 ```
 
