@@ -6,6 +6,8 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.8.1] - 2026-12-15
+
 ### Fixed
 - fix(update): keep framework.lock unchanged when nothing changed and refresh the board in release commits (by `@claude-code`)
 
