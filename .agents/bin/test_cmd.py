@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""`agentctl test`: run the project's tests, or only those related to the current changes (SPEC-004 R3).
+
+Purpose:
+    Agents change a little and want to know quickly whether it broke anything. `--changed` picks the
+    related tests (graphify when available, otherwise imports, plus tests naming the file) and falls
+    back to the whole suite for framework-core changes or code no test can be traced to. Releases
+    (`finish`) always run everything.
+
+Usage:
+    python3 scripts/agentctl.py test                 # whole suite
+    python3 scripts/agentctl.py test --changed       # only the tests related to uncommitted changes
+    python3 scripts/agentctl.py test --changed --json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
+sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_runner  # noqa: E402
+import test_select  # noqa: E402
+
+logger = logging.getLogger(__name__)
+FAILED_RE = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([\w.]+)\)", re.M)
+
+
+def command_for(base: str, modules: list[str] | None) -> str:
+    """Turn the configured test command into one that runs only `modules`.
+
+    Args:
+        base: `[commands] test`, e.g. `uv run python -m unittest discover -s tests -t . -b`.
+        modules: Dotted test modules, or None for the whole suite.
+
+    Returns:
+        The command to run.
+    """
+    if modules is None or "discover" not in base:
+        return base
+    flags = " -b" if re.search(r"\s-b\b", base) else ""
+    return re.sub(r"discover\b.*$", " ".join(modules), base) + flags
+
+
+def run_tests(changed: bool) -> dict:
+    """Select and run the tests.
+
+    Args:
+        changed: Only the tests related to the uncommitted changes.
+
+    Returns:
+        `{"ok", "selected", "total", "mode", "reason", "failed", "seconds", "output"}`.
+    """
+    base, hints = check_runner.configured_command("test")
+    if not base:
+        return {"ok": True, "selected": 0, "total": 0, "mode": "none", "reason": "未設定 [commands] test",
+                "failed": [], "seconds": 0.0, "output": "\n".join(hints)}
+    total = len(test_select.test_modules(ROOT))
+    selection = test_select.Selection(None, "full", "跑全部測試", total)
+    if changed:
+        selection = test_select.select_tests(ROOT, check_runner.changed_files(ROOT), graphify=shutil.which("graphify"))
+    if selection.modules == []:
+        return {"ok": True, "selected": 0, "total": total, "mode": selection.mode, "reason": "改到的檔案沒有相關測試",
+                "failed": [], "seconds": 0.0, "output": ""}
+    command = command_for(base, selection.modules)
+    logger.info("tests start mode=%s command=%s", selection.mode, command)
+    started = time.monotonic()
+    res = subprocess.run(command, shell=True, cwd=ROOT, capture_output=True, text=True, check=False)
+    seconds = round(time.monotonic() - started, 1)
+    output = res.stdout + res.stderr
+    failed = [f"{m.group(2)}.{m.group(1)}" for m in FAILED_RE.finditer(output)]
+    logger.info("tests end code=%d seconds=%.1f failed=%d", res.returncode, seconds, len(failed))
+    selected = total if selection.modules is None else len(selection.modules)
+    return {"ok": res.returncode == 0, "selected": selected, "total": total, "mode": selection.mode,
+            "reason": selection.reason, "failed": failed, "seconds": seconds, "output": output}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command-line entry point.
+
+    Args:
+        argv: Arguments; defaults to `sys.argv[1:]`.
+
+    Returns:
+        0 when the tests pass, otherwise 1.
+    """
+    parser = argparse.ArgumentParser(description="執行測試（--changed 只跑和修改相關的測試）")
+    parser.add_argument("--changed", action="store_true", help="只跑和尚未 commit 的修改相關的測試")
+    parser.add_argument("--json", action="store_true", help="輸出 JSON")
+    parser.add_argument("--verbose", action="store_true", help="成功時也印完整輸出")
+    args = parser.parse_args(argv)
+    result = run_tests(args.changed)
+    if args.json:
+        print(json.dumps({k: v for k, v in result.items() if k != "output"}, ensure_ascii=False))
+        return 0 if result["ok"] else 1
+    if not result["ok"] or args.verbose:
+        print(result["output"].rstrip()[-6000:])
+    mark = "✅ 測試通過" if result["ok"] else "❌ 測試失敗"
+    print(f"{mark}：{result['reason']}（{result['seconds']} 秒）" + (f"；失敗 {len(result['failed'])} 個" if result["failed"] else ""))
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

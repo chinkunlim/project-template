@@ -21,6 +21,7 @@ Sub-commands:
     conversations  Local transcript + summary records: list / prune  (conversations.py)
     finish    Completion check; --tag releases Unreleased → vX.Y.Z   (finish.py)
     doctor    Verify / repair this computer's setup                 (doctor.py)
+    test      Run tests; --changed runs only those related to the changes (test_cmd.py)
     update    Update framework files from the template              (update_framework.py)
     migration Legacy migration progress / acceptance (--verify)     (legacy-migration skill)
     scan      Comprehensive architecture & template compliance scan (scan_compliance.py)
@@ -62,6 +63,7 @@ FORWARDED = {
     "conversations": (SCRIPTS / "conversations.py", "本機對話紀錄：list / prune --before <日期>"),
     "finish": (SCRIPTS / "finish.py", "專案完成驗收（--tag：Unreleased → 新版本、升版、本機 tag）"),
     "doctor": (SCRIPTS / "doctor.py", "檢查並修復這台電腦的環境 (--fix)"),
+    "test": (SCRIPTS / "test_cmd.py", "執行測試；--changed 只跑和修改相關的測試（graphify → import），--json"),
     "update": (SCRIPTS / "update_framework.py", "從母版更新框架檔案 (--from <template>)"),
     "setup": (SCRIPTS / "setup_env.py", "建立 / 檢查隔離環境（--install / --check）"),
     "tree": (SCRIPTS / "update_tree.py", "更新目錄樹（--check：CI 檢查是否同步）"),
@@ -259,12 +261,24 @@ def graph_staleness() -> str:
     return ""
 
 
-def print_brief() -> None:
-    """Print at most 20 lines: version, git, active tasks, last next step (SPEC-003 R8.23)."""
+def status_data() -> dict:
+    """The facts behind `status --brief`, for people and for `status --json` (SPEC-004 R3.2).
+
+    Returns:
+        `{"project", "framework_version", "branch", "uncommitted", "tasks", "next_step"}`.
+    """
     branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     changed = len([ln for ln in subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if ln.strip()])
-    tasks = active_tasks()
-    print(f"# {ROOT.name} — status (framework v{framework_version()})")
+    tasks = [{"id": t.get("id"), "status": t.get("status"), "title": t.get("title", "")} for t in active_tasks()]
+    return {"project": ROOT.name, "framework_version": framework_version(), "branch": branch or "-",
+            "uncommitted": changed, "tasks": tasks, "next_step": last_next_step() or ""}
+
+
+def print_brief() -> None:
+    """Print at most 20 lines: version, git, active tasks, last next step (SPEC-003 R8.23)."""
+    data = status_data()
+    branch, changed, tasks = data["branch"], data["uncommitted"], data["tasks"]
+    print(f"# {ROOT.name} — status (framework v{data['framework_version']})")
     print(f"分支 `{branch or '-'}`，未提交 {changed} 個檔案")
     print(f"進行中／待處理任務 {len(tasks)} 張" + ("：" if tasks else ""))
     for task in tasks[:8]:
@@ -272,7 +286,7 @@ def print_brief() -> None:
     waiting = sum(1 for t in tasks if t.get("status") == "waiting_user")
     if waiting:
         print(f"等你驗收：{waiting} 張")
-    step = last_next_step()
+    step = data["next_step"]
     if step:
         print(f"上次的下一步：{step}")
     fb = feedback_backlog()
@@ -287,15 +301,19 @@ def print_brief() -> None:
     print("完整狀態：agentctl status；說法對照：agentctl help")
 
 
-def cmd_status(brief: bool = False) -> int:
+def cmd_status(brief: bool = False, as_json: bool = False) -> int:
     """Show everything an agent needs at the start of a session.
 
     Args:
         brief: Print the ≤ 20-line summary used by the SessionStart hook.
+        as_json: Print the brief facts as JSON.
 
     Returns:
         Process exit code (always 0).
     """
+    if as_json:
+        print(json.dumps(status_data(), ensure_ascii=False))
+        return 0
     if brief:
         print_brief()
         return 0
@@ -417,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
     if command == "context":  # `agentctl context report` (SPEC-003 R8.15)
         return run_script(SCRIPTS / "docs_tool.py", ["context", *[a for a in rest if a != "report"]])
     if command == "status":
-        return cmd_status("--brief" in rest)
+        return cmd_status("--brief" in rest, "--json" in rest)
     if command == "sync":
         return cmd_sync(rest)
     if command == "pause":

@@ -152,26 +152,6 @@ def changed_files(root: Path) -> list[str]:
     return sorted({ln.strip() for ln in (diff + new).splitlines() if ln.strip()})
 
 
-def related_test_modules(root: Path, files: list[str]) -> list[str]:
-    """Find test modules that mention a changed Python module (or are themselves changed).
-
-    Args:
-        root: Project root directory.
-        files: Changed repo-relative paths.
-
-    Returns:
-        Dotted test module names such as `tests.test_greeting`.
-    """
-    stems = {Path(f).stem for f in files if f.endswith(".py") and not f.startswith("tests/")}
-    modules = set()
-    for test in sorted((root / "tests").glob("test_*.py")) if (root / "tests").exists() else []:
-        rel = test.relative_to(root).as_posix()
-        text = test.read_text(encoding="utf-8", errors="replace")
-        if rel in files or any(re.search(rf"\b{re.escape(stem)}\b", text) for stem in stems):
-            modules.add("tests." + test.stem)
-    return sorted(modules)
-
-
 def cache_key(root: Path) -> str:
     """Hash the source, tests and lock files that decide the test result.
 
@@ -261,12 +241,17 @@ def test_gate(args: argparse.Namespace, files: list[str]) -> GateResult:
     command, hints = configured_command("test")
     if not command:
         return GateResult("tests", 0, "\n".join(["ℹ️ 未設定或無法執行 [commands] test", *hints]))
-    if args.changed or args.quick:
-        modules = related_test_modules(ROOT, files)
-        if not modules:
-            return GateResult("tests (--changed)", 0, "✅ tests (--changed)：沒有相關的測試模組")
-        command = re.sub(r"discover\b.*$", " ".join(modules), command) if "discover" in command else command
-        return run_gate("tests (--changed)", command, ROOT, args.verbose)
+    if args.changed or args.quick:  # same selection as `agentctl test --changed` (SPEC-004 R3.1)
+        import shutil
+
+        import test_select
+
+        selection = test_select.select_tests(ROOT, files, graphify=shutil.which("graphify"))
+        if selection.modules == []:
+            return GateResult("tests (--changed)", 0, "✅ tests (--changed)：改到的檔案沒有相關測試")
+        if selection.modules is not None and "discover" in command:
+            command = re.sub(r"discover\b.*$", " ".join(selection.modules), command)
+        return run_gate(f"tests (--changed，{selection.reason})", command, ROOT, args.verbose)
     key = cache_key(ROOT)
     if not args.no_cache and cache_hit(ROOT, key):
         return GateResult("tests", 0, "✅ tests（沿用快取：程式與測試自上次通過後沒有變更）")
@@ -372,8 +357,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"passed": not failed, "gates": [
             {"name": r.name, "returncode": r.returncode, "output": r.summary if r.returncode else ""} for r in results
         ]}, ensure_ascii=False, indent=2))
-    else:
-        print("\n".join(r.summary for r in results))
+    else:  # success: only hints and one summary line; failures and --verbose: full output (SPEC-004 R3.2)
+        for r in results:
+            if r.returncode or args.verbose:
+                print(r.summary)
+                continue
+            hints = [ln for ln in r.summary.splitlines() if ln.startswith(("ℹ️", "⚠️"))]
+            if hints:
+                print("\n".join(hints))
         print(f"{'✅ 全部通過' if not failed else f'❌ {len(failed)} 項未通過'}（{len(results)} 項檢查）")
     return 1 if failed else 0
 

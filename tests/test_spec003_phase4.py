@@ -74,10 +74,10 @@ class SpecTraceTest(Case):
             repo: Project root.
             s2_line: The S2 scenario line.
         """
-        (repo / "docs" / "specs" / "005-demo.md").write_text(
-            "# SPEC-005：demo\n\n- **狀態**：Implemented\n\n## 5. 驗收標準\n\n- **S1（ok）**：\n  - **Given** a\n"
+        (repo / "docs" / "specs" / "900-demo.md").write_text(
+            "# SPEC-900：demo\n\n- **狀態**：Implemented\n\n## 5. 驗收標準\n\n- **S1（ok）**：\n  - **Given** a\n"
             f"{s2_line}\n  - **Given** b\n", encoding="utf-8")
-        (repo / "tests" / "test_demo.py").write_text('"""Demo.\n\n@spec SPEC-005 S1\n"""\n', encoding="utf-8")
+        (repo / "tests" / "test_demo.py").write_text('"""Demo.\n\n@spec SPEC-900 S1\n"""\n', encoding="utf-8")
 
     def test_s13_untested_scenario_fails_module_project(self) -> None:
         """S13: S2 without a test fails at module scale; superseded S2 passes.

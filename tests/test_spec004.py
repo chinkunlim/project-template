@@ -276,5 +276,112 @@ class IdempotencyTest(Case):
         self.assertIn("2 份重複", res.stdout)
 
 
+class OutputTest(IdempotencyTest):
+    """Phase 3: R3.2 (reuses the scaffolded project)."""
+
+    def test_writers_change_nothing_the_second_time(self) -> None:
+        """Covered by IdempotencyTest; not repeated here."""
+
+    def test_update_removes_duplicate_hooks_and_keeps_the_users(self) -> None:
+        """Covered by IdempotencyTest; not repeated here."""
+
+    def test_success_is_one_line_and_json_parses(self) -> None:
+        """@spec SPEC-004 S11: on success check prints only hints and one summary line; --json parses."""
+        res = run(self.root, "scripts/agentctl.py", "check")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
+        self.assertTrue(lines[-1].startswith("✅ 全部通過"), lines)
+        self.assertTrue(all(ln.startswith(("ℹ️", "⚠️")) for ln in lines[:-1]), lines)
+        data = json.loads(run(self.root, "scripts/agentctl.py", "check", "--json").stdout)
+        self.assertTrue(data["passed"])
+        status = json.loads(run(self.root, "scripts/agentctl.py", "status", "--json").stdout)
+        self.assertEqual(status["project"], "idem")
+        tested = run(self.root, "scripts/agentctl.py", "test", "--changed", "--json")
+        result = json.loads(tested.stdout)
+        self.assertEqual(result["selected"], 0)
+        self.assertTrue(result["ok"])
+
+
+class TestSelectionTest(Case):
+    """Phase 3: R3.1 and R3.3."""
+
+    def setUp(self) -> None:
+        """A small project: services a → c (c uses a), b; tests for a, b and c."""
+        super().setUp()
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
+        import test_select
+
+        self.select = test_select
+        files = {
+            "src/pkg/__init__.py": "",
+            "src/pkg/services/__init__.py": "",
+            "src/pkg/services/a.py": "def f():\n    return 1\n",
+            "src/pkg/services/b.py": "def g():\n    return 2\n",
+            "src/pkg/services/c.py": "from pkg.services.a import f\n\ndef h():\n    return f()\n",
+            "tests/test_a.py": "from pkg.services.a import f\n",
+            "tests/test_b.py": "from pkg.services import b\n",
+            "tests/test_c.py": "from pkg.services.c import h\n",
+            "docs/notes.md": "x\n",
+        }
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+
+    def test_only_related_tests_run(self) -> None:
+        """@spec SPEC-004 S9: a changed module selects the tests that use it, directly or indirectly."""
+        sel = self.select.select_tests(self.tmp, ["src/pkg/services/a.py"], graphify=None)
+        self.assertEqual(sel.modules, ["tests.test_a", "tests.test_c"])
+        self.assertEqual(sel.mode, "import")
+        self.assertEqual(sel.total, 3)
+
+    def test_core_change_runs_everything(self) -> None:
+        """@spec SPEC-004 S10: a framework-core change runs the whole suite and says why."""
+        sel = self.select.select_tests(self.tmp, [".agents/lib/project_config.py"], graphify=None)
+        self.assertIsNone(sel.modules)
+        self.assertIn("框架核心", sel.reason)
+
+    def test_unmapped_code_runs_everything(self) -> None:
+        """A changed code file no test can be traced to runs the whole suite (never "nothing to run")."""
+        (self.tmp / "src" / "pkg" / "services" / "lonely.py").write_text("X = 1\n", encoding="utf-8")
+        sel = self.select.select_tests(self.tmp, ["src/pkg/services/lonely.py"], graphify=None)
+        self.assertIsNone(sel.modules)
+        self.assertIn("lonely.py", sel.reason)
+
+    def test_docs_only_change_runs_nothing(self) -> None:
+        """A change to a document no test mentions needs no tests."""
+        sel = self.select.select_tests(self.tmp, ["docs/notes.md"], graphify=None)
+        self.assertEqual(sel.modules, [])
+
+    def test_graphify_is_used_when_there_is_a_graph(self) -> None:
+        """@spec SPEC-004 S18: with a graph, graphify finds indirect users; the graph is updated first, without an LLM."""
+        (self.tmp / "graphify-out").mkdir()
+        (self.tmp / "graphify-out" / "graph.json").write_text("{}", encoding="utf-8")
+        calls: list[list[str]] = []
+
+        def fake(cmd: list[str], cwd: Path) -> tuple[int, str]:
+            """Pretend graphify says test_c depends on a.py."""
+            calls.append(cmd)
+            if cmd[1] == "affected":
+                return 0, "Affected nodes\n- test_c.py [imports_from] tests/test_c.py:L1\n- c.py [imports_from] src/pkg/services/c.py:L1\n"
+            return 0, "Code graph updated."
+
+        sel = self.select.select_tests(self.tmp, ["src/pkg/services/a.py"], graphify="/usr/bin/graphify", runner=fake)
+        self.assertEqual(calls[0], ["/usr/bin/graphify", "update", "."])
+        self.assertIn("tests.test_c", sel.modules)
+        self.assertEqual(sel.mode, "graphify")
+
+    def test_falls_back_without_graphify(self) -> None:
+        """@spec SPEC-004 S19: without graphify (or a graph) the import analysis is used, no error."""
+        sel = self.select.select_tests(self.tmp, ["src/pkg/services/b.py"], graphify="/usr/bin/graphify",
+                                       runner=lambda c, d: (1, "boom"))
+        self.assertEqual(sel.modules, ["tests.test_b"])
+        self.assertEqual(sel.mode, "import")
+
+    def test_changed_test_runs_itself(self) -> None:
+        """A changed test file is always selected."""
+        sel = self.select.select_tests(self.tmp, ["tests/test_b.py"], graphify=None)
+        self.assertEqual(sel.modules, ["tests.test_b"])
+
+
 if __name__ == "__main__":
     unittest.main()

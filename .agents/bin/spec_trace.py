@@ -5,7 +5,7 @@ Purpose:
     Specs list scenarios as `- **S1（...）**` (or the older `- **場景 1（...）**`). Tests say which
     scenarios they cover with a tag anywhere in the test file, usually in the docstring:
         @spec SPEC-003 S7 S18        (ranges work too: @spec SPEC-003 S19-S24)
-    A scenario marked `[Superseded by ADR-NNN]` on its line needs no test.
+    A scenario marked `[Superseded by ADR-NNN]` or `[移至 SPEC-NNN]` on its line needs no test.
     Specs whose status is `Implemented` must be fully traced; at `module` scale and above a gap
     fails `agentctl check` (and so CI), at `feature` scale it is a suggestion. Specs that are still
     Draft/Approved only show their progress. Specs recorded in the scale baseline and unchanged
@@ -39,7 +39,7 @@ import scale as sc  # noqa: E402
 
 logger = logging.getLogger(__name__)
 SCENARIO_RE = re.compile(r"^\s*[-*]\s+\*\*(?:S|場景\s*)(\d+)")
-SUPERSEDED_RE = re.compile(r"\[Superseded by ADR-\d{3}\]")
+SUPERSEDED_RE = re.compile(r"\[(?:Superseded by ADR-\d{3}|移至 SPEC-\d{3}[^\]]*)\]")  # replaced, or moved to another spec
 STATUS_RE = re.compile(r"\*\*狀態\*\*[：:]\s*(\w+)")
 TAG_RE = re.compile(r"@spec\s+(SPEC-\d{3})((?:[\s,]+S\d+(?:\s*[-~～]\s*S?\d+)?)+)")
 TEST_SUFFIXES = (".py", ".js", ".ts", ".mjs", ".tsx", ".go", ".rs")

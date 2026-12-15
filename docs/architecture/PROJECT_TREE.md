@@ -33,6 +33,7 @@ project_template/
 │   │   ├── skill_cmd.py
 │   │   ├── spec_trace.py
 │   │   ├── sync_agent_adapters.py
+│   │   ├── test_cmd.py
 │   │   ├── update_framework.py
 │   │   └── update_tree.py
 │   ├── handoff/                            # [交接紀錄] 頂部即時狀態看板 + 歷史交接時間軸，開工前必讀
@@ -65,6 +66,7 @@ project_template/
 │   │   ├── rule_registry.py
 │   │   ├── scale.py
 │   │   ├── secret_rules.py
+│   │   ├── test_select.py
 │   │   ├── tree_annotations.py
 │   │   └── work_scope.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)

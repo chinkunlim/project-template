@@ -311,6 +311,7 @@ def main(argv: list[str] | None = None) -> int:
         0 when every check passes, otherwise 1.
     """
     parser = argparse.ArgumentParser(description="專案完成驗收（交付或封存前）")
+    parser.add_argument("--json", action="store_true", help="只輸出 JSON（不發版）")
     parser.add_argument("--tag", action="store_true", help="全部通過後發布：Unreleased → vX.Y.Z、升版、commit、打本機 tag")
     parser.add_argument("--bump", choices=["auto", "patch", "minor", "major"], default="auto",
                         help="發布的升版幅度（auto：有 Added 就 minor，否則 patch）")
@@ -326,6 +327,13 @@ def main(argv: list[str] | None = None) -> int:
         vuln_ok, vuln_text = vulnerability_item()
         if vuln_ok is not None:
             results.append((vuln_ok, vuln_text))
+    if args.json:  # SPEC-004 R3.2
+        report = dod.evaluate(ROOT, config)
+        items = [{"ok": p, "item": d} for p, d in results]
+        items += [{"ok": ok, "item": f"{category}：{text}"} for ok, category, text in report["results"]]
+        manual = [f"{category}：{text}" for category, text in report["manual"]]
+        print(json.dumps({"ok": all(i["ok"] for i in items), "items": items, "manual": manual}, ensure_ascii=False))
+        return 0 if all(i["ok"] for i in items) else 1
     print("\n🧾 專案完成驗收")
     for passed, desc in results:
         print(f"  {'✅' if passed else '❌'} {desc}")

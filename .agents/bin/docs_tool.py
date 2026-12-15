@@ -33,6 +33,7 @@ INTENTS: list[tuple[str, str]] = [
     ("新工作、新功能", f'{A} task create "標題" --agent <名字> --scope <feature|module|system>'),
     ("接手 TASK-NNN", f"{A} task claim TASK-NNN --agent <名字>"),
     ("檢查一下、跑測試", f"{A} check --tests（開發途中可加 --changed）"),
+    ("只跑相關的測試、改完快速確認", f"{A} test --changed（graphify → import 找相關測試；核心修改會跑全部；--json 給 Agent 解析）"),
     ("存檔、commit", f"{A} commit --agent <名字> --model <模型>（訊息用英文）"),
     ("去上課、先暫停、等一下回來", f'{A} pause "<English reason>"'),
     ("換人做、交給 Antigravity", f"{A} task handoff TASK-NNN --to <agent> --done-items ... --todo-items ..."),
