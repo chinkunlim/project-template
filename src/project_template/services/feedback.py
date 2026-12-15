@@ -14,16 +14,18 @@ Usage:
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import logging
-import os
 import re
 import tempfile
 import tomllib
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters.storage.fileio import atomic_write, file_lock
 from project_template.config.settings import TEMPLATE_ROOT
 from project_template.packs.docs_templates import TEMPLATE_FEEDBACK
 from project_template.services import update_all
@@ -247,18 +249,19 @@ def _clean_cell(value: str) -> str:
     return re.sub(r"(?<!\\)\|", r"\\|", single)
 
 
-def _atomic_write(path: Path, text: str) -> None:
-    """Write UTF-8 text atomically in the target's parent directory.
+def _feedback_lock(path: Path) -> AbstractContextManager[None]:
+    """Cross-process lock for one feedback file (web page and MCP may update it at the same time).
+
+    The lock file lives in the system temp folder, not in the (other) project's repository.
 
     Args:
-        path: Destination file path.
-        text: File content to persist.
+        path: The `TEMPLATE_FEEDBACK.md` being changed.
+
+    Returns:
+        A context manager holding the lock.
     """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
-        tmp.write(text)
-        tmp_path = Path(tmp.name)
-    os.replace(tmp_path, path)
+    digest = hashlib.sha256(str(path.resolve()).encode()).hexdigest()[:16]
+    return file_lock(path, timeout=10, lock_file=Path(tempfile.gettempdir()) / "project-template-locks" / f"{digest}.lock")
 
 
 def _validated_project_dir(project: Path) -> Path:
@@ -318,14 +321,16 @@ def add_suggestion(project: Path, text: str, source: str = "master-hub", status:
     if not clean_text or not clean_status:
         raise ValueError("建議內容與狀態不可為空")
     target = resolved / FEEDBACK_REL
-    existing = target.read_text(encoding="utf-8") if target.is_file() else TEMPLATE_FEEDBACK
-    if "| 日期" not in existing:
-        existing = existing.rstrip() + "\n\n| 日期 | 建議 | 來源（對話 / 任務） | 狀態 |\n|---|---|---|---|\n"
+    target.parent.mkdir(parents=True, exist_ok=True)
     today = dt.date.today().isoformat()
     row_line = f"| {today} | {clean_text} | {clean_source} | {clean_status} |"
-    lines = existing.splitlines()
-    lines.insert(_table_insert_index(lines), row_line)
-    _atomic_write(target, "\n".join(lines) + "\n")
+    with _feedback_lock(target):  # read-modify-write under one lock (SPEC-005 R1.4)
+        existing = target.read_text(encoding="utf-8") if target.is_file() else TEMPLATE_FEEDBACK
+        if "| 日期" not in existing:
+            existing = existing.rstrip() + "\n\n| 日期 | 建議 | 來源（對話 / 任務） | 狀態 |\n|---|---|---|---|\n"
+        lines = existing.splitlines()
+        lines.insert(_table_insert_index(lines), row_line)
+        atomic_write(target, "\n".join(lines) + "\n")
     logger.info("added template feedback project=%s status=%s", resolved.name, clean_status)
     return {"project": resolved.name, "file": str(target), "date": today, "text": clean_text, "source": clean_source, "status": clean_status}
 
@@ -353,6 +358,26 @@ def update_suggestion_status(feedback_file: Path, match_text: str, new_status: s
     if not clean_status:
         raise ValueError("新狀態不可為空")
     raw_needle, esc_needle = match_text.strip(), _clean_cell(match_text)
+    with _feedback_lock(resolved):  # read-modify-write under one lock (SPEC-005 R1.4)
+        row = _set_status(resolved, (raw_needle, esc_needle), clean_status, match_date)
+    if row is None:
+        raise ValueError(f"在 {resolved} 中找不到對應的建議列：{raw_needle}")
+    logger.info("updated feedback status project=%s status=%s", project.name, clean_status)
+    return {"project": project.name, "file": str(resolved), **row}
+
+
+def _set_status(resolved: Path, needles: tuple[str, str], clean_status: str, match_date: str) -> dict[str, str] | None:
+    """Rewrite the status cell of the first matching row (caller holds the lock).
+
+    Args:
+        resolved: The feedback file.
+        needles: Suggestion text as given, and with table escaping.
+        clean_status: New status cell.
+        match_date: Optional date to disambiguate identical texts.
+
+    Returns:
+        `{"date", "text", "source", "status"}` of the updated row, or None when nothing matched.
+    """
     lines = resolved.read_text(encoding="utf-8", errors="replace").splitlines()
     for idx, line in enumerate(lines):
         if not line.strip().startswith("|"):
@@ -360,9 +385,8 @@ def update_suggestion_status(feedback_file: Path, match_text: str, new_status: s
         cells = [c.strip() for c in CELL_SPLIT.split(line.strip().strip("|"))]
         if len(cells) < 4 or cells[0] == "日期" or set("".join(cells)) <= set("-: "):
             continue
-        if cells[1] in (raw_needle, esc_needle) and (not match_date or cells[0] == match_date.strip()):
+        if cells[1] in needles and (not match_date or cells[0] == match_date.strip()):
             lines[idx] = f"| {cells[0]} | {cells[1]} | {cells[2]} | {clean_status} |"
-            _atomic_write(resolved, "\n".join(lines) + "\n")
-            logger.info("updated feedback status project=%s status=%s", project.name, clean_status)
-            return {"project": project.name, "file": str(resolved), "date": cells[0], "text": cells[1], "source": cells[2], "status": clean_status}
-    raise ValueError(f"在 {resolved} 中找不到對應的建議列：{raw_needle}")
+            atomic_write(resolved, "\n".join(lines) + "\n")
+            return {"date": cells[0], "text": cells[1], "source": cells[2], "status": clean_status}
+    return None

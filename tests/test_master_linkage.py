@@ -182,7 +182,9 @@ class MasterLinkageTest(unittest.TestCase):
         )
 
         # Direct service write & trailing section preservation + pipe escaping.
+        os.chmod(fb_file, 0o644)
         added = fb.add_suggestion(proj, "Support A | B safely", source="test-suite")
+        self.assertEqual(fb_file.stat().st_mode & 0o777, 0o644, "writes keep permissions (SPEC-005 R1.4)")
         self.assertEqual(added["text"], r"Support A \| B safely")
         content = fb_file.read_text(encoding="utf-8")
         self.assertLess(content.index(r"Support A \| B safely"), content.index("## 1. 詳細展開說明"))

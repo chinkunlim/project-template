@@ -30,14 +30,14 @@
 - **R1.2**：提供 `RunLock(name)`：同一個工作同時只能跑一份，第二份啟動時告訴使用者誰在跑、跑多久。
 - **R1.3**：提供兩程序同時寫入的測試範本，新專案的測試直接可用。
 - **R1.4**：母版自己的程式（例：`services/feedback.py` 的 `_atomic_write`）改用共用工具，不再各寫一份。
-- **R1.5**：`code-review-guard` 新增檢查：`services`、`adapters` 層直接用 `open(..., "w")` 或 `write_text` 覆寫既有檔案時提醒改用 `atomic_write`。
+- **R1.5**：`code-review-guard` 新增檢查：`services` 層直接用 `open(..., "w")` 或 `write_text` 寫檔時提醒改用 `atomic_write`；等級為警告、不擋 commit（PLAN-002 衝突 2）。
 
 ### 階段 2：執行狀態工具（ROADMAP R-05）
 
 - **R2**：提供 `run_status` 模組：每次執行有 `run_id`，記錄 `phase`、`progress`（n／total）、`message`、心跳時間，存在 `DATA_DIR/runs/`（SQLite 或 JSON，見未決問題）。
 - **R2.1**：看門狗判定：超過 `max(3 × 更新間隔, 2 × expected_seconds)` 沒有心跳標為「可能卡住」（RULE-CODE-072）。
-- **R2.2**：新增 `agentctl runs [<run_id>] [--tail N] [--json]`：列出最近的執行與狀態；指定 `run_id` 時顯示進度與 log 最後 N 行（log 依 `run_id` 篩選）。
-- **R2.3**：有網頁的專案提供 SSE 端點推送進度（只綁 127.0.0.1）；沒有網頁時不產生。
+- **R2.2**：新增 `agentctl runs [<run_id>] [--tail N] [--json]`：列出最近的執行與狀態；指定 `run_id` 時顯示進度與 log 最後 N 行（log 依 `run_id` 篩選）。資料表帶 `schema_version`，版本不認得時提示改用專案自己的指令、不報錯（PLAN-002 衝突 3）。
+- **R2.3**：有網頁的專案提供 SSE 端點推送進度（只綁 127.0.0.1）；沒有網頁時不產生。（本次不做，PLAN-002 PM「不做什麼」；登記為 ROADMAP 後續項目。）
 
 ### 不做 (Out of scope)
 
@@ -49,8 +49,8 @@
 ## 4. 介面 / API
 
 ```python
-from <pkg>.utils.fileio import atomic_write, file_lock, RunLock
-from <pkg>.utils.run_status import start_run
+from <pkg>.adapters.storage.fileio import atomic_write, file_lock, RunLock
+from <pkg>.adapters.storage.run_status import start_run
 
 atomic_write(path, text)
 with file_lock(path, timeout=10):
@@ -96,13 +96,13 @@ with RunLock("nightly-import"):
   - **When** 執行 `agentctl runs <run_id> --tail 5 --json`
   - **Then** 輸出可解析的 JSON，含 phase、progress、心跳時間與最後 5 行 log
 - **S8（直接覆寫提醒）**：
-  - **Given** `services` 層有 `path.write_text(...)` 覆寫既有檔案
+  - **Given** `services` 層有 `path.write_text(...)` 寫檔
   - **When** 執行 `code-review-guard`
   - **Then** 提醒改用 `atomic_write`，並附規則編號
 
 ## 6. 已決定的問題（2026-12-15，使用者同意建議）
 
-1. **工具放在專案的 `src/<pkg>/utils/`**（`fileio.py`、`run_status.py`），由 scaffold 產生、專案擁有，符合分層；檔案開頭標示來源版本（例：`# generated-by: project-template 3.8.0`），`agentctl update` 比對後提示有新版，不自動覆蓋。母版自己的程式放在 `src/project_template/utils/`。
+1. **工具放在專案的 `src/<pkg>/adapters/storage/`**（`fileio.py`、`run_status.py`；原定 `utils/`，2026-12-15 依 [PLAN-002](../plans/002-spec-005-shared-io-and-run-status.md) 衝突 1 改：新專案的分層沒有 `utils`，寫檔與 SQLite 屬於對外部資源的存取），由 scaffold 產生、專案擁有，符合分層；檔案開頭標示來源版本（例：`# generated-by: project-template 3.8.0`），`agentctl update` 比對後提示有新版，不自動覆蓋。母版自己的程式放在 `src/project_template/adapters/storage/`。
 2. **執行狀態存 SQLite**：`DATA_DIR/runs/runs.db`（WAL 模式），log 仍在 `DATA_DIR/logs/`，以 `run_id` 串起。
 
 ## 7. 未決問題

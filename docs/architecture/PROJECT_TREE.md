@@ -253,6 +253,9 @@ project_template/
 ├── src/                                    # 【核心原始碼層】分層與依賴方向定義於 .agents/project.toml
 │   └── project_template/
 │       ├── adapters/
+│       │   ├── storage/
+│       │   │   ├── __init__.py
+│       │   │   └── fileio.py
 │       │   ├── __init__.py
 │       │   └── project_registry.py
 │       ├── config/
@@ -344,6 +347,7 @@ project_template/
 │   ├── test_spec003_phase5.py
 │   ├── test_spec003_phase6.py
 │   ├── test_spec004.py
+│   ├── test_spec005.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

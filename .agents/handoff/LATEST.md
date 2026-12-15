@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 14:18 UTC`
+- **最後更新時間**: `2026-12-15 14:23 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `c209b06 chore(release): v3.8.1 [agent:claude-code]`
+- **最新 Git Commit**: `a990266 docs(plan): add the multi-role plan for SPEC-005 (TASK-012) [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

@@ -3,7 +3,7 @@
 - **工作規模**：module（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-012 / SPEC-005
 - **日期**：2026-12-15
-- **狀態**：草稿 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -48,9 +48,9 @@ mindmap
 
 | 衝突 | 角色 A 的主張 | 角色 B 的主張 | 建議 | 使用者的決定 |
 |---|---|---|---|---|
-| 1. 工具放哪一層（和分層規則衝突） | 規格已定：`src/<pkg>/utils/`（PM：名稱直覺） | 新專案的分層是 `entrypoints → services → adapters → config`，沒有 `utils` 層；`check` 會把它當成不在分層裡（架構） | 放在 `src/<pkg>/adapters/storage/`（`fileio.py`、`run_status.py`）：寫檔與 SQLite 本來就是對外部資源的存取，符合現有分層，不用改每個專案的 `[architecture] layers`；SPEC-005 的決定 1 改成這個位置 |  |
-| 2. 直接覆寫的提醒（R1.5）會不會太吵 | 資安／QA：`services`、`adapters` 直接 `write_text` 一律擋下 | PM：新建檔案、寫 log、寫暫存檔也會被誤報，開發被打斷 | 只在 `services` 層提醒、等級為「警告」不擋 commit；`adapters/storage/` 本身與寫新檔（路徑在同一個函式裡剛建立）不提醒 |  |
-| 3. `agentctl runs` 讀專案產生的資料庫 | PM：框架指令直接讀 `DATA_DIR/runs/runs.db`，一個指令就看得到 | 架構：資料表由專案自己的程式建立，專案改了欄位，框架指令就讀錯 | 資料表加 `schema_version`；`agentctl runs` 只讀約定的欄位，版本不認得時提示改用專案自己的 `runs` 指令，不報錯 |  |
+| 1. 工具放哪一層（和分層規則衝突） | 規格已定：`src/<pkg>/utils/`（PM：名稱直覺） | 新專案的分層是 `entrypoints → services → adapters → config`，沒有 `utils` 層；`check` 會把它當成不在分層裡（架構） | 放在 `src/<pkg>/adapters/storage/`（`fileio.py`、`run_status.py`）：寫檔與 SQLite 本來就是對外部資源的存取，符合現有分層，不用改每個專案的 `[architecture] layers`；SPEC-005 的決定 1 改成這個位置 | 照建議（2026-12-15） |
+| 2. 直接覆寫的提醒（R1.5）會不會太吵 | 資安／QA：`services`、`adapters` 直接 `write_text` 一律擋下 | PM：新建檔案、寫 log、寫暫存檔也會被誤報，開發被打斷 | 只在 `services` 層提醒、等級為「警告」不擋 commit；`adapters/storage/` 本身與寫新檔（路徑在同一個函式裡剛建立）不提醒 | 照建議（2026-12-15） |
+| 3. `agentctl runs` 讀專案產生的資料庫 | PM：框架指令直接讀 `DATA_DIR/runs/runs.db`，一個指令就看得到 | 架構：資料表由專案自己的程式建立，專案改了欄位，框架指令就讀錯 | 資料表加 `schema_version`；`agentctl runs` 只讀約定的欄位，版本不認得時提示改用專案自己的 `runs` 指令，不報錯 | 照建議（2026-12-15） |
 
 ## 實作步驟
 
