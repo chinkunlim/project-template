@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project ro
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
 import dod  # noqa: E402
+import release_tools  # noqa: E402
 from project_config import (  # noqa: E402
     bump_semver,
     load_config,
@@ -136,12 +137,33 @@ def parked_tasks(folder: Path | None = None) -> list[str]:
     return items
 
 
-def run_checks(config: dict, level: str | None = None) -> list[tuple[bool, str]]:
+def test_result(test: str, clean: bool) -> tuple[bool, str]:
+    """Run the test command, in a clean checkout of HEAD when releasing (SPEC-004 R1.2).
+
+    Args:
+        test: The `[commands] test` command ("" when not set).
+        clean: Use a temporary worktree with only committed files.
+
+    Returns:
+        `(passed, description)`.
+    """
+    if not test:
+        return True, "測試通過（未設定）"
+    if not clean:
+        return sh(test).returncode == 0, f"測試通過（{test}）"
+    code, output = release_tools.run_in_clean_checkout(ROOT, test)
+    if code != 0:
+        print(output[-3000:])
+    return code == 0, f"測試在乾淨的 checkout 通過（只有已 commit 的檔案；{test}）"
+
+
+def run_checks(config: dict, level: str | None = None, clean: bool = False) -> list[tuple[bool, str]]:
     """Evaluate every completion criterion.
 
     Args:
         config: Loaded project configuration.
         level: Release size being checked (`patch`, `minor`, `major`), or None for completion.
+        clean: Releasing (`--tag`): run tests in a clean checkout and fail on hard-coded versions.
 
     Returns:
         `(passed, description)` pairs.
@@ -164,13 +186,42 @@ def run_checks(config: dict, level: str | None = None) -> list[tuple[bool, str]]
 
     return [
         (sh([sys.executable, "scripts/agentctl.py", "check", *check_args]).returncode == 0, "agentctl check 通過" + ("（含 evals）" if check_args else "")),
-        (not test or sh(test).returncode == 0, f"測試通過（{test or '未設定'}）"),
+        test_result(test, clean),
+        *_release_checks(config, clean),
         (not tasks, "任務卡都已完成" + (f"：未完成 {', '.join(tasks)}" if tasks else "")),
         (not untouched, "README / ARCHITECTURE 已改寫" + (f"：尚未改寫 {', '.join(untouched)}" if untouched else "")),
         (bool(unreleased_entries(changelog)) or changelog.count("## [") > 2, "CHANGELOG.md 有實際的變更紀錄"),
         (audit_passed, audit_msg),
         (not dirty, "所有變更都已 commit"),
     ]
+
+
+def _release_checks(config: dict, clean: bool) -> list[tuple[bool, str]]:
+    """Checks that only a release needs: no test spells out the current version (SPEC-004 R1.6).
+
+    Args:
+        config: Loaded project configuration.
+        clean: Whether this is a release run.
+
+    Returns:
+        Extra `(passed, description)` pairs (none outside a release).
+    """
+    if not clean:
+        return []
+    found = release_tools.hardcoded_version_findings(ROOT, read_version(ROOT, config))
+    for line in found:
+        print(f"  ❌ {line}")
+    return [(not found, "測試沒有寫死目前的版本" + (f"：{len(found)} 處" if found else ""))]
+
+
+def vulnerability_item() -> tuple[bool | None, str]:
+    """Scan dependencies for known vulnerabilities before tagging (SPEC-004 R1.3).
+
+    Returns:
+        `(True|False, text)`, or `(None, text)` when it could not be checked (no network or tool).
+    """
+    status, message = release_tools.vulnerability_scan(ROOT)
+    return {"pass": True, "fail": False}.get(status), message
 
 
 def reminders(config: dict) -> list[str]:
@@ -216,6 +267,10 @@ def release(config: dict, bump: str) -> str:
     if (ROOT / "uv.lock").exists():  # the lock records the project version; CI runs `uv sync --locked`
         sh(["uv", "lock", "--quiet"])
         written.append("uv.lock")
+    problems = release_tools.version_mismatches(ROOT, config, version, written)  # SPEC-004 R1.1
+    if problems:
+        release_tools.restore_files(ROOT, ["CHANGELOG.md", *written])
+        raise release_tools.ReleaseError("版本沒有全部更新，已還原、沒有 commit 也沒有 tag：\n  " + "\n  ".join(problems))
     agent, model = resolve_agent_identity("", "", root=ROOT)
     trailers = [f"Agent: {agent}"] + ([f"Model: {model}"] if model else []) + [f"Version: v{version}"]
     safe_agent = re.sub(r"[^a-zA-Z0-9_.-]", "-", agent)
@@ -266,16 +321,27 @@ def main(argv: list[str] | None = None) -> int:
         changelog = ROOT / "CHANGELOG.md"
         text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
         level = release_bump(unreleased_entries(text)) if args.bump == "auto" else args.bump
-    results = run_checks(config, level)
+    results = run_checks(config, level, clean=args.tag)
+    if args.tag:
+        vuln_ok, vuln_text = vulnerability_item()
+        if vuln_ok is not None:
+            results.append((vuln_ok, vuln_text))
     print("\n🧾 專案完成驗收")
     for passed, desc in results:
         print(f"  {'✅' if passed else '❌'} {desc}")
+    if args.tag and vuln_ok is None:
+        print(f"  ☐ 依賴漏洞掃描：{vuln_text}（請使用者確認）")
     results += print_dod(config)
     for line in reminders(config):
         print(f"  💡 {line}")
     ok = all(p for p, _ in results)
     if ok and args.tag:
-        print(f"🏷️ 已發布並建立本機 tag {release(config, args.bump)}（未推送）")
+        try:
+            tag = release(config, args.bump)
+        except release_tools.ReleaseError as exc:
+            print(f"❌ {exc}")
+            return 1
+        print(f"🏷️ 已發布並建立本機 tag {tag}（未推送）。推送：`python3 scripts/agentctl.py release push --yes`（需使用者同意）")
     print("🎉 專案可以交付 / 封存。" if ok else "⏳ 尚未完成，請依 ❌ 項目處理。")
     return 0 if ok else 1
 

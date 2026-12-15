@@ -40,7 +40,8 @@ INTENTS: list[tuple[str, str]] = [
     ("結束對話、收工、手工、今天先這樣", f"先更新所有 md（session-closeout skill），再 {A} closeout --agent <名字> --goal ... --next ... "
      "--habit project:…／template:…／check:…／skill:<名稱>:…／conflict:…"),
     ("推上去", f"先列出未推送的 commit 並確認，同意後 {A} commit --push"),
-    ("出版本、專案完成了", f"{A} finish（依規模檢查完成定義；要發布再加 --tag，發版前先 {A} inventory）"),
+    ("出版本、專案完成了", f"{A} finish（依規模檢查完成定義；要發布再加 --tag：乾淨環境測試、漏洞掃描、版本一致；發版前先 {A} inventory）"),
+    ("發版並推送、推送發版、推 tag", f"{A} finish --tag 後先 {A} release push 預覽，使用者同意再加 --yes（分支與 tag 一起推送並等 CI；失敗只往前修）"),
     ("專案變大了、升級、降級、改規模", f'{A} scale show；{A} scale set <feature|module|system>（先看 dry-run，降級加 --reason "..."，確認後 --yes）'),
     ("這次工作算多大、改工作規模", f'{A} task scope TASK-NNN <feature|module|system> --reason "..."'),
     ("CI 過了嗎、等 CI", f"{A} ci --wait（只讀）"),

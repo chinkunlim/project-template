@@ -30,7 +30,7 @@ Sub-commands:
     plan      Multi-role plan docs/plans/NNN-*.md for module/system work (multi-role-plan skill)
     ci        GitHub Actions result of HEAD; --wait waits for it (ci_status.py, read-only)
     inventory Feature inventory docs/architecture/FEATURES.md (feature_inventory.py)
-    release   GitHub Release notes from CHANGELOG; --yes publishes (release_tag.py)
+    release   GitHub Release notes from CHANGELOG; --yes publishes; `release push` pushes branch + tag together (release_tag.py)
 
 Framework scripts live in `.agents/bin/`; the project's `scripts/` folder only holds this
 command's thin launcher (`scripts/agentctl.py`) plus the project's own scripts.
@@ -69,7 +69,7 @@ FORWARDED = {
     "migration": (SKILLS / "legacy-migration" / "scripts" / "migration_status.py", "舊專案遷移進度與驗收 (--verify)"),
     "scan": (SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py", "全面掃描專案架構與母版合規性 (--fix / --json)"),
     "inventory": (SCRIPTS / "feature_inventory.py", "功能盤點：產生 docs/architecture/FEATURES.md（--check 比對）"),
-    "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 該版內容建立 GitHub Release（預設預覽，--yes 需使用者同意）"),
+    "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 建立 GitHub Release；release push 一次推送分支與 tag 並等 CI（預設預覽，--yes 需使用者同意）"),
     "skill": (SCRIPTS / "skill_cmd.py", "skill 草稿：list / promote <名稱>（先檢查可併入的 skill 與常駐上限；--yes 需使用者同意）"),
     "resource": (SCRIPTS / "resource_new.py", "產生資源：HTTP＋MCP＋網頁＋服務＋測試一次建立（resource new <名稱>）"),
     "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),

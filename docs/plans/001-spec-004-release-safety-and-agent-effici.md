@@ -3,7 +3,7 @@
 - **工作規模**：system（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-011 / SPEC-004
 - **日期**：2026-12-15
-- **狀態**：草稿 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -114,10 +114,10 @@ mindmap
 
 | 衝突 | 角色 A 的主張 | 角色 B 的主張 | 建議 | 使用者的決定 |
 |---|---|---|---|---|
-| 1. `finish` 變慢 | QA／DevOps：每次 `finish` 都在乾淨 worktree 跑全部測試＋漏洞掃描（多約 4 分鐘與網路） | PM／UX：只做驗收時不想等那麼久 | 只有 `finish --tag`（真的要發版）才用乾淨 worktree＋漏洞掃描；不加 `--tag` 時照舊 |  |
-| 2. pre-commit 要不要只跑選中的測試 | DevOps：commit 時也用 `--changed`，比較快 | QA：commit 時漏跑一個測試，問題就進了歷史 | 維持現狀：pre-commit 跑既有的快速檢查；`--changed` 只給 Agent 修改時用，`finish` 全跑 |  |
-| 3. 移除 skill 時使用者改過的檔案 | PM：直接移除，常駐描述最少 | 資料／維運：使用者可能改過這 2 個 skill，直接刪會遺失 | 沒改過就移除；改過的先封存到 `.agents/retired/`（RULE-DATA-008）並在結果提示 |  |
-| 4. tag 先公開、CI 後跑 | 資安／維運：CI 失敗的 tag 不該公開（v3.7.0 就是這樣） | DevOps：CI 本身要求版本有 tag，tag 一定要跟 commit 一起推 | 維持規格：atomic push＋只往前修；本機 `finish --tag` 已補齊 CI 的檢查，CI 失敗的機率已大幅降低 |  |
+| 1. `finish` 變慢 | QA／DevOps：每次 `finish` 都在乾淨 worktree 跑全部測試＋漏洞掃描（多約 4 分鐘與網路） | PM／UX：只做驗收時不想等那麼久 | 只有 `finish --tag`（真的要發版）才用乾淨 worktree＋漏洞掃描；不加 `--tag` 時照舊 | 照建議（2026-12-15） |
+| 2. pre-commit 要不要只跑選中的測試 | DevOps：commit 時也用 `--changed`，比較快 | QA：commit 時漏跑一個測試，問題就進了歷史 | 維持現狀：pre-commit 跑既有的快速檢查；`--changed` 只給 Agent 修改時用，`finish` 全跑 | 照建議（2026-12-15） |
+| 3. 移除 skill 時使用者改過的檔案 | PM：直接移除，常駐描述最少 | 資料／維運：使用者可能改過這 2 個 skill，直接刪會遺失 | 沒改過就移除；改過的先封存到 `.agents/retired/`（RULE-DATA-008）並在結果提示 | 照建議（2026-12-15） |
+| 4. tag 先公開、CI 後跑 | 資安／維運：CI 失敗的 tag 不該公開（v3.7.0 就是這樣） | DevOps：CI 本身要求版本有 tag，tag 一定要跟 commit 一起推 | 維持規格：atomic push＋只往前修；本機 `finish --tag` 已補齊 CI 的檢查，CI 失敗的機率已大幅降低 | 照建議（2026-12-15） |
 
 ## 實作步驟
 

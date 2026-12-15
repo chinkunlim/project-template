@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Added
+- feat(release): verify versions, test in a clean checkout, scan dependencies and push branch and tag atomically (SPEC-004 phase 1) (TASK-011) (`TASK-011`, by `@claude-code`)
+
 ### Fixed
 - fix(deps): upgrade opentelemetry-api to 1.46.1 for CVE-2026-126360 (TASK-009) (`TASK-009`, by `@claude-code`)
 - fix(commit): refresh the handoff board in every agentctl commit (by `@claude-code`)

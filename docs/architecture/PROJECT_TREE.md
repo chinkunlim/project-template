@@ -60,6 +60,7 @@ project_template/
 │   │   ├── optional_tests.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
+│   │   ├── release_tools.py
 │   │   ├── roadmap.py
 │   │   ├── rule_registry.py
 │   │   ├── scale.py
@@ -327,6 +328,7 @@ project_template/
 │   ├── test_spec003_phase4.py
 │   ├── test_spec003_phase5.py
 │   ├── test_spec003_phase6.py
+│   ├── test_spec004.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

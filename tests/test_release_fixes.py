@@ -40,11 +40,11 @@ class FrameworkVersionTest(Case):
         """`FRAMEWORK_VERSION = "x"` and `__version__ = "x"` are version files like any other."""
         for name in ("FRAMEWORK_VERSION", "__version__"):
             path = self.tmp / f"{name}.py"
-            path.write_text(f'"""Doc."""\n\nOTHER = "1.0.0"\n{name} = "3.6.0"\n', encoding="utf-8")
-            self.assertEqual(project_config._read_version_from(path), "3.6.0")
-            project_config._write_version_to(path, "3.7.1")
+            path.write_text(f'"""Doc."""\n\nOTHER = "1.0.0"\n{name} = "9.8.0"\n', encoding="utf-8")
+            self.assertEqual(project_config._read_version_from(path), "9.8.0")
+            project_config._write_version_to(path, "9.8.1")
             text = path.read_text(encoding="utf-8")
-            self.assertIn(f'{name} = "3.7.1"', text)
+            self.assertIn(f'{name} = "9.8.1"', text)
             self.assertIn('OTHER = "1.0.0"', text)
 
     def test_template_release_bumps_framework_version(self) -> None:

@@ -455,6 +455,25 @@ def task_board_issues(root: Path) -> list[str]:
     return problems
 
 
+def hardcoded_version_issues(root: Path) -> list[str]:
+    """Tests that spell out the current version break at the next release (SPEC-004 R1.6).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `path:line` findings; empty when none or when the release helpers are not installed.
+    """
+    version = _declared_version(root)
+    lib = root / ".agents" / "lib"
+    if not version or not (lib / "release_tools.py").exists():
+        return []
+    sys.path.insert(0, str(lib))
+    import release_tools  # noqa: E402  (framework library of the checked project)
+
+    return release_tools.hardcoded_version_findings(root, version)
+
+
 def check_records(root: Path) -> dict[str, Any]:
     """Check version consistency, board freshness and task/board agreement.
 
@@ -465,8 +484,9 @@ def check_records(root: Path) -> dict[str, Any]:
         Inspection result; FAIL when task cards and the board disagree, WARN for other findings.
     """
     task_findings = task_board_issues(root)
-    findings = version_consistency_issues(root) + board_freshness_issues(root) + task_findings
-    status = "FAIL" if task_findings else "WARN" if findings else "PASS"
+    hardcoded = hardcoded_version_issues(root)
+    findings = version_consistency_issues(root) + board_freshness_issues(root) + task_findings + hardcoded
+    status = "FAIL" if task_findings or hardcoded else "WARN" if findings else "PASS"
     return {"category": "紀錄與版本一致性 (Records & Versions)", "status": status, "findings": findings}
 
 

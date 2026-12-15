@@ -11,6 +11,8 @@ Usage:
     python3 scripts/agentctl.py release             # latest tag, print notes only
     python3 scripts/agentctl.py release v1.2.0
     python3 scripts/agentctl.py release v1.2.0 --yes  # create the GitHub Release (after consent)
+    python3 scripts/agentctl.py release push          # preview the atomic push of the branch + release tag
+    python3 scripts/agentctl.py release push --yes    # push both, then wait for CI (after consent; SPEC-004 R1.4)
 """
 from __future__ import annotations
 
@@ -54,6 +56,46 @@ def section_for(changelog: str, version: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def push_main(argv: list[str]) -> int:
+    """`release push`: push the branch and the release tag together, then wait for CI (SPEC-004 R1.4, R1.5).
+
+    Args:
+        argv: Arguments after `push`.
+
+    Returns:
+        0 when pushed and CI passed (or not waited for), otherwise 1.
+    """
+    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    import release_tools  # noqa: E402
+
+    parser = argparse.ArgumentParser(description="一次推送分支與發版 tag，再等 CI（預設只預覽）")
+    parser.add_argument("--yes", action="store_true", help="真的推送（需使用者同意）")
+    parser.add_argument("--no-wait", action="store_true", help="推送後不等 CI")
+    args = parser.parse_args(argv)
+    try:
+        plan = release_tools.push_plan(ROOT)
+    except release_tools.ReleaseError as exc:
+        print(f"❌ {exc}")
+        return 1
+    print(f"🚀 將執行：{' '.join(plan['command'])}")
+    if not args.yes:
+        print("（預覽）使用者同意後執行：python3 scripts/agentctl.py release push --yes")
+        return 0
+    code, output = release_tools.push_release(ROOT, plan, env={"ALLOW_PUSH": "1"})
+    print(output.strip())
+    if code != 0:
+        print("❌ 推送失敗，遠端沒有任何變更（--atomic）")
+        return 1
+    if args.no_wait:
+        return 0
+    ci = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
+    if ci.returncode != 0:
+        print(f"❌ CI 沒有通過。{release_tools.fix_forward_hint(plan['version'])}")
+        return 1
+    print(f"✅ {plan['tag']} 已推送且 CI 通過；要建立 GitHub Release：python3 scripts/agentctl.py release {plan['tag']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
@@ -63,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Process exit code.
     """
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["push"]:
+        return push_main(argv[1:])
     parser = argparse.ArgumentParser(description="用 CHANGELOG 該版內容建立 GitHub Release（預設只預覽）")
     parser.add_argument("tag", nargs="?", default="", help="版本標籤（預設最新的 v*）")
     parser.add_argument("--yes", action="store_true", help="真的建立 GitHub Release（需使用者同意）")
