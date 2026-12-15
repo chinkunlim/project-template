@@ -168,3 +168,7 @@
 ### [2026-12-15 07:02 UTC] 完成任務 `TASK-010` — v3.7.1 CI fixes and superpowers skill split (ADR-008) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: v3.7.1 released (FRAMEWORK_VERSION, README count, SessionStart hook); opentelemetry-api CVE fixed; tdd-bugfix keeps only project-specific parts (ADR-008)
+
+### [2026-12-15 13:06 UTC] 建立任務 `TASK-011`: Implement SPEC-004 release safety and agent efficiency (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

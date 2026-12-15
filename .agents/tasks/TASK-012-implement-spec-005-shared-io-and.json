@@ -1,12 +1,12 @@
 {
   "id": "TASK-012",
   "title": "Implement SPEC-005 shared IO and run status",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
   "paths": [],
-  "done_items": "",
+  "done_items": "SPEC-005 implemented: atomic_write/file_lock/RunLock, run_status with stuck detection, agentctl runs, scaffold copies with update hints, guard warning; ISSUE-015..017 fixed",
   "todo_items": "",
   "blockers": "",
   "created_at": "2026-12-15 14:17 UTC",
@@ -14,12 +14,19 @@
   "scope_reason": "new shared library and one command; no layering or release change",
   "scale_at_create": "system",
   "base_commit": "c209b0633c543869a0c0d464c5c5fe91ac208c8f",
-  "updated_at": "2026-12-15 14:17 UTC",
+  "updated_at": "2026-12-15 17:52 UTC",
   "history": [
     {
       "timestamp": "2026-12-15 14:17 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 17:52 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-005 implemented: atomic_write/file_lock/RunLock, run_status with stuck detection, agentctl runs, scaffold copies with update hints, guard warning; ISSUE-015..017 fixed"
     }
-  ]
+  ],
+  "summary": "SPEC-005 implemented: atomic_write/file_lock/RunLock, run_status with stuck detection, agentctl runs, scaffold copies with update hints, guard warning; ISSUE-015..017 fixed"
 }
