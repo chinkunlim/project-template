@@ -56,7 +56,10 @@ class TemplateContentTest(unittest.TestCase):
     """S28, S31, S36, R8.5–R8.7: the template's own rules after the restructure."""
 
     def test_context_within_limits(self) -> None:
-        """S28: AGENTS.md ≤ 4,000 chars, board ≤ 40 lines, no volatile content, report succeeds."""
+        """S28: AGENTS.md ≤ 4,000 chars, board ≤ 40 lines, no volatile content, report succeeds.
+
+        @spec SPEC-003 S28
+        """
         res = run(TEMPLATE_ROOT, "scripts/agentctl.py", "context", "report", "--json")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         report = json.loads(res.stdout)
@@ -65,12 +68,18 @@ class TemplateContentTest(unittest.TestCase):
         self.assertEqual(report["volatile"], [])
 
     def test_docs_lint_passes_on_template(self) -> None:
-        """S31: the template has no duplicate rules, broken links, or unregistered standards."""
+        """S31: the template has no duplicate rules, broken links, or unregistered standards.
+
+        @spec SPEC-003 S31
+        """
         res = run(TEMPLATE_ROOT, "scripts/agentctl.py", "docs", "lint")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_old_big_files_removed(self) -> None:
-        """S31: the three old large standards files are gone and nothing links to them."""
+        """S31: the three old large standards files are gone and nothing links to them.
+
+        @spec SPEC-003 S31
+        """
         for name in OLD_BIG_FILES:
             self.assertFalse((TEMPLATE_ROOT / "docs" / "standards" / name).exists(), name)
         for path in [TEMPLATE_ROOT / "AGENTS.md", *(TEMPLATE_ROOT / "docs" / "standards").rglob("*.md"),
@@ -80,7 +89,10 @@ class TemplateContentTest(unittest.TestCase):
                 self.assertNotIn(name, text, f"{path} still mentions {name}")
 
     def test_agents_md_shape(self) -> None:
-        """R8.5, R8.6, S36: precedence present; no task-routing table, command table or tree."""
+        """R8.5, R8.6, S36: precedence present; no task-routing table, command table or tree.
+
+        @spec SPEC-003 S36
+        """
         text = (TEMPLATE_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("優先順序", text)
         self.assertNotIn("任務情境", text, "the task-routing table moved into skills (R8.16)")
@@ -89,7 +101,10 @@ class TemplateContentTest(unittest.TestCase):
         self.assertRegex(text, r"\*\*RULE-CORE-001\*\*")
 
     def test_task_standards_referenced_by_skills(self) -> None:
-        """S36: every standard classified 依任務 is referenced by at least one SKILL.md."""
+        """S36: every standard classified 依任務 is referenced by at least one SKILL.md.
+
+        @spec SPEC-003 S36
+        """
         index = (TEMPLATE_ROOT / "docs" / "standards" / "STANDARDS.md").read_text(encoding="utf-8")
         task_rows = re.findall(r"\| \[`([^`]+)`\]\([^)]+\) \| 依任務 \|", index)
         self.assertTrue(task_rows)
@@ -164,7 +179,10 @@ class DocsLintTest(ScaffoldedProject):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_duplicate_rule_definition(self) -> None:
-        """S29: the same rule ID defined in two files is an error naming both places."""
+        """S29: the same rule ID defined in two files is an error naming both places.
+
+        @spec SPEC-003 S29
+        """
         self.append(".agents/skills/tdd-bugfix/SKILL.md", "\n- **RULE-CODE-010**：重複定義。[人工]\n")
         res = self.lint()
         self.assertNotEqual(res.returncode, 0)
@@ -172,14 +190,20 @@ class DocsLintTest(ScaffoldedProject):
         self.assertIn("tdd-bugfix/SKILL.md", res.stdout)
 
     def test_unknown_check_tag(self) -> None:
-        """S30: a rule tagged with a check that does not exist is reported."""
+        """S30: a rule tagged with a check that does not exist is reported.
+
+        @spec SPEC-003 S30
+        """
         self.append("docs/standards/coding/principles.md", "\n- **RULE-CODE-999**：測試。[檢查：review_guard:no_such_rule]\n")
         res = self.lint()
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("review_guard:no_such_rule", res.stdout)
 
     def test_task_standard_without_skill(self) -> None:
-        """S37: a 依任務 standard that no SKILL.md references cannot be loaded."""
+        """S37: a 依任務 standard that no SKILL.md references cannot be loaded.
+
+        @spec SPEC-003 S37
+        """
         (self.std / "coding" / "orphan.md").write_text("# Orphan\n\n- **RULE-CODE-998**：孤兒。[人工]\n", encoding="utf-8")
         self.append("docs/standards/STANDARDS.md", "| [`coding/orphan.md`](coding/orphan.md) | 依任務 | 測試 | - |\n")
         res = self.lint()
@@ -194,14 +218,20 @@ class DocsLintTest(ScaffoldedProject):
         self.assertIn("coding/unlisted.md", res.stdout)
 
     def test_skill_mentions_missing_command(self) -> None:
-        """S39: a SKILL.md that names a non-existent agentctl command is reported."""
+        """S39: a SKILL.md that names a non-existent agentctl command is reported.
+
+        @spec SPEC-003 S39
+        """
         self.append(".agents/skills/tdd-bugfix/SKILL.md", "\n執行 `python3 scripts/agentctl.py no-such-command`。\n")
         res = self.lint()
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("no-such-command", res.stdout)
 
     def test_manual_rule_cannot_be_dropped(self) -> None:
-        """S47: deleting a [人工] rule recorded in the rules lock is an error."""
+        """S47: deleting a [人工] rule recorded in the rules lock is an error.
+
+        @spec SPEC-003 S47
+        """
         path = self.std / "coding" / "principles.md"
         text = path.read_text(encoding="utf-8")
         manual = next(ln for ln in text.splitlines() if "[人工]" in ln and "**RULE-" in ln)
@@ -211,7 +241,10 @@ class DocsLintTest(ScaffoldedProject):
         self.assertIn(re.search(r"RULE-[A-Z]+-\d+", manual).group(0), res.stdout)
 
     def test_semantic_report_only(self) -> None:
-        """S35: --semantic writes a report under DATA_DIR/reports and changes no document."""
+        """S35: --semantic writes a report under DATA_DIR/reports and changes no document.
+
+        @spec SPEC-003 S35
+        """
         before = {p: p.read_text(encoding="utf-8") for p in self.std.rglob("*.md")}
         res = self.agentctl("docs", "lint", "--semantic")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
@@ -239,7 +272,10 @@ class DocsShowAndStatsTest(ScaffoldedProject):
         self.assertIn("RULE-CORE-001", res.stdout)
 
     def test_rule_hits_logged_and_counted(self) -> None:
-        """S46, S33: a blocked rule is logged with ID and time only, and the message names the rule and fix."""
+        """S46, S33: a blocked rule is logged with ID and time only, and the message names the rule and fix.
+
+        @spec SPEC-003 S46 S33
+        """
         bad = self.root / "src" / "demo" / "services" / "bad.py"
         bad.write_text("def f(x):\n    return x\n", encoding="utf-8")
         guard = self.root / ".agents" / "skills" / "code-review-guard" / "scripts" / "review_guard.py"
@@ -253,7 +289,10 @@ class DocsShowAndStatsTest(ScaffoldedProject):
         self.assertGreaterEqual(json.loads(stats.stdout)["RULE-CORE-001"], 1)
 
     def test_json_findings_have_fix_and_next_command(self) -> None:
-        """S38: JSON findings carry rule, file, line, fix and next_command."""
+        """S38: JSON findings carry rule, file, line, fix and next_command.
+
+        @spec SPEC-003 S38
+        """
         bad = self.root / "src" / "demo" / "services" / "bad.py"
         bad.write_text("def f(x):\n    return x\n", encoding="utf-8")
         guard = self.root / ".agents" / "skills" / "code-review-guard" / "scripts" / "review_guard.py"
@@ -267,7 +306,10 @@ class CheckRunnerTest(ScaffoldedProject):
     """S34, S40, S44, S45: compact output, changed files, test cache."""
 
     def test_compact_success_and_detailed_failure(self) -> None:
-        """S34: a passing gate prints one line; a failing gate prints its output."""
+        """S34: a passing gate prints one line; a failing gate prints its output.
+
+        @spec SPEC-003 S34
+        """
         ok = check_runner.run_gate("ok", [sys.executable, "-c", "print('lots\\nof\\noutput')"], self.root, verbose=False)
         self.assertEqual(ok.returncode, 0)
         self.assertEqual(len(ok.summary.splitlines()), 1)
@@ -276,14 +318,20 @@ class CheckRunnerTest(ScaffoldedProject):
         self.assertIn("why", bad.summary)
 
     def test_changed_files_only(self) -> None:
-        """S40: --changed limits the review to files in the git diff."""
+        """S40: --changed limits the review to files in the git diff.
+
+        @spec SPEC-003 S40
+        """
         (self.root / "src" / "demo" / "services" / "a.py").write_text('"""A."""\n', encoding="utf-8")
         changed = check_runner.changed_files(self.root)
         self.assertIn("src/demo/services/a.py", changed)
         self.assertNotIn("src/demo/config/settings.py", changed)
 
     def test_cache_hit_then_invalidated(self) -> None:
-        """S44, S45: same code -> cache hit; one edited line -> miss."""
+        """S44, S45: same code -> cache hit; one edited line -> miss.
+
+        @spec SPEC-003 S44 S45
+        """
         key1 = check_runner.cache_key(self.root)
         check_runner.store_pass(self.root, key1, self.data)
         self.assertTrue(check_runner.cache_hit(self.root, key1, self.data))
@@ -297,20 +345,29 @@ class StatusAndSyncTest(ScaffoldedProject):
     """S43, S48, S49, S32, R8.27: brief status, entry files, prune, hook, path rules."""
 
     def test_status_brief(self) -> None:
-        """S43: `status --brief` prints at most 20 lines."""
+        """S43: `status --brief` prints at most 20 lines.
+
+        @spec SPEC-003 S43
+        """
         res = self.agentctl("status", "--brief")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertLessEqual(len(res.stdout.strip().splitlines()), 20)
 
     def test_only_two_entry_files(self) -> None:
-        """S48: a new project has CLAUDE.md and GEMINI.md only."""
+        """S48: a new project has CLAUDE.md and GEMINI.md only.
+
+        @spec SPEC-003 S48
+        """
         self.assertTrue((self.root / "CLAUDE.md").exists())
         self.assertTrue((self.root / "GEMINI.md").exists())
         for rel in (".github/copilot-instructions.md", ".cursor", ".windsurf"):
             self.assertFalse((self.root / rel).exists(), rel)
 
     def test_prune_dry_run_then_apply(self) -> None:
-        """S49: --prune --dry-run lists retired entry files only and deletes nothing; --yes deletes them."""
+        """S49: --prune --dry-run lists retired entry files only and deletes nothing; --yes deletes them.
+
+        @spec SPEC-003 S49
+        """
         (self.root / ".cursor" / "rules").mkdir(parents=True)
         (self.root / ".cursor" / "rules" / "00-project-constitution.mdc").write_text("x", encoding="utf-8")
         (self.root / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
@@ -324,7 +381,10 @@ class StatusAndSyncTest(ScaffoldedProject):
         self.assertTrue((self.root / ".github" / "workflows" / "ci.yml").exists())
 
     def test_session_start_hook_is_project_local(self) -> None:
-        """S43: sync writes a SessionStart hook in the project's .claude/settings.json, not in HOME."""
+        """S43: sync writes a SessionStart hook in the project's .claude/settings.json, not in HOME.
+
+        @spec SPEC-003 S43
+        """
         home = Path(self.tmp.name) / "home"
         home.mkdir()
         self.agentctl("sync", env={"HOME": str(home)})
@@ -333,7 +393,10 @@ class StatusAndSyncTest(ScaffoldedProject):
         self.assertEqual(list(home.iterdir()), [])
 
     def test_path_scoped_rules(self) -> None:
-        """S32: [context.paths] produces a nested CLAUDE.md and a GEMINI.md mapping."""
+        """S32: [context.paths] produces a nested CLAUDE.md and a GEMINI.md mapping.
+
+        @spec SPEC-003 S32
+        """
         self.append(".agents/project.toml", '\n[context.paths]\n"src/demo/entrypoints/**" = ["web/fastapi_mcp.md"]\n')
         res = self.agentctl("sync")
         self.assertEqual(res.returncode, 0, res.stderr)

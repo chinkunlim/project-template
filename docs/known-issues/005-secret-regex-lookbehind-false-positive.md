@@ -37,3 +37,7 @@ r"(?<![A-Za-z0-9])sk-[A-Za-z0-9]{20,}"
 ## 4. 防回歸
 
 在 `tests/test_framework.py` 的安全性測試中加入包含 `Risk-Task` 的合法文字測試案例，確保正常英文單字不會被誤擋。
+
+## 相關文件
+
+- 被這些文件引用：[ISSUE-008](008-gitleaks-email-rule-escaped-newline.md)

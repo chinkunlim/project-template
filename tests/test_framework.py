@@ -1203,7 +1203,10 @@ class TemplateLayoutTest(unittest.TestCase):
         self.assertIn(f'version = "{project_config.FRAMEWORK_VERSION}"', pyproject)
 
     def test_template_passes_its_own_check(self) -> None:
-        """`agentctl check` passes in the template itself (comments, layers, secrets, tree)."""
+        """`agentctl check` passes in the template itself (comments, layers, secrets, tree).
+
+        @spec SPEC-002 S5
+        """
         res = run(TEMPLATE_ROOT, "scripts/agentctl.py", "check")
         self.assertEqual(res.returncode, 0, res.stdout[-3000:] + res.stderr[-2000:])
 

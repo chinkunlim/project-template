@@ -586,6 +586,17 @@
 - **R3.6**：新增 RULE-COLLAB-011～016；「手工」在階段 1 已加入 `agentctl help` 的收工說法；MCP 伺服器以 `.agents/mcp_config.json`（Antigravity）為唯一來源，`agentctl sync` 產生 Claude Code 的 `.mcp.json`；`doctor` 比對已登記專案的 DATA_DIR、憑證資料夾與 HTTP 埠號。
 - **發現並修正的問題**：安裝 gitleaks 後，新專案的 `.agents/framework.lock` 雜湊被誤判成金鑰，第一次推送就被擋下（ISSUE-007）；用系統內建的 Python 3.9 執行 pre-push 時，簡易 TOML 解析器讀不懂 `[[help.intents]]`（已支援 arrays of tables）。
 
+### 實作時的調整（階段 4，2026-12-15）
+
+- **R4.1 場景格式**：`spec_trace.py` 同時接受 `S1` 與舊格式「場景 1」；只要求狀態為 `Implemented` 的規格（`--spec` 可指定其他），母版的 SPEC-001、SPEC-002 已補上 `@spec` 標註。檢查放進 `agentctl check` 的「spec trace」關卡（CI 執行 `check`，所以 CI 也會擋），新增規則 RULE-TEST-023。
+- **R4.4 判斷方式**：寫在行內程式碼或程式碼區塊裡的編號（例如 `ISSUE-099`）視為範例，不算引用；基準前的文件只列建議，但**新文件**引用舊文件而缺反向連結時仍是「必須修」（S17）。新增規則 RULE-DOCS-010；`project-auditor` 與 `finish` 也會執行。母版既有的 9 個缺反向連結已補上。
+- **R4.6 編號**：新加入 TEMPLATE_FEEDBACK 的回饋自動編號 `TF-NNN`；既有的列不改號。
+- **R4.7 角色**：`system` 的 11 個角色是 PM、架構、後端、前端、UX、QA、資安、DevOps、資料、文件、維運。計畫範本放在 `multi-role-plan` skill，新專案另有一份可修改的 `docs/plans/_PLAN_TEMPLATE.md`。
+- **R4.9 分類方式**：由 Agent 判斷類別、以 `closeout --habit 類別:內容` 傳入（可重複）；程式負責比對既有內容與規則編號、寫入去處並附出處。啟用的 skill 在 `catalog.json` 標 `tier: project`；因為 `catalog.json` 是框架檔，之後 `agentctl update` 會把它列為需要手動合併的衝突。
+- **S41（鷹架產生三入口）移到階段 5**：一次產生 HTTP、MCP、網頁三個入口需要階段 5 的單一組裝點（R5.1），在那裡實作與測試。
+- **S42**：`spec_trace.py --failing` 執行測試，只列出失敗測試對應的場景、失敗輸出與 `agentctl docs show` 指令（R8.20）。
+- **發現並修正的問題**：`scale_templates` 的 ROADMAP、GLOSSARY 引用了母版自己的 SPEC-003、ADR-006，新專案一建立 `docs check` 就失敗（由 S17 測試發現）；新專案 AGENTS.md 的 ADR-007 改寫為「母版的 ADR-007」。
+
 ### 未決問題
 
 （目前沒有未決問題。）

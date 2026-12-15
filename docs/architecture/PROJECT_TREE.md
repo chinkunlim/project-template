@@ -17,6 +17,7 @@ project_template/
 │   │   ├── ci_status.py
 │   │   ├── conversations.py
 │   │   ├── coverage_gate.py
+│   │   ├── docs_check.py
 │   │   ├── docs_lint.py
 │   │   ├── docs_tool.py
 │   │   ├── doctor.py
@@ -28,6 +29,8 @@ project_template/
 │   │   ├── scale_cmd.py
 │   │   ├── security_check.py
 │   │   ├── setup_env.py
+│   │   ├── skill_cmd.py
+│   │   ├── spec_trace.py
 │   │   ├── sync_agent_adapters.py
 │   │   ├── update_framework.py
 │   │   └── update_tree.py
@@ -51,6 +54,7 @@ project_template/
 │   │   ├── dod.py
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
+│   │   ├── habits.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
 │   │   ├── roadmap.py
@@ -86,6 +90,13 @@ project_template/
 │   │   │   ├── scripts/
 │   │   │   │   └── migration_status.py
 │   │   │   ├── FLASK_TO_FASTAPI.md
+│   │   │   ├── PORT_CHECKLIST.md
+│   │   │   └── SKILL.md
+│   │   ├── multi-role-plan/
+│   │   │   ├── assets/
+│   │   │   │   └── _PLAN_TEMPLATE.md
+│   │   │   ├── scripts/
+│   │   │   │   └── new_plan.py
 │   │   │   └── SKILL.md
 │   │   ├── project-auditor/
 │   │   │   ├── scripts/
@@ -106,7 +117,8 @@ project_template/
 │   │   ├── TASK-002-implement-spec-003-phase-0-frame.json
 │   │   ├── TASK-003-implement-spec-003-phase-1-rule-.json
 │   │   ├── TASK-004-spec-003-phase-2-security-baseli.json
-│   │   └── TASK-005-spec-003-phase-3-project-scale-w.json
+│   │   ├── TASK-005-spec-003-phase-3-project-scale-w.json
+│   │   └── TASK-006-spec-003-phase-4-document-linkag.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -145,6 +157,8 @@ project_template/
 │   │   ├── 008-gitleaks-email-rule-escaped-newline.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
+│   ├── plans/
+│   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
 │   │   ├── 002-master-child-linkage.md
@@ -253,6 +267,7 @@ project_template/
 │       ├── services/
 │       │   ├── __init__.py
 │       │   ├── feedback.py
+│       │   ├── feedback_consolidate.py
 │       │   ├── hub_manager.py
 │       │   ├── migration.py
 │       │   ├── project_inspector.py
@@ -270,6 +285,7 @@ project_template/
 │   ├── test_spec003_phase1.py
 │   ├── test_spec003_phase2.py
 │   ├── test_spec003_phase3.py
+│   ├── test_spec003_phase4.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

@@ -68,3 +68,8 @@
 ## 6. 未決問題
 
 - 是否啟用 `python3 scripts/hub.py autostart on`（開機自動背景常駐約 60 MB 總控台）由使用者確認。
+
+## 相關文件
+
+- 被這些文件引用：[SPEC-002](002-master-child-linkage.md)
+- 被這些文件引用：[SPEC-003](003-integrate-gemini-feedback.md)

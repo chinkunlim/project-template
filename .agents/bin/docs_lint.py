@@ -341,6 +341,30 @@ def semantic_report(root: Path, rules: list[Rule]) -> Path | None:
     return path
 
 
+FEEDBACK_OPEN_LIMIT = 30
+
+
+def feedback_issues(root: Path) -> list[str]:
+    """TEMPLATE_FEEDBACK hygiene (SPEC-003 R4.9 step 6): every row has a source; not too many open rows.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Warning messages.
+    """
+    path = root / "docs" / "TEMPLATE_FEEDBACK.md"
+    if not path.is_file():
+        return []
+    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in path.read_text(encoding="utf-8").splitlines()
+            if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}", ln)]
+    warnings = [f"TEMPLATE_FEEDBACK.md：{r[0]} 的「{r[1][:30]}」沒有寫出處（來源欄）" for r in rows if len(r) < 4 or not r[2]]
+    open_rows = sum(1 for r in rows if len(r) >= 4 and (not r[3] or r[3].startswith("待決定")))
+    if open_rows > FEEDBACK_OPEN_LIMIT:
+        warnings.append(f"TEMPLATE_FEEDBACK.md 有 {open_rows} 條待決定（超過 {FEEDBACK_OPEN_LIMIT}）：到母版執行 python3 scripts/hub.py feedback-consolidate 整合")
+    return warnings
+
+
 def lint(root: Path) -> tuple[list[str], list[str]]:
     """Run every deterministic check.
 
@@ -353,7 +377,7 @@ def lint(root: Path) -> tuple[list[str], list[str]]:
     rules = collect_rules(root)
     errors = rule_issues(rules) + index_issues(root)[0] + link_issues(root) + command_issues(root) + budget_issues(root)
     lock_errors, warnings = lock_issues(root, rules)
-    return errors + lock_errors, warnings
+    return errors + lock_errors, warnings + feedback_issues(root)
 
 
 def main(argv: list[str] | None = None) -> int:

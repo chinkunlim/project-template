@@ -546,6 +546,58 @@ def _guard_foreign_tasks(root: Path, agent: str, lib, args: argparse.Namespace) 
     return 1
 
 
+def habits_lib(root: Path):
+    """Import the habit library from the project's `.agents/lib`.
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        The `habits` module.
+    """
+    sys.path.insert(0, str(root / ".agents" / "lib"))
+    import habits  # type: ignore
+
+    return habits
+
+
+def file_habits(root: Path, raw: list[str], record: tuple[Path, Path] | None) -> None:
+    """Classify-and-file step: write each habit where it belongs and print what the user must decide (R4.9).
+
+    Args:
+        root: Project root directory.
+        raw: `--habit category:text` values.
+        record: `(transcript, summary)` paths of this session, used as the source.
+    """
+    summary = record[1].relative_to(root).as_posix() if record else "（本機沒有對話紀錄）"
+    report = habits_lib(root).apply_habits(root, raw, f"對話 {date.today().isoformat()} / {summary}")
+    print("\n   🧭 習慣分類：")
+    for category, dest, text in report.written:
+        print(f"   ✅ [{category}] {text[:50]} → {dest}")
+    for text, reason in report.skipped:
+        print(f"   ⏭️ {text[:50]}：{reason}")
+    for text, reason in report.to_user:
+        print(f"   ❓ 請使用者決定：{text[:50]}（{reason}）")
+
+
+def docs_must_fix(root: Path) -> bool:
+    """Whether `agentctl docs check` reports anything that must be fixed (SPEC-003 R4.4, S11).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        True when closeout must stop (the findings are printed).
+    """
+    script = root / ".agents" / "bin" / "docs_check.py"
+    if not script.is_file():
+        return False
+    res = subprocess.run([sys.executable, str(script)], cwd=root, capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        print(res.stdout)
+    return res.returncode != 0
+
+
 def run_closeout(root: Path, args: argparse.Namespace) -> int:
     """Run all closeout steps in order, stopping on failed checks.
 
@@ -561,6 +613,15 @@ def run_closeout(root: Path, args: argparse.Namespace) -> int:
     agent, model = lib.resolve_agent_identity(args.agent, args.model, root=root) if lib else (args.agent or "unattributed-agent", args.model)
     print("=" * 68 + f"\n🏁 Session Closeout — Agent: {agent}\n" + "=" * 68)
     if _guard_foreign_tasks(root, agent, lib, args) != 0:
+        return 1
+    try:
+        for raw in getattr(args, "habit", []):
+            habits_lib(root).parse(raw)
+    except ValueError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+    if docs_must_fix(root):
+        print("❌ 文件聯動有「必須修」的項目，已中止收尾：先修正上面列出的問題（agentctl docs check）。", file=sys.stderr)
         return 1
 
     print("\n[1/7] 🧪 執行測試與 Code Review Guard...")
@@ -599,6 +660,9 @@ def run_closeout(root: Path, args: argparse.Namespace) -> int:
     if record:
         print("   （摘要中的 TODO 請補完）")
 
+    if getattr(args, "habit", []):
+        file_habits(root, args.habit, record)
+
     print("\n[5/7] 🤝 更新交接看板 .agents/handoff/LATEST.md...")
     append_handoff(root, agent, notes, record)
 
@@ -628,7 +692,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--goal", default="", help="本次對話目標")
     parser.add_argument("--decisions", default="", help="做了什麼、關鍵決策與理由")
     parser.add_argument("--issues", default="", help="遇到的錯誤、根因與修正方式")
-    parser.add_argument("--habits", default="", help="本次對話沉澱的使用者操作習慣與指示偏好")
+    parser.add_argument("--habits", default="", help="本次對話沉澱的使用者操作習慣與指示偏好（寫進摘要）")
+    parser.add_argument("--habit", action="append", default=[],
+                        help="分類好的習慣，可重複：project:… / template:… / check:… / skill:<名稱>:… / conflict:…（R4.9）")
     parser.add_argument("--next", default="", help="下一步建議")
     parser.add_argument("--note", default="", help="留給下一個 Agent 的一句話交接")
     parser.add_argument("--transcript", default="", help="對話匯出檔（非 Claude Code 時使用；Claude Code 自動讀取）")

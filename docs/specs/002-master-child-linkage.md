@@ -65,3 +65,7 @@
   - **Given** 完成所有重構與新功能並提交至本機 git
   - **When** 執行 `python3 .agents/skills/code-review-guard/scripts/review_guard.py --json` 與 `python3 scripts/agentctl.py scan --skip-tests`
   - **Then** `review_guard` 回傳 0 CRITICAL、0 IMPORTANT，`agentctl scan` 獲得 `100 / 100`。
+
+## 相關文件
+
+- 被這些文件引用：[SPEC-003](003-integrate-gemini-feedback.md)

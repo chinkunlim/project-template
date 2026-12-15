@@ -117,3 +117,10 @@
 ### [2026-12-14 14:22 UTC] 完成任務 `TASK-004` — SPEC-003 phase 2: security baseline (R2.1-R2.8) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: Pre-push gitleaks scan with fallback, credential/config/except guard rules, security gate, test isolation guard, hardened CI, SECURITY.md and visibility
+
+### [2026-12-15 00:09 UTC] 專案規模 system → system (by `claude-code`)
+- **原因**: 升級
+
+### [2026-12-15 00:36 UTC] 建立任務 `TASK-005`: SPEC-003 phase 3: project scale, work scope, completion definition, CI and release tools (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

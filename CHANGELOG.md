@@ -11,6 +11,7 @@ The template's version is the framework version that projects record in `.agents
 - feat(framework): implement SPEC-003 phase 1 rule slimming and context loading (R8.1-R8.27) (by `@claude-code`)
 - feat(security): implement SPEC-003 phase 2 security baseline (R2.1-R2.8) (by `@claude-code`)
 - feat(framework): implement SPEC-003 phase 3 project scale, work scope and completion definition (R0.1-R0.7, R3.1-R3.6) (TASK-005) (`TASK-005`, by `@claude-code`)
+- feat(framework): implement SPEC-003 phase 4 document linkage, spec tracing, plans and habit consolidation (R4.1-R4.9) (TASK-006) (`TASK-006`, by `@claude-code`)
 
 ### Changed
 - 補齊 system 級範本檔（update.sh、GLOSSARY、ROADMAP）

@@ -53,6 +53,8 @@ CHECKS: dict[str, tuple[str, str]] = {
     "status:graph": ("RULE-COLLAB-014", "執行 `graphify update .`（只重新解析程式，不花 token）"),
     "sync:mcp": ("RULE-COLLAB-015", "把 MCP 伺服器寫進 .agents/mcp_config.json，再執行 `agentctl sync`"),
     "doctor:peers": ("RULE-COLLAB-016", "把 .env 的 DATA_DIR／CREDENTIALS_DIR 或 [web] port 改成本專案自己的"),
+    "spec_trace:scenarios": ("RULE-TEST-023", "在測試加 `@spec SPEC-NNN Sx`，或在規格該場景標 [Superseded by ADR-NNN]"),
+    "docs_check:links": ("RULE-DOCS-010", "依 `agentctl docs check` 的訊息補連結、補索引、改編號或狀態"),
     "docs_lint": ("RULE-DOCS-001", "依 `agentctl docs lint` 的訊息修正規範文件"),
 }
 

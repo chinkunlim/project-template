@@ -84,7 +84,7 @@ def project(scale: str, dest: Path) -> Path:
     Returns:
         The project root.
     """
-    if scale not in CACHE:
+    if scale not in CACHE or not CACHE[scale].is_dir():  # other test modules reuse this after teardown
         for key, value in TEST_ENV.items():
             os.environ.setdefault(key, value)
         src = CACHE_ROOT / scale / "proj"
@@ -136,7 +136,10 @@ class ProjectScaleTest(TempCase):
     """R0.1–R0.3, R3.2: S1, S2, S3, S10."""
 
     def test_s1_feature_project_stays_light(self) -> None:
-        """S1: a feature project gets no system files, and `scale check` passes with suggestions only."""
+        """S1: a feature project gets no system files, and `scale check` passes with suggestions only.
+
+        @spec SPEC-003 S1
+        """
         repo = project("feature", self.tmp)
         self.assertIn('scale = "feature"', (repo / ".agents" / "project.toml").read_text(encoding="utf-8"))
         for rel in ("update.sh", "SECURITY.md", "docs/ROADMAP.md", "docs/architecture/GLOSSARY.md"):
@@ -153,7 +156,10 @@ class ProjectScaleTest(TempCase):
         self.assertTrue(os.access(repo / "update.sh", os.X_OK))
 
     def test_s3_invalid_scale_is_rejected(self) -> None:
-        """S3: `scale = "huge"` stops every sub-command with the valid values and a non-zero code."""
+        """S3: `scale = "huge"` stops every sub-command with the valid values and a non-zero code.
+
+        @spec SPEC-003 S3
+        """
         repo = project("feature", self.tmp)
         toml = repo / ".agents" / "project.toml"
         toml.write_text(toml.read_text(encoding="utf-8").replace('scale = "feature"', 'scale = "huge"'), encoding="utf-8")
@@ -164,7 +170,10 @@ class ProjectScaleTest(TempCase):
         self.assertIn('scale = "huge"', toml.read_text(encoding="utf-8"))
 
     def test_s2_update_adopts_system_with_baseline(self) -> None:
-        """S2: a project without `scale` gets `system`; files it already lacked are suggestions, not errors."""
+        """S2: a project without `scale` gets `system`; files it already lacked are suggestions, not errors.
+
+        @spec SPEC-003 S2
+        """
         repo = project("feature", self.tmp)
         toml = repo / ".agents" / "project.toml"
         toml.write_text("\n".join(ln for ln in toml.read_text(encoding="utf-8").splitlines() if not ln.startswith("scale =")) + "\n",
@@ -184,7 +193,10 @@ class ProjectScaleTest(TempCase):
         self.assertIn("update.sh", failed)  # R0.5 step 4: the release bar is not relaxed
 
     def test_s10_completion_definition_by_scale(self) -> None:
-        """S10: a system project without update.sh and SECURITY.md fails both items; a feature project is not asked."""
+        """S10: a system project without update.sh and SECURITY.md fails both items; a feature project is not asked.
+
+        @spec SPEC-003 S10
+        """
         repo = project("system", self.tmp)
         (repo / "update.sh").unlink()
         (repo / "SECURITY.md").unlink()
@@ -202,7 +214,10 @@ class ScaleChangeTest(TempCase):
     """R0.5, R0.6: S17, S19, S22, S24."""
 
     def test_s17_upgrade_adds_templates_without_overwriting(self) -> None:
-        """S17: module → system adds the missing files, opens ROADMAP items and records a baseline."""
+        """S17: module → system adds the missing files, opens ROADMAP items and records a baseline.
+
+        @spec SPEC-003 S17
+        """
         repo = project("module", self.tmp)
         for n in range(1, 6):
             (repo / "docs" / "adr" / f"00{n}-decision.md").write_text(f"# ADR-00{n}\n\nbody\n", encoding="utf-8")
@@ -226,7 +241,10 @@ class ScaleChangeTest(TempCase):
         self.assertEqual(sc.load_history(repo)[-1]["to"], "system")
 
     def test_s19_downgrade_needs_reason_and_keeps_files(self) -> None:
-        """S19: no reason → refused; with a reason → files kept, out-of-date note, CHANGELOG entry."""
+        """S19: no reason → refused; with a reason → files kept, out-of-date note, CHANGELOG entry.
+
+        @spec SPEC-003 S19
+        """
         repo = project("system", self.tmp)
         refused = agentctl(repo, "scale", "set", "module", "--yes")
         self.assertEqual(refused.returncode, 2)
@@ -241,7 +259,10 @@ class ScaleChangeTest(TempCase):
         self.assertEqual(run(repo, ".agents/bin/security_check.py").returncode, 0)
 
     def test_s22_system_to_feature_with_release_tag(self) -> None:
-        """S22: one command applies both steps; the version tag keeps update.sh required."""
+        """S22: one command applies both steps; the version tag keeps update.sh required.
+
+        @spec SPEC-003 S22
+        """
         repo = project("system", self.tmp)
         run(repo, "git", "tag", "v1.0.0")
         dry = agentctl(repo, "scale", "set", "feature", "--reason", "只剩自己用")
@@ -260,7 +281,10 @@ class ScaleChangeTest(TempCase):
         self.assertIn("已有版本標籤", broken.stdout)
 
     def test_s24_in_progress_card_keeps_its_scale(self) -> None:
-        """S24: the dry-run lists the card; afterwards finish still checks at the card's system level."""
+        """S24: the dry-run lists the card; afterwards finish still checks at the card's system level.
+
+        @spec SPEC-003 S24
+        """
         repo = project("system", self.tmp)
         made = agentctl(repo, "task", "create", "Big work", "--agent", "claude-code", "--scope", "system")
         self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
@@ -285,7 +309,10 @@ class WorkScopeTest(TempCase):
     """R0.7: S25, S26, S27."""
 
     def test_s25_small_change_in_one_module_passes(self) -> None:
-        """S25: a feature card that only changes one services module passes the scope check."""
+        """S25: a feature card that only changes one services module passes the scope check.
+
+        @spec SPEC-003 S25
+        """
         repo = project("system", self.tmp)
         agentctl(repo, "task", "create", "Fix date display", "--agent", "claude-code", "--scope", "feature")
         target = repo / "src" / "scaleproj" / "services" / "greeting.py"
@@ -294,7 +321,10 @@ class WorkScopeTest(TempCase):
         self.assertEqual(res.returncode, 0, res.stdout)
 
     def test_s26_under_reported_scope_is_caught(self) -> None:
-        """S26: a feature card that changes a route and a data model must be re-scoped or explained."""
+        """S26: a feature card that changes a route and a data model must be re-scoped or explained.
+
+        @spec SPEC-003 S26
+        """
         repo = project("system", self.tmp)
         agentctl(repo, "task", "create", "Small fix", "--agent", "claude-code", "--scope", "feature")
         pkg = repo / "src" / "scaleproj"
@@ -312,7 +342,10 @@ class WorkScopeTest(TempCase):
         self.assertEqual(agentctl(repo, "scale", "check").returncode, 0)
 
     def test_s27_scope_above_project_scale_hints_upgrade(self) -> None:
-        """S27: a system card in a feature project is created, with the upgrade dry-run shown."""
+        """S27: a system card in a feature project is created, with the upgrade dry-run shown.
+
+        @spec SPEC-003 S27
+        """
         repo = project("feature", self.tmp)
         res = agentctl(repo, "task", "create", "Release pipeline", "--agent", "claude-code", "--scope", "system")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
@@ -337,7 +370,10 @@ class TestRemovalTest(TempCase):
     """R0.6 table: S23 — tests only grow, at every scale."""
 
     def test_s23_deleting_a_test_needs_reason_and_refs(self) -> None:
-        """S23: the commit is refused without `Reason:` and `Refs:`, accepted with both."""
+        """S23: the commit is refused without `Reason:` and `Refs:`, accepted with both.
+
+        @spec SPEC-003 S23
+        """
         repo = project("feature", self.tmp)
         run(repo, "git", "config", "core.hooksPath", ".agents/hooks")
         run(repo, "git", "rm", "-q", "tests/test_greeting.py")

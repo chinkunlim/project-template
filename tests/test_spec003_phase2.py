@@ -114,7 +114,10 @@ class PushScanTest(ProjectCase):
     """R2.1, R2.8: S7, S18, S20 — the pre-push scan of outgoing commits."""
 
     def test_s7_key_added_then_removed_is_still_blocked(self) -> None:
-        """S7: commit 2 adds a key, commit 3 deletes it; the push names commit 2 and hides the key."""
+        """S7: commit 2 adds a key, commit 3 deletes it; the push names commit 2 and hides the key.
+
+        @spec SPEC-003 S7
+        """
         commit_file(self.repo, "notes.txt", "hello\n", "docs: notes")
         commit_file(self.repo, "src/leak.py", f'KEY = "{FAKE_KEY}"\n', "feat: add key")
         leak_commit = run(self.repo, "git", "rev-parse", "--short=8", "HEAD").stdout.strip()
@@ -127,7 +130,10 @@ class PushScanTest(ProjectCase):
         self.assertNotIn(FAKE_KEY, out)
 
     def test_s18_without_gitleaks_fallback_blocks_and_hints(self) -> None:
-        """S18: no gitleaks installed, a `ghp_` token is blocked and `brew bundle` is suggested."""
+        """S18: no gitleaks installed, a `ghp_` token is blocked and `brew bundle` is suggested.
+
+        @spec SPEC-003 S18
+        """
         commit_file(self.repo, "config.txt", f"token={FAKE_TOKEN}\n", "chore: config")
         res = self.push()
         out = res.stdout + res.stderr
@@ -136,7 +142,10 @@ class PushScanTest(ProjectCase):
         self.assertNotIn(FAKE_TOKEN, out)
 
     def test_s20_email_blocks_only_in_public_repos(self) -> None:
-        """S20 / R2.8: a real-looking email warns in a private repo and blocks once it is public."""
+        """S20 / R2.8: a real-looking email warns in a private repo and blocks once it is public.
+
+        @spec SPEC-003 S20
+        """
         commit_file(self.repo, "tests/fixtures/people.json", '{"mail": "jane.doe' + AT_GMAIL + '"}\n', "test: fixture")
         private = self.push()
         self.assertEqual(private.returncode, 0, private.stdout + private.stderr)
@@ -191,7 +200,10 @@ class GeneratedProjectTest(ProjectCase):
         self.assertNotIn("RULE-SEC-005", res.stdout)
 
     def test_s8_hard_coded_password_blocks(self) -> None:
-        """S8: `password = "abc123"` as a default in services/ is CRITICAL and blocks."""
+        """S8: `password = "abc123"` as a default in services/ is CRITICAL and blocks.
+
+        @spec SPEC-003 S8
+        """
         svc = self.repo / "src" / "secproj" / "services" / "login.py"
         svc.write_text('"""Login service."""\n\nimport logging\n\nlogger = logging.getLogger(__name__)\n'
                        'password = "abc' + '123"\n', encoding="utf-8")
@@ -201,7 +213,10 @@ class GeneratedProjectTest(ProjectCase):
         self.assertNotIn("abc123", res.stdout)
 
     def test_s9_tests_are_isolated(self) -> None:
-        """S9: tests get a temp DATA_DIR, never read the real .env, and cannot reach the internet."""
+        """S9: tests get a temp DATA_DIR, never read the real .env, and cannot reach the internet.
+
+        @spec SPEC-003 S9
+        """
         (self.repo / ".env").write_text("DATA_DIR=/should/never/be/used\n", encoding="utf-8")
         probe = self.repo / "tests" / "test_isolation_probe.py"
         probe.write_text('''"""Probe for the isolation guard."""

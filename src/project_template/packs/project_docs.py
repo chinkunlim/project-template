@@ -19,7 +19,7 @@ AGENTS_TEMPLATE = """# AGENTS.md — {project_name}
 
 > {description}
 >
-> 本檔與 [`.agents/project.toml`](.agents/project.toml) 是 Claude Code 與 Antigravity 的唯一規則來源（ADR-007）；`CLAUDE.md`、`GEMINI.md` 由 `python3 scripts/agentctl.py sync` 產生，請勿直接修改。
+> 本檔與 [`.agents/project.toml`](.agents/project.toml) 是 Claude Code 與 Antigravity 的唯一規則來源（母版的 ADR-007）；`CLAUDE.md`、`GEMINI.md` 由 `python3 scripts/agentctl.py sync` 產生，請勿直接修改。
 
 <!-- RULES_START -->
 ## 1. 開工

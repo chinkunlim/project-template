@@ -31,3 +31,7 @@
 ## 4. 防回歸
 
 `TemplateLayoutTest.test_template_version_is_the_framework_version` 檢查 `pyproject.toml` 版本等於 `FRAMEWORK_VERSION`；CI 的 `uv sync --locked` 檢查 `uv.lock`。
+
+## 相關文件
+
+- 被這些文件引用：[SPEC-003](../specs/003-integrate-gemini-feedback.md)

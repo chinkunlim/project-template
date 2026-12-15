@@ -1,7 +1,7 @@
 """Zero-lookup single CLI for managing the Hub server and Master-Child linkage actions.
 
 Purpose:
-    Implements `python3 scripts/hub.py {start,stop,status,launch,stop-project,stop-all,autostart,graphify,scan,feedback-add}`
+    Implements `python3 scripts/hub.py {start,stop,status,launch,stop-project,stop-all,autostart,graphify,scan,feedback-add,feedback-consolidate}`
     using standard library only so AI agents and users can run Hub and child project actions
     with a single deterministic command.
 """
@@ -15,8 +15,9 @@ import webbrowser
 from pathlib import Path
 
 from project_template.config.logging_setup import run_command
-from project_template.config.settings import TEMPLATE_ROOT
+from project_template.config.settings import TEMPLATE_ROOT, data_dir
 from project_template.services import feedback as feedback_svc
+from project_template.services import feedback_consolidate
 from project_template.services import hub_manager as hm
 from project_template.services import template_service as ts
 from project_template.services import web_launcher as wl
@@ -195,6 +196,21 @@ def _handle_scan(args: argparse.Namespace) -> int:
     return 0 if failed == 0 else 1
 
 
+def _handle_feedback_consolidate(args: argparse.Namespace) -> int:
+    """Handle `hub feedback-consolidate`: merge duplicate open feedback into one report (SPEC-003 R4.9).
+
+    Args:
+        args: Parsed CLI namespace (`depth`).
+
+    Returns:
+        0 (the report is informational; no project is modified).
+    """
+    path, rows, groups = feedback_consolidate.consolidate([TEMPLATE_ROOT.parent], args.depth, data_dir() / "reports")
+    print(f"✅ 待決定回饋 {rows} 條 → 整合成 {groups} 項：{path}")
+    print("   沒有修改任何專案；決定後用 update_feedback_status（需 confirm）回寫狀態。")
+    return 0
+
+
 def _handle_feedback_add(args: argparse.Namespace) -> int:
     """Handle `hub feedback-add <project> <text>`.
 
@@ -237,6 +253,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_graph.add_argument("project", nargs="?", default="", help="專案名稱、`master` 或絕對路徑（留空 = 全部追蹤專案）")
     p_graph.add_argument("--include-master", action="store_true", help="批次更新時一併更新母版自身圖譜")
     sub.add_parser("scan", help="在單一或全部追蹤專案執行架構合規掃描").add_argument("project", nargs="?", default="", help="專案名稱或留空代表全部")
+    p_fc = sub.add_parser("feedback-consolidate", help="整合所有專案待決定的回饋（合併重複），報告寫到 DATA_DIR/reports/")
+    p_fc.add_argument("--depth", type=int, default=3, help="專案最多在幾層子資料夾內（預設 3）")
     p_fb = sub.add_parser("feedback-add", help="從母版寫入一列建議到指定專案的 docs/TEMPLATE_FEEDBACK.md")
     p_fb.add_argument("project", help="專案名稱（或 master）")
     p_fb.add_argument("text", help="建議內容")
@@ -266,6 +284,7 @@ def _main(argv: list[str] | None) -> int:
         "graphify": _handle_graphify,
         "scan": _handle_scan,
         "feedback-add": _handle_feedback_add,
+        "feedback-consolidate": _handle_feedback_consolidate,
     }
     try:
         return handlers[args.cmd](args)

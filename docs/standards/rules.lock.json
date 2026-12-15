@@ -429,6 +429,11 @@
     "manual": true,
     "len": 84
   },
+  "RULE-DOCS-010": {
+    "file": "docs/standards/STANDARDS.md",
+    "manual": false,
+    "len": 170
+  },
   "RULE-ENV-001": {
     "file": "docs/standards/env/data_dir_layout.md",
     "manual": true,
@@ -643,6 +648,11 @@
     "file": "docs/standards/testing/sdd_bdd_tdd.md",
     "manual": false,
     "len": 110
+  },
+  "RULE-TEST-023": {
+    "file": "docs/standards/testing/sdd_bdd_tdd.md",
+    "manual": false,
+    "len": 166
   },
   "RULE-UI-001": {
     "file": "docs/standards/web/taste_design.md",

@@ -7,6 +7,7 @@
 - **RULE-TEST-020**：修 bug 或內部重構：先寫會失敗的測試重現問題，再做最小修改讓它通過（TDD）。[人工]
 - **RULE-TEST-021**：新功能、API 變更或跨模組改動：先寫 `docs/specs/NNN-*.md`，用 Given／When／Then 列驗收場景，再逐一轉成失敗測試與最小實作（核心規則 RULE-CORE-016 的細節）。[人工]
 - **RULE-TEST-022**：測試只增不減：commit 刪除測試檔時，訊息要有 `Reason:`（為什麼刪）與 `Refs:`（關聯的 ISSUE／ADR／SPEC）；不論專案規模都適用。[檢查：commit-msg:test_removal]
+- **RULE-TEST-023**：規格的每個驗收場景（`S1`…）都要有測試，在測試的 docstring 標 `@spec SPEC-NNN S1`；被取代的場景在規格那一行標 `[Superseded by ADR-NNN]`。狀態為 `Implemented` 的規格缺測試時，`module` 級以上擋下。[檢查：spec_trace:scenarios]
 
 ---
 

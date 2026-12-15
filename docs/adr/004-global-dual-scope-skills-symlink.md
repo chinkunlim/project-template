@@ -33,3 +33,7 @@
 - 建立全域軟連結後，本機全環境隨處可用 7 大技能。
 - 母版對 Skills 腳本與提示詞的修改會立即反應在全域環境中，無須重新安裝。
 - 需在 `agentctl doctor` 與收尾流程中增加軟連結健全度檢查，防範母版目錄更名或刪改導致 dangling symlinks。
+
+## 相關文件
+
+- 被這些文件引用：[ADR-007](007-support-claude-code-and-antigravity-only.md)、[SPEC-003](../specs/003-integrate-gemini-feedback.md)

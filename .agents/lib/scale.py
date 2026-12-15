@@ -229,7 +229,7 @@ def record_baseline(root: Path, config: dict[str, Any], scale: str, origin: str)
     """
     need = required_files(root, config, scale)
     data = {
-        "scale": scale, "origin": origin, "recorded_at": date.today().isoformat(),
+        "scale": scale, "origin": origin, "recorded_at": date.today().isoformat(), "commit": git_out(root, "rev-parse", "HEAD"),
         "docs": tracked_docs(root), "missing": sorted(p for p in need if not (root / p).exists()),
     }
     path = root / BASELINE_FILE
@@ -268,6 +268,9 @@ def is_pre_baseline(root: Path, rel: str) -> bool:
     base = load_baseline(root)
     if rel not in base.get("docs", []):
         return False
+    if base.get("commit"):  # changed since the baseline commit (committed or not)?
+        changed = subprocess.run(["git", "diff", "--quiet", base["commit"], "--", rel], cwd=root, check=False).returncode != 0
+        return not changed
     since = git_out(root, "log", "--since", base.get("recorded_at", "1970-01-01") + " 23:59:59", "--format=%H", "--", rel)
     dirty = git_out(root, "status", "--porcelain", "--", rel)
     return not since and not dirty

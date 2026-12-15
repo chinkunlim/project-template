@@ -25,6 +25,8 @@ Sub-commands:
     migration Legacy migration progress / acceptance (--verify)     (legacy-migration skill)
     scan      Comprehensive architecture & template compliance scan (scan_compliance.py)
     scale     Project scale: show / set feature|module|system (scale_cmd.py, ADR-006)
+    skill     Skill drafts from closeout: list / promote <name> (skill_cmd.py)
+    plan      Multi-role plan docs/plans/NNN-*.md for module/system work (multi-role-plan skill)
     ci        GitHub Actions result of HEAD; --wait waits for it (ci_status.py, read-only)
     inventory Feature inventory docs/architecture/FEATURES.md (feature_inventory.py)
     release   GitHub Release notes from CHANGELOG; --yes publishes (release_tag.py)
@@ -67,6 +69,8 @@ FORWARDED = {
     "scan": (SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py", "全面掃描專案架構與母版合規性 (--fix / --json)"),
     "inventory": (SCRIPTS / "feature_inventory.py", "功能盤點：產生 docs/architecture/FEATURES.md（--check 比對）"),
     "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 該版內容建立 GitHub Release（預設預覽，--yes 需使用者同意）"),
+    "skill": (SCRIPTS / "skill_cmd.py", "skill 草稿：list / promote <名稱>（先檢查可併入的 skill 與常駐上限；--yes 需使用者同意）"),
+    "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),
     "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
     "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),
 }
@@ -195,6 +199,49 @@ def last_next_step() -> str:
     return match.group(1).strip()[:200] if match else ""
 
 
+def feedback_backlog(limit: int = 20) -> str:
+    """In the template only: hint when tracked projects hold many undecided feedback rows (SPEC-003 R4.9).
+
+    Args:
+        limit: Rows above which the hint is shown.
+
+    Returns:
+        Hint line, or "" (not the template, or few open rows).
+    """
+    registry = ROOT / ".local" / "projects.json"
+    if not registry.is_file() or not (ROOT / "scripts" / "hub.py").is_file():
+        return ""
+    registered = [Path(r["path"]) if Path(r["path"]).is_absolute() else ROOT.parent / r["path"]
+                  for r in json.loads(registry.read_text(encoding="utf-8"))]
+    siblings = [p for p in ROOT.parent.iterdir() if p.is_dir()]  # same folders `hub.py feedback-consolidate` reads
+    total = 0
+    for project in {p.resolve() for p in [*registered, *siblings] if p.is_dir()}:
+        fb = project / "docs" / "TEMPLATE_FEEDBACK.md"
+        if fb.is_file():
+            total += sum(1 for ln in fb.read_text(encoding="utf-8").splitlines() if ln.startswith("| 2") and "待決定" in ln.rsplit("|", 2)[-2])
+    return f"💡 追蹤專案共有 {total} 條待決定的回饋：說「整理回饋」或執行 python3 scripts/hub.py feedback-consolidate" if total > limit else ""
+
+
+def roadmap_summary() -> str:
+    """One line about ROADMAP items in progress or waiting for the user (SPEC-003 R4.3).
+
+    Returns:
+        Summary line, or "" when there is no ROADMAP or nothing open.
+    """
+    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    try:
+        import roadmap
+    except ImportError:
+        return ""
+    rows = roadmap.items(ROOT / "docs" / "ROADMAP.md")
+    doing = [r["id"] for r in rows if r["status"] == "進行中"]
+    testing = [r["id"] for r in rows if r["status"] == "待你測試"]
+    todo = sum(1 for r in rows if r["status"] == "待辦")
+    if not (doing or testing or todo):
+        return ""
+    return f"ROADMAP：進行中 {', '.join(doing) or '-'}；待你測試 {', '.join(testing) or '-'}；待辦 {todo} 項"
+
+
 def graph_staleness() -> str:
     """Warn when the graphify graph is older than the last commit (RULE-COLLAB-014).
 
@@ -226,6 +273,12 @@ def print_brief() -> None:
     step = last_next_step()
     if step:
         print(f"上次的下一步：{step}")
+    fb = feedback_backlog()
+    if fb:
+        print(fb)
+    road = roadmap_summary()
+    if road:
+        print(road)
     stale = graph_staleness()
     if stale:
         print(stale)

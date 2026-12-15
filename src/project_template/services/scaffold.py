@@ -305,6 +305,9 @@ def _finalize_scaffold(
         _write_private_dotenv(target_dir, data_value)
     installed = install_files(target_dir, framework_file_map(TEMPLATE_ROOT, skills))
     scale_lib.add_missing_files(target_dir, sorted(scale_lib.required_files(target_dir, {}, settings["scale"])), project_name)
+    plan_template = target_dir / ".agents" / "skills" / "multi-role-plan" / "assets" / "_PLAN_TEMPLATE.md"
+    if plan_template.is_file():  # SPEC-003 R4.7: projects may edit their own copy
+        _write_file(target_dir / "docs" / "plans" / "_PLAN_TEMPLATE.md", plan_template.read_text(encoding="utf-8"))
     stack_opts = {"description": opts.description, "timezone": opts.timezone or detect_timezone(), "license": opts.license_kind, "http_port": str(http_port)}
     generate_stack_files(target_dir, project_name, settings, stack_opts)
     write_lock(target_dir, TEMPLATE_ROOT, FRAMEWORK_VERSION, skills, installed)

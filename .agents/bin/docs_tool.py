@@ -37,13 +37,19 @@ INTENTS: list[tuple[str, str]] = [
     ("去上課、先暫停、等一下回來", f'{A} pause "<English reason>"'),
     ("換人做、交給 Antigravity", f"{A} task handoff TASK-NNN --to <agent> --done-items ... --todo-items ..."),
     ("暫停這個任務、等我測試", f'{A} task defer|wait-user TASK-NNN --reason "..."'),
-    ("結束對話、收工、手工、今天先這樣", f"先更新所有 md（session-closeout skill），再 {A} closeout --agent <名字> --goal ... --next ..."),
+    ("結束對話、收工、手工、今天先這樣", f"先更新所有 md（session-closeout skill），再 {A} closeout --agent <名字> --goal ... --next ... "
+     "--habit project:…／template:…／check:…／skill:<名稱>:…／conflict:…"),
     ("推上去", f"先列出未推送的 commit 並確認，同意後 {A} commit --push"),
     ("出版本、專案完成了", f"{A} finish（依規模檢查完成定義；要發布再加 --tag，發版前先 {A} inventory）"),
     ("專案變大了、升級、降級、改規模", f'{A} scale show；{A} scale set <feature|module|system>（先看 dry-run，降級加 --reason "..."，確認後 --yes）'),
     ("這次工作算多大、改工作規模", f'{A} task scope TASK-NNN <feature|module|system> --reason "..."'),
     ("CI 過了嗎、等 CI", f"{A} ci --wait（只讀）"),
     ("發 GitHub Release", f"{A} release vX.Y.Z（先預覽；使用者同意且 tag 已推送後加 --yes）"),
+    ("文件連結對不對、文件聯動檢查", f"{A} docs check（必須修的項目沒清完，closeout 不會執行）"),
+    ("規格的場景都有測試嗎", "python3 .agents/bin/spec_trace.py（測試 docstring 標 @spec SPEC-NNN Sx）"),
+    ("寫計畫、多角色計畫", f'{A} plan "<標題>" --scope <module|system> --task TASK-NNN'),
+    ("啟用 skill 草稿", f"{A} skill list；{A} skill promote <名稱>（先預覽，使用者同意後 --yes）"),
+    ("整理回饋", "（在母版）python3 scripts/hub.py feedback-consolidate"),
     ("刪掉測試檔", f'{A} commit --reason "<為什麼刪>" --refs ISSUE-NNN'),
     ("做一個網頁、給 Open WebUI / Ollama / Agent 用", "先依 LOCAL_AI_ENVIRONMENT.md §2 的清單確認，再做 FastAPI + MCP（RULE-CORE-013）"),
     ("架構合規嗎、專案健檢、全面掃描、有沒有更新", f"{A} scan"),
@@ -300,6 +306,10 @@ def main(argv: list[str] | None = None) -> int:
     if command == "help":
         print_help(" ".join(rest))
         return 0
+    if command == "check":  # document linkage (SPEC-003 R4.4)
+        import docs_check  # noqa: E402
+
+        return docs_check.main(rest)
     parser = argparse.ArgumentParser(prog=f"agentctl docs {command}")
     parser.add_argument("ident", nargs="?", default="")
     parser.add_argument("sub", nargs="?", default="")
@@ -319,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
         report = context_report(ROOT)
         print(json.dumps(report, ensure_ascii=False, indent=2)) if opts.json else print_context(report)
         return 0 if report["within_limits"] else 1
-    print("用法：agentctl docs show|lint|stats、agentctl context report、agentctl help [說法]", file=sys.stderr)
+    print("用法：agentctl docs show|lint|check|stats、agentctl context report、agentctl help [說法]", file=sys.stderr)
     return 2
 
 

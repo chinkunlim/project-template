@@ -48,7 +48,10 @@ class MasterLinkageTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_auto_port_allocation_web_toml_and_fallback_discovery(self) -> None:
-        """Scaffolding `--with api` allocates non-colliding ports and writes `[web]`; fallback finds server.py."""
+        """Scaffolding `--with api` allocates non-colliding ports and writes `[web]`; fallback finds server.py.
+
+        @spec SPEC-002 S1 S2
+        """
         from project_template.services.scaffold import ScaffoldOptions, scaffold_project
         from project_template.services.web_launcher import discover_web_service, list_web_services
 
@@ -90,7 +93,10 @@ class MasterLinkageTest(unittest.TestCase):
         self.assertEqual(discovered, {"demo-api": 8773, "demo-second": 8774, "late-api": 9120})
 
     def test_overview_tasks_graphify_and_commands(self) -> None:
-        """Overview includes open tasks and Graphify state; graphify steps & scan/sync confirm guards work."""
+        """Overview includes open tasks and Graphify state; graphify steps & scan/sync confirm guards work.
+
+        @spec SPEC-002 S3
+        """
         from project_template.entrypoints.web_ui import create_app
         from project_template.services import template_service as ts
 
@@ -151,7 +157,10 @@ class MasterLinkageTest(unittest.TestCase):
             self.assertEqual(hub_cli.main(["graphify", str(proj)]), 0)
 
     def test_feedback_write_status_http_mcp_cli_and_ui_contracts(self) -> None:
-        """Bidirectional feedback preserves trailing prose, escapes pipes, and enforces confirm everywhere."""
+        """Bidirectional feedback preserves trailing prose, escapes pipes, and enforces confirm everywhere.
+
+        @spec SPEC-002 S4
+        """
         from mcp import Client
 
         from project_template.entrypoints import hub_cli

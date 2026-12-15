@@ -144,7 +144,10 @@ class WebLauncherTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_discovery_variants(self) -> None:
-        """Explicit [web] takes priority; auto-detect handles -web scripts and web_app.py; CLI-only returns None."""
+        """Explicit [web] takes priority; auto-detect handles -web scripts and web_app.py; CLI-only returns None.
+
+        @spec SPEC-001 S1
+        """
         from project_template.services import web_launcher as wl
 
         p_toml = _write_min_project(
@@ -184,7 +187,10 @@ class WebLauncherTest(unittest.TestCase):
         self.assertIsNone(wl.discover_web_service(p_cli))
 
     def test_start_reuse_logs_stop_and_unmanaged_protection(self) -> None:
-        """Start detached dummy HTTP server, detect already_running, read logs, stop cleanly, and never kill external procs."""
+        """Start detached dummy HTTP server, detect already_running, read logs, stop cleanly, and never kill external procs.
+
+        @spec SPEC-001 S2 S3
+        """
         from project_template.services import web_launcher as wl
 
         port = _free_port()
@@ -251,7 +257,10 @@ class WebLauncherTest(unittest.TestCase):
             ext_proc.wait(timeout=5)
 
     def test_http_endpoints_and_ui_contracts(self) -> None:
-        """FastAPI app serves launcher UI with no-store, OpenAPI /docs, guards Host/Origin, and enforces confirm."""
+        """FastAPI app serves launcher UI with no-store, OpenAPI /docs, guards Host/Origin, and enforces confirm.
+
+        @spec SPEC-001 S4
+        """
         from project_template.entrypoints.web_ui import create_app
 
         port = _free_port()
@@ -330,7 +339,10 @@ class WebLauncherTest(unittest.TestCase):
             wl.stop_all_project_webs(projects_dir)
 
     def test_mcp_tools_parity_and_confirm(self) -> None:
-        """MCP server exposes all 5 web launcher tools and guards mutating calls behind confirm=True."""
+        """MCP server exposes all 5 web launcher tools and guards mutating calls behind confirm=True.
+
+        @spec SPEC-001 S4
+        """
         from mcp import Client
 
         from project_template.entrypoints.template_mcp import build_template_mcp

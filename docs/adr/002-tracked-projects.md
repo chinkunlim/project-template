@@ -32,3 +32,7 @@
 - 登記清單的位置可以用 `TEMPLATE_REGISTRY_FILE` 改（`config.settings.registry_file()`）；測試一律指向暫存檔，不會讀寫使用者真正的 `.local/projects.json`。
 - 新增會改變狀態的動作時，要用 `tracked()` / `tracked_projects()` 取得專案，並同時接到三個入口（`web_routes.py`、`template_mcp.py`、網頁），Open WebUI 工具檔（`openwebui_tool.py`）也要跟著加。
 - 測試：`TrackedProjectsTest`（登記在資料夾外的專案會被預覽與更新；不合格的資料夾被拒絕）、`WebUiIntegrationTest`（API 的 400 / 428 與 MCP 工具清單）。
+
+## 相關文件
+
+- 被這些文件引用：[SPEC-001](../specs/001-project-web-launcher.md)、[SPEC-002](../specs/002-master-child-linkage.md)

@@ -108,7 +108,10 @@ class TaskParkingTest(ScaffoldedProject):
     """R1.1 / S4: `deferred` and `waiting_user` task states."""
 
     def test_defer_does_not_block_finish(self) -> None:
-        """S4: a deferred card is listed as paused and never blocks a release."""
+        """S4: a deferred card is listed as paused and never blocks a release.
+
+        @spec SPEC-003 S4
+        """
         run(self.root, ".agents/bin/agent_task.py", "create", "Paused work", "--agent", "claude-code")
         res = run(self.root, ".agents/bin/agent_task.py", "defer", "TASK-001", "--reason", "user paused")
         self.assertEqual(res.returncode, 0, res.stderr)
@@ -136,7 +139,10 @@ class ReleaseLockTest(ScaffoldedProject):
     """R1.2 / S5: `finish --tag` refreshes uv.lock."""
 
     def test_release_runs_uv_lock_when_lock_exists(self) -> None:
-        """S5: with a uv.lock present, the release step runs `uv lock` and commits the lock file."""
+        """S5: with a uv.lock present, the release step runs `uv lock` and commits the lock file.
+
+        @spec SPEC-003 S5
+        """
         fake_bin = Path(self.tmp.name) / "bin"
         fake_bin.mkdir()
         marker = Path(self.tmp.name) / "uv-called.txt"
@@ -182,7 +188,10 @@ class RemovedCommentTest(ScaffoldedProject):
         run(self.root, "git", "commit", "-qm", "chore: base\n\nAgent: test-harness", "--no-verify")
 
     def test_css_selectors_and_markdown_headings_are_not_comments(self) -> None:
-        """S6: deleting CSS `#id` rules and Markdown headings is not reported."""
+        """S6: deleting CSS `#id` rules and Markdown headings is not reported.
+
+        @spec SPEC-003 S6
+        """
         (self.root / "style.css").write_text("".join(f"#box{i} {{ color: red; }}\n" for i in range(6)), encoding="utf-8")
         (self.root / "notes.md").write_text("".join(f"# Heading {i}\n\ntext\n\n" for i in range(6)), encoding="utf-8")
         self.commit_all()
@@ -191,7 +200,10 @@ class RemovedCommentTest(ScaffoldedProject):
         self.assertEqual(review_guard.removed_comment_issues(self.root), [])
 
     def test_moved_comments_are_not_deleted(self) -> None:
-        """S6: comments moved verbatim into a new untracked file do not count as deleted."""
+        """S6: comments moved verbatim into a new untracked file do not count as deleted.
+
+        @spec SPEC-003 S6
+        """
         body = "".join(f"# step {i}: explain why\nx{i} = {i}\n" for i in range(6))
         (self.root / "old.py").write_text(body, encoding="utf-8")
         self.commit_all()

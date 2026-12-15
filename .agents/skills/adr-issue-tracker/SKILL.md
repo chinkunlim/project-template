@@ -44,4 +44,14 @@ python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py \
 python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py
 ```
 
+4. 同時在 ROADMAP 開項目、或取代舊決策
+
+```bash
+python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-adr "wal-v2" --title "..." --roadmap --supersedes ADR-003
+```
+
+- `--roadmap`：在 `docs/ROADMAP.md` 開一個 `R-NN`（ADR 類別「決策」、ISSUE 類別「問題」）。
+- `--supersedes ADR-NNN`：舊 ADR 狀態改成 `Superseded by <新編號>`，兩份互相連結，並列出提到舊 ADR 的 ROADMAP 項目讓你檢查。
+- 建立後執行 `python3 scripts/agentctl.py docs check`，確認連結、索引與狀態沒有問題（RULE-DOCS-010）。
+
 新紀錄依照資料夾裡的 `_TEMPLATE.md` 產生（可自行修改範本）；產生的檔案會留下 `TODO` 欄位（方案比較、根因、防回歸測試），**Agent 必須補完**；並在相關程式碼加註 `Refs: ADR-NNN` / `Refs: ISSUE-NNN`。

@@ -35,3 +35,7 @@
 
 - **正面影響**：未來所有新建立的專案資料夾皆可直接呼叫 `graphify .` 與使用 15 項 Superpowers 技能，且 Git 狀態保持乾淨。
 - **代價**：重灌或換新 Mac 時，需依據 `00 init_dev_env` 的 SOP 完成對應安裝。
+
+## 相關文件
+
+- 被這些文件引用：[SPEC-002](../specs/002-master-child-linkage.md)

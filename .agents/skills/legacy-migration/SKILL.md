@@ -91,6 +91,8 @@ python3 scripts/agentctl.py task done TASK-NNN --summary "搬移並整理 <內�
 
 ## 4. 最後收尾
 
+- 整合或退役舊專案時，逐項完成 [`PORT_CHECKLIST.md`](PORT_CHECKLIST.md)（程式、測試、fixtures、logger 名稱、編號前綴、三個入口、鎖與背景工作、設定、資料、ADR／ISSUE 對照表）。
+
 1. 確認 `legacy/` 只剩不需要的檔案，刪除：
 
 ```bash

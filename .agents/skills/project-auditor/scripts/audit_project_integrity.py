@@ -19,6 +19,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 logger = logging.getLogger(__name__)
@@ -394,7 +395,12 @@ def main(argv: list[str] | None = None) -> int:
             scaffolded = auto_scaffold_missing(root, findings)
             print(f"✅ 完成補建 {scaffolded} 份骨架紀錄。請手動檢視並補齊細節。")
 
-    has_missing = bool(findings["missing_issues"] or findings["missing_adrs"])
+    linkage = root / ".agents" / "bin" / "docs_check.py"  # document linkage (SPEC-003 R4.4)
+    links_ok = True
+    if linkage.is_file():
+        print("\n🔗 文件聯動（agentctl docs check）")
+        links_ok = subprocess.run([sys.executable, str(linkage)], cwd=root, check=False).returncode == 0
+    has_missing = bool(findings["missing_issues"] or findings["missing_adrs"]) or not links_ok
     if args.strict and has_missing:
         return 1
     return 0

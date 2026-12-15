@@ -303,6 +303,10 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
     readme = ROOT / "README.md"
     if (SCRIPTS / "readme_facts.py").exists() and readme.is_file() and "<!-- fact:" in readme.read_text(encoding="utf-8"):
         gates.append(("readme facts", [py, str(SCRIPTS / "readme_facts.py")]))  # SPEC-003 R3.4 (F8)
+    if (SCRIPTS / "docs_check.py").exists():  # links, back-links, orphans, numbering, status (SPEC-003 R4.4)
+        gates.append(("docs links", [py, str(SCRIPTS / "docs_check.py")]))
+    if (SCRIPTS / "spec_trace.py").exists() and (ROOT / "docs" / "specs").is_dir():  # SPEC-003 R4.1
+        gates.append(("spec trace", [py, str(SCRIPTS / "spec_trace.py")]))
     if (SCRIPTS / "scale_cmd.py").exists():  # files the scale requires + task work scope (SPEC-003 R0.3, R0.7)
         gates.append(("scale", [py, str(SCRIPTS / "scale_cmd.py"), "check"]))
     scanner = SKILLS / "compliance-scanner" / "scripts" / "scan_compliance.py"
