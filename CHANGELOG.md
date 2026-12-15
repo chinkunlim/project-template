@@ -6,6 +6,8 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-15
+
 ### Added
 - feat(release): verify versions, test in a clean checkout, scan dependencies and push branch and tag atomically (SPEC-004 phase 1) (TASK-011) (`TASK-011`, by `@claude-code`)
 - feat(update): prove writers are idempotent and report cleaned duplicate hooks (SPEC-004 phase 2) (TASK-011) (`TASK-011`, by `@claude-code`)
