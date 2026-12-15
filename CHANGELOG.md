@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Fixed
+- fix(deps): upgrade opentelemetry-api to 1.46.1 for CVE-2026-126360 (TASK-009) (`TASK-009`, by `@claude-code`)
+
 ## [3.7.1] - 2026-12-15
 
 ### Fixed
