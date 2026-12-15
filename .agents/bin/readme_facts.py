@@ -44,7 +44,9 @@ def count_tests(root: Path) -> int:
         Python `def test_` plus JS/TS `test(` / `it(` calls.
     """
     total = 0
-    for path in root.rglob("*"):
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root, capture_output=True, text=True, check=False)
+    files = [root / p for p in tracked.stdout.splitlines()] if tracked.returncode == 0 and tracked.stdout else list(root.rglob("*"))
+    for path in files:  # git-tracked files only: ignored caches exist on one computer, not in CI (ISSUE-009)
         if not path.is_file() or SKIP_DIRS & set(path.relative_to(root).parts):
             continue
         name = path.name

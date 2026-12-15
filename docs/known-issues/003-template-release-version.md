@@ -1,6 +1,6 @@
 # ISSUE-003：母版 finish --tag 只更新 pyproject.toml，不更新 FRAMEWORK_VERSION 與 uv.lock
 
-- **狀態**：🟡 已規避 (Mitigated)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-10-21
 - **Agent**：`claude-code`
 - **任務**：`-`
@@ -35,3 +35,13 @@
 ## 相關文件
 
 - 被這些文件引用：[SPEC-003](../specs/003-integrate-gemini-feedback.md)
+
+## 5. 根治（2026-12-15，v3.7.0 發版後 CI 失敗再次發生）
+
+v3.7.0 照舊用 `finish --tag`，CI 的 `test_template_version_is_the_framework_version` 與 `test_template_versions_agree` 失敗（FRAMEWORK_VERSION 停在 3.6.0）。根治方式：
+
+- `project_config._read_version_from` / `_write_version_to` 支援 `.py` 檔的 `FRAMEWORK_VERSION = "x"` 與 `__version__ = "x"`；
+- 母版 `.agents/project.toml` `[release] version_files` 加入 `.agents/lib/project_config.py`，`finish --tag` 一次改完三個版本（`uv.lock` 原本就會更新）。
+
+防回歸：`tests/test_release_fixes.py::FrameworkVersionTest`。
+

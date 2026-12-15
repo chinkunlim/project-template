@@ -20,6 +20,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
 
 import framework_install  # noqa: E402
+import project_config  # noqa: E402
 import review_guard  # noqa: E402
 import scan_compliance  # noqa: E402
 import setup_env  # noqa: E402
@@ -164,8 +165,8 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
     def test_drift_detection_and_scanner_version(self) -> None:
         """`detect_framework_drift` catches missing rules/skills, and `scan_compliance` reads version dynamically."""
         info = scan_compliance.check_framework_status(self.root)
-        self.assertEqual(info["current_version"], "3.6.0")
-        self.assertEqual(info["template_version"], "3.6.0")
+        self.assertEqual(info["current_version"], project_config.FRAMEWORK_VERSION)
+        self.assertEqual(info["template_version"], project_config.FRAMEWORK_VERSION)
 
         agents = self.root / "AGENTS.md"
         agents.write_text(agents.read_text(encoding="utf-8").replace("**RULE-CORE-015**", "RULE-CORE-015"), encoding="utf-8")
@@ -368,7 +369,7 @@ class Tier2WebApiDbPacksTest(unittest.TestCase):
             env={"PYTHONPATH": str(target / "src"), "LOG_TO_FILE": "false"},
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertEqual(json.loads((target / ".agents" / "framework.lock").read_text(encoding="utf-8"))["framework_version"], "3.6.0")
+        self.assertEqual(json.loads((target / ".agents" / "framework.lock").read_text(encoding="utf-8"))["framework_version"], project_config.FRAMEWORK_VERSION)
 
 
 if __name__ == "__main__":

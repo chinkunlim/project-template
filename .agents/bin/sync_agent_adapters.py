@@ -350,10 +350,15 @@ def write_session_hook(root: Path) -> list[str]:
         settings = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     except ValueError:
         return []  # never overwrite a settings file we cannot parse
-    starts = settings.setdefault("hooks", {}).setdefault("SessionStart", [])
-    if BRIEF_COMMAND in json.dumps(starts):
+    hooks = settings.setdefault("hooks", {})
+    starts = hooks.get("SessionStart", [])
+    # Compare the command itself: json.dumps escapes its quotes, so a text search never matched (ISSUE-010)
+    ours = [s for s in starts if any(h.get("command") == BRIEF_COMMAND for h in s.get("hooks", []) if isinstance(h, dict))]
+    if len(ours) == 1:
         return []
-    starts.append({"matcher": "startup", "hooks": [{"type": "command", "command": BRIEF_COMMAND}]})
+    # Keep the user's own hooks and exactly one of ours
+    hooks["SessionStart"] = [s for s in starts if s not in ours] + [ours[0] if ours else
+                             {"matcher": "startup", "hooks": [{"type": "command", "command": BRIEF_COMMAND}]}]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return [".claude/settings.json"]

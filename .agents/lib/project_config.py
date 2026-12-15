@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 CONFIG_RELATIVE_PATH = Path(".agents") / "project.toml"
-FRAMEWORK_VERSION = "3.6.0"
+FRAMEWORK_VERSION = "3.7.0"
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
@@ -287,6 +287,8 @@ def detect_layer(rel_path: str, config: dict[str, Any]) -> str | None:
 # ---------------------------------------------------------------------------
 
 _TOML_VERSION_RE = re.compile(r'^(version\s*=\s*)"([^"]+)"', re.M)
+# Python files: `FRAMEWORK_VERSION = "x"` (the template, ISSUE-003) or `__version__ = "x"`
+_PY_VERSION_RE = re.compile(r'^((?:FRAMEWORK_VERSION|__version__)\s*=\s*)"([^"]+)"', re.M)
 
 
 def version_files(root: Path, config: dict[str, Any]) -> list[Path]:
@@ -480,7 +482,7 @@ def _read_version_from(path: Path) -> str | None:
     """Extract the version string from one version file.
 
     Args:
-        path: `package.json`, a `.toml` file, or a plain `VERSION` file.
+        path: `package.json`, a `.toml` file, a `.py` file with `FRAMEWORK_VERSION`/`__version__`, or `VERSION`.
 
     Returns:
         The version string, or None when the file has no version.
@@ -488,8 +490,8 @@ def _read_version_from(path: Path) -> str | None:
     text = path.read_text(encoding="utf-8")
     if path.name == "package.json":
         return str(json.loads(text).get("version") or "") or None
-    if path.suffix == ".toml":
-        match = _TOML_VERSION_RE.search(text)
+    if path.suffix in (".toml", ".py"):
+        match = (_TOML_VERSION_RE if path.suffix == ".toml" else _PY_VERSION_RE).search(text)
         return match.group(2) if match else None
     return text.strip() or None
 
@@ -505,9 +507,10 @@ def _write_version_to(path: Path, new_version: str) -> None:
         data = json.loads(path.read_text(encoding="utf-8"))
         data["version"] = new_version
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    elif path.suffix == ".toml":
+    elif path.suffix in (".toml", ".py"):
+        pattern = _TOML_VERSION_RE if path.suffix == ".toml" else _PY_VERSION_RE
         text = path.read_text(encoding="utf-8")
-        path.write_text(_TOML_VERSION_RE.sub(rf'\g<1>"{new_version}"', text, count=1), encoding="utf-8")
+        path.write_text(pattern.sub(rf'\g<1>"{new_version}"', text, count=1), encoding="utf-8")
     else:
         path.write_text(new_version + "\n", encoding="utf-8")
 

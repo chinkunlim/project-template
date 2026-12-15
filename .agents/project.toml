@@ -101,7 +101,7 @@ require_agent_attribution = true
 push_reminder_threshold = 5
 
 [release]
-version_files = ["pyproject.toml"]
+version_files = ["pyproject.toml", ".agents/lib/project_config.py"]
 
 [tree]
 # Depth of the summary tree embedded in AGENTS.md (full tree: docs/architecture/PROJECT_TREE.md)

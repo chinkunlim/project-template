@@ -161,6 +161,8 @@ project_template/
 │   │   ├── 006-graphify-closeout-and-hook-detach.md
 │   │   ├── 007-gitleaks-lockfile-hash-false-positive.md
 │   │   ├── 008-gitleaks-email-rule-escaped-newline.md
+│   │   ├── 009-readme-facts-counts-ignored-files.md
+│   │   ├── 010-session-hook-duplicated-on-sync.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -310,6 +312,7 @@ project_template/
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
 │   ├── test_master_linkage.py
+│   ├── test_release_fixes.py
 │   ├── test_spec003_phase0.py
 │   ├── test_spec003_phase1.py
 │   ├── test_spec003_phase2.py
