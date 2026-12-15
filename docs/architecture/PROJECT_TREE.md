@@ -175,6 +175,7 @@ project_template/
 │   │   ├── 002-master-child-linkage.md
 │   │   ├── 003-integrate-gemini-feedback.md
 │   │   ├── 004-release-safety-and-agent-efficiency.md
+│   │   ├── 005-shared-io-and-run-status.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

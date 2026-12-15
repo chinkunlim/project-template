@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 07:18 UTC`
+- **最後更新時間**: `2026-12-15 12:55 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `3870122 docs(spec): add SPEC-004 draft for release safety, idempotent writers, fast feedback and agent efficiency (TASK-010) [agent:claude-code]`
+- **最新 Git Commit**: `22695d3 fix(commit): refresh the handoff board in every agentctl commit [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

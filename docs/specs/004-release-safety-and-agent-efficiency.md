@@ -40,7 +40,7 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 
 - **R1.1**：`finish --tag` 升版後、commit 前，重新讀取 `[release] version_files` 的每個檔案與 `uv.lock`，版本不一致就還原修改並停止，不 commit、不打 tag。
 - **R1.2**：`finish` 的完整測試在乾淨的 checkout 裡跑（`git worktree add` 到暫存資料夾，只有 git 追蹤的檔案；跑完移除）。被忽略的本機檔案不能影響結果。
-- **R1.3**：`finish` 執行依賴漏洞掃描（Python：`pip-audit`；Node：`pnpm audit`），規則與 CI 相同；沒有網路時標示「未檢查」並列入 ☐ 讓使用者確認，不當作通過。
+- **R1.3**：`finish` 執行依賴漏洞掃描（Python：`pip-audit`；Node：`pnpm audit`），規則與 CI 相同；沒有網路時標示「未檢查」並列入 ☐ 讓使用者確認，不當作通過。只放在 `finish`，`check` 維持不連網（2026-12-15 使用者決定）。
 - **R1.4**：新增 `agentctl release push`：用 `git push --atomic` 一次推送 commit 與 tag（CI 看得到 tag，版本與 tag 的檢查不會先失敗），再等 CI 結果。需要使用者同意才執行（同 RULE-CORE-010）。
 - **R1.5**：CI 失敗時只往前修（下一個修補版號），**不刪除也不移動已推送的 tag**；`release push` 失敗時印出失敗的 job、原因摘要與「修好後再發 X.Y.Z+1」的指令。
 - **R1.6**：測試不得寫死目前的框架版本字串；新增檢查：`tests/` 出現等於 `FRAMEWORK_VERSION` 的字串常數時，`check` 報錯並提示改用 `project_config.FRAMEWORK_VERSION`。
@@ -53,12 +53,12 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 
 ### 階段 3：快速回饋
 
-- **R3.1**：新增 `agentctl test --changed`：依目前修改的檔案找出相關測試，只跑那些。對應方式依序為：
-  1. 測試檔名與模組名對應；
-  2. 測試檔 import 了修改的模組；
-  3. `@spec` 標註對應到修改的規格。
+- **R3.1**：新增 `agentctl test --changed`：依目前修改的檔案找出相關測試，只跑那些（2026-12-15 使用者決定：優先用 graphify）。對應方式依序為：
+  1. **graphify**（已安裝且有 `graphify-out/graph.json` 時）：先 `graphify update .`（只重新解析語法樹，不呼叫 LLM、不耗 token），再對每個修改的模組執行 `graphify affected "<模組>"`，結果中屬於 `tests/` 的檔案就是要跑的測試；
+  2. 沒有 graphify 或圖譜無法更新時：Python 的 import 分析（測試檔 import 了修改的模組，含間接 import）；
+  3. 測試檔名與模組名對應、`@spec` 標註對應到修改的規格，補進前兩者的結果。
 
-  修改到框架核心（`.agents/lib/`、`project_config.py`）或找不到對應時，改跑全部並說明原因。
+  修改到框架核心（`.agents/lib/`、`project_config.py`）或找不到任何對應時，改跑全部並說明原因。輸出註明用了哪一種方式。
 - **R3.2**：`test`、`check`、`status`、`finish` 都支援 `--json`；成功時預設只印一行摘要，失敗才印細節。
 - **R3.3**：`finish` 與 `release push` 一律跑全部測試，不使用 `--changed`。
 
@@ -70,15 +70,17 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
   - 同一個 skill 同時出現在全域與專案的連結；
   - 已啟用的 MCP server 與工具數量；
   - 每次對話常駐的字數（AGENTS.md、skill 描述、hook 輸出）與預算。
-- **R4.2**：`compliance-scanner` 與 `project-auditor` 的功能已由 `agentctl check`、`finish`、`closeout` 涵蓋，移除這 2 個 skill，程式移到 `.agents/bin/`；`update` 從專案移除它們，並在結果裡說明改用哪個指令。
+- **R4.2**：`compliance-scanner` 與 `project-auditor` 的功能已由 `agentctl check`、`finish`、`closeout` 涵蓋，移除這 2 個 skill，程式移到 `.agents/bin/`；`update` 從專案移除它們，並在結果裡說明改用哪個指令。使用者不會直接叫這 2 個名字，平常由 Agent 自動選用（2026-12-15 確認），所以移除後要讓 Agent 仍然找得到：`agentctl help` 的說法對應（例：「檢查合規」「發版前稽核」）指向新指令，`session-closeout` 與 `code-review-guard` 的 SKILL.md 寫明何時執行 `check`／`finish`。
 - **R4.3**：SKILL.md 上限 60 行，超過的細節移到該 skill 的 `references/`；`docs lint` 檢查。目前超過的有 `frontend-design`（131 行）、`legacy-migration`（109 行）、`session-closeout`（91 行）、`code-review-guard`（69 行）、`compliance-scanner`（78 行，R4.2 移除）。
 - **R4.4**：AGENTS.md、CLAUDE.md、GEMINI.md 不放每次都會變的內容（日期、數量、版本號）；會變的資訊只透過 SessionStart hook 注入。`check` 檢查，讓 prompt cache 能命中。
 - **R4.5**：`context report` 的常駐預算把 skill 描述算進去（專案的與全域的分開列）。
 
-### 階段 5：共用函式庫（ROADMAP R-04、R-05）
+### 階段 5：共用函式庫 [移至 SPEC-005]
 
-- **R5.1**：`.agents/lib/` 提供原子寫入與跨程序鎖（暫存檔後 rename、鎖檔有逾時），`data_guard.md` 改成引用它。
-- **R5.2**：提供執行狀態工具：寫入心跳、偵測卡住（超過設定時間沒有心跳）、即時讀 log 的尾端；`agentctl runs`（列出與查看執行）。
+- **R5.1**：[移至 SPEC-005 R1] 原子寫入與跨程序鎖。
+- **R5.2**：[移至 SPEC-005 R2] 執行狀態工具。
+
+與發版、token 關係較小，2026-12-15 使用者決定另開規格。
 
 ### 不做 (Out of scope)
 
@@ -96,7 +98,6 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 | `python3 scripts/agentctl.py release push` | R1.4 | 一次推送 commit 與 tag，等 CI（需使用者同意） |
 | `python3 scripts/agentctl.py test --changed [--json]` | R3.1 | 只跑受影響的測試 |
 | `python3 scripts/agentctl.py doctor --agents [--json]` | R4.1 | Agent 環境檢查 |
-| `python3 scripts/agentctl.py runs [<run_id>] [--tail]` | R5.2 | 執行狀態 |
 
 `test --changed --json` 範例：
 
@@ -141,7 +142,15 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 - **S9（只跑受影響的測試）**：
   - **Given** 只修改了一個服務模組
   - **When** 執行 `test --changed`
-  - **Then** 只跑 import 該模組的測試，輸出被選中的數量與總數
+  - **Then** 只跑相關的測試，輸出被選中的數量、總數與對應方式
+- **S18（有 graphify 時用圖譜）**：
+  - **Given** 專案有 `graphify-out/graph.json`，修改的模組只被另一個模組間接使用
+  - **When** 執行 `test --changed`
+  - **Then** 先更新圖譜（不呼叫 LLM），用 `graphify affected` 找到間接使用它的測試並執行，輸出標示「依 graphify」
+- **S19（沒有 graphify 時退回）**：
+  - **Given** 沒有安裝 graphify 或沒有圖譜
+  - **When** 執行 `test --changed`
+  - **Then** 改用 import 分析，輸出標示「依 import」，不報錯
 - **S10（核心修改改跑全部）**：
   - **Given** 修改了 `.agents/lib/project_config.py`
   - **When** 執行 `test --changed`
@@ -166,19 +175,15 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
   - **Given** AGENTS.md 中出現日期或測試數量
   - **When** 執行 `check`
   - **Then** 報錯並提示改由 hook 注入
-- **S16（原子寫入）**：
-  - **Given** 兩個程序同時寫入同一個檔案
-  - **When** 都使用共用的原子寫入與鎖
-  - **Then** 檔案內容是其中一個完整的版本，沒有混雜或截斷
-- **S17（卡住偵測）**：
-  - **Given** 一個執行超過設定時間沒有心跳
-  - **When** 執行 `agentctl runs`
-  - **Then** 該執行標示為「可能卡住」，並顯示最後幾行 log
+- **S16、S17**：[移至 SPEC-005]
 
-## 6. 未決問題
+## 6. 已決定的問題（2026-12-15）
 
-1. **R1.3 漏洞掃描要放在哪裡**：只放 `finish`（每次發版一次，需要網路），還是也放進每次的 `check`（較早發現，但每次 commit 都要連網、變慢）？建議只放 `finish`，`check` 不連網。
-2. **R3.1 對應方式**：用 Python 的 import 分析（不需要額外工具）還是用 graphify 的圖譜（較準，但專案要先建圖）？建議先用 import 分析，有 graphify 時再用它補強。
-3. **R4.2 移除 2 個 skill**：有沒有其他專案或你自己的習慣會直接叫這 2 個 skill 的名字？
-4. **階段 5** 要留在這份規格，還是另開一份規格？兩者和發版、token 關係較小。
-5. 依 RULE-CORE-016，system 級工作在實作前要寫多角色計畫（`agentctl plan`）；規格確認後先寫計畫再動工。
+1. 漏洞掃描只放 `finish`，`check` 不連網（R1.3）。
+2. `test --changed` 優先用 graphify（使用者已安裝 `graphifyy`），沒有時退回 import 分析（R3.1、S18、S19）。
+3. 移除 `compliance-scanner`、`project-auditor`：使用者不直接叫名字，由 Agent 自動選用，所以要補說法對應（R4.2）。
+4. 階段 5 另開 [SPEC-005](005-shared-io-and-run-status.md)。
+
+## 7. 未決問題
+
+- 依 RULE-CORE-016，system 級工作在實作前要寫多角色計畫（`agentctl plan`）；規格確認後先寫計畫再動工。
