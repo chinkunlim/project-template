@@ -117,6 +117,96 @@ SLOP_RULES = [
 ]
 
 FRONTEND_EXTS = {".html", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte"}
+SPACING_RE = re.compile(r"\b(?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?\s*:\s*([^;}{]+)")
+BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+HEX_RE = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
+GRID_RULE = "[Spacing] 間距不在 8pt 網格上（8 的倍數，細部可用 4px）：一致的間距讓畫面有節奏、視線好走（R5.9 設計師清單）。"
+CONTRAST_RULE = "[Contrast] 文字和背景對比不到 4.5:1（WCAG AA）：小字、弱視或強光下看不清，請加深文字或調整背景。"
+
+
+def off_grid(value: str) -> list[int]:
+    """Pixel values in a spacing declaration that are not on the 8pt grid.
+
+    Args:
+        value: Right-hand side of `margin: ...` etc.
+
+    Returns:
+        Offending pixel values (0, 1px hairlines and multiples of 4 are fine).
+    """
+    return [n for n in (int(float(x)) for x in re.findall(r"(\d+(?:\.\d+)?)px", value)) if n > 1 and n % 4]
+
+
+def luminance(hex_color: str) -> float:
+    """Relative luminance of a hex colour (WCAG 2).
+
+    Args:
+        hex_color: `rgb` or `rrggbb` without `#`.
+
+    Returns:
+        Luminance between 0 and 1.
+    """
+    full = "".join(c * 2 for c in hex_color) if len(hex_color) == 3 else hex_color
+    channels = [int(full[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a: str, b: str) -> float:
+    """Contrast ratio of two hex colours.
+
+    Args:
+        a: First colour (hex without `#`).
+        b: Second colour.
+
+    Returns:
+        Ratio from 1 to 21.
+    """
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def low_contrast_blocks(text: str) -> list[tuple[int, float]]:
+    """CSS rules whose text colour and background are both set and contrast below 4.5:1.
+
+    Args:
+        text: CSS (or HTML with CSS) source.
+
+    Returns:
+        `(line, ratio)` pairs.
+    """
+    variables = dict(re.findall(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b", text))
+    hits = []
+    for match in BLOCK_RE.finditer(text):
+        body = re.sub(r"var\((--[\w-]+)\)", lambda m: variables.get(m.group(1), m.group(0)), match.group(2))
+        fg = re.search(r"(?<![-\w])color\s*:\s*#([0-9a-fA-F]{3,6})\b", body)
+        bg = re.search(r"background(?:-color)?\s*:\s*#([0-9a-fA-F]{3,6})\b", body)
+        if fg and bg and len(fg.group(1)) in (3, 6) and len(bg.group(1)) in (3, 6):
+            ratio = contrast(fg.group(1), bg.group(1))
+            if ratio < 4.5:
+                hits.append((text.count("\n", 0, match.start(2)) + 1, round(ratio, 2)))
+    return hits
+
+
+def design_findings(path: Path, text: str) -> list[dict]:
+    """Automatic checks of the cognitive and layout review: 8pt spacing and text contrast (R5.9, S21).
+
+    Args:
+        path: File being checked.
+        text: Its content.
+
+    Returns:
+        Findings with the design rule they come from.
+    """
+    findings = []
+    for idx, line in enumerate(text.splitlines(), start=1):
+        for match in SPACING_RE.finditer(line):
+            bad = off_grid(match.group(1))
+            if bad:
+                findings.append({"file": str(path), "line": idx, "penalty": 5,
+                                 "message": f"{GRID_RULE}（{', '.join(f'{n}px' for n in bad)}）"})
+    for line, ratio in low_contrast_blocks(text):
+        findings.append({"file": str(path), "line": line, "penalty": 10, "message": f"{CONTRAST_RULE}（{ratio}:1）"})
+    return findings
 
 
 def generate_preset_css(preset_key: str) -> str:
@@ -204,6 +294,9 @@ def audit_directory(target: Path) -> tuple[int, list[dict]]:
         if "prefers-reduced-motion" in text:
             has_reduced_motion = True
 
+        for item in design_findings(f, text):
+            penalty += item["penalty"]
+            findings.append(item)
         for idx, line in enumerate(text.splitlines(), start=1):
             for pattern, weight, msg in SLOP_RULES:
                 if re.search(pattern, line, flags=re.I):

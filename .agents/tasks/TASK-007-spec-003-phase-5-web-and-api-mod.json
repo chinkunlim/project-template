@@ -1,0 +1,32 @@
+{
+  "id": "TASK-007",
+  "title": "SPEC-003 phase 5: web and API modules",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "R5.1-R5.9 implemented; S14, S21, S41 covered by tests/test_spec003_phase5.py; generated api/web/db projects verified with uv, ruff, mypy, tests, check and a real browser",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-15 05:14 UTC",
+  "scope": "system",
+  "scope_reason": "changes the generated app, security, data and CI of every api/web/db project",
+  "scale_at_create": "system",
+  "base_commit": "7bae15ed6f5254957a5810beca1baf247d3e06d1",
+  "updated_at": "2026-12-15 05:14 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-15 05:14 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 05:14 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "R5.1-R5.9 implemented; S14, S21, S41 covered by tests/test_spec003_phase5.py; generated api/web/db projects verified with uv, ruff, mypy, tests, check and a real browser"
+    }
+  ],
+  "summary": "R5.1-R5.9 implemented; S14, S21, S41 covered by tests/test_spec003_phase5.py; generated api/web/db projects verified with uv, ruff, mypy, tests, check and a real browser"
+}

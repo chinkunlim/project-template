@@ -21,11 +21,12 @@ description: >-
 
 ## 1. Web App 開發五步工作流 (5-Step Frontend Workflow)
 
-### Step 0：實作前視覺佈局出圖審核 (Prerequisite Mockup Gate)
-在寫任何 HTML/CSS/JS 代碼之前，**必須先產出視覺佈局圖（Mockup / Wireframe / Screenshot）給使用者過目確認**：
-1. **Figma 式佈局思維**：先定義整頁格律（Grid System）、資訊層級、邊距（Margin/Padding）、狀態變化。
-2. **美學與目標受眾心理學**：針對專案目標客群（如高專注生產力、學術研讀或商務決策需求），套用認知心理學（格式塔原理、低視覺噪聲、閱讀專注流），杜絕 AI 模板味。
-3. **使用者核可確認**：出圖並向使用者陳述設計佈局與操作動線，使用者明確同意後，方可進入 Step 1 動工編寫程式。
+### Step 0：原型關卡（動工前，SPEC-003 R5.7）
+寫正式的 HTML/CSS/JS 之前，**先給使用者看得到的版面，使用者選定後才動工**：
+1. 使用者有線框圖或截圖：照它做，不另外發揮。
+2. 沒有：做 **3～5 版** HTML 原型放在 `mockups/`（每版一個檔案，差異要明顯：版面、資訊層級、操作動線），再產生比較頁：
+   `python3 .agents/skills/frontend-design/scripts/frontend_tool.py --gallery mockups/` → `mockups/mockups_gallery.html`。
+3. 向使用者說明每版的取捨，請他選一版或指出要合併的部分；**使用者明確選定後**才進入 Step 1。
 
 ### Step 1：對焦產品情境與產生設計 Token (`frontend_tool.py --scaffold`)
 在寫任何元件前，先確立：
@@ -94,7 +95,22 @@ python3 .agents/skills/frontend-design/scripts/frontend_tool.py --check src/
 
 ---
 
-## 5. 品味工具 (`taste_auditor.py`)
+## 5. 認知與版面審查（SPEC-003 R5.9，基本版）
+
+做完一個畫面，用兩個角色各看一次：
+
+| 角色 | 檢查 |
+|---|---|
+| 設計師 | 視覺焦點只有一個；間距一致並落在 8pt 網格（細部 4px）；配色 60-30-10（主色、輔色、強調色）；對齊與留白一致 |
+| 心理學家 | 一個畫面的焦點不超過 3 個；沒有製造焦慮的倒數、閃爍或連續警示；動態不干擾閱讀（尊重減少動態設定）；字級、深淺色、密度可由使用者調整 |
+
+- **格式塔原則**：相關的東西靠近、對齊、用同一種樣式（接近、相似、連續、封閉）；看起來是一組的就必須真的是一組。
+- **認知負荷**：一次只問一件事；預設值要合理；長表單分段；把「下一步」放在視線結束的地方。
+- **情感設計三層**：第一眼（本能：乾淨、可信）→ 使用中（行為：快速、可預期、可復原）→ 用完後（反思：完成感、知道結果存在哪裡）。
+- **例子（通用）**：設定頁把常用的三項放最上面、進階設定收合；匯入流程用三步驟進度條，每一步都能回上一步；刪除改成「封存＋可復原」而不是倒數確認。
+- 能自動檢查的部分（間距是否在網格上、文字對比是否 ≥ 4.5:1）由 `taste_auditor.py --audit` 檢查，每個問題都附上對應的設計規則；其餘照上表人工看。
+
+## 6. 品味工具 (`taste_auditor.py`)
 
 1. 產生特定風格的 Anti-Slop 設計簡報與 CSS Token 預設集 (支援 editorial | linear-dark | warm-craft | swiss-grid)
 
@@ -103,7 +119,7 @@ python3 .agents/skills/frontend-design/scripts/taste_auditor.py --preset warm-cr
 
 ```
 
-2. 掃描專案內的 HTML / CSS / JSX / TSX / Vue 檔案，抓出 AI Slop 違規並計算 Taste Score (0-100)
+2. 掃描專案內的 HTML / CSS / JSX / TSX / Vue 檔案，抓出 AI Slop 違規、不在 8pt 網格的間距與對比不足的文字，並計算 Taste Score (0-100)
 
 ```bash
 python3 .agents/skills/frontend-design/scripts/taste_auditor.py --audit src/

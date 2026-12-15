@@ -55,6 +55,8 @@ CHECKS: dict[str, tuple[str, str]] = {
     "doctor:peers": ("RULE-COLLAB-016", "把 .env 的 DATA_DIR／CREDENTIALS_DIR 或 [web] port 改成本專案自己的"),
     "spec_trace:scenarios": ("RULE-TEST-023", "在測試加 `@spec SPEC-NNN Sx`，或在規格該場景標 [Superseded by ADR-NNN]"),
     "docs_check:links": ("RULE-DOCS-010", "依 `agentctl docs check` 的訊息補連結、補索引、改編號或狀態"),
+    "tests:web_rules": ("RULE-WEB-043", "照 tests/test_web_rules.py 的訊息改：動作用 data-on-*、樣式用 class、不可信內容用 safe.js"),
+    "ci:e2e": ("RULE-WEB-044", "執行 [commands] e2e，修到 CSP 違規與主控台錯誤都是 0"),
     "docs_lint": ("RULE-DOCS-001", "依 `agentctl docs lint` 的訊息修正規範文件"),
 }
 

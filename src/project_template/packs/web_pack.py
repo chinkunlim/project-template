@@ -18,6 +18,7 @@ import logging
 from pathlib import Path
 
 from project_template.packs.common import write_file as _write
+from project_template.packs.web_platform_pack import scaffold_web_platform
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ STYLES_CSS = """/*
   --color-text: #1f2328;
   --color-muted: #59636e;
   --color-accent: #0f6cbd;
+  --color-on-accent: #ffffff;
   --space: 1rem;
   --radius: 10px;
   --font: system-ui, -apple-system, "Noto Sans TC", sans-serif;
@@ -91,7 +93,7 @@ button {
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: var(--radius);
-  color: #fff;
+  color: var(--color-on-accent);
   background: var(--color-accent);
   cursor: pointer;
   transition: opacity var(--dur-hover) var(--ease);
@@ -359,3 +361,4 @@ def scaffold_web_pack(target_dir: Path, project_name: str) -> None:
     _write(web / "app.js", APP_JS)
     _write(web / "logger.js", LOGGER_JS)
     _write(web / "WEB.md", WEB_GUIDE)
+    scaffold_web_platform(target_dir, project_name)  # strict-CSP page and helpers (SPEC-003 R5.4)

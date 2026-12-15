@@ -28,6 +28,7 @@ from project_template.packs.api_extras_pack import (
     build_port_check_test,
     build_web_contracts_test,
 )
+from project_template.packs.api_platform_pack import scaffold_api_platform
 from project_template.packs.api_templates import (
     API_DEPENDENCIES,
     API_DEV_DEPENDENCIES,
@@ -97,6 +98,36 @@ def import_block(stdlib: list[str], third_party: list[str], first_party: list[st
     return "\n\n".join("\n".join(g) for g in groups)
 
 
+APP_FIRST_PARTY = [
+    "from {pkg}.config.settings import AppConfig",
+    "from {pkg}.domain.models import GreetingRequest",
+    "from {pkg}.entrypoints.composition import Container",
+    "from {pkg}.entrypoints.http.platform import install_platform",
+    "from {pkg}.entrypoints.http.schemas import GreetingIn, GreetingOut",
+    "from {pkg}.entrypoints.mcp_server import build_mcp_server, mcp_http_routes, mcp_lifespan",
+    "from {pkg}.services.greeting import create_greeting",
+]
+APP_DB_FIRST_PARTY = [
+    "from {pkg}.adapters.db.repository import GreetingRepository",
+    "from {pkg}.adapters.db.session import create_db_engine, make_request_scoped_session, make_session_factory",
+    "from {pkg}.entrypoints.http.data_platform import install_data_platform",
+]
+MCP_FIRST_PARTY = [
+    "from {pkg}.config.logging_setup import setup_logging",
+    "from {pkg}.config.settings import AppConfig, load_config",
+    "from {pkg}.domain.models import GreetingRequest",
+    "from {pkg}.entrypoints.composition import Container",
+    "from {pkg}.entrypoints.resources import register_resource_tools",
+    "from {pkg}.services.greeting import create_greeting",
+]
+MCP_DB_FIRST_PARTY = [
+    "from {pkg}.adapters.db.repository import GreetingRepository",
+    "from {pkg}.adapters.db.session import create_db_engine, make_session_factory, session_scope",
+]
+MCP_THIRD_PARTY = ["from fastapi import FastAPI", "from mcp.server import MCPServer",
+                   "from mcp.server.transport_security import TransportSecuritySettings", "from starlette.routing import BaseRoute"]
+
+
 def _app_imports(pkg: str, with_db: bool, with_web: bool) -> str:
     """Build the sorted import block for `entrypoints/http/app.py`.
 
@@ -118,23 +149,13 @@ def _app_imports(pkg: str, with_db: bool, with_web: bool) -> str:
         if with_db
         else f"from {pkg}.entrypoints.http.middleware import add_local_only_guard, add_request_logging"
     )
-    first = [
-        f"from {pkg}.config.settings import AppConfig",
-        f"from {pkg}.domain.models import GreetingRequest",
-        mw_line,
-        f"from {pkg}.entrypoints.http.schemas import GreetingIn, GreetingOut",
-        f"from {pkg}.entrypoints.mcp_server import build_mcp_server, mcp_http_routes, mcp_lifespan",
-        f"from {pkg}.services.greeting import create_greeting",
-    ]
+    first = [line.format(pkg=pkg) for line in APP_FIRST_PARTY + (APP_DB_FIRST_PARTY if with_db else [])]
+    first.insert(2, mw_line)
     third = ["from fastapi import APIRouter, FastAPI", "from fastapi.routing import APIRoute"]
     if with_web:
         third += ["from fastapi.responses import Response", "from fastapi.staticfiles import StaticFiles"]
     if with_db:
         third.append("from sqlalchemy.orm import Session, scoped_session, sessionmaker")
-        first += [
-            f"from {pkg}.adapters.db.repository import GreetingRepository",
-            f"from {pkg}.adapters.db.session import create_db_engine, make_request_scoped_session, make_session_factory",
-        ]
     return import_block(stdlib, third, first)
 
 
@@ -166,7 +187,10 @@ def _app_db_kwargs(with_db: bool) -> dict[str, str]:
         ),
         "factory_arg": ", factory",
         "router_arg": ", request_session",
-        "db_scope_init": "    add_db_session_scope(app, scoped_registries)\n    app.state.db_scoped_registries = scoped_registries\n",
+        "db_scope_init": (
+            "    add_db_session_scope(app, scoped_registries)\n    app.state.db_scoped_registries = scoped_registries\n"
+            "    install_data_platform(app, Container(config, factory))  # idempotency keys, preferences (SPEC-003 R5.2)\n"
+        ),
         "factory_param_required": ", request_session: scoped_session[Session]",
         "factory_doc_required": "\n        request_session: Request-scoped database session registry.",
         "history_include": "    app.include_router(build_history_router(config, request_session))\n",
@@ -211,26 +235,15 @@ def build_mcp_module(pkg: str, names: dict[str, str], with_db: bool) -> str:
     Returns:
         Python source text.
     """
-    first = [
-        f"from {pkg}.config.logging_setup import setup_logging",
-        f"from {pkg}.config.settings import AppConfig, load_config",
-        f"from {pkg}.domain.models import GreetingRequest",
-        f"from {pkg}.services.greeting import create_greeting",
-    ]
-    third = ["from fastapi import FastAPI", "from mcp.server import MCPServer",
-             "from mcp.server.transport_security import TransportSecuritySettings", "from starlette.routing import BaseRoute"]
-    if with_db:
-        third.append("from sqlalchemy.orm import Session, sessionmaker")
-        first += [
-            f"from {pkg}.adapters.db.repository import GreetingRepository",
-            f"from {pkg}.adapters.db.session import create_db_engine, make_session_factory, session_scope",
-        ]
+    first = [line.format(pkg=pkg) for line in MCP_FIRST_PARTY + (MCP_DB_FIRST_PARTY if with_db else [])]
+    third = MCP_THIRD_PARTY + (["from sqlalchemy.orm import Session, sessionmaker"] if with_db else [])
     source = MCP_PY.format(
         imports=import_block([], third, first), name=names["project"], dist=names["dist"],
         factory_param=", factory: sessionmaker[Session] | None = None" if with_db else "",
         factory_doc="\n        factory: Database session factory; created from `config.database_url` when omitted." if with_db else "",
         db_tool=MCP_DB_TOOL if with_db else "",
         factory_main="",
+        container_arg=", sessions" if with_db else "",
     )
     if with_db:  # the stdio server builds its own session factory
         source = source.replace(
@@ -300,6 +313,27 @@ def build_api_test(pkg: str, with_db: bool, with_web: bool = False) -> str:
     )
 
 
+def build_server_module(pkg: str, names: dict[str, str], with_db: bool) -> str:
+    """Render `entrypoints/http/server.py` (composition root, port check, scheduler with a database).
+
+    Args:
+        pkg: Python package name.
+        names: `project` (display name) and `dist` (command name).
+        with_db: Start the background scheduler and pass the session factory.
+
+    Returns:
+        Python source text.
+    """
+    values = {"create_args": "container.config", "scheduler_import": "", "scheduler_start": ""}
+    if with_db:
+        values = {
+            "create_args": "container.config, container.session_factory",
+            "scheduler_import": f"\nfrom {pkg}.entrypoints.scheduler import default_scheduler",
+            "scheduler_start": "    default_scheduler(container).start()  # the one background scheduler (SPEC-003 R5.3)\n",
+        }
+    return SERVER_PY.format(pkg=pkg, dist=names["dist"], name=names["project"], **values)
+
+
 def scaffold_api_pack(target_dir: Path, pkg: str, names: dict[str, str], addons: list[str]) -> None:
     """Create the FastAPI entrypoint, schemas, server and tests.
 
@@ -316,7 +350,8 @@ def scaffold_api_pack(target_dir: Path, pkg: str, names: dict[str, str], addons:
     _write(http / "__init__.py", '"""HTTP entrypoints (FastAPI)."""\n')
     _write(http / "schemas.py", SCHEMAS_PY)
     _write(http / "app.py", build_app_module(pkg, names["project"], with_db, with_web))
-    _write(http / "server.py", SERVER_PY.format(pkg=pkg, dist=names["dist"], name=names["project"]))
+    _write(http / "server.py", build_server_module(pkg, names, with_db))
+    scaffold_api_platform(target_dir, pkg, names, with_db)
     _write(http / "middleware.py", build_middleware_module(pkg, with_db))
     _write(http / "port_check.py", PORT_CHECK_PY)
     _write(target_dir / "src" / pkg / "entrypoints" / "mcp_server.py", build_mcp_module(pkg, names, with_db))

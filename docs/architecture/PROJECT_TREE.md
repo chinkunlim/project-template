@@ -26,6 +26,7 @@ project_template/
 │   │   ├── push_scan.py
 │   │   ├── readme_facts.py
 │   │   ├── release_tag.py
+│   │   ├── resource_new.py
 │   │   ├── scale_cmd.py
 │   │   ├── security_check.py
 │   │   ├── setup_env.py
@@ -118,7 +119,8 @@ project_template/
 │   │   ├── TASK-003-implement-spec-003-phase-1-rule-.json
 │   │   ├── TASK-004-spec-003-phase-2-security-baseli.json
 │   │   ├── TASK-005-spec-003-phase-3-project-scale-w.json
-│   │   └── TASK-006-spec-003-phase-4-document-linkag.json
+│   │   ├── TASK-006-spec-003-phase-4-document-linkag.json
+│   │   └── TASK-007-spec-003-phase-5-web-and-api-mod.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -240,10 +242,17 @@ project_template/
 │       ├── packs/
 │       │   ├── __init__.py
 │       │   ├── api_extras_pack.py
+│       │   ├── api_http_templates.py
 │       │   ├── api_pack.py
+│       │   ├── api_platform_pack.py
+│       │   ├── api_platform_templates.py
 │       │   ├── api_templates.py
 │       │   ├── common.py
 │       │   ├── db_pack.py
+│       │   ├── db_platform_pack.py
+│       │   ├── db_platform_templates.py
+│       │   ├── db_runtime_templates.py
+│       │   ├── db_storage_templates.py
 │       │   ├── docs_templates.py
 │       │   ├── dx_pack.py
 │       │   ├── evals_pack.py
@@ -261,9 +270,13 @@ project_template/
 │       │   ├── python_pack.py
 │       │   ├── rust_pack.py
 │       │   ├── security_pack.py
+│       │   ├── settings_extras.py
 │       │   ├── stack_config.py
 │       │   ├── stack_files.py
-│       │   └── web_pack.py
+│       │   ├── web_api_pack.py
+│       │   ├── web_pack.py
+│       │   ├── web_platform_pack.py
+│       │   └── web_platform_templates.py
 │       ├── services/
 │       │   ├── __init__.py
 │       │   ├── feedback.py
@@ -286,6 +299,7 @@ project_template/
 │   ├── test_spec003_phase2.py
 │   ├── test_spec003_phase3.py
 │   ├── test_spec003_phase4.py
+│   ├── test_spec003_phase5.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

@@ -10,6 +10,8 @@ description: >-
 
 > **可執行工具**：[`scripts/scaffold_adapter.py`](scripts/scaffold_adapter.py)
 
+> **先跑產生指令**：新增一個資源（服務＋HTTP 路由＋MCP 工具＋網頁呼叫＋測試）用 `python3 scripts/agentctl.py resource new <名稱>`；串接外部服務用下面的 `scaffold_adapter.py`。產生後只寫業務規則（RULE-WEB-040）。
+
 當需要串接新的外部 API（新模型供應商、新搜尋引擎、新通訊管道）時，執行 `scaffold_adapter.py` 一鍵產生符合 **SOLID 開放封閉原則 (OCP)**、**里氏替換原則 (LSP)** 與 **離線樣本測試** 的標準結構。
 
 ---

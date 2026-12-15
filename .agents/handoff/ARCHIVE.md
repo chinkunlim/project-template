@@ -124,3 +124,11 @@
 ### [2026-12-15 00:36 UTC] 建立任務 `TASK-005`: SPEC-003 phase 3: project scale, work scope, completion definition, CI and release tools (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 00:36 UTC] 完成任務 `TASK-005` — SPEC-003 phase 3: project scale, work scope, completion definition, CI and release tools (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: R0.1-R0.7, R3.1-R3.6 implemented; S1-S3, S10, S17, S19, S22-S27 covered by tests/test_spec003_phase3.py; ISSUE-007 fixed
+
+### [2026-12-15 01:06 UTC] 建立任務 `TASK-006`: SPEC-003 phase 4: document linkage, spec tracing, plans and habit consolidation (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

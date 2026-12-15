@@ -712,7 +712,7 @@
   "RULE-WEB-006": {
     "file": "docs/standards/web/fastapi_mcp.md",
     "manual": true,
-    "len": 65
+    "len": 157
   },
   "RULE-WEB-007": {
     "file": "docs/standards/web/fastapi_mcp.md",
@@ -793,5 +793,50 @@
     "file": "docs/standards/web/fastapi_mcp.md",
     "manual": true,
     "len": 102
+  },
+  "RULE-WEB-036": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 104
+  },
+  "RULE-WEB-037": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 128
+  },
+  "RULE-WEB-038": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 127
+  },
+  "RULE-WEB-039": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 67
+  },
+  "RULE-WEB-040": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 177
+  },
+  "RULE-WEB-041": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 154
+  },
+  "RULE-WEB-042": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": true,
+    "len": 180
+  },
+  "RULE-WEB-043": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": false,
+    "len": 203
+  },
+  "RULE-WEB-044": {
+    "file": "docs/standards/web/fastapi_mcp.md",
+    "manual": false,
+    "len": 106
   }
 }

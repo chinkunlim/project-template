@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 from pathlib import Path
 import re
 import sys
@@ -327,8 +328,47 @@ def check_web_guidelines(target: Path) -> list[str]:
     return issues
 
 
+GALLERY_NAME = "mockups_gallery.html"
+
+
+def render_gallery(folder: Path) -> str:
+    """HTML page that shows every prototype in `folder` side by side (SPEC-003 R5.7).
+
+    Args:
+        folder: Folder with 3–5 prototype `*.html` files (usually `mockups/`).
+
+    Returns:
+        Gallery HTML (prototypes load in sandboxed frames, so their scripts cannot run).
+    """
+    pages = [p for p in sorted(folder.glob("*.html")) if p.name != GALLERY_NAME]
+    cards = "\n".join(
+        f'  <section><h2>{html.escape(p.stem)}</h2><a href="{html.escape(p.name)}" target="_blank">開新視窗</a>'
+        f'<iframe sandbox="" src="{html.escape(p.name)}" title="{html.escape(p.stem)}"></iframe></section>'
+        for p in pages
+    )
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>原型比較（{len(pages)} 版）</title>
+  <style>
+    body {{ font-family: system-ui, sans-serif; margin: 24px; background: #faf8f5; color: #1f2328; }}
+    main {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }}
+    iframe {{ width: 100%; height: 480px; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; }}
+  </style>
+</head>
+<body>
+  <h1>原型比較：請選一版，或說哪幾版的哪個部分要合併</h1>
+  <main>
+{cards}
+  </main>
+</body>
+</html>
+"""
+
+
 def main() -> int:
-    """Run `--scaffold` or `--check`.
+    """Run `--scaffold`, `--check` or `--gallery`.
 
     Returns:
         Process exit code (1 when `--check` finds issues).
@@ -337,7 +377,17 @@ def main() -> int:
     parser.add_argument("--scaffold", help="在指定目錄產生生產級 Web App 骨架 (index.html, styles.css, app.js)")
     parser.add_argument("--title", default="AI Web Workspace", help="Web App 標題")
     parser.add_argument("--check", help="檢查指定目錄下的 HTML/前端檔案是否符合 Vercel Web Design Guidelines")
+    parser.add_argument("--gallery", help="把資料夾裡 3～5 版 HTML 原型排在一頁，寫成 mockups_gallery.html 給使用者挑")
     args = parser.parse_args()
+
+    if args.gallery:
+        folder = Path(args.gallery)
+        count = len([p for p in folder.glob("*.html") if p.name != GALLERY_NAME])
+        if not 3 <= count <= 5:
+            print(f"⚠️ {folder} 有 {count} 版原型；建議 3～5 版讓使用者比較")
+        (folder / GALLERY_NAME).write_text(render_gallery(folder), encoding="utf-8")
+        print(f"✅ 已產生 {folder / GALLERY_NAME}（{count} 版）：打開給使用者選")
+        return 0
 
     if args.scaffold:
         out_dir = Path(args.scaffold)

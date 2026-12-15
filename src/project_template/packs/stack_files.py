@@ -12,6 +12,9 @@ import json
 import logging
 from typing import Any
 
+from project_template.packs.api_platform_pack import ENV_LINES as API_ENV_LINES
+from project_template.packs.db_platform_pack import ENV_LINES as DB_ENV_LINES
+
 logger = logging.getLogger(__name__)
 
 # `.agents/project.toml` of a new project, filled by `build_project_toml()` (values are TOML-quoted).
@@ -70,7 +73,7 @@ lint = {lint}
 # Fast subset for `agentctl check --tests --quick` (empty = tests related to changed files)
 test_quick = ""
 # End-to-end tests; when set, CI runs them as a parallel job (SPEC-003 R3.4)
-e2e = ""
+e2e = {e2e}
 # Static type check (mypy strict for Python); leave empty to disable
 typecheck = {typecheck}
 # Database migrations up to date and matching the ORM models (Alembic)
@@ -277,7 +280,7 @@ def build_project_toml(
     """
     q = _toml_str
     lists = ("addons", "languages", "source_roots", "layers", "version_files", "forbidden_imports")
-    commands = ("test", "lint", "typecheck", "dbcheck", "evals")
+    commands = ("test", "lint", "typecheck", "dbcheck", "evals", "e2e")
     rendered = PROJECT_TOML_TEMPLATE.format(
         name=q(project_name), description=q(description), stack=q(settings["base"]), skills=_toml_list(skills or []),
         scale=q(settings.get("scale", "system")),
@@ -309,6 +312,15 @@ def build_gitignore(languages: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+HTTP_ENV_LINES = [
+    "# Other AI tools: Open WebUI in Docker reaches this app as host.docker.internal (comma-separated)",
+    "HTTP_ALLOWED_HOSTS=",
+    "# Browser pages allowed to call the API / MCP (Open WebUI tool servers run in the browser)",
+    "HTTP_ALLOWED_ORIGINS=http://127.0.0.1:8080",
+    *API_ENV_LINES,
+]
+
+
 def build_env_example(
     project_name: str,
     languages: list[str],
@@ -334,15 +346,10 @@ def build_env_example(
     if "ollama" in languages:
         lines += ["OLLAMA_TIMEOUT_SECONDS=120"]
     if "api" in languages:
-        lines += [
-            "", "# HTTP server (FastAPI) — keep 127.0.0.1", "HTTP_HOST=127.0.0.1", f"HTTP_PORT={http_port}",
-            "# Other AI tools: Open WebUI in Docker reaches this app as host.docker.internal (comma-separated)",
-            "HTTP_ALLOWED_HOSTS=",
-            "# Browser pages allowed to call the API / MCP (Open WebUI tool servers run in the browser)",
-            "HTTP_ALLOWED_ORIGINS=http://127.0.0.1:8080",
-        ]
+        lines += ["", "# HTTP server (FastAPI) — keep 127.0.0.1", "HTTP_HOST=127.0.0.1", f"HTTP_PORT={http_port}", *HTTP_ENV_LINES]
     if "db" in languages:
-        lines += ["", "# Database: empty = SQLite at <DATA_DIR>/db/app.db; PostgreSQL: postgresql+psycopg://user@127.0.0.1:5432/dbname", "DATABASE_URL="]
+        lines += ["", "# Database: empty = SQLite at <DATA_DIR>/db/app.db; PostgreSQL: postgresql+psycopg://user@127.0.0.1:5432/dbname",
+                  "DATABASE_URL=", *DB_ENV_LINES]
     if "gas" in languages:
         lines += ["", "# Google Apps Script / webhook", "WEBHOOK_SECRET=", "GAS_WEB_APP_URL="]
     if "mobile" in languages:
@@ -442,7 +449,9 @@ def build_ci_workflow(settings: dict[str, Any]) -> str:
     if settings["test"]:
         lines += _job("tests", setup + _ci_test_steps(settings["test"]))
     if settings.get("e2e"):
-        lines += _job("e2e", setup + ["      - name: End-to-end tests ([commands] e2e)", f"        run: {settings['e2e']}"])
+        browser = ["      - name: Browser for the E2E tests (Playwright Chromium)",
+                   "        run: uv run --with playwright playwright install --with-deps chromium"] if "playwright" in settings["e2e"] else []
+        lines += _job("e2e", setup + browser + ["      - name: End-to-end tests ([commands] e2e)", f"        run: {settings['e2e']}"])
     logger.debug("rendered CI workflow for base=%s", settings["base"])
     return "\n".join(lines) + "\n"
 

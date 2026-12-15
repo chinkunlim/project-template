@@ -199,6 +199,7 @@ my_app/
 7. **專案規模與工作規模**（ADR-006）：`new_project --scale feature|module|system`（預設 `system`）決定底線，`agentctl scale show|set` 查看與調整（升級補範本、降級必須寫原因，資安等保護依事實繼續生效）；任務卡用 `--scope` 標這次工作的大小，`agentctl check` 會抓低報。`agentctl finish` 依規模檢查 11 類完成定義；`system` 級附 `update.sh`、`SECURITY.md`、名詞表與 ROADMAP。
 8. **CI 與發版工具**：CI 的檢查與測試是兩個平行 job，Python 測試在 coverage 下執行並受 `[testing] coverage_min` 把關；推送後 `agentctl ci --wait` 等結果；`agentctl inventory` 產生功能盤點；`agentctl release vX.Y.Z` 用 CHANGELOG 該版內容建立 GitHub Release（預設預覽）。
 9. **文件聯動與規格追蹤**：`agentctl docs check` 檢查 ADR／ISSUE／SPEC 的斷鏈、反向連結、孤兒文件、編號與狀態，有「必須修」時 `closeout` 不執行；測試在 docstring 標 `@spec SPEC-NNN Sx`，`spec_trace.py` 檢查 Implemented 規格的每個場景都有測試（`--failing` 只列出未通過的場景）；`agentctl plan` 依工作規模產生多角色計畫；收工用 `--habit 類別:內容` 把使用者習慣寫到對應的地方（skill 只產生草稿，`agentctl skill promote` 經同意才啟用）；母版用 `python3 scripts/hub.py feedback-consolidate` 合併各專案重複的回饋。
+10. **網頁與 API 模組**（`--with api`／`--with web`／`--with db`）：HTTP、MCP、網頁三個入口共用 `entrypoints/composition.py` 的單一組裝點；錯誤一律 `{detail, code, hint}`、500 不洩漏內部訊息；嚴格 CSP（只能跑自己的檔案）、請求大小上限、`ACCESS_MODE`（open／token／login）讓手機平板安全連線；資料庫預設 WAL 與 UTC、冪等鍵、偏好設定存伺服器、備份含還原演練與加密異地副本（拒絕 iCloud）、單一背景排程器；`agentctl resource new <名稱>` 一次產生服務、路由、MCP 工具（含 confirm）、網頁呼叫與測試；CI 的 `e2e` job 用瀏覽器確認 CSP 違規與主控台錯誤都是 0；`frontend-design` 會檢查 8pt 間距與文字對比，並用 `--gallery` 比較 3～5 版原型。
 7. **AGENTS.md**：「使用者說什麼 → 執行什麼」對照表；核心規則包括出示執行證據、與 ADR 衝突要先問、錯誤與決策即時記錄、通用規則回寫模板（`docs/TEMPLATE_FEEDBACK.md`）；專案特有規則寫 `docs/standards/PROJECT_RULES.md`（模板更新不會覆蓋）。
 8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案，衝突檔另存 `*.template`。
    - **從 v3.0 升級**：v3.1 把框架腳本從 `scripts/` 搬到 `.agents/bin/`、hooks 搬到 `.agents/hooks/`。`update` 會把舊的 `scripts/*.py` 列為「母版已移除」（不會自動刪除）；接著執行 `python3 scripts/agentctl.py doctor --fix` 切換 hooks（`scripts/update_all.py --apply` 會自動做這一步），確認後再自行刪除舊檔。
@@ -278,7 +279,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->199<!-- /fact --> 個測試、<!-- fact:skills -->10<!-- /fact --> 個 skill、<!-- fact:rules -->159<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
+母版目前有 <!-- fact:tests -->211<!-- /fact --> 個測試、<!-- fact:skills -->10<!-- /fact --> 個 skill、<!-- fact:rules -->168<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
 
 ```bash
 python3 tests/test_framework.py -v

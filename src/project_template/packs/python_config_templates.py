@@ -140,6 +140,33 @@ class AppConfig:
         """
         return self.data_dir / "logs"
 
+    @property
+    def reports_dir(self) -> Path:
+        """Folder for generated reports and screenshots.
+
+        Returns:
+            `<data_dir>/reports`.
+        """
+        return self.data_dir / "reports"
+
+    @property
+    def backups_dir(self) -> Path:
+        """Folder for database backups.
+
+        Returns:
+            `<data_dir>/backups`.
+        """
+        return self.data_dir / "backups"
+
+    @property
+    def resources_dir(self) -> Path:
+        """Folder for the JSON stores of generated resources (`agentctl resource new`).
+
+        Returns:
+            `<data_dir>/resources`.
+        """
+        return self.data_dir / "resources"
+
 
 def _csv(value: str) -> tuple[str, ...]:
     """Split a comma-separated setting.
@@ -399,30 +426,6 @@ def setup_logging(level: str = "INFO", log_dir: Path | None = None) -> str:
     logger.info("run started pid=%s python=%s log_dir=%s", os.getpid(), python, log_dir)
     return run_id
 '''
-
-EXTRA_SETTINGS = {
-    "api": (
-        "\n        http_host: Address the HTTP server binds to (127.0.0.1 only; never 0.0.0.0).\n        http_port: HTTP server port."
-        "\n        http_allowed_hosts: Extra accepted Host names, e.g. host.docker.internal (Docker)."
-        "\n        http_allowed_origins: Web pages that may call the API (Open WebUI: http://127.0.0.1:8080).",
-        '\n    http_host: str = "127.0.0.1"\n    http_port: int = {http_port}'
-        '\n    http_allowed_hosts: tuple[str, ...] = ()\n    http_allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8080",)',
-        '\n        http_host=os.environ.get("HTTP_HOST", "127.0.0.1").strip(),\n        http_port=int(os.environ.get("HTTP_PORT", "{http_port}")),'
-        '\n        http_allowed_hosts=_csv(os.environ.get("HTTP_ALLOWED_HOSTS", "")),'
-        '\n        http_allowed_origins=_csv(os.environ.get("HTTP_ALLOWED_ORIGINS", "http://127.0.0.1:8080")),',
-    ),
-    "ollama": (
-        "\n        ollama_model: Local model name, e.g. `qwen2.5`.\n        ollama_timeout_seconds: Timeout for one model call.",
-        '\n    ollama_model: str = "qwen2.5"\n    ollama_timeout_seconds: int = 120',
-        '\n        ollama_model=os.environ.get("OLLAMA_MODEL", "qwen2.5").strip(),'
-        '\n        ollama_timeout_seconds=int(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "120")),',
-    ),
-    "db": (
-        "\n        database_url: SQLAlchemy URL; SQLite file `<data_dir>/db/app.db` by default.",
-        '\n    database_url: str = "sqlite://"',
-        '\n        database_url=os.environ.get("DATABASE_URL", "").strip() or f"sqlite:///{data_dir / \'db\' / \'app.db\'}",',
-    ),
-}
 
 PYPROJECT_TEMPLATE = '''[project]
 name = {dist_json}

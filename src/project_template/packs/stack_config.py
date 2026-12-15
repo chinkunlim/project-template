@@ -42,6 +42,7 @@ from project_template.packs.stack_files import (
     build_gitignore,
     build_project_toml,
 )
+from project_template.packs.web_api_pack import E2E_COMMAND
 
 __all__ = [
     "ADDON_CHOICES",
@@ -243,4 +244,6 @@ def project_settings(project_name: str, stack: str, addons: list[str] | None = N
         "forbidden_imports": [FLASK_RULE] if base == "python" else [],
         "dbcheck": DB_CHECK if "db" in extra else "",
         "evals": (EVALS_COMMAND if base == "python" else "python3 evals/run_evals.py") if "evals" in extra else "",
+        # Browser E2E for api + web (CI's parallel e2e job, SPEC-003 R3.4 / R5.7)
+        "e2e": E2E_COMMAND if base == "python" and {"api", "web"} <= set(extra) else "",
     }

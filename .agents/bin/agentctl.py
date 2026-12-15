@@ -26,6 +26,7 @@ Sub-commands:
     scan      Comprehensive architecture & template compliance scan (scan_compliance.py)
     scale     Project scale: show / set feature|module|system (scale_cmd.py, ADR-006)
     skill     Skill drafts from closeout: list / promote <name> (skill_cmd.py)
+    resource  Scaffold a resource through every layer: resource new <name> (resource_new.py)
     plan      Multi-role plan docs/plans/NNN-*.md for module/system work (multi-role-plan skill)
     ci        GitHub Actions result of HEAD; --wait waits for it (ci_status.py, read-only)
     inventory Feature inventory docs/architecture/FEATURES.md (feature_inventory.py)
@@ -70,6 +71,7 @@ FORWARDED = {
     "inventory": (SCRIPTS / "feature_inventory.py", "功能盤點：產生 docs/architecture/FEATURES.md（--check 比對）"),
     "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 該版內容建立 GitHub Release（預設預覽，--yes 需使用者同意）"),
     "skill": (SCRIPTS / "skill_cmd.py", "skill 草稿：list / promote <名稱>（先檢查可併入的 skill 與常駐上限；--yes 需使用者同意）"),
+    "resource": (SCRIPTS / "resource_new.py", "產生資源：HTTP＋MCP＋網頁＋服務＋測試一次建立（resource new <名稱>）"),
     "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),
     "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
     "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),

@@ -33,6 +33,7 @@ from project_template.packs.mobile_pack import scaffold_mobile_pack
 from project_template.packs.other_packs import scaffold_generic_pack, scaffold_node_pack
 from project_template.packs.python_pack import scaffold_python_pack
 from project_template.packs.rust_pack import scaffold_rust_pack
+from project_template.packs.web_api_pack import scaffold_web_api_tools
 from project_template.packs.web_pack import scaffold_web_pack
 
 logger = logging.getLogger(__name__)
@@ -53,6 +54,8 @@ def _scaffold_addons(target_dir: Path, project_name: str, settings: dict[str, An
         scaffold_web_pack(target_dir, project_name)
         if settings["base"] == "python" and "api" not in addons:
             write_file(target_dir / "tests" / "test_web_contracts.py", build_web_contracts_test(pkg, False, False))
+        if settings["base"] == "python" and "api" in addons:  # acceptance server, browser E2E, snapshots, types
+            scaffold_web_api_tools(target_dir, pkg, "db" in addons)
     if "gas" in addons:
         scaffold_gas_pack(target_dir / "gas", project_name, gas_options.get("description", ""), gas_options)
     if "mobile" in addons:

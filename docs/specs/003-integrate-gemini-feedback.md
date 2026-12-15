@@ -597,6 +597,20 @@
 - **S42**：`spec_trace.py --failing` 執行測試，只列出失敗測試對應的場景、失敗輸出與 `agentctl docs show` 指令（R8.20）。
 - **發現並修正的問題**：`scale_templates` 的 ROADMAP、GLOSSARY 引用了母版自己的 SPEC-003、ADR-006，新專案一建立 `docs check` 就失敗（由 S17 測試發現）；新專案 AGENTS.md 的 ADR-007 改寫為「母版的 ADR-007」。
 
+### 實作時的調整（階段 5，2026-12-15）
+
+- **R5.1 組裝點與既有程式**：沒有重寫 `create_app()`，而是讓它呼叫 `install_platform(app, Container(...))`（錯誤格式、資安中介層、資源路由、HEAD、`/openapi.tools.json`）；`http/server.py`、MCP stdio 與資源模組都從 `composition.compose()` 取得 `Container`。新增資源由 `entrypoints/resources.py` 的 `RESOURCE_NAMES` 登記，`agentctl resource new` 會自動加入。
+- **R5.1 HEAD**：這版 FastAPI 會延後展開被 include 的 router，逐條註冊 HEAD 路由抓不到它們，所以改用 ASGI 中介層：HEAD 依 GET 處理但不送內容。
+- **R5.2 加密與 iCloud**：異地副本用系統的 `openssl`（AES-256、pbkdf2，密碼從標準輸入傳入，不出現在指令列與環境變數），不新增套件；`backup()` 與 `encrypt_offsite()` 拒絕 iCloud、Dropbox、Google Drive、OneDrive 資料夾。平台資料表放在第二個遷移 `0002`。
+- **R5.3 排程器**：由 `http/server.py` 啟動（一個伺服器程序一個排程器），不放在 app 的 lifespan，讓測試可以直接呼叫 `tick()`。
+- **R5.4、R5.5 前端**：`data-style` 透過 CSSOM 套用（CSP 允許）；ES modules 加上 `Cache-Control: no-cache` 重新驗證已經保證拿到最新檔案，所以不做 script 合併與檔名版本號；本機周邊服務以 `Permissions-Policy` 預設關閉；OpenAPI 型別由 `python -m <pkg>.entrypoints.gen_api_types` 按需產生 `web/api_types.js`（`--check` 比對是否過時）。
+- **R5.6 遠端裝置 session**：HMAC 簽章的 cookie（金鑰是 `ACCESS_TOKEN`，有效 `SESSION_HOURS`）；這台電腦本身的請求不受 `ACCESS_MODE` 限制。
+- **R5.7 瀏覽器測試**：Playwright 用 `uv run --with playwright` 取得，不加進專案依賴；瀏覽器要先 `playwright install chromium` 下載一次（CI 的 `e2e` job 會自動下載）。本次在母版這台電腦沒有下載 Chromium，改用 Claude 內建瀏覽器對產生的專案驗收：CSP 違規 0、主控台錯誤 0、偏好設定存在伺服器。假物件與契約測試先為資料庫專案提供（`tests/fakes.py`、`tests/test_contracts.py`）。
+- **R5.8**：占用埠號時列出程式、`.vscode/mcp.json` 原本就有；新增 `.claude/launch.json`。
+- **R5.9**：8pt 網格允許 4px 半格；審查工具在母版自己產生的頁面抓到深色模式按鈕對比只有 2.93:1，已改成每種模式各自的文字顏色。
+- **S41**：在階段 5 完成（`agentctl resource new <名稱>`），產生後專案的 ruff、mypy、測試與 `agentctl check` 全部通過（`TEMPLATE_UV_TESTS=1` 的測試實際跑過一次）。
+- **程式結構**：範本內容分成 `api_platform_templates`、`api_http_templates`、`db_platform_templates`、`db_storage_templates`、`db_runtime_templates`、`web_platform_templates` 等模組，每個都在 500 行以內；`AppConfig` 的附加欄位集中在 `settings_extras.py`，和 `.env.example` 用同一份定義。
+
 ### 未決問題
 
 （目前沒有未決問題。）

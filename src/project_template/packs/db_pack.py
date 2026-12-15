@@ -7,8 +7,7 @@ Purpose:
         (repositories return domain objects, so other layers never see ORM rows);
       - `alembic/` + `alembic.ini` : schema migrations (every table change gets a revision;
         `alembic check` fails when models and migrations differ);
-      - SQLite file `<DATA_DIR>/db/app.db` (outside the project folder); switch to PostgreSQL
-        by setting `DATABASE_URL` in `.env` only.
+      - SQLite file `<DATA_DIR>/db/app.db` (outside the project); PostgreSQL = set `DATABASE_URL` only.
     Generated migration files use a template that already has docstrings.
 """
 
@@ -19,6 +18,7 @@ from pathlib import Path
 
 from project_template.packs.api_extras_pack import PROTOCOLS_PY, REQUEST_SCOPE_DB_TEST
 from project_template.packs.common import write_file as _write
+from project_template.packs.db_platform_pack import SQLITE_PRAGMAS
 
 logger = logging.getLogger(__name__)
 
@@ -43,10 +43,11 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Integer, String
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from {pkg}.adapters.db.base import Base
+from {pkg}.adapters.db.types import UTCDateTime
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,7 @@ class GreetingRecord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_name: Mapped[str] = mapped_column(String(100), nullable=False)
     message: Mapped[str] = mapped_column(String(200), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
 '''
 
 SESSION_PY = '''"""Engine and session helpers: one place that knows how to connect and how to commit.
@@ -91,8 +92,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from pathlib import Path
+from typing import Any
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, scoped_session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -115,12 +117,15 @@ def create_db_engine(database_url: str) -> Engine:
     # Log only the dialect, never the full URL (it may contain a password)
     logger.info("database engine dialect=%s", database_url.split(":", 1)[0])
     if database_url in ("sqlite://", "sqlite:///:memory:"):
-        return create_engine(database_url, connect_args={{"check_same_thread": False}}, poolclass=StaticPool)
-    if database_url.startswith("sqlite:///"):
+        engine = create_engine(database_url, connect_args={{"check_same_thread": False}}, poolclass=StaticPool)
+    elif database_url.startswith("sqlite:///"):
         Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        return create_engine(database_url, connect_args={{"check_same_thread": False}})
-    return create_engine(database_url, pool_pre_ping=True)
-
+        engine = create_engine(database_url, connect_args={{"check_same_thread": False}})
+    else:
+        return create_engine(database_url, pool_pre_ping=True)
+    apply_sqlite_pragmas(engine)
+    return engine
+__SQLITE_PRAGMAS__
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Create the session factory used by repositories.
@@ -340,7 +345,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from {pkg}.adapters.db import models  # noqa: F401 - registers every table on Base.metadata
+from {pkg}.adapters.db import models, platform_models  # noqa: F401 - registers every table on Base.metadata
 from {pkg}.adapters.db.base import Base
 from {pkg}.adapters.db.session import create_db_engine
 from {pkg}.config.settings import load_config
@@ -483,7 +488,7 @@ def scaffold_db_pack(target_dir: Path, pkg: str) -> None:
     _write(db / "__init__.py", '"""Database adapter: ORM models, sessions and repositories."""\n')
     _write(db / "base.py", BASE_PY)
     _write(db / "models.py", MODELS_PY.format(pkg=pkg))
-    _write(db / "session.py", SESSION_PY.format())
+    _write(db / "session.py", SESSION_PY.replace("__SQLITE_PRAGMAS__", SQLITE_PRAGMAS).format())
     _write(db / "repository.py", REPOSITORY_PY.format(pkg=pkg))
     _write(target_dir / "src" / pkg / "domain" / "protocols.py", PROTOCOLS_PY.format(pkg=pkg))
     _write(target_dir / "alembic.ini", ALEMBIC_INI)

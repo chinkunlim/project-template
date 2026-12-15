@@ -88,7 +88,8 @@ def create_app(config: AppConfig{factory_param}) -> FastAPI:
     add_request_logging(app)
     add_local_only_guard(app, config)
 {db_scope_init}    app.include_router(build_greeting_router(config{router_arg}))
-{history_include}    app.router.routes.extend(mcp_http_routes(mcp, config))  # before the static catch-all below
+{history_include}    install_platform(app, Container(config{factory_arg}))  # errors, security, resources, HEAD (SPEC-003 R5.1)
+    app.router.routes.extend(mcp_http_routes(mcp, config))  # before the static catch-all below
 {web_mount}    logger.info("app created env=%s", config.app_env)
     return app
 
@@ -209,6 +210,7 @@ def build_mcp_server(config: AppConfig{factory_param}) -> MCPServer[Any]:
         logger.info("mcp tool greet")
         return create_greeting(GreetingRequest(user_name=user_name), config).message
 {db_tool}
+    register_resource_tools(server, Container(config{container_arg}))  # generated resources (SPEC-003 R5.1)
     return server
 
 
@@ -290,16 +292,17 @@ import sys
 import uvicorn
 
 from {pkg}.config.logging_setup import setup_logging
-from {pkg}.config.settings import load_config
+from {pkg}.entrypoints.composition import compose
 from {pkg}.entrypoints.http.app import create_app
-from {pkg}.entrypoints.http.port_check import busy_port_message, port_is_free
+from {pkg}.entrypoints.http.port_check import busy_port_message, port_is_free{scheduler_import}
 
 logger = logging.getLogger(__name__)
 
 
 def main() -> None:
     """Start uvicorn on `HTTP_HOST` / `HTTP_PORT` from `.env` (default 127.0.0.1)."""
-    config = load_config()
+    container = compose()  # the one place that builds settings and shared objects (SPEC-003 R5.1)
+    config = container.config
     setup_logging(config.log_level, config.logs_dir if config.log_to_file else None)
     if not port_is_free(config.http_host, config.http_port):
         msg = busy_port_message(config.http_host, config.http_port, "{name}")
@@ -307,8 +310,9 @@ def main() -> None:
         print(msg, file=sys.stderr)
         raise SystemExit(1)
     logger.info("server starting http://%s:%s", config.http_host, config.http_port)
-    # log_config=None: uvicorn's own messages go through our handlers and format (run id, files)
-    uvicorn.run(create_app(config), host=config.http_host, port=config.http_port, log_config=None)
+{scheduler_start}    # log_config=None: uvicorn's own messages go through our handlers and format (run id, files)
+    app = create_app({create_args})
+    uvicorn.run(app, host=config.http_host, port=config.http_port, log_config=None)
 
 
 if __name__ == "__main__":

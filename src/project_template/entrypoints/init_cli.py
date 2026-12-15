@@ -108,7 +108,30 @@ def _main(argv: list[str] | None) -> int:
         return 0
     target_dir = Path(args.target).expanduser().resolve()
     project_name = args.name or target_dir.name
-    opts = ScaffoldOptions(
+    try:
+        skills = scaffold_project(target_dir, project_name, options_from(args))
+    except (FileExistsError, ValueError) as exc:
+        logger.warning("init refused %s: %s", target_dir, exc, extra=FILE_ONLY)
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
+    logger.info("created %s stack=%s addons=%s skills=%s", target_dir, args.stack, args.addons, skills)
+    extras = f" + {', '.join(args.addons)}" if args.addons else ""
+    print(f"✅ 已建立 '{project_name}' (stack={args.stack}{extras}, skills={', '.join(skills)})：{target_dir}")
+    register_project(target_dir, "init")
+    print_next_steps(args.scale)
+    return 0
+
+
+def options_from(args: argparse.Namespace) -> ScaffoldOptions:
+    """Turn parsed arguments into scaffold options.
+
+    Args:
+        args: Output of `parse_args()`.
+
+    Returns:
+        The options.
+    """
+    return ScaffoldOptions(
         stack=args.stack,
         addons=args.addons,
         description=args.description,
@@ -121,18 +144,15 @@ def _main(argv: list[str] | None) -> int:
         http_port=args.http_port,
         scale=args.scale,
     )
-    try:
-        skills = scaffold_project(target_dir, project_name, opts)
-    except (FileExistsError, ValueError) as exc:
-        logger.warning("init refused %s: %s", target_dir, exc, extra=FILE_ONLY)
-        print(f"❌ {exc}", file=sys.stderr)
-        return 1
-    logger.info("created %s stack=%s addons=%s skills=%s", target_dir, args.stack, args.addons, skills)
-    extras = f" + {', '.join(args.addons)}" if args.addons else ""
-    print(f"✅ 已建立 '{project_name}' (stack={args.stack}{extras}, skills={', '.join(skills)})：{target_dir}")
-    register_project(target_dir, "init")
-    print(f"📐 專案規模 {args.scale} 的完成定義（agentctl finish 會逐項檢查）：")
-    for line in dod_checklist(args.scale):
+
+
+def print_next_steps(scale: str) -> None:
+    """Print the completion definition of the scale and what to do next.
+
+    Args:
+        scale: Project scale.
+    """
+    print(f"📐 專案規模 {scale} 的完成定義（agentctl finish 會逐項檢查）：")
+    for line in dod_checklist(scale):
         print(f"   {line}")
     print("   下一步：cd 進去後執行 `python3 scripts/agentctl.py status`")
-    return 0

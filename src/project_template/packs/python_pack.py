@@ -24,15 +24,17 @@ from project_template.packs.api_pack import API_DEPENDENCIES, API_DEV_DEPENDENCI
 from project_template.packs.common import slugify_package_name
 from project_template.packs.common import write_file as _write
 from project_template.packs.db_pack import DB_DEPENDENCIES, scaffold_db_pack
+from project_template.packs.db_platform_pack import scaffold_db_platform
 from project_template.packs.ollama_pack import scaffold_ollama_pack
 from project_template.packs.python_config_templates import (
-    EXTRA_SETTINGS,
     PY_LOGGING,
     PY_SETTINGS,
     PYPROJECT_TEMPLATE,
     PYTHON_VERSION,
 )
 from project_template.packs.security_pack import PY_TEST_GUARD
+from project_template.packs.settings_extras import EXTRA_SETTINGS
+from project_template.packs.web_platform_pack import web_rule_tests
 
 __all__ = [
     "EXTRA_SETTINGS",
@@ -417,9 +419,25 @@ def scaffold_python_pack(
     _write(base / "entrypoints" / "wiring.py", build_wiring_module(pkg, addons))
     _write(target_dir / "tests" / "__init__.py", PY_TEST_GUARD)
     _write(target_dir / "tests" / "test_greeting.py", PY_TEST.format(pkg=pkg))
+    _scaffold_python_addons(target_dir, pkg, {"project": project_name, "dist": dist, "port": str(http_port)}, addons)
+
+
+def _scaffold_python_addons(target_dir: Path, pkg: str, names: dict[str, str], addons: list[str]) -> None:
+    """Add the Python parts of the add-ons (web rule tests, database, API, Ollama).
+
+    Args:
+        target_dir: Project root directory.
+        pkg: Package name.
+        names: `project`, `dist` and `port`.
+        addons: Project add-ons.
+    """
+    if "web" in addons:
+        for rel, text in web_rule_tests().items():
+            _write(target_dir / rel, text)
     if "db" in addons:
         scaffold_db_pack(target_dir, pkg)
+        scaffold_db_platform(target_dir, pkg, "api" in addons)
     if "api" in addons:
-        scaffold_api_pack(target_dir, pkg, {"project": project_name, "dist": dist, "port": str(http_port)}, addons)
+        scaffold_api_pack(target_dir, pkg, names, addons)
     if "ollama" in addons:
         scaffold_ollama_pack(target_dir, pkg)
