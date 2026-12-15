@@ -30,3 +30,4 @@
 | [ISSUE-015](015-graphify-hook-test-race.md) | 🟢 已根治 (Resolved) | graphify hook 測試的「遺留鎖」步驟和背景更新競速 | 測試時好時壞：找不到 removed a stale lock | tests/test_tier1_tier2.py |
 | [ISSUE-016](016-feedback-write-made-files-private.md) | 🟢 已根治 (Resolved) | 改進建議寫入後檔案權限變成 600，且同時寫入會互相覆蓋 | TEMPLATE_FEEDBACK.md 變成 600；同時更新會遺失修改 | src/project_template/services/feedback.py |
 | [ISSUE-017](017-roadmap-rows-in-wrong-table.md) | 🟢 已根治 (Resolved) | ROADMAP 新增的需求列放進了「待辦（#NN）」表 | R-03～R-06 出現在 5 欄的表格裡、欄位錯位 | .agents/lib/roadmap.py |
+| [ISSUE-018](018-commit-and-push-secret-scans-differ.md) | 🟡 已規避 (Mitigated) | commit 時與推送時的秘密掃描規則不同，假值到推送才被擋 | v3.9.0 推送被 gitleaks 擋；修正後 CI 版面測試失敗 | .gitleaksignore、src/project_template/packs/security_pack.py |

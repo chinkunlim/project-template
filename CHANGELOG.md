@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Fixed
+- fix(security): give new projects a comment-only .gitleaksignore and record the scan mismatch (ISSUE-018) (by `@claude-code`)
+
 ## [3.9.0] - 2026-12-16
 
 ### Added

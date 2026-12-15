@@ -120,6 +120,13 @@ socket.socket.connect_ex = _guarded_connect_ex  # type: ignore[method-assign]
 '''
 
 
+GITLEAKSIGNORE = """# Confirmed false positives of the pre-push secret scan (gitleaks), one per line:
+#   <commit>:<file>:<rule>:<line>   (the fingerprint printed by the scan)
+# Only for values you have checked are NOT real secrets (test samples, examples). Write why above each line.
+# A real secret is never ignored: remove it from history and revoke it (docs/standards/security/baseline.md).
+"""
+
+
 def security_files(project_name: str) -> dict[str, str]:
     """Return the security baseline files of a new project.
 
@@ -133,4 +140,5 @@ def security_files(project_name: str) -> dict[str, str]:
     return {
         "Brewfile": BREWFILE,
         ".gitleaks.toml": GITLEAKS_TOML,
+        ".gitleaksignore": GITLEAKSIGNORE,
     }

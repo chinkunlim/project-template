@@ -88,6 +88,21 @@ class SessionHookTest(Case):
         self.assertEqual(len(starts), 1)
 
 
+class GitleaksIgnoreTest(Case):
+    """New projects get a `.gitleaksignore` that explains the format and ignores nothing (v3.9.0 CI)."""
+
+    def test_new_project_has_an_empty_ignore_file(self) -> None:
+        """The file exists (same layout as the template) and has comments only."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / "src"))
+        from project_template.services.scaffold import scaffold_project
+
+        target = self.tmp / "gl"
+        scaffold_project(target, "gl", stack="python")
+        lines = (target / ".gitleaksignore").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(lines)
+        self.assertTrue(all(not ln.strip() or ln.startswith("#") for ln in lines), "no exception by default")
+
+
 class RoadmapTableTest(Case):
     """ISSUE-017: new R-NN rows go into the requirements table, not after the last table in the file."""
 
