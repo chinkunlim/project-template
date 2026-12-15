@@ -6,6 +6,8 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-16
+
 ### Added
 - feat(storage): add shared atomic_write, file_lock and RunLock; feedback writes keep permissions under a lock (SPEC-005 step 1) (TASK-012) (`TASK-012`, by `@claude-code`)
 - feat(runs): record run progress and heartbeats in SQLite and add agentctl runs with stuck detection (SPEC-005 step 4) (TASK-012) (`TASK-012`, by `@claude-code`)
