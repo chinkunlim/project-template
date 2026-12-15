@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import logging
 from pathlib import Path
 import re
@@ -32,7 +33,36 @@ logger = logging.getLogger(__name__)
 OUTPUT = Path("docs") / "architecture" / "FEATURES.md"
 ROUTE_RE = re.compile(r"""@\w+\.(get|post|put|patch|delete|head)\(\s*["']([^"']+)["']""")
 TOOL_RE = re.compile(r"@\w+\.tool\b[^\n]*\n(?:\s*@[^\n]*\n)*\s*(?:async\s+)?def\s+(\w+)")
+HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head"}
 CLI_RE = re.compile(r"""add_parser\(\s*["']([\w-]+)["']""")
+
+
+def _ast_rows(tree: ast.AST, rel: str) -> list[tuple[str, str, str]]:
+    """Routes, MCP tools and CLI commands declared in real code (text inside strings is ignored).
+
+    Args:
+        tree: Parsed module.
+        rel: Repo-relative path for the table.
+
+    Returns:
+        `(kind, name, location)` rows.
+    """
+    rows = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for deco in node.decorator_list:
+                call = deco if isinstance(deco, ast.Call) else None
+                attr = (call.func if call else deco)
+                if not isinstance(attr, ast.Attribute):
+                    continue
+                if attr.attr in HTTP_METHODS and call and call.args and isinstance(call.args[0], ast.Constant):
+                    rows.append(("HTTP", f"{attr.attr.upper()} {call.args[0].value}", rel))
+                elif attr.attr == "tool":
+                    rows.append(("MCP", node.name, rel))
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_parser"
+              and node.args and isinstance(node.args[0], ast.Constant)):
+            rows.append(("CLI", str(node.args[0].value), rel))
+    return rows
 
 
 def scan_file(path: Path, rel: str) -> list[tuple[str, str, str]]:
@@ -46,9 +76,12 @@ def scan_file(path: Path, rel: str) -> list[tuple[str, str, str]]:
         `(kind, name, location)` rows.
     """
     text = path.read_text(encoding="utf-8", errors="ignore")
-    rows = [("HTTP", f"{m.group(1).upper()} {m.group(2)}", rel) for m in ROUTE_RE.finditer(text)]
-    rows += [("MCP", m.group(1), rel) for m in TOOL_RE.finditer(text)]
-    rows += [("CLI", m.group(1), rel) for m in CLI_RE.finditer(text)]
+    try:
+        rows = _ast_rows(ast.parse(text), rel)
+    except SyntaxError:
+        rows = [("HTTP", f"{m.group(1).upper()} {m.group(2)}", rel) for m in ROUTE_RE.finditer(text)]
+        rows += [("MCP", m.group(1), rel) for m in TOOL_RE.finditer(text)]
+        rows += [("CLI", m.group(1), rel) for m in CLI_RE.finditer(text)]
     if "/entrypoints/" in f"/{rel}" and re.search(r"^def main\(", text, re.M) and not any(r[0] == "CLI" for r in rows):
         rows.append(("CLI", path.stem, rel))
     return rows

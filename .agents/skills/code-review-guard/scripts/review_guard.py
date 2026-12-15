@@ -542,6 +542,26 @@ def brace_doc_issue(lines: list[str], idx: int, name: str, params: list[str], ct
     return None
 
 
+def signature_at(lines: list[str], idx: int, limit: int = 15) -> str:
+    """The text of a possible signature starting at `idx`, joined across lines until `(` and `)` balance.
+
+    TypeScript signatures often put one parameter per line; matching only the first line missed them.
+
+    Args:
+        lines: File lines.
+        idx: 0-based line index.
+        limit: Most extra lines to join.
+
+    Returns:
+        The joined text (just the line when its parentheses already balance).
+    """
+    text, j = lines[idx], idx
+    while text.count("(") > text.count(")") and j + 1 < len(lines) and j - idx < limit:
+        j += 1
+        text += " " + lines[j].strip()
+    return text
+
+
 def _function_end(lines: list[str], idx: int) -> int:
     """Find the line where a brace-delimited function body ends.
 
@@ -558,6 +578,8 @@ def _function_end(lines: list[str], idx: int) -> int:
         started = started or "{" in lines[j]
         if started and depth <= 0:
             return j
+        if not started and lines[j].rstrip().endswith(";") and "=>" in " ".join(lines[idx : j + 1]):
+            return j  # expression-bodied arrow (`const f = (x) => x;`): no braces, ends at its `;`
     return idx
 
 
@@ -602,7 +624,8 @@ def audit_brace_file(text: str, rel: str, layer: str | None, config: dict) -> li
     env_layers = set(config["architecture"].get("env_access_layers", ["config"]))
     check_docs = config["quality"].get("require_docstrings", True) and not is_test_file(rel)
     issues = []
-    has_functions = any(p.match(ln) for ln in lines for p in BRACE_LANG_PATTERNS.get(suffix, []))
+    patterns = BRACE_LANG_PATTERNS.get(suffix, [])
+    has_functions = any(p.match(signature_at(lines, i)) for i in range(len(lines)) for p in patterns)
     logger_re = BRACE_LOGGER_RES.get(suffix)
     if layer and has_functions and logger_re and logger_required(rel, layer, config) and not logger_re.search(text):
         issues.append(missing_logger_issue(rel, layer))
@@ -611,7 +634,8 @@ def audit_brace_file(text: str, rel: str, layer: str | None, config: dict) -> li
     for idx, line in enumerate(lines):
         if layer and layer not in env_layers and ("process.env" in line or "os.Getenv(" in line or "env::var(" in line):
             issues.append(_issue("CRITICAL", rel, idx + 1, f"[Layer] `{layer}` 層不可直接讀取環境變數（只允許 {sorted(env_layers)}）。"))
-        match = next((m for m in (p.match(line) for p in BRACE_LANG_PATTERNS.get(suffix, [])) if m), None)
+        signature = signature_at(lines, idx) if "(" in line else line
+        match = next((m for m in (p.match(signature) for p in patterns) if m), None)
         if not match:
             continue
         name = match.group(1)

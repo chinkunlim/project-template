@@ -27,6 +27,7 @@
 | 常用 CLI 工具（非專案依賴） | `uv tool install <工具>` | `pip install <工具>` 到全域 |
 | 新增 Node 套件 | `pnpm add <套件>`、開發工具 `pnpm add -D <套件>` | `npm install`、`npm install -g`、`yarn` |
 | 執行專案內的 Node 工具 | `pnpm exec <工具>`、`pnpm run <script>` | `npx <工具>`、全域安裝 |
+| 只有 npm 版、沒有 PyPI 版的 CLI（Supabase、clasp…） | 專案內 `pnpm add -D <套件>`，用 `pnpm exec <指令>` 執行（uv 裝不到時一律這樣做） | `npm install -g`、`brew` 裝全域版、`uv tool install` 找替代品 |
 | 臨時執行一次 Node 工具 | `pnpm dlx <工具>` | `npx <工具>` |
 | 切換 Node 版本 | 在專案內 `nvm use`（讀 `.nvmrc`） | 改系統 Node |
 | 啟用 pnpm | `corepack enable`（版本由 `packageManager` 決定） | `npm install -g pnpm`、`pnpm setup` |

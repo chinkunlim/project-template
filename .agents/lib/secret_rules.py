@@ -31,7 +31,7 @@ ALLOW_MARKER = "gitleaks:allow"
 EMAIL_RE = re.compile(r"(?<![\w.+\\-])([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
 # `@AGENTS.md`, `pkg@1.2/index.js`: file names, not mail domains
 FILE_SUFFIXES = ("md", "py", "js", "ts", "tsx", "json", "toml", "txt", "html", "css", "yml", "yaml", "sh", "png", "jpg", "svg", "lock")
-SAFE_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "test", "localhost", "invalid",
+SAFE_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "example.edu", "test", "localhost", "invalid",
                       "users.noreply.github.com", "anthropic.com")
 SAFE_EMAIL_USERS = ("noreply", "no-reply", "user", "name", "you", "your-name", "someone", "test")
 TW_PHONE_RE = re.compile(r"(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)")

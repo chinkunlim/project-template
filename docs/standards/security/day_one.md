@@ -8,6 +8,7 @@
 
 - **RULE-SEC-030**：新專案建立後逐項確認下面的清單；標「範本已做」的項目若被關掉或改掉，要寫 ADR 說明理由。[人工]
 - **RULE-SEC-031**：帳號密碼、token 不貼進 AI 對話（對話紀錄會被保存）；寫進 `.env` 後請 Agent 從 config 讀。[人工]
+- **RULE-SEC-033**：專案自己的個資格式（例：學號、員工編號）寫成 `.gitleaks.toml` 的規則，推送前一起掃描；種子資料與測試資料一律用假名單與 `example.edu`、`example.com` 網域，不只搜尋「已知的真實名單」（會漏掉新加入的人）。[人工]
 - **RULE-SEC-032**：要公開的 repo：範例只用 `example.com` 與中性名稱，不放真人、真課程、真帳號；開啟 GitHub 的漏洞警示、自動安全修補、私下回報漏洞與 main 分支保護（用 `gh api` 指令設定）。[人工]
 
 ## 清單
@@ -24,3 +25,19 @@
 | 8 | 測試不碰真帳號、真網路、真資料 | ✅（測試隔離守衛） |
 | 9 | 定期掃套件漏洞與授權 | ✅（CI） |
 | 10 | 公開前檢查個資；公開 repo 附 `SECURITY.md` | ✅（推送掃描、`SECURITY.md`） |
+
+## 加入專案自己的個資規則（例：學號）
+
+在專案根目錄的 `.gitleaks.toml`（繼承框架規則，`agentctl update` 不會覆蓋）加：
+
+```toml
+[[rules]]
+id = "pii-student-id"
+description = "本校學號（例：B10901234）"
+regex = '''\b[A-Z]\d{8}\b'''
+keywords = ["B1", "R1", "D1"]
+tags = ["pii"]
+```
+
+改完後執行 `python3 .agents/bin/push_scan.py --range HEAD` 確認規則有效；格式依學校調整。
+

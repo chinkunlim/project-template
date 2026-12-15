@@ -7,6 +7,7 @@
 |---|---|---|---|
 | CLI | `autostart` | `src/project_template/entrypoints/hub_cli.py` | ✅ |
 | CLI | `feedback-add` | `src/project_template/entrypoints/hub_cli.py` | ✅ |
+| CLI | `feedback-consolidate` | `src/project_template/entrypoints/hub_cli.py` | ✅ |
 | CLI | `feedback_cli` | `src/project_template/entrypoints/feedback_cli.py` | ❌ |
 | CLI | `graphify` | `src/project_template/entrypoints/hub_cli.py` | ✅ |
 | CLI | `init_cli` | `src/project_template/entrypoints/init_cli.py` | ✅ |
@@ -28,8 +29,6 @@
 | HTTP | `GET /api/projects` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/web/logs` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `GET /api/web/services` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
-| HTTP | `GET /greetings` | `src/project_template/packs/api_templates.py` | ❌ |
-| HTTP | `GET /health` | `src/project_template/packs/api_templates.py` | ❌ |
 | HTTP | `POST /api/create` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `POST /api/data-preview` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `POST /api/feedback/add` | `src/project_template/entrypoints/linkage_routes.py` | ✅ |
@@ -48,8 +47,5 @@
 | HTTP | `POST /api/web/start` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `POST /api/web/stop` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `POST /api/web/stop-all` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
-| HTTP | `POST /greetings` | `src/project_template/packs/api_templates.py` | ❌ |
-| MCP | `greet` | `src/project_template/packs/api_templates.py` | ✅ |
-| MCP | `list_greetings` | `src/project_template/packs/api_templates.py` | ❌ |
 
-共 46 項，17 項在測試中找不到名稱。
+共 42 項，13 項在測試中找不到名稱。

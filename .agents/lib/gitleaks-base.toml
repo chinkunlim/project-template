@@ -31,7 +31,7 @@ tags = ["pii", "email"]
 [[rules.allowlists]]
 regexTarget = "secret"
 regexes = [
-  '''(?i)@(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|test|localhost|invalid|users\.noreply\.github\.com|anthropic\.com)$''',
+  '''(?i)@(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net|edu)|test|localhost|invalid|users\.noreply\.github\.com|anthropic\.com)$''',
   '''(?i)^(?:no-?reply|user|name|you|your-name|someone|test)@''',
   '''(?i)\.(?:md|py|js|ts|tsx|json|toml|txt|html|css|ya?ml|sh|png|jpg|svg|lock)$''',
 ]

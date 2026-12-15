@@ -904,6 +904,11 @@
     "manual": true,
     "len": 111
   },
+  "RULE-SEC-033": {
+    "file": "docs/standards/security/day_one.md",
+    "manual": true,
+    "len": 129
+  },
   "RULE-SEC-040": {
     "file": "docs/standards/security/prompt_injection.md",
     "manual": true,

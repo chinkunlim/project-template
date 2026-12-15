@@ -20,6 +20,7 @@ The template's version is the framework version that projects record in `.agents
 
 ### Fixed
 - fix(security): align gitleaks email rule with fallback and keep backslashes in tracker records (ISSUE-008) (by `@claude-code`)
+- fix(guard): read multi-line TS signatures, apply junior-project-hub feedback and accurate feature inventory (by `@claude-code`)
 
 ### Documentation
 - docs(spec): mark SPEC-003 implemented after recording all 106 feedback decisions (by `@claude-code`)
