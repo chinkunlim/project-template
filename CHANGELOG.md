@@ -21,6 +21,9 @@ The template's version is the framework version that projects record in `.agents
 ### Fixed
 - fix(security): align gitleaks email rule with fallback and keep backslashes in tracker records (ISSUE-008) (by `@claude-code`)
 
+### Documentation
+- docs(spec): mark SPEC-003 implemented after recording all 106 feedback decisions (by `@claude-code`)
+
 ## [3.6.0] - 2026-12-14
 
 > 補發版（SPEC-003 R1.7）：3.5.0 與 3.6.0 的版號當時直接在 Unreleased 中修改、沒有經過 `finish --tag`。本段收錄 3.4.0 之後到 2026-12-14 的全部變更（含 3.5.0），並補上 `v3.6.0` 標籤。

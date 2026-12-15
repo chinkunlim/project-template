@@ -1,6 +1,6 @@
 # SPEC-003：整合 gemini-notebook-study-studio 的母版回饋（分級、資安底線、文件聯動）
 
-- **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
+- **狀態**：Implemented <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-14
 - **相關任務 / ADR**：[ADR-006](../adr/006-project-scale-and-work-scope.md)（專案規模 `scale` 與工作規模 `scope`）、[ADR-007](../adr/007-support-claude-code-and-antigravity-only.md)（只支援 Claude Code 與 Antigravity）；回饋來源見下方「來源」
 - **來源**：`~/Desktop/projects/gemini-notebook-study-studio/docs/TEMPLATE_FEEDBACK.md`（2026-12-14 版，總表 106 條，已對照母版 `198555e`）。回饋的完整說明以該檔同編號小節為準，本規格只寫「收不收、放哪一級、哪個階段、怎麼驗收」。
@@ -618,7 +618,7 @@
 - **R6.2 對照表**：`ARCHITECTURE.md` 範本內建兩節，範本已做到的先填好，專案要決定的寫「待填」；`system` 級時 `agentctl scan` 列出待填的格子、`finish` 把它當成完成定義的一項；升級到 `system` 時缺少就補上（只加不改）。母版自己的對照已填。
 - **R6.3 技術債**：計算 Mixin、籠統的 `except`、沒有型別提示的函式三種；上限寫在 `[quality.ceilings]`，新專案以產生當下的數量為起點；比上一個 commit 調高上限或超過上限都擋下，數量下降時提示調低。檔案行數上限依使用者決定維持 500／800，不採用回饋建議的 450。
 - **R6.4 選用測試**：`security` 預設用 `uv run --with` 執行 Bandit 與 Semgrep（不加進專案依賴）；`crud`、`load`、`a11y`、`visual` 和專案內容有關，打開時要在 `[testing.optional.commands]` 寫指令，沒寫會提示。
-- **S16**：§6 的 106 個編號各出現一次（測試檢查）。來源專案 TEMPLATE_FEEDBACK 的狀態要寫進另一個專案，經使用者同意後才寫入；寫入後 `collect_feedback.py` 不再列出待決定的項目。
+- **S16**：§6 的 106 個編號各出現一次（測試檢查）。使用者 2026-12-15 同意後，已把結論寫進 gemini-notebook-study-studio 的 TEMPLATE_FEEDBACK 總表（98 條已採用、7 條已整合、1 條不採用，只改狀態欄）；`collect_feedback.py` 回報 0 條待決定。該專案的修改留給它自己 commit。
 
 ### 未決問題
 
