@@ -138,6 +138,51 @@ class LockTest(Case):
             pass  # released after the first run ended
 
 
+class ScaffoldStorageTest(Case):
+    """Phase 1: R1.3 (new projects get the tools; old ones only get a hint)."""
+
+    def setUp(self) -> None:
+        """Scaffold one Python project."""
+        super().setUp()
+        from project_template.services.scaffold import scaffold_project
+
+        self.root = self.tmp / "store"
+        scaffold_project(self.root, "store", stack="python")
+        self.storage = self.root / "src" / "store" / "adapters" / "storage"
+
+    def test_new_project_has_the_tools_and_their_tests_pass(self) -> None:
+        """The project gets fileio.py and run_status.py with a version marker, and its own tests pass."""
+        from project_template.config.framework import FRAMEWORK_VERSION
+
+        for name in ("fileio.py", "run_status.py"):
+            text = (self.storage / name).read_text(encoding="utf-8")
+            self.assertIn(f"# generated-by: project-template {FRAMEWORK_VERSION}", text)
+        self.assertTrue((self.root / "tests" / "test_storage.py").is_file())
+        env = {**os.environ, "PYTHONPATH": str(self.root / "src")}
+        res = subprocess.run([sys.executable, "-m", "unittest", "tests.test_storage"], cwd=self.root,
+                             capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_update_only_hints_at_a_newer_version(self) -> None:
+        """An older generated copy is never overwritten; update prints a hint with the diff command."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
+        import update_framework
+
+        target = self.storage / "fileio.py"
+        old = target.read_text(encoding="utf-8").replace("# generated-by: project-template ", "# generated-by: project-template 0.0.1 #", 1)
+        target.write_text(old + "\n# project tweak\n", encoding="utf-8")
+        hints = update_framework.storage_hints(self.root, TEMPLATE_ROOT)
+        self.assertEqual(len(hints), 1)
+        self.assertIn("fileio.py", hints[0])
+        self.assertIn("diff", hints[0])
+        self.assertIn("# project tweak", target.read_text(encoding="utf-8"))
+        self.assertEqual(update_framework.storage_hints(self.root / "nothing", TEMPLATE_ROOT), [])
+        fresh = self.storage / "run_status.py"
+        same_content = fresh.read_text(encoding="utf-8").replace("# generated-by: project-template ", "# generated-by: project-template 0.0.1 #", 1)
+        fresh.write_text(same_content, encoding="utf-8")
+        self.assertEqual(len(update_framework.storage_hints(self.root, TEMPLATE_ROOT)), 1, "identical content: no hint")
+
+
 class FakeClock:
     """A clock the test moves by hand (no sleeps, no timing luck)."""
 

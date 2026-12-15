@@ -170,6 +170,41 @@ def retire_skills(root: Path, lock_files: dict[str, str], retired: dict[str, str
     return messages
 
 
+MARKER_RE = re.compile(r"\n# generated-by: project-template (\d+\.\d+\.\d+)[^\n]*")  # the whole marker line
+
+
+def storage_hints(root: Path, template_dir: Path) -> list[str]:
+    """Say when the project's generated storage tools are older than the template's (SPEC-005 R1.3).
+
+    The project owns `src/<pkg>/adapters/storage/{fileio,run_status}.py`: they are never
+    overwritten. A copy that differs from the template and carries an older version marker gets a
+    hint with the command to compare them; a copy at the current version that differs is the
+    project's own change and is left alone.
+
+    Args:
+        root: Project root directory.
+        template_dir: Template root directory.
+
+    Returns:
+        Hint lines (empty when up to date or not a Python project).
+    """
+    source_dir = template_dir / "src" / "project_template" / "adapters" / "storage"
+    copies = sorted(root.glob("src/*/adapters/storage/*.py")) if (root / "src").is_dir() else []
+    marked = [(p, MARKER_RE.search(p.read_text(encoding="utf-8"))) for p in copies if (source_dir / p.name).is_file()]
+    marked = [(p, m) for p, m in marked if m]
+    if not marked:
+        return []
+    template_version = load_template_modules(template_dir)[1]
+    hints = []
+    for path, found in marked:
+        same = MARKER_RE.sub("", path.read_text(encoding="utf-8")) == (source_dir / path.name).read_text(encoding="utf-8")
+        if found.group(1) != template_version and not same:
+            rel = path.relative_to(root).as_posix()
+            hints.append(f"ℹ️ {rel} 是母版 v{found.group(1)} 產生的，母版已有 v{template_version} 的新版（不會自動覆蓋）。"
+                         f"比對：diff '{rel}' '{source_dir / path.name}'")
+    return hints
+
+
 def adopt_scale(root: Path) -> str:
     """Write `scale = "system"` when the project has no scale yet, and record the baseline.
 
@@ -255,6 +290,8 @@ def main(argv: list[str] | None = None) -> int:
             data = json.loads(lock_path.read_text(encoding="utf-8"))
             data["files"].update(kept)
             lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for hint in storage_hints(ROOT, template_dir):
+        print(hint)
     adopted = adopt_scale(ROOT)
     if adopted:
         print(adopted)

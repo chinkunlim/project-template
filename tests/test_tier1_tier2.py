@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -231,7 +232,10 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
         fake_graphify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         fake_graphify.chmod(0o755)
         lock = self.root / "graphify-out" / ".hook.lock"
-        lock.mkdir(exist_ok=True)
+        deadline = time.monotonic() + 20  # the previous run's background refresh removes its lock when done (ISSUE-015)
+        while lock.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        lock.mkdir()
         os.utime(lock, (1_700_000_000, 1_700_000_000))
         stale_res = _run(
             self.root,

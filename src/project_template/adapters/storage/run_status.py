@@ -6,7 +6,8 @@ with no heartbeat for `max(3 x interval, 2 x expected_seconds)` is "possibly stu
 `agentctl runs` reads the same database; the `schema_version` row tells it whether it understands it.
 
 Example:
-    run = start_run(data_dir / "runs" / "runs.db", RunPlan("nightly-import", total=120, expected_seconds=1800))
+    plan = RunPlan("nightly-import", total=120, expected_seconds=1800)
+    run = start_run(data_dir / "runs" / "runs.db", plan)
     run.step("download", n=1, message="第 1 份")
     run.finish(ok=True)
 
@@ -40,8 +41,20 @@ CREATE TABLE IF NOT EXISTS runs (
     expected_seconds REAL, interval_seconds REAL NOT NULL
 );
 """
-COLUMNS = ("run_id", "name", "status", "phase", "progress", "total", "message", "started_at", "heartbeat_at",
-           "ended_at", "expected_seconds", "interval_seconds")
+COLUMNS = (
+    "run_id",
+    "name",
+    "status",
+    "phase",
+    "progress",
+    "total",
+    "message",
+    "started_at",
+    "heartbeat_at",
+    "ended_at",
+    "expected_seconds",
+    "interval_seconds",
+)
 
 
 def redact(text: str) -> str:
@@ -70,7 +83,8 @@ def connect(db: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(_SCHEMA)
-    conn.execute("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),))
+    version = (str(SCHEMA_VERSION),)
+    conn.execute("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", version)
     return conn
 
 
@@ -152,8 +166,10 @@ class RunPlan:
     interval_seconds: float = 5.0
 
 
-_INSERT = ("INSERT INTO runs (run_id, name, status, progress, total, started_at, heartbeat_at, expected_seconds,"
-           " interval_seconds) VALUES (?, ?, 'running', 0, ?, ?, ?, ?, ?)")
+_INSERT = (
+    "INSERT INTO runs (run_id, name, status, progress, total, started_at, heartbeat_at,"
+    " expected_seconds, interval_seconds) VALUES (?, ?, 'running', 0, ?, ?, ?, ?, ?)"
+)
 
 
 def start_run(db: Path, plan: RunPlan, clock: Clock = time.time) -> Run:

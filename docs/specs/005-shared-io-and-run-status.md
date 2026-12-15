@@ -110,3 +110,4 @@ with RunLock("nightly-import"):
 - 母版本身的總控台網頁要不要也接 SSE 進度（R2.3）？實作階段 2 時再決定。
 
 > 相關：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)（建立本規格時發現測試樣本撞號）。
+> 實作時發現並根治：[ISSUE-015](../known-issues/015-graphify-hook-test-race.md)、[ISSUE-016](../known-issues/016-feedback-write-made-files-private.md)。

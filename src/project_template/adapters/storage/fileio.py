@@ -142,7 +142,8 @@ def _acquire(handle: IO[str], name: str, timeout: float, poll: float) -> None:
         time.sleep(poll)
     holder = _holder(handle)
     held = time.time() - float(holder.get("since", time.time()))
-    raise LockTimeout(f"{name} 的鎖等了 {timeout:g} 秒仍被占用：PID {holder.get('pid', '?')} 已持有 {held:.0f} 秒")
+    who = holder.get("pid", "?")
+    raise LockTimeout(f"{name} 的鎖等了 {timeout:g} 秒仍被占用：PID {who} 已持有 {held:.0f} 秒")
 
 
 def _record(handle: IO[str], data: dict[str, Any] | None) -> None:
@@ -160,7 +161,9 @@ def _record(handle: IO[str], data: dict[str, Any] | None) -> None:
 
 
 @contextlib.contextmanager
-def file_lock(path: Path, timeout: float = 10.0, poll: float = 0.05, lock_file: Path | None = None) -> Iterator[None]:
+def file_lock(
+    path: Path, timeout: float = 10.0, poll: float = 0.05, lock_file: Path | None = None
+) -> Iterator[None]:
     """Hold an exclusive cross-process lock for `path` (RULE-CODE-071: every lock has a timeout).
 
     Args:
@@ -182,7 +185,9 @@ def file_lock(path: Path, timeout: float = 10.0, poll: float = 0.05, lock_file: 
         _acquire(handle, Path(path).name, timeout, poll)
         previous = _holder(handle)
         if previous.get("pid") and not _alive(int(previous["pid"])):
-            logger.warning("taking over a lock left by pid=%s (no longer running) path=%s", previous["pid"], target.name)
+            logger.warning(
+                "taking over a lock left by pid=%s (no longer running) path=%s", previous["pid"], target.name
+            )
         _record(handle, {"pid": os.getpid(), "since": time.time()})
         try:
             yield

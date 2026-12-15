@@ -34,6 +34,7 @@ from project_template.packs.python_config_templates import (
 )
 from project_template.packs.security_pack import PY_TEST_GUARD
 from project_template.packs.settings_extras import EXTRA_SETTINGS
+from project_template.packs.storage_pack import scaffold_storage_pack
 from project_template.packs.web_platform_pack import web_rule_tests
 
 __all__ = [
@@ -419,6 +420,7 @@ def scaffold_python_pack(
     _write(base / "entrypoints" / "wiring.py", build_wiring_module(pkg, addons))
     _write(target_dir / "tests" / "__init__.py", PY_TEST_GUARD)
     _write(target_dir / "tests" / "test_greeting.py", PY_TEST.format(pkg=pkg))
+    scaffold_storage_pack(target_dir, pkg)  # SPEC-005: atomic writes, locks, run status
     _scaffold_python_addons(target_dir, pkg, {"project": project_name, "dist": dist, "port": str(http_port)}, addons)
 
 

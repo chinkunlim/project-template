@@ -183,6 +183,8 @@ project_template/
 │   │   ├── 012-spec-trace-fixture-and-moved-scenarios.md
 │   │   ├── 013-changed-tests-silently-passed.md
 │   │   ├── 014-framework-lock-timestamp-not-idempotent.md
+│   │   ├── 015-graphify-hook-test-race.md
+│   │   ├── 016-feedback-write-made-files-private.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -318,6 +320,7 @@ project_template/
 │       │   ├── settings_extras.py
 │       │   ├── stack_config.py
 │       │   ├── stack_files.py
+│       │   ├── storage_pack.py
 │       │   ├── web_api_pack.py
 │       │   ├── web_pack.py
 │       │   ├── web_platform_pack.py

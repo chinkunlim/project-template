@@ -27,3 +27,5 @@
 | [ISSUE-012](012-spec-trace-fixture-and-moved-scenarios.md) | 🟢 已根治 (Resolved) | 規格追蹤把測試樣本字串當成真的標註，且不認得移到別份規格的場景 | SPEC-005 顯示 1/8 有測試；已移走的場景仍列為缺測試 | .agents/bin/spec_trace.py |
 | [ISSUE-013](013-changed-tests-silently-passed.md) | 🟢 已根治 (Resolved) | check --changed 找不到相關測試時直接算通過 | 改到的程式沒有測試提到檔名時一個測試都沒跑就通過 | .agents/lib/test_select.py |
 | [ISSUE-014](014-framework-lock-timestamp-not-idempotent.md) | 🟢 已根治 (Resolved) | framework.lock 每次都寫入新時間，update 不冪等；發版 commit 不更新交接看板 | v3.8.0 tag 的 CI 失敗（第二次 update 改了 lock）；發版後提示沒有更新看板 | .agents/lib/framework_install.py、.agents/bin/finish.py |
+| [ISSUE-015](015-graphify-hook-test-race.md) | 🟢 已根治 (Resolved) | graphify hook 測試的「遺留鎖」步驟和背景更新競速 | 測試時好時壞：找不到 removed a stale lock | tests/test_tier1_tier2.py |
+| [ISSUE-016](016-feedback-write-made-files-private.md) | 🟢 已根治 (Resolved) | 改進建議寫入後檔案權限變成 600，且同時寫入會互相覆蓋 | TEMPLATE_FEEDBACK.md 變成 600；同時更新會遺失修改 | src/project_template/services/feedback.py |
