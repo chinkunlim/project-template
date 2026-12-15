@@ -270,6 +270,29 @@ def infer_commit_metadata(changes: list[tuple[str, str]], diff_text: str, config
     return commit_type, scope, summary, bullets, bump
 
 
+def refresh_handoff_board(agent: str, snapshot: FileSnapshot) -> list[str]:
+    """Bring the handoff board's live section up to date so the commit includes it.
+
+    Without this only task commands updated the board, and every later commit was reported
+    as "did not update the handoff board".
+
+    Args:
+        agent: Agent making the commit.
+        snapshot: Records the original board for rollback when the commit fails.
+
+    Returns:
+        `[".agents/handoff/LATEST.md"]` when the board changed, else an empty list.
+    """
+    board = ROOT / ".agents" / "handoff" / "LATEST.md"
+    if not board.exists():
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import agent_task  # noqa: E402  (same folder; imported here to keep the commit path light)
+
+    snapshot.save(board)
+    return [".agents/handoff/LATEST.md"] if agent_task.refresh_board(agent, root=ROOT) else []
+
+
 def update_changelog(plan: CommitPlan, snapshot: FileSnapshot) -> list[str]:
     """Add this commit as one line under `## [Unreleased]` in `CHANGELOG.md`.
 
@@ -553,7 +576,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     snapshot = FileSnapshot()
-    extra = update_changelog(plan, snapshot)
+    extra = update_changelog(plan, snapshot) + refresh_handoff_board(plan.agent, snapshot)
     rc = stage_scan_commit(plan, [p for _, p in changes] + extra, snapshot)
     if rc != 0:
         return rc

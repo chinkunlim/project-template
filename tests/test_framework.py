@@ -508,6 +508,20 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("## 3. 核心規則", gemini)
         self.assertFalse((self.root / ".cursor").exists())
 
+    def test_commit_keeps_the_handoff_board_current(self) -> None:
+        """Commits with no task command in between still update the board (no "skipped the board" hint)."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "compliance-scanner" / "scripts"))
+        import scan_compliance
+
+        board_file = self.root / ".agents" / "handoff" / "LATEST.md"
+        entries_before = board_file.read_text(encoding="utf-8").count("### [")
+        for name in ("cache", "queue"):
+            self.write_documented_module(f"src/collab/services/{name}.py")
+            res = run(self.root, "scripts/agentctl.py", "commit", "--agent", "claude-code", "-m", f"feat(services): add {name}")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(scan_compliance.board_freshness_issues(self.root), [])
+        self.assertEqual(board_file.read_text(encoding="utf-8").count("### ["), entries_before, "no timeline entry per commit")
+
     def test_release_turns_unreleased_into_version_and_tag(self) -> None:
         """`finish --tag` release step: Unreleased → [0.2.0], version files bumped, commit + local tag."""
         self.write_documented_module("src/collab/services/cache.py")

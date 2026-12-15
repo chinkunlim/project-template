@@ -90,13 +90,13 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 
 ## 4. 介面 / API
 
-```bash
-python3 scripts/agentctl.py finish --tag                 # R1.1–R1.3：驗收、乾淨環境測試、漏洞掃描、升版並檢查版本一致、本機 tag
-python3 scripts/agentctl.py release push                 # R1.4：一次推送 commit 與 tag，等 CI（需使用者同意）
-python3 scripts/agentctl.py test --changed [--json]      # R3.1：只跑受影響的測試
-python3 scripts/agentctl.py doctor --agents [--json]     # R4.1：Agent 環境檢查
-python3 scripts/agentctl.py runs [<run_id>] [--tail]     # R5.2：執行狀態
-```
+| 指令 | 需求 | 作用 |
+|---|---|---|
+| `python3 scripts/agentctl.py finish --tag` | R1.1–R1.3 | 驗收、乾淨環境測試、漏洞掃描、升版並檢查版本一致、本機 tag |
+| `python3 scripts/agentctl.py release push` | R1.4 | 一次推送 commit 與 tag，等 CI（需使用者同意） |
+| `python3 scripts/agentctl.py test --changed [--json]` | R3.1 | 只跑受影響的測試 |
+| `python3 scripts/agentctl.py doctor --agents [--json]` | R4.1 | Agent 環境檢查 |
+| `python3 scripts/agentctl.py runs [<run_id>] [--tail]` | R5.2 | 執行狀態 |
 
 `test --changed --json` 範例：
 

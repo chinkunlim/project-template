@@ -23,3 +23,4 @@
 | [ISSUE-008](008-gitleaks-email-rule-escaped-newline.md) | 🟢 已根治 (Resolved) | gitleaks 的 email 規則把程式字串裡的換行跳脫字元後的 @ 當成 email | 安裝 gitleaks 後，推送掃描把 `tests/test_spec003_phase3.py` 中 `'pass\n\n@mcp.tool()'` 這種字串回報為 pii-email（把跳脫字元的 `n` 和後面的 `@mcp.tool` 連成一個 email）。內建備用規則不會誤判，兩套掃描結果不一致。 | .agents/lib/gitleaks-base.toml |
 | [ISSUE-009](009-readme-facts-counts-ignored-files.md) | 🟢 已根治 (Resolved) | README 測試數量把 git 忽略的檔案也算進去 | 本機數 230、CI 數 229，CI 的 check 失敗 | .agents/bin/readme_facts.py |
 | [ISSUE-010](010-session-hook-duplicated-on-sync.md) | 🟢 已根治 (Resolved) | agentctl sync 每次都再加一份 SessionStart hook | 累積 13 份 hook，每次開對話執行 13 次 status --brief，浪費 token | .agents/bin/sync_agent_adapters.py |
+| [ISSUE-011](011-commit-does-not-refresh-handoff-board.md) | 🟢 已根治 (Resolved) | agentctl commit 不更新交接看板 | 任務完成後的每個 commit 都被警告沒有更新看板 | .agents/bin/auto_commit.py、.agents/bin/agent_task.py |

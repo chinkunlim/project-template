@@ -165,6 +165,7 @@ project_template/
 │   │   ├── 008-gitleaks-email-rule-escaped-newline.md
 │   │   ├── 009-readme-facts-counts-ignored-files.md
 │   │   ├── 010-session-hook-duplicated-on-sync.md
+│   │   ├── 011-commit-does-not-refresh-handoff-board.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

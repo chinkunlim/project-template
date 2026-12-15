@@ -32,12 +32,14 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import logging
 from pathlib import Path
 import re
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
+logger = logging.getLogger(__name__)
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
 from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
@@ -372,6 +374,36 @@ def update_handoff_file(event_title: str, agent: str, bullets: list[str], root: 
         f"{TIMELINE_HEADER}\n\n" + "\n\n".join(entries) + "\n"
     )
     handoff_file.write_text(doc, encoding="utf-8")
+
+
+def refresh_board(agent: str, root: Path = ROOT) -> bool:
+    """Re-render only the live board at the top of `LATEST.md`; the timeline is kept as it is.
+
+    `agentctl commit` calls this so every commit carries a current board (SPEC-003 R1.9), without
+    adding a timeline entry per commit.
+
+    Args:
+        agent: Agent making the commit.
+        root: Project root directory.
+
+    Returns:
+        True when the file changed.
+    """
+    handoff_file = root / ".agents" / "handoff" / "LATEST.md"
+    if not handoff_file.exists():
+        return False
+    old = handoff_file.read_text(encoding="utf-8")
+    doc = (
+        "# 🤝 Agent 狀態看板與交接紀錄 (`LATEST.md`)\n\n"
+        f"{BOARD_INTRO}\n\n"
+        f"{render_live_dashboard(root, last_actor=agent)}\n\n"
+        f"{TIMELINE_HEADER}\n\n" + "\n\n".join(_read_timeline(handoff_file)) + "\n"
+    )
+    if doc == old:
+        return False
+    handoff_file.write_text(doc, encoding="utf-8")
+    logger.info("handoff board refreshed agent=%s", agent)
+    return True
 
 
 def _load_task_or_fail(task_id: str) -> tuple[Path, dict] | None:
