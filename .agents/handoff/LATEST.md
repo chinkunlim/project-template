@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-15 05:22 UTC`
+- **最後更新時間**: `2026-12-15 06:19 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `bf2584f feat(packs): implement SPEC-003 phase 5 web and API modules (R5.1-R5.9) (TASK-007) [agent:claude-code]`
+- **最新 Git Commit**: `a6f9425 chore(release): v3.7.0 [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
@@ -18,14 +18,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
-### [2026-12-15 05:22 UTC] 完成任務 `TASK-008` — SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
+### [2026-12-15 06:19 UTC] 完成任務 `TASK-009` — Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent
+- **完成摘要**: v3.7.0 tagged: SPEC-003 phases 0-6 and junior-project-hub feedback; all 111 template feedback items decided
 
-### [2026-12-15 05:22 UTC] 建立任務 `TASK-008`: SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
+### [2026-12-15 06:19 UTC] 建立任務 `TASK-009`: Release v3.7.0 (SPEC-003 complete) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
 
-### [2026-12-15 05:14 UTC] 完成任務 `TASK-007` — SPEC-003 phase 5: web and API modules (by `claude-code`)
+### [2026-12-15 05:22 UTC] 完成任務 `TASK-008` — SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: R5.1-R5.9 implemented; S14, S21, S41 covered by tests/test_spec003_phase5.py; generated api/web/db projects verified with uv, ruff, mypy, tests, check and a real browser
+- **完成摘要**: R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent

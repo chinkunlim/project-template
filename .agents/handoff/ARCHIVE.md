@@ -140,3 +140,11 @@
 ### [2026-12-15 05:14 UTC] 建立任務 `TASK-007`: SPEC-003 phase 5: web and API modules (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 05:14 UTC] 完成任務 `TASK-007` — SPEC-003 phase 5: web and API modules (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: R5.1-R5.9 implemented; S14, S21, S41 covered by tests/test_spec003_phase5.py; generated api/web/db projects verified with uv, ruff, mypy, tests, check and a real browser
+
+### [2026-12-15 05:22 UTC] 建立任務 `TASK-008`: SPEC-003 phase 6: standards, debt ceilings and optional tests (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
