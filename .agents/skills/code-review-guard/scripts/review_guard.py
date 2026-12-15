@@ -425,6 +425,8 @@ def audit_python_file(text: str, rel: str, layer: str | None, config: dict) -> l
     issues += forbidden_import_issues(tree, rel, config)
     extra = guard_security.config_issues(tree, layer, env_layers)
     extra += [] if is_test_file(rel) else guard_security.except_issues(tree)
+    write_layers = set(config["quality"].get("atomic_write_layers", ["services"]))
+    extra += [] if is_test_file(rel) else guard_security.direct_write_issues(tree, layer, write_layers)
     issues += [_issue(sev, rel, line, msg) for sev, line, msg in extra]
     has_functions = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
     if layer and has_functions and logger_required(rel, layer, config) and not python_has_module_logger(tree):

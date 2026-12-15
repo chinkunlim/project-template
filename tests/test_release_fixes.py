@@ -88,5 +88,24 @@ class SessionHookTest(Case):
         self.assertEqual(len(starts), 1)
 
 
+class RoadmapTableTest(Case):
+    """ISSUE-017: new R-NN rows go into the requirements table, not after the last table in the file."""
+
+    def test_rows_land_in_the_requirements_table(self) -> None:
+        """A ROADMAP with both tables gets the new row in the first (6-column) one."""
+        import roadmap
+
+        path = self.tmp / "ROADMAP.md"
+        shutil.copy(TEMPLATE_ROOT / ".agents" / "lib" / "scale_templates" / "ROADMAP.md", path)
+        roadmap.append(path, [("改進", "first item")], "test")
+        text = path.read_text(encoding="utf-8")
+        self.assertLess(text.index("first item"), text.index("## 待辦"))
+        self.assertEqual([r["title"] for r in roadmap.items(path)], ["first item"])
+        roadmap.append(path, [("改進", "second item")], "test")
+        text = path.read_text(encoding="utf-8")
+        self.assertLess(text.index("first item"), text.index("second item"))
+        self.assertLess(text.index("second item"), text.index("## 待辦"))
+
+
 if __name__ == "__main__":
     unittest.main()

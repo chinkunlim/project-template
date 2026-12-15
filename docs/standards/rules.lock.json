@@ -256,8 +256,8 @@
   },
   "RULE-CODE-035": {
     "file": "docs/standards/coding/principles.md",
-    "manual": true,
-    "len": 83
+    "manual": false,
+    "len": 200
   },
   "RULE-CODE-036": {
     "file": "docs/standards/coding/principles.md",

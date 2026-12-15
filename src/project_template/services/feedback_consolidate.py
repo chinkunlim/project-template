@@ -17,6 +17,7 @@ from datetime import date
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.services.feedback import Suggestion, find_feedback_files, is_open, read_suggestions
 
 logger = logging.getLogger(__name__)
@@ -148,6 +149,6 @@ def consolidate(roots: list[Path], depth: int, out_dir: Path, registered: bool =
     groups = group(items)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"feedback-consolidation-{date.today().isoformat()}.md"
-    path.write_text(render(groups, len(files)), encoding="utf-8")
+    atomic_write(path, render(groups, len(files)))
     logger.info("feedback consolidated: %d rows -> %d groups (%s)", len(items), len(groups), path)
     return path, len(items), len(groups)

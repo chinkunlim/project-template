@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.settings import launcher_env
 
 logger = logging.getLogger(__name__)
@@ -193,7 +194,7 @@ def spawn_logged(
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-    pid_file.write_text(f"{proc.pid}\n", encoding="utf-8")
+    atomic_write(pid_file, f"{proc.pid}\n")
     _MANAGED_PROCS[proc.pid] = proc
     logger.debug("spawned pid=%s cwd=%s banner=%s", proc.pid, cwd, banner)
     return proc

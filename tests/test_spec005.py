@@ -183,6 +183,30 @@ class ScaffoldStorageTest(Case):
         self.assertEqual(len(update_framework.storage_hints(self.root, TEMPLATE_ROOT)), 1, "identical content: no hint")
 
 
+class DirectWriteGuardTest(Case):
+    """Phase 1: R1.5."""
+
+    def test_services_writing_files_directly_get_a_warning(self) -> None:
+        """@spec SPEC-005 S8: a direct write in `services` is a warning (not blocking) pointing to atomic_write."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
+        import project_config
+        import review_guard
+
+        config = project_config.load_config(TEMPLATE_ROOT)
+        code = ('"""Doc."""\n\nimport logging\nfrom pathlib import Path\n\nlogger = logging.getLogger(__name__)\n\n\n'
+                'def save(path: Path) -> None:\n    """Save.\n\n    Args:\n        path: Target.\n    """\n'
+                '    path.write_text("x")\n    with open(path, "w") as fh:\n        fh.write("y")\n'
+                '    with open(path, "a") as fh:\n        fh.write("log")\n')
+        found = [i for i in review_guard.audit_python_file(code, "src/pkg/services/save.py", "services", config)
+                 if "[AtomicWrite]" in i["msg"]]
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(all(i["severity"] == "IMPORTANT" for i in found))
+        self.assertIn("atomic_write", found[0]["msg"])
+        in_adapter = review_guard.audit_python_file(code, "src/pkg/adapters/storage/x.py", "adapters", config)
+        self.assertFalse(any("[AtomicWrite]" in i["msg"] for i in in_adapter))
+
+
 class FakeClock:
     """A clock the test moves by hand (no sleeps, no timing luck)."""
 

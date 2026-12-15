@@ -31,6 +31,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.framework import (
     FRAMEWORK_VERSION,
     debt_lib,
@@ -112,7 +113,7 @@ def _write_file(path: Path, content: str) -> None:
         content: Text to write.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    atomic_write(path, content)
 
 
 def ensure_target_is_safe(target_dir: Path, force: bool) -> bool:
@@ -291,7 +292,7 @@ def record_debt_ceilings(target_dir: Path, source_roots: list[str]) -> None:
     toml = target_dir / ".agents" / "project.toml"
     lines = ["", "[quality.ceilings]", "# Technical debt that may only go down (SPEC-003 R6.3): lower a number when the count drops"]
     lines += [f"{kind} = {counts[kind]}" for kind in debt_lib.KINDS]
-    toml.write_text(toml.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    atomic_write(toml, toml.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(lines) + "\n")
     logger.debug("debt ceilings for %s: %s", target_dir, counts)
 
 

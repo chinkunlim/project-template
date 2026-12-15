@@ -38,6 +38,7 @@ import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.packs.common import slugify_package_name, write_file
 from project_template.packs.migration_plan import (
@@ -324,7 +325,7 @@ def set_forbidden_imports(target: Path, entries: list[str]) -> None:
     toml = target / ".agents" / "project.toml"
     value = "[" + ", ".join(f'"{e}"' for e in entries) + "]"
     text = re.sub(r"^forbidden_imports = .*$", lambda _m: f"forbidden_imports = {value}", toml.read_text(encoding="utf-8"), flags=re.M)
-    toml.write_text(text, encoding="utf-8")
+    atomic_write(toml, text)
 
 
 def commit_all(target: Path, message: str) -> None:

@@ -3,7 +3,7 @@
 - **工作規模**：module（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-012 / SPEC-005
 - **日期**：2026-12-15
-- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：完成 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -56,8 +56,8 @@ mindmap
 
 > 每一步走 TDD（先寫會失敗的測試），完成一個階段就 commit，並在這裡打勾。
 
-1. [ ] 母版自己的 `src/project_template/adapters/storage/fileio.py`（atomic_write、file_lock、RunLock），`services/feedback.py` 改用它（S1–S5、R1.4）
-2. [ ] scaffold 產生同樣的檔案與兩程序測試範本到新專案；`update` 比對來源版本並提示（R1.3）
-3. [ ] `code-review-guard` 的直接覆寫提醒（S8、R1.5）
-4. [ ] `run_status`（SQLite、心跳、看門狗、可注入時鐘）與 `agentctl runs`（S6、S7、R2–R2.2）
+1. [x] 母版自己的 `src/project_template/adapters/storage/fileio.py`（atomic_write、file_lock、RunLock），`services/feedback.py` 改用它（S1–S5、R1.4）
+2. [x] scaffold 產生同樣的檔案與兩程序測試範本到新專案；`update` 比對來源版本並提示（R1.3）
+3. [x] `code-review-guard` 的直接覆寫提醒（S8、R1.5）
+4. [x] `run_status`（SQLite、心跳、看門狗、可注入時鐘）與 `agentctl runs`（S6、S7、R2–R2.2）
 5. [ ] 全部測試、`check`、SPEC-005 改 Implemented、發 v3.9.0

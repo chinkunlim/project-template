@@ -1,6 +1,6 @@
 # SPEC-005：共用寫檔工具與執行狀態工具
 
-- **狀態**：Draft
+- **狀態**：Implemented
 - **日期**：2026-12-15
 - **相關任務 / ADR**：TASK-010 / 由 [SPEC-004](004-release-safety-and-agent-efficiency.md) 階段 5 移出；ROADMAP R-04（回饋 C11）、R-05（回饋 C17）
 - **工作規模**：module（理由：新增共用函式庫與一個指令，不改分層與發版流程；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
@@ -110,4 +110,4 @@ with RunLock("nightly-import"):
 - 母版本身的總控台網頁要不要也接 SSE 進度（R2.3）？實作階段 2 時再決定。
 
 > 相關：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)（建立本規格時發現測試樣本撞號）。
-> 實作時發現並根治：[ISSUE-015](../known-issues/015-graphify-hook-test-race.md)、[ISSUE-016](../known-issues/016-feedback-write-made-files-private.md)。
+> 實作時發現並根治：[ISSUE-015](../known-issues/015-graphify-hook-test-race.md)、[ISSUE-016](../known-issues/016-feedback-write-made-files-private.md)、[ISSUE-017](../known-issues/017-roadmap-rows-in-wrong-table.md)。

@@ -243,7 +243,8 @@ class Probe(unittest.TestCase):
 ''', encoding="utf-8")
         res = run(self.repo, sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertIn("Ran 6 tests", res.stderr)
+        for probe in ("test_data_dir_is_temporary", "test_external_network_is_blocked"):  # they ran (and passed:
+            self.assertIn(probe, res.stderr)  # returncode 0); no fixed total, starter tests keep being added
         self.assertIn("blocked external connection", res.stderr)
         self.assertNotIn("ResourceWarning", res.stderr)
 

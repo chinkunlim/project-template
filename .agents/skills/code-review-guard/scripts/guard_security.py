@@ -155,6 +155,53 @@ def _logs_or_raises(handler: ast.ExceptHandler) -> bool:
     return False
 
 
+_WRITE_MODES = {"w", "wb", "w+", "wb+", "x", "xb"}
+
+
+def _write_mode(call: ast.Call) -> str:
+    """The mode of an `open(...)` / `path.open(...)` call when it is a literal.
+
+    Args:
+        call: The call node.
+
+    Returns:
+        The mode string, or "" when not given or not a literal.
+    """
+    is_builtin = isinstance(call.func, ast.Name) and call.func.id == "open"
+    position = 1 if is_builtin else 0
+    mode = next((kw.value for kw in call.keywords if kw.arg == "mode"), None)
+    if mode is None and len(call.args) > position:
+        mode = call.args[position]
+    return mode.value if isinstance(mode, ast.Constant) and isinstance(mode.value, str) else ""
+
+
+def direct_write_issues(tree: ast.Module, layer: str | None, layers: set[str]) -> list[Finding]:
+    """Direct file writes in layers that should use the shared atomic write (SPEC-005 R1.5).
+
+    A warning only: it never blocks a commit. Appending (`"a"`) is not reported.
+
+    Args:
+        tree: Parsed module.
+        layer: The file's layer.
+        layers: Layers that get the warning (`[quality] atomic_write_layers`, default `services`).
+
+    Returns:
+        Findings.
+    """
+    if layer not in layers:
+        return []
+    issues: list[Finding] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        attr = node.func.attr if isinstance(node.func, ast.Attribute) else ""
+        is_open = attr == "open" or (isinstance(node.func, ast.Name) and node.func.id == "open")
+        if attr in ("write_text", "write_bytes") or (is_open and _write_mode(node) in _WRITE_MODES):
+            issues.append(("IMPORTANT", node.lineno, f"[AtomicWrite] `{layer}` 層直接寫檔：改用 adapters/storage/fileio 的 "
+                                                     "atomic_write，寫到一半當掉才不會留下壞檔。"))
+    return issues
+
+
 def except_issues(tree: ast.Module) -> list[Finding]:
     """Check that every `except` logs or re-raises, and that none silently passes.
 

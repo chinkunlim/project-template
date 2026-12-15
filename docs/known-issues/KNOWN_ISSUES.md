@@ -29,3 +29,4 @@
 | [ISSUE-014](014-framework-lock-timestamp-not-idempotent.md) | 🟢 已根治 (Resolved) | framework.lock 每次都寫入新時間，update 不冪等；發版 commit 不更新交接看板 | v3.8.0 tag 的 CI 失敗（第二次 update 改了 lock）；發版後提示沒有更新看板 | .agents/lib/framework_install.py、.agents/bin/finish.py |
 | [ISSUE-015](015-graphify-hook-test-race.md) | 🟢 已根治 (Resolved) | graphify hook 測試的「遺留鎖」步驟和背景更新競速 | 測試時好時壞：找不到 removed a stale lock | tests/test_tier1_tier2.py |
 | [ISSUE-016](016-feedback-write-made-files-private.md) | 🟢 已根治 (Resolved) | 改進建議寫入後檔案權限變成 600，且同時寫入會互相覆蓋 | TEMPLATE_FEEDBACK.md 變成 600；同時更新會遺失修改 | src/project_template/services/feedback.py |
+| [ISSUE-017](017-roadmap-rows-in-wrong-table.md) | 🟢 已根治 (Resolved) | ROADMAP 新增的需求列放進了「待辦（#NN）」表 | R-03～R-06 出現在 5 欄的表格裡、欄位錯位 | .agents/lib/roadmap.py |

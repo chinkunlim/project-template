@@ -19,6 +19,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.settings import (
     TEMPLATE_ROOT,
     hub_state_dir,
@@ -212,7 +213,7 @@ def install_autostart(port: int = DEFAULT_HUB_PORT) -> dict[str, Any]:
     plist.parent.mkdir(parents=True, exist_ok=True)
     _, log_file = _hub_files()
     log_file.parent.mkdir(parents=True, exist_ok=True)
-    plist.write_text(render_launchd_plist(port), encoding="utf-8")
+    atomic_write(plist, render_launchd_plist(port))
     loaded = False
     if sys.platform == "darwin" and not launch_agent_override_active():
         domain = f"gui/{os.getuid()}"

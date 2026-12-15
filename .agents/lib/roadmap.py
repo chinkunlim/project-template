@@ -49,8 +49,28 @@ def open_core_items(path: Path) -> list[dict[str, Any]]:
     return [r for r in items(path) if r["category"] == "核心" and r["status"] not in CLOSED]
 
 
+def _requirements_table_end(lines: list[str]) -> int:
+    """Index of the last row of the first table (the `R-NN` table), not of the last table in the file.
+
+    Appending after the file's last row put requirements into the `#NN` table (ISSUE-017).
+
+    Args:
+        lines: ROADMAP lines.
+
+    Returns:
+        Line index of the first table's last row (its separator when it has no rows yet).
+    """
+    start = next((i for i, ln in enumerate(lines) if ln.startswith("|")), None)
+    if start is None:
+        return len(lines) - 1
+    end = start
+    while end + 1 < len(lines) and lines[end + 1].startswith("|"):
+        end += 1
+    return end
+
+
 def append(path: Path, entries: list[tuple[str, str]], source: str) -> list[str]:
-    """Append new `待辦` rows after the last table row.
+    """Append new `待辦` rows at the end of the requirements (`R-NN`) table.
 
     Args:
         path: ROADMAP file (must exist).
@@ -64,7 +84,7 @@ def append(path: Path, entries: list[tuple[str, str]], source: str) -> list[str]
     known = {r["title"] for r in existing if r["status"] not in CLOSED}
     next_no = max((int(r["id"][2:]) for r in existing), default=0) + 1
     lines = path.read_text(encoding="utf-8").splitlines()
-    last_row = max((i for i, ln in enumerate(lines) if ln.startswith("|")), default=len(lines) - 1)
+    last_row = _requirements_table_end(lines)
     new_ids, new_rows = [], []
     for category, title in entries:
         if title in known:
