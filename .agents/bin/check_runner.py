@@ -338,6 +338,14 @@ def run_all(args: argparse.Namespace) -> list[GateResult]:
             results.append(GateResult(name, 0, "\n".join(hints)))
     if args.tests:
         results.append(test_gate(args, files))
+    if args.extra:  # optional slow tests, never part of a plain check or CI (SPEC-003 R6.4)
+        import optional_tests
+
+        gates, notes = optional_tests.plan(load_config(ROOT))
+        results += [run_gate(name, cmd, ROOT, args.verbose) for name, cmd in gates]
+        results += [GateResult("extra", 0, note) for note in notes]
+        if not gates and not notes:
+            results.append(GateResult("extra", 0, "ℹ️ [testing.optional] 沒有打開任何項目（docs/standards/testing/optional_tests.md）"))
     return results
 
 
@@ -354,7 +362,8 @@ def main(argv: list[str] | None = None) -> int:
     for flag, text in (("--verbose", "成功時也印完整輸出"), ("--json", "輸出 JSON"),
                        ("--changed", "只檢查 git diff 涉及的檔案"), ("--tests", "也執行 [commands] test"),
                        ("--quick", "搭配 --tests：只跑快速測試組（[commands] test_quick，未設定時跑改到的檔案相關測試）"),
-                       ("--no-cache", "不沿用測試結果快取"), ("--evals", "也執行 [commands] evals")):
+                       ("--no-cache", "不沿用測試結果快取"),
+                       ("--extra", "也執行 [testing.optional] 打開的選用測試（負載、資安掃描、無障礙、視覺）"), ("--evals", "也執行 [commands] evals")):
         parser.add_argument(flag, action="store_true", help=text)
     args = parser.parse_args(argv)
     results = run_all(args)

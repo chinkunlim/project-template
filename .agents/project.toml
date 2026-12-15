@@ -47,6 +47,12 @@ print_allowed_layers = ["entrypoints"]  # other layers must log with `logging.ge
 require_logger = true
 logger_exempt_layers = []
 
+[quality.ceilings]
+# Technical debt that may only go down (SPEC-003 R6.3): lower a number when the count drops
+mixins = 0
+broad_excepts = 2
+untyped_functions = 0
+
 [commands]
 # Python always runs through uv (project .venv, uv-managed Python) — never a global pip
 test = "uv run python -m unittest discover -s tests -t . -b"
@@ -69,6 +75,18 @@ coverage_min = 0
 
 [testing.coverage_modules]
 # Per-module minimums, e.g. "src/my_app/services" = 90
+
+[testing.optional]
+# Slow or tool-heavy tests: only `agentctl check --extra` runs them, never a plain check or CI
+# (docs/standards/testing/optional_tests.md). security = Bandit + Semgrep by default.
+crud = false
+load = false
+security = false
+a11y = false
+visual = false
+
+[testing.optional.commands]
+# Command for a switch that has no default, e.g. crud = "uv run python -m unittest tests.test_crud_matrix"
 
 [skills]
 # Installed skills; `agentctl update` keeps exactly these up to date

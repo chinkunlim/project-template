@@ -62,3 +62,8 @@ python3 scripts/agentctl.py check
 - 設計模組、拆函式、重構時：[`docs/standards/coding/principles.md`](../../../docs/standards/coding/principles.md)
 - 回報 [Credential]／[Config]／[Except]，或處理秘密、個資、CI、推送時：[`docs/standards/security/baseline.md`](../../../docs/standards/security/baseline.md)
 - 本工具回報問題、需要重構時：[`docs/standards/coding/code_review_zero_tolerance.md`](../../../docs/standards/coding/code_review_zero_tolerance.md)
+- 設計有對外介面的功能、填 OWASP 對照時：[`docs/standards/security/owasp_top10.md`](../../../docs/standards/security/owasp_top10.md)
+- 建立新專案、準備公開 repo 時：[`docs/standards/security/day_one.md`](../../../docs/standards/security/day_one.md)
+- AI 會讀外部內容或顯示 AI 產出時：[`docs/standards/security/prompt_injection.md`](../../../docs/standards/security/prompt_injection.md)
+- 設計模組、加背景工作、拆大檔時：[`docs/standards/coding/patterns.md`](../../../docs/standards/coding/patterns.md)
+- 寫長工作、外部呼叫、重試迴圈或 log 時：[`docs/standards/coding/observability.md`](../../../docs/standards/coding/observability.md)

@@ -270,10 +270,14 @@ def scale_findings(root: Path) -> list[str]:
     from project_config import load_config  # type: ignore
 
     try:
-        errors, _suggestions = scale.file_findings(root, load_config(root))
+        config = load_config(root)
+        errors, _suggestions = scale.file_findings(root, config)
     except scale.ScaleError as exc:
         return [f"【專案規模】{exc}"]
-    return [f"【專案規模】{line.removeprefix('❌ ')}" for line in errors]
+    found = [f"【專案規模】{line.removeprefix('❌ ')}" for line in errors]
+    if scale.project_scale(config) == "system" and hasattr(scale, "mapping_gaps"):  # SPEC-003 R6.2
+        found += [f"【OWASP／Twelve-Factor】{gap}（RULE-ARCH-020）" for gap in scale.mapping_gaps(root)]
+    return found
 
 
 def check_iron_laws(root: Path) -> dict[str, Any]:

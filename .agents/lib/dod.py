@@ -143,6 +143,20 @@ def _inventory(root: Path, config: dict[str, Any]) -> tuple[bool, str]:
     return res.returncode == 0, "功能盤點不是最新的：agentctl inventory，逐項檢討後 commit"
 
 
+def _mappings(root: Path, config: dict[str, Any]) -> tuple[bool, str]:
+    """OWASP Top 10 and Twelve-Factor mapping filled in `ARCHITECTURE.md` (SPEC-003 R6.2).
+
+    Args:
+        root: Project root.
+        config: Loaded configuration (unused).
+
+    Returns:
+        `(ok, detail)`.
+    """
+    gaps = sc.mapping_gaps(root)
+    return not gaps, "；".join(gaps)
+
+
 ITEMS: tuple[Item, ...] = (
     Item("資料", "資料放在專案外的 DATA_DIR（.env.example 有說明）", "feature", _data_dir),
     Item("測試與 CI", "有自動化測試", "feature", _tests),
@@ -155,6 +169,7 @@ ITEMS: tuple[Item, ...] = (
     Item("資安", "SECURITY.md（回報方式與資安底線）", "system", _exists("SECURITY.md")),
     Item("文件", "名詞表 docs/architecture/GLOSSARY.md", "system", _exists("docs/architecture/GLOSSARY.md")),
     Item("文件", "ROADMAP 的核心項目都已結束", "system", _roadmap_core),
+    Item("資安", "ARCHITECTURE.md 的 OWASP Top 10 與 Twelve-Factor 對照已填", "system", _mappings),
     Item("發版", "功能盤點 docs/architecture/FEATURES.md 是最新的，發版前逐項檢討過", "system", _inventory),
     Item("三個入口", "HTTP、MCP、網頁共用同一組 services（有對外服務時）", "system"),
     Item("第一次使用", "新使用者照 README 可以從零安裝並完成第一個操作", "system"),

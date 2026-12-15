@@ -75,3 +75,4 @@ python3 scripts/agentctl.py scan --json
 
 - 新增模組、調整分層、串接外部 API 時：[`docs/standards/architecture/layers.md`](../../../docs/standards/architecture/layers.md)
 - 討論架構流程、設定 graphify 時：[`docs/standards/architecture/workflow_parity.md`](../../../docs/standards/architecture/workflow_parity.md)
+- 設計部署、設定、日誌，或填 Twelve-Factor 對照時：[`docs/standards/architecture/twelve_factor.md`](../../../docs/standards/architecture/twelve_factor.md)

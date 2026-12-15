@@ -168,6 +168,28 @@ def _load_project_cfg(root: Path) -> tuple[dict, object]:
     return DEFAULT_CONFIG, None
 
 
+def debt_issues(root: Path, config: dict, pc_mod: object) -> list[dict]:
+    """Technical-debt ceilings that only go down (SPEC-003 R6.3): `[quality.ceilings]`.
+
+    Args:
+        root: Project root directory.
+        config: Loaded project configuration.
+        pc_mod: The `project_config` module (None when unavailable).
+
+    Returns:
+        Findings anchored on `.agents/project.toml`.
+    """
+    ceilings = config.get("quality", {}).get("ceilings", {})
+    if pc_mod is None or not ceilings:
+        return []
+    try:
+        import debt  # type: ignore  # same .agents/lib as project_config
+    except ImportError:
+        return []
+    counts = debt.count_project(root, pc_mod.source_dirs(root, config))  # type: ignore[attr-defined]
+    return [_issue(sev, ".agents/project.toml", 1, msg) for sev, msg in debt.findings(root, ceilings, counts)]
+
+
 def is_test_file(rel: str) -> bool:
     """Tell whether a file is a test file (comment rules are relaxed for tests).
 
@@ -974,6 +996,8 @@ def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool =
         layer = pc_mod.detect_layer(rel, config) if pc_mod is not None else None  # type: ignore[attr-defined]
         issues += _audit_single_file(f, text, rel, layer, (config, patterns, rules))
     issues += paired_call_issues(all_text, config)
+    if not staged_only:  # a project-wide count: pre-commit sees only staged files, `check` and CI count everything
+        issues += debt_issues(root, config, pc_mod)
     issues += removed_comment_issues(root, staged_only=staged_only)
     if allow_legacy_moves:
         issues = defer_legacy_moves(issues, staged_legacy_moves(root))

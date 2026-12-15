@@ -132,3 +132,11 @@
 ### [2026-12-15 01:06 UTC] 建立任務 `TASK-006`: SPEC-003 phase 4: document linkage, spec tracing, plans and habit consolidation (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 01:06 UTC] 完成任務 `TASK-006` — SPEC-003 phase 4: document linkage, spec tracing, plans and habit consolidation (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: R4.1-R4.9 implemented; S11-S13, S17 (docs), S42, S50-S53 covered by tests/test_spec003_phase4.py; S41 moved to phase 5
+
+### [2026-12-15 05:14 UTC] 建立任務 `TASK-007`: SPEC-003 phase 5: web and API modules (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

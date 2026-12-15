@@ -397,3 +397,78 @@ def file_findings(root: Path, config: dict[str, Any]) -> tuple[list[str], list[s
     if higher:
         suggestions.append(f"ℹ️ 更高級別才需要：{', '.join(higher)}（目前 {scale} 級，不是錯誤）")
     return errors, suggestions
+
+
+OWASP_ROWS = (
+    ("A01 存取控制", "只綁 127.0.0.1、Host 白名單、`safe_resolve_under`、MCP `confirm`、`ACCESS_MODE`"),
+    ("A02 安全設定", "嚴格 CSP 與安全標頭、500 不洩漏、`.env` 600、`.env.example` 不放真值"),
+    ("A03 供應鏈", "uv.lock／pnpm-lock、CI 的 pip-audit／pnpm audit／授權檢查、actions 鎖 SHA"),
+    ("A04 加密", "session cookie HttpOnly＋SameSite、HMAC 簽章、異地備份加密"),
+    ("A05 注入", "ORM 參數化、不用 shell=True、`safe.js` 跳脫、嚴格 CSP"),
+    ("A06 不安全的設計", "規格寫「不做什麼」、多角色計畫、預覽與確認、請求大小上限"),
+    ("A07 身分驗證", "`token`／`login` 模式、存取碼不放網址、log 遮蔽"),
+    ("A08 完整性", "原子寫入、冪等鍵、備份 API 與還原演練、只更新到發布標籤"),
+    ("A09 日誌與警示", "模組 logger、run id、遮蔽秘密、CI 結果用 `agentctl ci --wait` 確認"),
+    ("A10 例外處理", "錯誤類型決定狀態碼、禁止空的 except、技術債上限"),
+)
+TWELVE_ROWS = (
+    ("I 程式碼庫", "照做"), ("II 依賴", "照做"), ("III 設定", "照做"), ("IV 外部服務", "照做"),
+    ("V 建置、發布、執行", "調整：沒有建置步驟，發布用版本標籤"), ("VI 程序", "調整：狀態在資料庫與 DATA_DIR"),
+    ("VII 綁定埠", "照做"), ("VIII 並行", "待填"), ("IX 可隨時丟棄", "照做"), ("X 開發與正式一致", "照做"),
+    ("XI 日誌", "調整：寫到 DATA_DIR/logs/"), ("XII 管理工作", "照做"),
+)
+OWASP_HEADING = "## OWASP Top 10 對照"
+TWELVE_HEADING = "## Twelve-Factor 對照"
+PENDING = "待填"
+
+
+def mapping_sections() -> str:
+    """The OWASP Top 10 and Twelve-Factor mapping sections for `ARCHITECTURE.md` (SPEC-003 R6.2).
+
+    Returns:
+        Markdown with the template's defaults filled in and `待填` where the project must decide.
+    """
+    owasp = "\n".join(f"| {name} | 範本：{done} | | {PENDING} |" for name, done in OWASP_ROWS)
+    twelve = "\n".join(f"| {name} | {verdict} |" for name, verdict in TWELVE_ROWS)
+    return (f"\n{OWASP_HEADING}\n\n> 規則見 `docs/standards/security/owasp_top10.md`。確認每類的做法，"
+            f"在「缺口」寫還沒做的事（沒有就寫「無」）；`{PENDING}` 都換掉後 `agentctl scan` 與 `finish` 才通過。\n\n"
+            "| 類別 | 本專案的做法 | 相關紀錄 | 缺口 |\n|---|---|---|---|\n" + owasp +
+            f"\n\n{TWELVE_HEADING}\n\n> 規則見 `docs/standards/architecture/twelve_factor.md`。每條寫照做、調整或不適用；"
+            "調整與不適用要寫理由。\n\n| 條目 | 結論與理由 |\n|---|---|\n" + twelve + "\n")
+
+
+def mapping_gaps(root: Path) -> list[str]:
+    """What is missing from the OWASP and Twelve-Factor mapping in `ARCHITECTURE.md`.
+
+    Args:
+        root: Project root.
+
+    Returns:
+        Problem messages (empty when both sections exist and nothing is `待填`).
+    """
+    path = root / "docs" / "architecture" / "ARCHITECTURE.md"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    gaps = [f"ARCHITECTURE.md 沒有「{h[3:]}」一節" for h in (OWASP_HEADING, TWELVE_HEADING) if h not in text]
+    for heading in (OWASP_HEADING, TWELVE_HEADING):
+        if heading in text:
+            section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+            pending = section.count(f"| {PENDING} |")
+            if pending:
+                gaps.append(f"ARCHITECTURE.md 的「{heading[3:]}」還有 {pending} 格待填")
+    return gaps
+
+
+def add_mapping_sections(root: Path) -> bool:
+    """Append the mapping sections to `ARCHITECTURE.md` when they are missing (never overwrites).
+
+    Args:
+        root: Project root.
+
+    Returns:
+        True when they were added.
+    """
+    path = root / "docs" / "architecture" / "ARCHITECTURE.md"
+    if not path.is_file() or OWASP_HEADING in path.read_text(encoding="utf-8"):
+        return False
+    path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + "\n" + mapping_sections(), encoding="utf-8")
+    return True

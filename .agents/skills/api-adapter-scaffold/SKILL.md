@@ -30,3 +30,7 @@ python3 .agents/skills/api-adapter-scaffold/scripts/scaffold_adapter.py \
 
 - 做網頁、API、MCP 或資料庫時：[`docs/standards/web/fastapi_mcp.md`](../../../docs/standards/web/fastapi_mcp.md)
 - 使用者要網頁或接 Open WebUI／Ollama 時（先確認需求）：[`docs/standards/LOCAL_AI_ENVIRONMENT.md`](../../../docs/standards/LOCAL_AI_ENVIRONMENT.md)
+- 網頁或 API 要給其他裝置或其他人用時：[`docs/standards/architecture/access_modes.md`](../../../docs/standards/architecture/access_modes.md)
+- 新增或修改一種資料的 CRUD 時：[`docs/standards/coding/crud.md`](../../../docs/standards/coding/crud.md)
+- 串接外部 API、非官方套件時：[`docs/standards/coding/external_services.md`](../../../docs/standards/coding/external_services.md)
+- 用 Playwright 操作需要登入的網站時：[`docs/standards/coding/browser_automation.md`](../../../docs/standards/coding/browser_automation.md)

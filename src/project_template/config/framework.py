@@ -18,8 +18,9 @@ from framework_install import (  # noqa: E402
     write_lock,
 )
 from project_config import FRAMEWORK_VERSION, parse_toml  # noqa: E402
+import debt as debt_lib  # noqa: E402
 import scale as scale_lib  # noqa: E402
 from dod import checklist as dod_checklist  # noqa: E402
 
-__all__ = ["FRAMEWORK_VERSION", "dod_checklist", "framework_file_map", "install_files", "load_catalog", "parse_toml",
+__all__ = ["FRAMEWORK_VERSION", "debt_lib", "dod_checklist", "framework_file_map", "install_files", "load_catalog", "parse_toml",
            "scale_lib", "select_skills", "write_lock"]

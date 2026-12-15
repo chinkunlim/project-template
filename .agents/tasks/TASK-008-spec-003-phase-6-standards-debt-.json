@@ -1,0 +1,32 @@
+{
+  "id": "TASK-008",
+  "title": "SPEC-003 phase 6: standards, debt ceilings and optional tests",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-15 05:22 UTC",
+  "scope": "module",
+  "scope_reason": "standards documents plus two framework checks",
+  "scale_at_create": "system",
+  "base_commit": "bf2584fc8252dad969634df84633513ed39348c2",
+  "updated_at": "2026-12-15 05:22 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-15 05:22 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-15 05:22 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent"
+    }
+  ],
+  "summary": "R6.1-R6.5 implemented; S15, S16 (template side) covered by tests/test_spec003_phase6.py; source feedback statuses wait for the user's consent"
+}

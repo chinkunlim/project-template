@@ -28,6 +28,17 @@
 | [`LOCAL_AI_ENVIRONMENT.md`](LOCAL_AI_ENVIRONMENT.md) | 依任務 | 要網頁或接 Open WebUI／Ollama／其他 Agent | `api-adapter-scaffold` |
 | [`web/taste_design.md`](web/taste_design.md) | 依任務 | 設計或修改網頁介面 | `frontend-design` |
 | [`web/modern_web_guidance.md`](web/modern_web_guidance.md) | 依任務 | 撰寫 HTML／CSS／JS | `frontend-design` |
+| [`security/owasp_top10.md`](security/owasp_top10.md) | 依任務 | 設計對外介面、填 OWASP 對照 | `code-review-guard` |
+| [`security/day_one.md`](security/day_one.md) | 依任務 | 建立新專案、準備公開 repo | `code-review-guard` |
+| [`security/prompt_injection.md`](security/prompt_injection.md) | 依任務 | AI 讀外部內容或顯示 AI 產出 | `code-review-guard` |
+| [`coding/patterns.md`](coding/patterns.md) | 依任務 | 設計模組、加背景工作、拆大檔 | `code-review-guard` |
+| [`coding/observability.md`](coding/observability.md) | 依任務 | 長工作、外部呼叫、重試迴圈、log | `code-review-guard` |
+| [`architecture/twelve_factor.md`](architecture/twelve_factor.md) | 依任務 | 部署、設定、日誌、填 Twelve-Factor 對照 | `compliance-scanner` |
+| [`architecture/access_modes.md`](architecture/access_modes.md) | 依任務 | 給其他裝置或其他人用 | `api-adapter-scaffold` |
+| [`coding/crud.md`](coding/crud.md) | 依任務 | 新增或修改一種資料的 CRUD | `api-adapter-scaffold` |
+| [`coding/external_services.md`](coding/external_services.md) | 依任務 | 串接外部 API、非官方套件 | `api-adapter-scaffold` |
+| [`coding/browser_automation.md`](coding/browser_automation.md) | 依任務 | 瀏覽器自動化、需要登入的網站 | `api-adapter-scaffold` |
+| [`testing/optional_tests.md`](testing/optional_tests.md) | 依任務 | 負載、資安掃描、無障礙、視覺回歸 | `tdd-bugfix` |
 | [`testing/sdd_bdd_tdd.md`](testing/sdd_bdd_tdd.md) | 依任務 | 新功能、修 bug、寫規格 | `tdd-bugfix` |
 | [`testing/virtual_testing.md`](testing/virtual_testing.md) | 依任務 | 寫測試、設計測試資料 | `tdd-bugfix` |
 | [`testing/empirical_evidence.md`](testing/empirical_evidence.md) | 依任務 | 回報完成、交叉查證、commit 前 | `tdd-bugfix` |

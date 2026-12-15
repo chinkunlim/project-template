@@ -53,3 +53,4 @@ python3 .agents/skills/tdd-bugfix/scripts/tdd_runner.py --verify
 - 修改或寫入資料、文件正文時：[`docs/standards/coding/data_guard.md`](../../../docs/standards/coding/data_guard.md)
 - 規劃資料路徑與產出目錄時：[`docs/standards/env/data_dir_layout.md`](../../../docs/standards/env/data_dir_layout.md)
 - 安裝或升級套件、執行工具時：[`docs/standards/ENVIRONMENT_AND_DEPENDENCIES.md`](../../../docs/standards/ENVIRONMENT_AND_DEPENDENCIES.md)
+- 需要負載、資安掃描、無障礙或視覺回歸測試時：[`docs/standards/testing/optional_tests.md`](../../../docs/standards/testing/optional_tests.md)

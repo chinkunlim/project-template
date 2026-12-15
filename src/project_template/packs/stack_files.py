@@ -88,6 +88,18 @@ coverage_min = 0
 [testing.coverage_modules]
 # Per-module minimums, e.g. "src/my_app/services" = 90
 
+[testing.optional]
+# Slow or tool-heavy tests: only `agentctl check --extra` runs them, never a plain check or CI
+# (docs/standards/testing/optional_tests.md). security = Bandit + Semgrep by default.
+crud = false
+load = false
+security = false
+a11y = false
+visual = false
+
+[testing.optional.commands]
+# Command for a switch that has no default, e.g. crud = "uv run python -m unittest tests.test_crud_matrix"
+
 [skills]
 # Installed skills; `agentctl update` keeps exactly these up to date
 enabled = {skills}

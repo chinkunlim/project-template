@@ -137,6 +137,8 @@ def apply_change(root: Path, config: dict, current: str, target: str, reason: st
     if sc.rank(target) >= sc.rank(current):
         plan = upgrade_plan(root, config, target)
         written = sc.add_missing_files(root, plan["add"], name)
+        if target == "system" and sc.add_mapping_sections(root):
+            written.append("docs/architecture/ARCHITECTURE.md（OWASP／Twelve-Factor 對照）")
         ids = roadmap.append(root / sc.ROADMAP, plan["roadmap"], f"scale set {target} {date.today()}") if (root / sc.ROADMAP).is_file() else []
         for doc in plan["unmark"]:
             sc.clear_stale(root, doc)
@@ -222,6 +224,8 @@ def cmd_set(root: Path, config: dict, args: argparse.Namespace) -> int:
     else:
         plan = upgrade_plan(root, config, target)
         print("  補上範本（不覆蓋既有檔案）：" + (", ".join(plan["add"]) or "（無）"))
+        if target == "system":
+            print("  ARCHITECTURE.md 缺少時加上 OWASP Top 10 與 Twelve-Factor 對照兩節（只加不改）")
         print("  ROADMAP 新增（核心）：" + ("；".join(t for _c, t in plan["roadmap"]) or "（無）"))
         print("  既有文件的缺漏只列為「建議補」；升級後新增或修改的文件才是「必須修」。")
         if plan["unmark"]:

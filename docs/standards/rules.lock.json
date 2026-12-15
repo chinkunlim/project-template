@@ -74,6 +74,46 @@
     "manual": true,
     "len": 87
   },
+  "RULE-ARCH-020": {
+    "file": "docs/standards/architecture/twelve_factor.md",
+    "manual": false,
+    "len": 105
+  },
+  "RULE-ARCH-021": {
+    "file": "docs/standards/architecture/twelve_factor.md",
+    "manual": true,
+    "len": 85
+  },
+  "RULE-ARCH-022": {
+    "file": "docs/standards/architecture/twelve_factor.md",
+    "manual": true,
+    "len": 65
+  },
+  "RULE-ARCH-030": {
+    "file": "docs/standards/architecture/access_modes.md",
+    "manual": true,
+    "len": 124
+  },
+  "RULE-ARCH-031": {
+    "file": "docs/standards/architecture/access_modes.md",
+    "manual": true,
+    "len": 120
+  },
+  "RULE-ARCH-032": {
+    "file": "docs/standards/architecture/access_modes.md",
+    "manual": true,
+    "len": 88
+  },
+  "RULE-ARCH-033": {
+    "file": "docs/standards/architecture/access_modes.md",
+    "manual": true,
+    "len": 146
+  },
+  "RULE-ARCH-034": {
+    "file": "docs/standards/architecture/access_modes.md",
+    "manual": true,
+    "len": 88
+  },
   "RULE-CODE-001": {
     "file": "docs/standards/coding/comments.md",
     "manual": true,
@@ -214,6 +254,21 @@
     "manual": true,
     "len": 79
   },
+  "RULE-CODE-035": {
+    "file": "docs/standards/coding/principles.md",
+    "manual": true,
+    "len": 83
+  },
+  "RULE-CODE-036": {
+    "file": "docs/standards/coding/principles.md",
+    "manual": true,
+    "len": 147
+  },
+  "RULE-CODE-037": {
+    "file": "docs/standards/coding/principles.md",
+    "manual": false,
+    "len": 204
+  },
   "RULE-CODE-040": {
     "file": "docs/standards/coding/code_review_zero_tolerance.md",
     "manual": true,
@@ -223,6 +278,176 @@
     "file": "docs/standards/coding/code_review_zero_tolerance.md",
     "manual": true,
     "len": 80
+  },
+  "RULE-CODE-050": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 179
+  },
+  "RULE-CODE-051": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 128
+  },
+  "RULE-CODE-052": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 104
+  },
+  "RULE-CODE-053": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 61
+  },
+  "RULE-CODE-054": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 130
+  },
+  "RULE-CODE-055": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 128
+  },
+  "RULE-CODE-056": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 80
+  },
+  "RULE-CODE-057": {
+    "file": "docs/standards/coding/crud.md",
+    "manual": true,
+    "len": 147
+  },
+  "RULE-CODE-060": {
+    "file": "docs/standards/coding/patterns.md",
+    "manual": false,
+    "len": 101
+  },
+  "RULE-CODE-061": {
+    "file": "docs/standards/coding/patterns.md",
+    "manual": true,
+    "len": 73
+  },
+  "RULE-CODE-062": {
+    "file": "docs/standards/coding/patterns.md",
+    "manual": true,
+    "len": 116
+  },
+  "RULE-CODE-063": {
+    "file": "docs/standards/coding/patterns.md",
+    "manual": true,
+    "len": 90
+  },
+  "RULE-CODE-070": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 138
+  },
+  "RULE-CODE-071": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 88
+  },
+  "RULE-CODE-072": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 132
+  },
+  "RULE-CODE-073": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 184
+  },
+  "RULE-CODE-074": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 193
+  },
+  "RULE-CODE-075": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 143
+  },
+  "RULE-CODE-076": {
+    "file": "docs/standards/coding/observability.md",
+    "manual": true,
+    "len": 123
+  },
+  "RULE-CODE-080": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 66
+  },
+  "RULE-CODE-081": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 49
+  },
+  "RULE-CODE-082": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 56
+  },
+  "RULE-CODE-083": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 50
+  },
+  "RULE-CODE-084": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 47
+  },
+  "RULE-CODE-085": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 74
+  },
+  "RULE-CODE-086": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 31
+  },
+  "RULE-CODE-087": {
+    "file": "docs/standards/coding/external_services.md",
+    "manual": true,
+    "len": 73
+  },
+  "RULE-CODE-090": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 153
+  },
+  "RULE-CODE-091": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 89
+  },
+  "RULE-CODE-092": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 141
+  },
+  "RULE-CODE-093": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 105
+  },
+  "RULE-CODE-094": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 82
+  },
+  "RULE-CODE-095": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 113
+  },
+  "RULE-CODE-096": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 42
   },
   "RULE-COLLAB-001": {
     "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
@@ -408,6 +633,21 @@
     "file": "docs/standards/coding/data_guard.md",
     "manual": true,
     "len": 48
+  },
+  "RULE-DATA-006": {
+    "file": "docs/standards/coding/data_guard.md",
+    "manual": true,
+    "len": 68
+  },
+  "RULE-DATA-007": {
+    "file": "docs/standards/coding/data_guard.md",
+    "manual": true,
+    "len": 102
+  },
+  "RULE-DATA-008": {
+    "file": "docs/standards/coding/data_guard.md",
+    "manual": true,
+    "len": 84
   },
   "RULE-DOCS-001": {
     "file": "docs/standards/STANDARDS.md",
@@ -599,6 +839,91 @@
     "manual": false,
     "len": 112
   },
+  "RULE-SEC-020": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 109
+  },
+  "RULE-SEC-021": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 106
+  },
+  "RULE-SEC-022": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 123
+  },
+  "RULE-SEC-023": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 168
+  },
+  "RULE-SEC-024": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 95
+  },
+  "RULE-SEC-025": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 95
+  },
+  "RULE-SEC-026": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 126
+  },
+  "RULE-SEC-027": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 78
+  },
+  "RULE-SEC-028": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 118
+  },
+  "RULE-SEC-029": {
+    "file": "docs/standards/security/owasp_top10.md",
+    "manual": true,
+    "len": 125
+  },
+  "RULE-SEC-030": {
+    "file": "docs/standards/security/day_one.md",
+    "manual": true,
+    "len": 51
+  },
+  "RULE-SEC-031": {
+    "file": "docs/standards/security/day_one.md",
+    "manual": true,
+    "len": 66
+  },
+  "RULE-SEC-032": {
+    "file": "docs/standards/security/day_one.md",
+    "manual": true,
+    "len": 111
+  },
+  "RULE-SEC-040": {
+    "file": "docs/standards/security/prompt_injection.md",
+    "manual": true,
+    "len": 108
+  },
+  "RULE-SEC-041": {
+    "file": "docs/standards/security/prompt_injection.md",
+    "manual": true,
+    "len": 82
+  },
+  "RULE-SEC-042": {
+    "file": "docs/standards/security/prompt_injection.md",
+    "manual": true,
+    "len": 61
+  },
+  "RULE-SEC-043": {
+    "file": "docs/standards/security/prompt_injection.md",
+    "manual": true,
+    "len": 136
+  },
   "RULE-TEST-001": {
     "file": "docs/standards/testing/virtual_testing.md",
     "manual": true,
@@ -653,6 +978,11 @@
     "file": "docs/standards/testing/sdd_bdd_tdd.md",
     "manual": false,
     "len": 166
+  },
+  "RULE-TEST-030": {
+    "file": "docs/standards/testing/optional_tests.md",
+    "manual": false,
+    "len": 127
   },
   "RULE-UI-001": {
     "file": "docs/standards/web/taste_design.md",

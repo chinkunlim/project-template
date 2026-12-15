@@ -52,10 +52,12 @@ project_template/
 │   │   │   ├── ROADMAP.md
 │   │   │   ├── SECURITY.md
 │   │   │   └── update.sh
+│   │   ├── debt.py
 │   │   ├── dod.py
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── habits.py
+│   │   ├── optional_tests.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
 │   │   ├── roadmap.py
@@ -120,7 +122,8 @@ project_template/
 │   │   ├── TASK-004-spec-003-phase-2-security-baseli.json
 │   │   ├── TASK-005-spec-003-phase-3-project-scale-w.json
 │   │   ├── TASK-006-spec-003-phase-4-document-linkag.json
-│   │   └── TASK-007-spec-003-phase-5-web-and-api-mod.json
+│   │   ├── TASK-007-spec-003-phase-5-web-and-api-mod.json
+│   │   └── TASK-008-spec-003-phase-6-standards-debt-.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -169,21 +172,32 @@ project_template/
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
 │   │   ├── architecture/
+│   │   │   ├── access_modes.md
 │   │   │   ├── layers.md                   # 分層依賴與系統架構守則
+│   │   │   ├── twelve_factor.md
 │   │   │   └── workflow_parity.md
 │   │   ├── coding/
+│   │   │   ├── browser_automation.md
 │   │   │   ├── code_review_zero_tolerance.md
 │   │   │   ├── comments.md                 # 註解規範、Karpathy 原則、SOLID、DRY、Atomic
+│   │   │   ├── crud.md
 │   │   │   ├── data_guard.md
+│   │   │   ├── external_services.md
+│   │   │   ├── observability.md
+│   │   │   ├── patterns.md
 │   │   │   └── principles.md
 │   │   ├── env/
 │   │   │   ├── data_dir_layout.md
 │   │   │   ├── icloud_rules.md
 │   │   │   └── install_and_update.md
 │   │   ├── security/
-│   │   │   └── baseline.md
+│   │   │   ├── baseline.md
+│   │   │   ├── day_one.md
+│   │   │   ├── owasp_top10.md
+│   │   │   └── prompt_injection.md
 │   │   ├── testing/
 │   │   │   ├── empirical_evidence.md
+│   │   │   ├── optional_tests.md
 │   │   │   ├── sdd_bdd_tdd.md
 │   │   │   └── virtual_testing.md
 │   │   ├── web/
@@ -300,6 +314,7 @@ project_template/
 │   ├── test_spec003_phase3.py
 │   ├── test_spec003_phase4.py
 │   ├── test_spec003_phase5.py
+│   ├── test_spec003_phase6.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

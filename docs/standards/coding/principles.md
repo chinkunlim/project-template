@@ -21,6 +21,9 @@
 - **RULE-CODE-031**：每次 commit 是單一邏輯單元且能獨立通過離線測試；只提交部分檔案時用 `agentctl commit --task` 或 `--paths`。[人工]
 - **RULE-CODE-032**：外部呼叫失敗時記 `WARNING`／`ERROR` 並上拋或回傳明確失敗，禁止只記 `debug` 或空白 `except` 後回報成功。[人工]
 - **RULE-CODE-033**：正式流程遇到 `None` 或失敗時，禁止靜默退回假資料或次級引擎卻回報正常。[人工]
+- **RULE-CODE-035**：寫檔用原子寫入：先寫暫存檔、`os.replace` 換名蓋過正本；暫存檔名含程序 id（PID），兩個程序才不會互相搶同一個暫存檔（來源：回饋 C11）。[人工]
+- **RULE-CODE-036**：多個程序（網頁、MCP、排程）會「讀→改→寫」同一個檔案時，除了 `threading.Lock` 再加跨程序檔案鎖（`fcntl.flock` 鎖 `<檔名>.lock`），讀與寫都在鎖內，拿不到鎖有逾時並回「忙碌中」；長工作用工作程序鎖，啟動時只有拿得到鎖才清理殘留的執行中狀態。[人工]
+- **RULE-CODE-037**：技術債只減不增：Mixin、籠統的 `except Exception`、沒有型別提示的函式數量上限寫在 `[quality.ceilings]`；實際數量超過上限擋下，數量下降時把上限一起調低，上限只能往下調；由 `agentctl check`、`finish` 與 CI 計算整個專案（pre-commit 只看已暫存的檔案，不計算）（來源：回饋 C4）。[檢查：review_guard:debt]
 - **RULE-CODE-034**：未達品質門檻的產出移到 `DATA_DIR/needs_review/`（附 `.reason.json` 寫明原因與重試方法），不可覆寫正式成品。[人工]
 
 ## SOLID 對照

@@ -13,6 +13,7 @@ The template's version is the framework version that projects record in `.agents
 - feat(framework): implement SPEC-003 phase 3 project scale, work scope and completion definition (R0.1-R0.7, R3.1-R3.6) (TASK-005) (`TASK-005`, by `@claude-code`)
 - feat(framework): implement SPEC-003 phase 4 document linkage, spec tracing, plans and habit consolidation (R4.1-R4.9) (TASK-006) (`TASK-006`, by `@claude-code`)
 - feat(packs): implement SPEC-003 phase 5 web and API modules (R5.1-R5.9) (TASK-007) (`TASK-007`, by `@claude-code`)
+- feat(standards): implement SPEC-003 phase 6 standards, debt ceilings and optional tests (R6.1-R6.5) (TASK-008) (`TASK-008`, by `@claude-code`)
 
 ### Changed
 - 補齊 system 級範本檔（update.sh、GLOSSARY、ROADMAP）

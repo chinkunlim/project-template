@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import logging
 
+from project_template.config.framework import scale_lib
+
 logger = logging.getLogger(__name__)
 
 NAMING_NOTE = (
@@ -196,7 +198,7 @@ TODO: 用幾句話或一張圖說明主要元件、資料流與外部服務。
 ## 分層
 
 見 `.agents/project.toml` 的 `[architecture] layers` 與 [`architecture/layers.md`](../standards/architecture/layers.md)。
-"""
+""" + scale_lib.mapping_sections()
 
 
 PROJECT_RULES = """# 本專案專屬規則 (PROJECT_RULES)

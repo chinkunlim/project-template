@@ -57,6 +57,9 @@ CHECKS: dict[str, tuple[str, str]] = {
     "docs_check:links": ("RULE-DOCS-010", "依 `agentctl docs check` 的訊息補連結、補索引、改編號或狀態"),
     "tests:web_rules": ("RULE-WEB-043", "照 tests/test_web_rules.py 的訊息改：動作用 data-on-*、樣式用 class、不可信內容用 safe.js"),
     "ci:e2e": ("RULE-WEB-044", "執行 [commands] e2e，修到 CSP 違規與主控台錯誤都是 0"),
+    "review_guard:debt": ("RULE-CODE-037", "改用組合、具體的例外類型或補型別；數量下降時把 [quality.ceilings] 一起調低"),
+    "scan:owasp_twelve_factor": ("RULE-ARCH-020", "在 docs/architecture/ARCHITECTURE.md 填 OWASP Top 10 與 Twelve-Factor 對照表"),
+    "check:extra": ("RULE-TEST-030", "在 [testing.optional] 打開需要的項目，執行 agentctl check --extra"),
     "docs_lint": ("RULE-DOCS-001", "依 `agentctl docs lint` 的訊息修正規範文件"),
 }
 
@@ -66,7 +69,7 @@ PREFIX_TO_CHECK: dict[str, str] = {
     "[Logging]": "review_guard:logging", "[Size]": "review_guard:size", "[Params]": "review_guard:params",
     "[Nesting]": "review_guard:nesting", "[Surgical]": "review_guard:surgical",
     "[Project Rule]": "review_guard:project_rule", "[Credential]": "review_guard:credentials",
-    "[Config]": "review_guard:config", "[Except]": "review_guard:except", "語法錯誤": "review_guard:syntax",
+    "[Config]": "review_guard:config", "[Except]": "review_guard:except", "[Debt]": "review_guard:debt", "語法錯誤": "review_guard:syntax",
 }
 
 
