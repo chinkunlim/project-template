@@ -184,6 +184,48 @@ class PushScanTest(ProjectCase):
         self.assertIn("推送前掃描通過", ok.stdout + ok.stderr)
 
 
+class StagedScanTest(ProjectCase):
+    """R-08 / ISSUE-018: commit time uses the same gitleaks rules as push time."""
+
+    def stage(self, rel: str, content: str) -> None:
+        """Write a file and stage it.
+
+        Args:
+            rel: File path inside the repo.
+            content: File content.
+        """
+        (self.repo / rel).write_text(content, encoding="utf-8")
+        run(self.repo, "git", "add", rel)
+
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")
+    def test_generic_token_is_blocked_at_commit(self) -> None:
+        """A `token=<value>` the built-in grep misses is blocked before the commit, value masked."""
+        value = "abcd1234" + "secret"
+        self.stage("config.txt", f"url=https://x/?token={value}\n")
+        res = run(self.repo, "git", "commit", "-q", "-m", "chore: config")
+        out = res.stdout + res.stderr
+        self.assertNotEqual(res.returncode, 0, out)
+        self.assertIn("PRE-COMMIT BLOCKED", out)
+        self.assertIn("config.txt:1", out)
+        self.assertNotIn(value, out)
+
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")
+    def test_email_only_warns_in_private_repo_at_commit(self) -> None:
+        """Same policy as push: an email warns in a private repo and the commit goes through."""
+        self.stage("people.txt", "mail: jane.doe" + AT_GMAIL + "\n")
+        res = run(self.repo, "git", "commit", "-q", "-m", "docs: people")
+        out = res.stdout + res.stderr
+        self.assertEqual(res.returncode, 0, out)
+        self.assertIn("RULE-SEC-002", out)
+
+    def test_staged_scan_without_gitleaks_is_silent(self) -> None:
+        """Without gitleaks the hook's built-in patterns already ran; --staged adds nothing."""
+        self.stage("notes.txt", "hello\n")
+        res = run(self.repo, ".agents/bin/push_scan.py", "--staged", env={"PATH": NO_GITLEAKS_PATH})
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(res.stdout.strip(), "")
+
+
 class GeneratedProjectTest(ProjectCase):
     """R2.2–R2.4, R2.7, R2.8: S8, S9 and the day-one checklist of a new project."""
 

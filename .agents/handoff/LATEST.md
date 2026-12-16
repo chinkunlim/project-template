@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-16 02:18 UTC`
+- **最後更新時間**: `2026-12-16 02:31 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `c63f9be chore(release): v3.9.1 [agent:claude-code]`
+- **最新 Git Commit**: `9ea598a fix(release): mark a GitHub Release as Latest only when it is the highest version (ISSUE-019) [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
@@ -18,14 +18,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
+### [2026-12-16 02:31 UTC] 完成任務 `TASK-013` — R-08: scan staged changes with gitleaks at commit time (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
+
+### [2026-12-16 02:24 UTC] 建立任務 `TASK-013`: R-08: scan staged changes with gitleaks at commit time (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `.agents/hooks/pre-commit, .agents/bin/push_scan.py`
+
 ### [2026-12-15 17:52 UTC] 完成任務 `TASK-012` — Implement SPEC-005 shared IO and run status (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: SPEC-005 implemented: atomic_write/file_lock/RunLock, run_status with stuck detection, agentctl runs, scaffold copies with update hints, guard warning; ISSUE-015..017 fixed
-
-### [2026-12-15 14:17 UTC] 建立任務 `TASK-012`: Implement SPEC-005 shared IO and run status (by `claude-code`)
-- **狀態**: `in_progress`
-- **相關範圍**: `-`
-
-### [2026-12-15 13:37 UTC] 完成任務 `TASK-011` — Implement SPEC-004 release safety and agent efficiency (by `claude-code`)
-- **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: SPEC-004 implemented: safe release (clean checkout, version check, vulnerability scan, release push), idempotency tests, test --changed with graphify, doctor --agents, two skills retired, SKILL.md <= 60 lines

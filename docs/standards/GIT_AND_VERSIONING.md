@@ -28,7 +28,7 @@
    同意後 pre-push 會用 gitleaks（沒裝時用內建規則）掃描要送出的所有 commit，含秘密或個資就擋下（RULE-SEC-001、002，見 [`security/baseline.md`](security/baseline.md)）。
    **例外：收尾**。使用者說「收工 / 結束對話」就代表同意推送，`agentctl closeout` 會在 commit 後推送到目前分支的 upstream（使用者說先不要推送時加 `--no-push`）。永遠不要 force push。
 4. **中途離開**（去上課、開會）：`python3 scripts/agentctl.py pause "<English reason>"`，在交接看板留紀錄並做一次 `wip(handoff)` commit（不寫 CHANGELOG）。程式還沒寫完、過不了檢查時不會 commit，改動和紀錄都留在工作區，回來補齊再 commit。
-5. **不要繞過 pre-commit hook**（`--no-verify`）。Hook 由 `git config core.hooksPath .agents/hooks` 啟用，會檢查秘密、憑證檔與 `code-review-guard`；新電腦請先執行 `python3 scripts/agentctl.py doctor --fix`。
+5. **不要繞過 pre-commit hook**（`--no-verify`）。Hook 由 `git config core.hooksPath .agents/hooks` 啟用，會檢查秘密（有 gitleaks 時用和推送前同一套規則掃暫存區）、憑證檔與 `code-review-guard`；新電腦請先執行 `python3 scripts/agentctl.py doctor --fix`。
 
 ## 2. 版本：平常累積，發布時才升版
 

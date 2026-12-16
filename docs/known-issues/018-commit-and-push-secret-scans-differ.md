@@ -1,6 +1,6 @@
 # ISSUE-018：commit 時與推送時的秘密掃描規則不同，假值到推送才被擋
 
-- **狀態**：🟡 已規避 (Mitigated)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-16
 - **Agent**：`claude-code`
 - **任務**：`TASK-012`
@@ -19,10 +19,10 @@ v3.9.0 推送時，pre-push 的 gitleaks 擋下 `tests/test_spec005.py` 第 198 
 - 測試改成在執行時組出假值，不再以字面值出現；`69a2073` 那一行登記在 `.gitleaksignore`（只針對該 commit、檔案、規則與行號，寫明原因）。
 - 新專案也產生 `.gitleaksignore`（只有說明、沒有任何例外），母版與新專案的版面一致。
 - 規避：發版後的任何修改一律重跑 `finish --tag`，不手動移動 tag。
-- 根治（ROADMAP）：commit 時有 gitleaks 就用 gitleaks 掃暫存區，和推送時同一套規則。
+- 根治（ROADMAP R-08，TASK-013）：pre-commit 在有 gitleaks 時執行 `push_scan.py --staged`，用和推送前同一份設定（`.gitleaks.toml`、`.gitleaksignore`）掃暫存區；email 一樣只在公開 repo 擋下。沒有 gitleaks 時維持內建規則。
 
 ## 4. 防回歸
 
-- **測試**：`tests/test_release_fixes.py::GitleaksIgnoreTest`、`tests/test_framework.py::TemplateLayoutTest`
-- **檔案**：`.gitleaksignore`、`src/project_template/packs/security_pack.py`、`tests/test_spec005.py`
+- **測試**：`tests/test_release_fixes.py::GitleaksIgnoreTest`、`tests/test_framework.py::TemplateLayoutTest`、`tests/test_spec003_phase2.py::StagedScanTest`
+- **檔案**：`.agents/hooks/pre-commit`、`.agents/bin/push_scan.py`、`.gitleaksignore`、`src/project_template/packs/security_pack.py`、`tests/test_spec005.py`
 - 規格：[SPEC-005](../specs/005-shared-io-and-run-status.md)

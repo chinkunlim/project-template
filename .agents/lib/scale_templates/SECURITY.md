@@ -12,7 +12,7 @@
 ## 本專案的資安底線
 
 - 秘密（API key、token、密碼）只放 `.env`（權限 600）與 `~/.config/{name}/`（權限 700），不進 git。
-- 每次推送前，`gitleaks` 會掃描要送出的所有 commit，含秘密或個資就擋下。
+- 每次 commit 前掃描暫存的變更、每次推送前掃描要送出的所有 commit，兩者用同一套 `gitleaks` 規則，含秘密或個資就擋下。
 - 本機服務只綁 `127.0.0.1`。
 - CI 會做依賴漏洞稽核與授權檢查，GitHub Actions 以 commit SHA 鎖版，權限只有 `contents: read`。
 

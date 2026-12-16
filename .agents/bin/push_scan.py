@@ -18,8 +18,14 @@ Policy:
     (`[project] visibility = "public"`) and only warn in private ones. Output shows the commit,
     file, line and rule; secret values are always masked.
 
+Commit time (R-08, ISSUE-018):
+    `--staged` scans the staged changes with the same gitleaks config, so a finding gitleaks would
+    block at push time is blocked at commit time instead. Without gitleaks it does nothing: the
+    pre-commit hook's built-in patterns already ran.
+
 Usage:
     git pre-push hook:  python3 .agents/bin/push_scan.py < (git's stdin)
+    git pre-commit hook: python3 .agents/bin/push_scan.py --staged
     manual:             python3 .agents/bin/push_scan.py --range origin/main..HEAD
 """
 from __future__ import annotations
@@ -169,6 +175,43 @@ def gitleaks_config() -> Path | None:
     return next((p for p in (ROOT / ".gitleaks.toml", BASE_CONFIG) if p.is_file()), None)
 
 
+def _gitleaks_report(exe: str, scope: list[str]) -> list[dict] | None:
+    """Run one gitleaks scan of the project and read its JSON report.
+
+    Args:
+        exe: Path of the gitleaks binary.
+        scope: What to scan, e.g. `["--log-opts", "A..B"]` or `["--staged", "--pre-commit"]`.
+
+    Returns:
+        Report entries, or None when gitleaks failed to run.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "report.json"
+        cmd = [exe, "git", "--no-banner", "--redact", "--exit-code", "0", "--report-format", "json",
+               "--report-path", str(report), *scope]
+        config = gitleaks_config()
+        cmd += ["--config", str(config)] if config else []
+        res = subprocess.run([*cmd, str(ROOT)], cwd=ROOT, capture_output=True, text=True, check=False)
+        if res.returncode != 0 or not report.exists():
+            logger.warning("gitleaks failed rc=%s: %s", res.returncode, res.stderr.strip()[-300:])
+            return None
+        return list(json.loads(report.read_text(encoding="utf-8") or "[]"))
+
+
+def _finding(item: dict) -> Finding:
+    """Turn one gitleaks report entry into a Finding (value masked).
+
+    Args:
+        item: gitleaks JSON entry.
+
+    Returns:
+        The finding.
+    """
+    rule = str(item.get("RuleID", "secret"))
+    return Finding(str(item.get("Commit", "")), str(item.get("File", "")), int(item.get("StartLine", 0)),
+                   _classify(rule), rule, secret_rules.mask(str(item.get("Secret", ""))))
+
+
 def scan_with_gitleaks(exe: str, ranges: list[list[str]]) -> list[Finding] | None:
     """Scan the outgoing commits with gitleaks.
 
@@ -181,21 +224,44 @@ def scan_with_gitleaks(exe: str, ranges: list[list[str]]) -> list[Finding] | Non
     """
     findings: list[Finding] = []
     for args in ranges:
-        with tempfile.TemporaryDirectory() as tmp:
-            report = Path(tmp) / "report.json"
-            cmd = [exe, "git", "--no-banner", "--redact", "--exit-code", "0", "--report-format", "json",
-                   "--report-path", str(report), "--log-opts", " ".join(args)]
-            config = gitleaks_config()
-            cmd += ["--config", str(config)] if config else []
-            res = subprocess.run([*cmd, str(ROOT)], cwd=ROOT, capture_output=True, text=True, check=False)
-            if res.returncode != 0 or not report.exists():
-                logger.warning("gitleaks failed rc=%s: %s", res.returncode, res.stderr.strip()[-300:])
-                return None
-            for item in json.loads(report.read_text(encoding="utf-8") or "[]"):
-                rule = str(item.get("RuleID", "secret"))
-                findings.append(Finding(str(item.get("Commit", "")), str(item.get("File", "")), int(item.get("StartLine", 0)),
-                                        _classify(rule), rule, secret_rules.mask(str(item.get("Secret", "")))))
+        report = _gitleaks_report(exe, ["--log-opts", " ".join(args)])
+        if report is None:
+            return None
+        findings += [_finding(item) for item in report]
     return findings
+
+
+def is_public() -> bool:
+    """Whether `[project] visibility` is public.
+
+    Returns:
+        True for a public repository.
+    """
+    return str(pc.load_config(ROOT).get("project", {}).get("visibility", "private")).lower() == "public"
+
+
+def run_staged() -> int:
+    """Scan the staged changes with gitleaks before a commit (R-08, ISSUE-018).
+
+    The pre-commit hook has already run its built-in patterns, so without gitleaks (or when it
+    fails) this stays silent and lets the commit through; the push-time scan still applies.
+
+    Returns:
+        1 when the commit must be blocked, else 0 (the hook records the rule hit).
+    """
+    exe = shutil.which("gitleaks")
+    report = _gitleaks_report(exe, ["--staged", "--pre-commit"]) if exe else None
+    if report is None:
+        return 0
+    block, warn = blocking([_finding(item) for item in report], is_public())
+    if warn:
+        print_findings("⚠️  [RULE-SEC-002] 暫存的變更含 email（私人 repo 只警告；公開 repo 會擋下）：", warn)
+    if not block:
+        return 0
+    print_findings("❌ [PRE-COMMIT BLOCKED] 暫存的變更含秘密或個資（gitleaks，和推送前同一套規則）：", block)
+    print("   修正：把秘密移到 .env 並撤銷外洩的金鑰；確認是誤判才登記在 .gitleaksignore 或該行加 gitleaks:allow。"
+          "[RULE-SEC-001] [RULE-SEC-002]")
+    return 1
 
 
 def blocking(findings: list[Finding], public: bool) -> tuple[list[Finding], list[Finding]]:
@@ -221,7 +287,7 @@ def print_findings(title: str, findings: list[Finding]) -> None:
     """
     print(title)
     for f in findings:
-        print(f"   {f.commit[:8]}  {f.path}:{f.line}  {f.label}  {f.masked}")
+        print(f"   {f.commit[:8] or 'staged'}  {f.path}:{f.line}  {f.label}  {f.masked}")
 
 
 def run(ranges: list[list[str]]) -> int:
@@ -242,8 +308,7 @@ def run(ranges: list[list[str]]) -> int:
     if findings is None:
         engine = "內建規則（備用）"
         findings = [f for sha in commits for f in scan_commit_fallback(sha)]
-    public = str(pc.load_config(ROOT).get("project", {}).get("visibility", "private")).lower() == "public"
-    block, warn = blocking(findings, public)
+    block, warn = blocking(findings, is_public())
     if warn:
         print_findings("⚠️  [RULE-SEC-002] 要推送的 commit 含 email（私人 repo 只警告；公開 repo 會擋下）：", warn)
     if not exe:
@@ -270,7 +335,10 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="推送前掃描要送出的 commit 是否含秘密或個資")
     parser.add_argument("--range", help="手動指定範圍，例如 origin/main..HEAD（預設讀 pre-push 的 stdin）")
+    parser.add_argument("--staged", action="store_true", help="commit 前用 gitleaks 掃暫存區（pre-commit 使用）")
     args = parser.parse_args(argv)
+    if args.staged:
+        return run_staged()
     ranges = [[args.range]] if args.range else ranges_from_stdin(sys.stdin.read())
     return run(ranges)
 

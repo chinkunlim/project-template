@@ -5,6 +5,8 @@
 # Purpose:
 #   Blocks a commit when
 #     1. a staged change adds something that looks like a secret (API key, token, private key);
+#        with gitleaks installed, the staged changes are also scanned with the pre-push rules
+#        (.agents/bin/push_scan.py --staged), so commit and push agree (R-08, ISSUE-018);
 #     2. a credential file (.env, .clasprc.json, *.pem, *.key, app signing keys such as
 #        *.jks / *.keystore / *.p8 / *.p12 / *.mobileprovision) is staged anywhere
 #        (.clasp.json only holds the Apps Script ID and may be committed);
@@ -44,6 +46,15 @@ if git diff --cached --name-only --diff-filter=ACMR \
 fi
 
 PY="$(command -v python3 || command -v python || true)"
+
+# 1b. Same gitleaks rules as the pre-push scan, on the staged changes (R-08, ISSUE-018).
+#     Without gitleaks the script stays silent: step 1 already ran the built-in patterns.
+if [ -n "$PY" ] && [ -f .agents/bin/push_scan.py ]; then
+  if ! "$PY" .agents/bin/push_scan.py --staged; then
+    hit pre-commit:secrets
+    exit 1
+  fi
+fi
 
 # 3. Data files and very large files
 if [ -n "$PY" ] && [ -f .agents/bin/check_staged.py ]; then
