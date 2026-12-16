@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 CONFIG_RELATIVE_PATH = Path(".agents") / "project.toml"
-FRAMEWORK_VERSION = "3.9.1"
+FRAMEWORK_VERSION = "3.9.2"
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
