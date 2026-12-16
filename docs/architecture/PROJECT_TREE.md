@@ -187,6 +187,7 @@ project_template/
 │   │   ├── 016-feedback-write-made-files-private.md
 │   │   ├── 017-roadmap-rows-in-wrong-table.md
 │   │   ├── 018-commit-and-push-secret-scans-differ.md
+│   │   ├── 019-release-latest-label-on-older-version.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

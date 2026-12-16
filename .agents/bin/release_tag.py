@@ -56,6 +56,35 @@ def section_for(changelog: str, version: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def _version(tag: str) -> tuple[int, int, int] | None:
+    """Numeric version of a release tag.
+
+    Args:
+        tag: Tag such as `v3.9.1`.
+
+    Returns:
+        `(major, minor, patch)`, or None for tags that are not plain `vX.Y.Z` releases.
+    """
+    match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3))) if match else None
+
+
+def latest_flag(tag: str, tags: list[str]) -> str:
+    """The `gh release create` flag that keeps GitHub's Latest label on the highest version (ISSUE-019).
+
+    Args:
+        tag: The tag whose Release is being created.
+        tags: All tags in the repository.
+
+    Returns:
+        `--latest` when `tag` is the highest `vX.Y.Z`, otherwise `--latest=false`.
+    """
+    mine = _version(tag)
+    versions = [v for v in (_version(t) for t in tags) if v is not None]
+    highest = mine is not None and all(v <= mine for v in versions)
+    return "--latest" if highest else "--latest=false"
+
+
 def push_main(argv: list[str]) -> int:
     """`release push`: push the branch and the release tag together, then wait for CI (SPEC-004 R1.4, R1.5).
 
@@ -133,9 +162,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
         fh.write(notes)
-    res = subprocess.run(["gh", "release", "create", tag, "--title", tag, "--notes-file", fh.name], cwd=ROOT, check=False)
+    flag = latest_flag(tag, git("tag", "--list", "v*").split("\n"))
+    cmd = ["gh", "release", "create", tag, "--title", tag, "--notes-file", fh.name, flag]
+    res = subprocess.run(cmd, cwd=ROOT, check=False)
     Path(fh.name).unlink(missing_ok=True)
-    logger.info("gh release create %s -> %s", tag, res.returncode)
+    logger.info("gh release create %s %s -> %s", tag, flag, res.returncode)
+    if flag == "--latest=false":
+        print(f"ℹ️ {tag} 不是最高版本，不會標成 Latest")
     return res.returncode
 
 

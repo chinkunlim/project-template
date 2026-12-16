@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Fixed
+- fix(release): mark a GitHub Release as Latest only when it is the highest version (ISSUE-019) (by `@claude-code`)
+
 ## [3.9.1] - 2026-12-16
 
 ### Fixed

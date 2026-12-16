@@ -17,6 +17,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 
 import project_config  # noqa: E402
 import readme_facts  # noqa: E402
+import release_tag  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +121,19 @@ class RoadmapTableTest(Case):
         text = path.read_text(encoding="utf-8")
         self.assertLess(text.index("first item"), text.index("second item"))
         self.assertLess(text.index("second item"), text.index("## 待辦"))
+
+
+class ReleaseLatestTest(Case):
+    """ISSUE-019: creating a Release for an older version must not take the Latest label."""
+
+    def test_only_the_highest_version_is_marked_latest(self) -> None:
+        """Older versions get --latest=false; the highest gets --latest; numbers compare as numbers."""
+        tags = ["v3.8.0", "v3.8.1", "v3.9.0", "v3.9.1", "v3.10.0-rc1", "notes"]
+        self.assertEqual(release_tag.latest_flag("v3.9.0", tags), "--latest=false")
+        self.assertEqual(release_tag.latest_flag("v3.8.1", tags), "--latest=false")
+        self.assertEqual(release_tag.latest_flag("v3.9.1", tags), "--latest")
+        self.assertEqual(release_tag.latest_flag("v3.10.0", [*tags, "v3.10.0"]), "--latest")
+        self.assertEqual(release_tag.latest_flag("v1.0.0", []), "--latest")
 
 
 if __name__ == "__main__":
