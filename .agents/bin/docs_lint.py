@@ -16,20 +16,20 @@ agentctl command that does not exist, size budgets exceeded, volatile content in
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
 import datetime as dt
 import json
 import logging
-from pathlib import Path
 import re
 import sys
+from dataclasses import dataclass, field
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 sys.path.insert(0, str(ROOT / ".agents" / "bin"))
 
-from project_config import load_config  # noqa: E402
 import rule_registry  # noqa: E402
+from project_config import load_config  # noqa: E402
 
 logger = logging.getLogger(__name__)
 RULE_DEF = re.compile(r"^\s*[-*]\s+\*\*(RULE-[A-Z]+-\d{3})\*\*(.*)$")
@@ -266,7 +266,7 @@ def command_issues(root: Path) -> list[str]:
     try:
         import agentctl  # noqa: E402
 
-        known = set(agentctl.FORWARDED) | LOCAL_COMMANDS
+        known = set(agentctl.FORWARDED) | LOCAL_COMMANDS | set(getattr(agentctl, "STATE_NOUNS", ()))
     except ImportError:
         return []
     errors = []

@@ -27,4 +27,6 @@ mindmap
 
 ## 實作步驟
 
-1. 
+> 每完成一步執行 `agentctl plan done PLAN-NNN <步驟>`；全部完成用 `--all`（狀態一起改成「完成」）。
+
+1. [ ]

@@ -23,20 +23,21 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
 import json
 import logging
-from pathlib import Path
+import os
 import re
 import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
-from project_config import load_config  # noqa: E402
 import scale as sc  # noqa: E402
+from project_config import load_config  # noqa: E402
 
 logger = logging.getLogger(__name__)
 KINDS = {"ADR": ("docs/adr", "DECISIONS.md"), "ISSUE": ("docs/known-issues", "KNOWN_ISSUES.md"), "SPEC": ("docs/specs", "SPECS.md")}
@@ -242,6 +243,44 @@ def run(root: Path) -> list[Finding]:
     return sorted(findings, key=lambda f: (f.level != "must", f.path, f.kind))
 
 
+RELATED_HEADING = "## 相關文件"
+
+
+def fix_backlinks(root: Path) -> list[str]:
+    """Add every missing back-link (SPEC-007 R2.6, RULE-DOCS-010).
+
+    For each record that another record mentions without being mentioned back, one line
+    `- [SOURCE](relative link)` is added under a `## 相關文件` section at the end of the target
+    (created when missing). Running it again adds nothing.
+
+    Args:
+        root: Project root.
+
+    Returns:
+        Repo-relative paths of the files that were changed.
+    """
+    known = records(root)
+    changed: list[str] = []
+    for finding in backlink_findings(root, known, "must"):
+        target = root / finding.path
+        source = root / finding.source
+        source_id = next(rid for rid, paths in known.items() if paths[0] == source)
+        text = target.read_text(encoding="utf-8")
+        if source_id in prose(text):
+            continue
+        link = Path(os.path.relpath(source, target.parent)).as_posix()
+        line = f"- [{source_id}]({link})"
+        if RELATED_HEADING in text:
+            text = text.rstrip("\n") + f"\n{line}\n"
+        else:
+            text = text.rstrip("\n") + f"\n\n{RELATED_HEADING}\n\n{line}\n"
+        target.write_text(text, encoding="utf-8")
+        if finding.path not in changed:
+            changed.append(finding.path)
+    logger.info("docs fix: %d files", len(changed))
+    return changed
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
@@ -253,7 +292,12 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="文件聯動檢查（斷鏈、反向連結、孤兒文件、編號、狀態）")
     parser.add_argument("--json", action="store_true", help="輸出 JSON")
+    parser.add_argument("--fix", action="store_true", help="補上缺少的反向連結後再檢查（agentctl docs fix）")
     args = parser.parse_args(argv)
+    if args.fix:
+        fixed = fix_backlinks(ROOT)
+        if fixed:
+            print(f"🔗 已補反向連結：{', '.join(fixed)}")
     findings = run(ROOT)
     must = [f for f in findings if f.level == "must"]
     if args.json:

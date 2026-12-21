@@ -77,7 +77,7 @@ class CommandIn(BaseModel):
     """A framework command to run in one project."""
 
     path: str = Field(description="Absolute project folder")
-    command: str = Field(default="status", description="status, scan, graph, doctor, check, doctor-fix, setup or sync")
+    command: str = Field(default="status", description="status, scan, graph, doctor, check, preflight, spec-trace, doctor-fix, setup or sync")
     confirm: bool = Field(default=False, description="Needed for doctor-fix, setup and sync")
 
 

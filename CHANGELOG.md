@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Added
+- feat(agent): enforce rules with tools, add noun-verb state commands, release preflight/ship, probe and run-status MCP tools (SPEC-007, TASK-016) (by `@claude-code`)
+
 ### Changed
 - perf(agent): fail fast in finish, print a short report, match route parameters in the inventory, add commit --push --wait-ci, slim PROJECT_RULES (TASK-015) (by `@claude-code`)
 

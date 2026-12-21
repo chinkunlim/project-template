@@ -54,6 +54,7 @@ hard_max_function_lines = 80   # hard limit -> CRITICAL
 max_params = 4
 max_nesting = 3
 block_on_critical = true
+warnings_fail = true           # RULE-CORE-015: IMPORTANT warnings also fail agentctl check (SPEC-007 R1.2)
 # File header + function description + every parameter documented (Args: / @param)
 require_docstrings = true
 max_file_lines = 500           # soft limit per file -> warning

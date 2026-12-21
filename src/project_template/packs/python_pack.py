@@ -306,7 +306,7 @@ def build_settings_module(addons: list[str], dist: str, http_port: int = 8000) -
     return PY_SETTINGS.replace("{dist}", dist).format(
         extra_attr_docs="".join(p[0] for p in parts),
         extra_fields="".join(p[1] for p in parts),
-        extra_loads="".join(p[2] for p in parts),
+        extra_return=f"dict({loads}\n    )" if (loads := "".join(p[2] for p in parts)) else "{}",
     )
 
 

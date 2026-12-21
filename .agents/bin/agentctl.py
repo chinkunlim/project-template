@@ -32,7 +32,12 @@ Sub-commands:
     plan      Multi-role plan docs/plans/NNN-*.md for module/system work (multi-role-plan skill)
     ci        GitHub Actions result of HEAD; --wait waits for it (ci_status.py, read-only)
     inventory Feature inventory docs/architecture/FEATURES.md (feature_inventory.py)
-    release   GitHub Release notes from CHANGELOG; --yes publishes; `release push` pushes branch + tag together (release_tag.py)
+    release   preflight / prepare / push / publish / ship (release_tag.py; push and publish need --yes)
+    adr       Decisions: new / status / list            (state_cmd.py; new uses adr-issue-tracker)
+    issue     Known issues: new / status / list         (state_cmd.py)
+    spec      Specs: new / status / trace               (state_cmd.py, spec_trace.py)
+    roadmap   ROADMAP requirements: add / set           (state_cmd.py)
+    probe     Template only: scaffold a throwaway project and list its files (probe_cmd.py)
 
 Framework scripts live in `.agents/bin/`; the project's `scripts/` folder only holds this
 command's thin launcher (`scripts/agentctl.py`) plus the project's own scripts.
@@ -46,14 +51,15 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 SCRIPTS = ROOT / ".agents" / "bin"
 SKILLS = ROOT / ".agents" / "skills"
 LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
+STATE_NOUNS = {"adr", "issue", "spec", "roadmap"}  # nouns whose verbs live in state_cmd.py (SPEC-007)
 LOCAL_COMMANDS = {"status", "sync", "check", "pause", "docs", "context", "help"}
 
 FORWARDED = {
@@ -78,6 +84,7 @@ FORWARDED = {
     "resource": (SCRIPTS / "resource_new.py", "產生資源：HTTP＋MCP＋網頁＋服務＋測試一次建立（resource new <名稱>）"),
     "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),
     "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
+    "probe": (SCRIPTS / "probe_cmd.py", "母版專用：產生暫時的專案並列出檔案（--with api,db,web；--keep 保留）"),
     "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),
 }
 
@@ -428,6 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     if problem:
         print(problem, file=sys.stderr)
         return 2
+    if command in STATE_NOUNS or (command == "plan" and rest[:1] == ["done"]):  # SPEC-007 R2.2–R2.5
+        return run_script(SCRIPTS / "state_cmd.py", [command, *rest])
     if command in FORWARDED:
         return run_script(FORWARDED[command][0], rest)
     if command == "check":

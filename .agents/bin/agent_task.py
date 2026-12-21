@@ -30,20 +30,20 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
 import logging
-from pathlib import Path
 import re
 import subprocess
 import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 logger = logging.getLogger(__name__)
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
-from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
 import work_scope  # noqa: E402
+from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
 
 LIVE_START = "<!-- LIVE_STATE_START -->"
 LIVE_END = "<!-- LIVE_STATE_END -->"
@@ -730,8 +730,33 @@ def build_parser() -> argparse.ArgumentParser:
         p_park.add_argument("--reason", required=True, help="原因")
         p_park.add_argument("--agent", default="", help="Agent 名稱")
 
+    p_note = sub.add_parser("note", help="記錄一行進度或驗收結果到任務卡（done_items，含日期；SPEC-007 R2.1）")
+    p_note.add_argument("task_id", help="任務編號，如 TASK-001")
+    p_note.add_argument("text", help="要記錄的內容，例如「S7 瀏覽器驗收：CSP 違規 0」")
+
     sub.add_parser("list", help="列出所有任務卡")
     return parser
+
+
+def cmd_note(task_id: str, text: str) -> int:
+    """Append one dated line to a task card's `done_items`, so results survive a compacted conversation.
+
+    Args:
+        task_id: Task id such as `TASK-016`.
+        text: What happened (result, decision, evidence).
+
+    Returns:
+        0 when written, 1 when the task does not exist.
+    """
+    path = find_task_file(task_id)
+    if path is None:
+        print(f"❌ 找不到任務卡 {task_id}", file=sys.stderr)
+        return 1
+    task = json.loads(path.read_text(encoding="utf-8"))
+    task["done_items"] = [*(task.get("done_items") or []), f"{date.today().isoformat()} {text}"]
+    save_task(path, task)
+    print(f"✅ 已記錄到 {task_id.upper()}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -758,6 +783,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_handoff(args.task_id, args.agent, args.to, notes)
     if args.cmd == "done":
         return cmd_done(args.task_id, args.summary, args.agent)
+    if args.cmd == "note":
+        return cmd_note(args.task_id, args.text)
     if args.cmd in PARK_STATUSES:
         return cmd_park(args.task_id, PARK_STATUSES[args.cmd], args.reason, args.agent)
     return cmd_list()

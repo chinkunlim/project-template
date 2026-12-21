@@ -112,3 +112,7 @@ with RunLock("nightly-import"):
 > 相關：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)（建立本規格時發現測試樣本撞號）。
 > 實作時發現並根治：[ISSUE-015](../known-issues/015-graphify-hook-test-race.md)、[ISSUE-016](../known-issues/016-feedback-write-made-files-private.md)、[ISSUE-017](../known-issues/017-roadmap-rows-in-wrong-table.md)。
 > 發版後：[ISSUE-018](../known-issues/018-commit-and-push-secret-scans-differ.md) 由 v3.9.0 推送與 CI 發現，以 v3.9.1 修正。
+
+## 相關文件
+
+- [SPEC-007](007-rules-by-tools-and-noun-verb-cli.md)

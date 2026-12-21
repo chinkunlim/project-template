@@ -29,6 +29,7 @@ from project_template.packs.api_extras_pack import (
     build_web_contracts_test,
 )
 from project_template.packs.api_platform_pack import scaffold_api_platform
+from project_template.packs.api_runs_templates import MCP_RUNS_CALL, MCP_RUNS_FUNC
 from project_template.packs.api_templates import (
     API_DEPENDENCIES,
     API_DEV_DEPENDENCIES,
@@ -113,6 +114,7 @@ APP_DB_FIRST_PARTY = [
     "from {pkg}.entrypoints.http.data_platform import install_data_platform",
 ]
 MCP_FIRST_PARTY = [
+    "from {pkg}.adapters.storage import run_status",
     "from {pkg}.config.logging_setup import setup_logging",
     "from {pkg}.config.settings import AppConfig, load_config",
     "from {pkg}.domain.models import GreetingRequest",
@@ -241,10 +243,11 @@ def build_mcp_module(pkg: str, names: dict[str, str], with_db: bool) -> str:
         imports=import_block([], third, first), name=names["project"], dist=names["dist"],
         factory_param=", factory: sessionmaker[Session] | None = None" if with_db else "",
         factory_doc="\n        factory: Database session factory; created from `config.database_url` when omitted." if with_db else "",
-        db_tool=MCP_DB_TOOL if with_db else "",
+        db_tool=(MCP_DB_TOOL if with_db else "") + MCP_RUNS_CALL,
         factory_main="",
         container_arg=", sessions" if with_db else "",
     )
+    source = source.replace("\ndef mcp_http_routes(", "\n" + MCP_RUNS_FUNC + "def mcp_http_routes(", 1)
     if with_db:  # the stdio server builds its own session factory
         source = source.replace(
             "    server: MCPServer[Any] = MCPServer(",
@@ -272,8 +275,10 @@ def build_mcp_test(pkg: str, with_db: bool) -> str:
         '    """Create an in-memory database for the test.\n\n    Returns:\n        A session factory bound to a fresh SQLite memory database.\n    """\n'
         '    engine = create_db_engine("sqlite://")\n    Base.metadata.create_all(engine)\n    return make_session_factory(engine)'
     ) if with_db else ""
+    first += [f"from {pkg}.adapters.storage.run_status import RunPlan, start_run"]
     return MCP_TEST.format(
-        imports=import_block(["import asyncio", "import unittest"], third, first), helper=helper,
+        imports=import_block(["import asyncio", "import tempfile", "import unittest", "from pathlib import Path"], third, first),
+        helper=helper,
         factory_arg=", memory_sessions()" if with_db else "",
     )
 

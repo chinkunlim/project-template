@@ -507,12 +507,86 @@ def build_plan(args: argparse.Namespace, config: dict, changes: list[tuple[str, 
     return CommitPlan(agent, model, task, commit_type, scope, summary, bullets, bump, read_version(ROOT, config), changes, extra)
 
 
-def refresh_generated_docs() -> None:
-    """Regenerate the directory tree before committing."""
-    for script_name in ("update_tree.py",):
+GENERATED_STEPS = (  # (script, arguments, file that must exist for the step to run)
+    ("update_tree.py", [], ""),
+    ("readme_facts.py", ["--fix"], "README.md"),
+    ("feature_inventory.py", [], "docs/architecture/FEATURES.md"),
+    ("docs_check.py", ["--fix"], "docs"),
+)
+
+
+def refresh_generated_docs() -> list[str]:
+    """Bring generated files up to date before committing, so a stale one never fails the agent (SPEC-007 R1.5).
+
+    Runs the directory tree, README facts, feature inventory and missing document back-links.
+    Each step only touches files that already exist.
+
+    Returns:
+        Repo-relative paths that these steps changed (they are committed with the change).
+    """
+    before = set(git_lines("status", "--porcelain"))
+    for script_name, extra, needed in GENERATED_STEPS:
         s_path = ROOT / ".agents" / "bin" / script_name
-        if s_path.exists():
-            subprocess.run([sys.executable, str(s_path)], cwd=ROOT, check=False, capture_output=True)
+        if s_path.exists() and (not needed or (ROOT / needed).exists()):
+            subprocess.run([sys.executable, str(s_path), *extra], cwd=ROOT, check=False, capture_output=True)
+    after = set(git_lines("status", "--porcelain"))
+    return sorted({line[3:] for line in after - before})
+
+
+def git_lines(*args: str) -> list[str]:
+    """Run git in the project and return its output lines.
+
+    Args:
+        *args: Arguments after `git`.
+
+    Returns:
+        Non-empty output lines ([] when git fails).
+    """
+    res = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+    return [ln for ln in res.stdout.splitlines() if ln.strip()] if res.returncode == 0 else []
+
+
+def agent_mode() -> bool:
+    """Whether an AI agent is running the command (Claude Code sets CLAUDECODE=1; others can set AGENT_MODE=1).
+
+    Returns:
+        True when the output should be short (SPEC-007 R3.2).
+    """
+    return any(os.environ.get(name, "") not in ("", "0") for name in ("CLAUDECODE", "AGENT_MODE"))
+
+
+def issue_reminder(commit_type: str, message: str) -> str:
+    """A one-line reminder to record the root cause of a fix (SPEC-007 R1.3, RULE-CORE-004).
+
+    Args:
+        commit_type: Conventional commit type, e.g. `fix`.
+        message: Full commit message (summary, body and trailers).
+
+    Returns:
+        The reminder, or "" when it is not a fix or already names an ISSUE.
+    """
+    if commit_type != "fix" or re.search(r"\bISSUE-\d{3}\b", message):
+        return ""
+    return "🧭 這是 fix：找到根因就記錄 `agentctl issue new <slug> --title ...`，並在訊息加 Refs: ISSUE-NNN（RULE-CORE-004）"
+
+
+def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
+    """Rules worth recalling at commit time: related ADRs and the fix → ISSUE habit.
+
+    Args:
+        plan: The commit plan.
+        paths: Repo-relative paths being committed.
+
+    Returns:
+        Lines to print (may be empty).
+    """
+    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    import adr_links  # noqa: E402
+
+    lines = adr_links.hint_lines(ROOT, paths)
+    message = "\n".join([plan.summary, *plan.trailers])  # not the auto "refs:" bullet scraped from the diff
+    reminder = issue_reminder(plan.commit_type, message)
+    return lines + ([reminder] if reminder else [])
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -584,19 +658,23 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config(ROOT)
     threshold = int(config["git"].get("push_reminder_threshold", 5))
     prefixes = list(args.paths) + (resolve_task_scopes(args.task) if args.task else [])
-    if not args.dry_run:
-        refresh_generated_docs()
+    refreshed = [] if args.dry_run else refresh_generated_docs()
     changes = collect_changes(prefixes)
     if not changes:
         return _handle_no_changes(args, config, threshold)
 
     plan = build_plan(args, config, changes)
-    print("=" * 64)
-    print(f"🤖 執行 Agent : {plan.agent}" + (f" ({plan.model})" if plan.model else ""))
-    print(f"📦 目前版本  : v{plan.version}（CHANGELOG: {'略過' if plan.bump == 'none' else 'Unreleased'}）")
-    print(f"📝 Commit 標題: {plan.summary}")
-    print(f"📂 提交檔案  : {len(changes)} 個")
-    print("=" * 64)
+    if not agent_mode():
+        print("=" * 64)
+        print(f"🤖 執行 Agent : {plan.agent}" + (f" ({plan.model})" if plan.model else ""))
+        print(f"📦 目前版本  : v{plan.version}（CHANGELOG: {'略過' if plan.bump == 'none' else 'Unreleased'}）")
+        print(f"📝 Commit 標題: {plan.summary}")
+        print(f"📂 提交檔案  : {len(changes)} 個")
+        print("=" * 64)
+    if refreshed:
+        print(f"🔄 已自動更新產生的檔案並一起提交：{', '.join(refreshed)}")
+    for line in reminder_lines(plan, [path for _, path in changes]):
+        print(line)
     if args.dry_run:
         return 0
 

@@ -273,7 +273,7 @@ def run_project_command(project: str, command: str = "status", folder: str = "",
 
     Args:
         project: Project name (from list_projects) or absolute path.
-        command: status, scan, graph, doctor, check (read only) or doctor-fix, setup, sync (need confirm).
+        command: status, scan, graph, doctor, check, preflight, spec-trace (read only) or doctor-fix, setup, sync (need confirm).
         folder: Folder to look the name up in; empty = default projects folder.
         confirm: Must be True for doctor-fix, setup and sync.
 

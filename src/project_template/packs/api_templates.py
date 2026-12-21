@@ -415,6 +415,33 @@ class McpTest(unittest.TestCase):
         self.assertIn("greet", names)
         self.assertEqual(result, {{"result": "Hello, Ann!"}})
 
+    def test_runs_tools(self) -> None:
+        """Agents can read job progress: `list_runs` is empty at first and shows a started run."""
+
+        async def call(config: AppConfig) -> tuple[list[str], object]:
+            """List the tools and call `list_runs`.
+
+            Args:
+                config: Settings whose DATA_DIR is a temporary folder.
+
+            Returns:
+                Tool names and the structured result.
+            """
+            async with Client(build_mcp_server(config{factory_arg})) as client:
+                names = [tool.name for tool in (await client.list_tools()).tools]
+                result = await client.call_tool("list_runs", {{}})
+                return names, result.structured_content
+
+        with tempfile.TemporaryDirectory() as tmp:
+            config = AppConfig(app_env="test", data_dir=Path(tmp))
+            names, empty = asyncio.run(call(config))
+            start_run(Path(tmp) / "runs" / "runs.db", RunPlan("import", total=3)).step("reading", 1)
+            _, listed = asyncio.run(call(config))
+        self.assertIn("list_runs", names)
+        self.assertIn("get_run", names)
+        self.assertEqual(empty, {{"result": []}})
+        self.assertEqual(len(listed["result"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,7 @@ project_template/
 │   │   ├── doctor.py
 │   │   ├── feature_inventory.py
 │   │   ├── finish.py
+│   │   ├── probe_cmd.py
 │   │   ├── push_scan.py
 │   │   ├── readme_facts.py
 │   │   ├── release_tag.py
@@ -35,6 +36,7 @@ project_template/
 │   │   ├── setup_env.py
 │   │   ├── skill_cmd.py
 │   │   ├── spec_trace.py
+│   │   ├── state_cmd.py
 │   │   ├── sync_agent_adapters.py
 │   │   ├── test_cmd.py
 │   │   ├── update_framework.py
@@ -56,6 +58,7 @@ project_template/
 │   │   │   ├── ROADMAP.md
 │   │   │   ├── SECURITY.md
 │   │   │   └── update.sh
+│   │   ├── adr_links.py
 │   │   ├── agent_env.py
 │   │   ├── debt.py
 │   │   ├── dod.py
@@ -142,7 +145,8 @@ project_template/
 │   │   ├── TASK-012-implement-spec-005-shared-io-and.json
 │   │   ├── TASK-013-r-08-scan-staged-changes-with-gi.json
 │   │   ├── TASK-014-r-03-strict-csp-for-the-template.json
-│   │   └── TASK-015-agent-efficiency-fail-fast-in-fi.json
+│   │   ├── TASK-015-agent-efficiency-fail-fast-in-fi.json
+│   │   └── TASK-016-spec-007-rules-enforced-by-tools.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -165,6 +169,8 @@ project_template/
 │   │   ├── 007-support-claude-code-and-antigravity-only.md
 │   │   ├── 008-superpowers-owns-methodology-template-skills-own-project-rules.md
 │   │   ├── 009-hub-docs-page-relaxed-csp.md
+│   │   ├── 010-changelog-fragments.md
+│   │   ├── 011-framework-as-uv-tool.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -198,6 +204,7 @@ project_template/
 │   │   ├── 001-spec-004-release-safety-and-agent-effici.md
 │   │   ├── 002-spec-005-shared-io-and-run-status.md
 │   │   ├── 003-spec-006-strict-csp-for-the-template-hub.md
+│   │   ├── 004-spec-007-rules-by-tools-and-noun-verb-cl.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -206,6 +213,7 @@ project_template/
 │   │   ├── 004-release-safety-and-agent-efficiency.md
 │   │   ├── 005-shared-io-and-run-status.md
 │   │   ├── 006-hub-strict-csp.md
+│   │   ├── 007-rules-by-tools-and-noun-verb-cli.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -310,6 +318,7 @@ project_template/
 │       │   ├── api_pack.py
 │       │   ├── api_platform_pack.py
 │       │   ├── api_platform_templates.py
+│       │   ├── api_runs_templates.py
 │       │   ├── api_templates.py
 │       │   ├── common.py
 │       │   ├── db_pack.py
@@ -356,6 +365,8 @@ project_template/
 │       │   └── web_process.py
 │       └── __init__.py
 ├── tests/                                  # 【測試層】單元與整合測試
+│   ├── e2e/
+│   │   └── hub_csp_probe.js
 │   ├── __init__.py
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
@@ -372,6 +383,7 @@ project_template/
 │   ├── test_spec004.py
 │   ├── test_spec005.py
 │   ├── test_spec006.py
+│   ├── test_spec007.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

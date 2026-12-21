@@ -18,8 +18,8 @@
 
 - **RULE-CORE-001**：每個程式檔開頭寫用途；每個函數／類別寫功能、每個參數與回傳值。[檢查：review_guard:docs]
 - **RULE-CORE-002**：不能只說「已完成／已修好」，要貼出測試或指令的實際輸出。[人工]
-- **RULE-CORE-003**：動手前看 `docs/adr/` 中 Accepted 的決策；指令或做法和它衝突時停下來問。[人工]
-- **RULE-CORE-004**：找到錯誤根因立刻寫 ISSUE，做了架構取捨立刻寫 ADR（`adr-issue-tracker`）。[人工]
+- **RULE-CORE-003**：動手前看 `docs/adr/` 中 Accepted 的決策；指令或做法和它衝突時停下來問（`commit`、`check --changed` 會列出改到的檔案相關的 ADR）。[檢查：commit:adr_hints]
+- **RULE-CORE-004**：找到錯誤根因立刻寫 ISSUE，做了架構取捨立刻寫 ADR（`agentctl issue new`／`adr new`，改狀態用 `issue status`／`adr status`）。[檢查：commit:issue_reminder]
 - **RULE-CORE-005**：API key、token 只放 `.env`，只在 `config` 層讀取；憑證檔放 `~/.config/<專案>/`（權限 600）。[檢查：review_guard:security, pre-commit:secrets, pre-commit:credential_files]
 - **RULE-CORE-006**：輸入、輸出、資料庫、log 放 `.env` 的 `DATA_DIR`（專案資料夾外），程式透過 config 取得路徑。[檢查：pre-commit:data_files]
 - **RULE-CORE-007**：依 `[architecture] layers` 單向分層，上層可依賴下層，反之禁止。[檢查：review_guard:layer, build_graph:layers]
@@ -30,7 +30,7 @@
 - **RULE-CORE-012**：有函式的程式檔建立模組 logger；記錄開始與結束、外部呼叫、跳過與重試、例外，不記秘密與個資。Python 每個模組用 `logger = logging.getLogger(__name__)`，只有 entrypoints 可 `print`，log 檔在 `DATA_DIR/logs/`，用 run id 追蹤一次執行。[檢查：review_guard:logging]
 - **RULE-CORE-013**：使用者要網頁、API 或給 AI 工具用時，先依 [`LOCAL_AI_ENVIRONMENT.md`](docs/standards/LOCAL_AI_ENVIRONMENT.md) §2 確認需求，再用 FastAPI，同一組 `services` 接 HTTP、MCP、網頁三個入口；改資料的 MCP 工具要有 `confirm`。[人工]
 - **RULE-CORE-014**：專案最後要能一鍵安裝與平滑更新，不覆蓋使用者設定與資料。[檢查：scan:iron_laws, scale:files]
-- **RULE-CORE-015**：檢查回報的任何警告或錯誤，當次就修正，不忽略、不延後。[人工]
+- **RULE-CORE-015**：檢查回報的任何警告或錯誤，當次就修正，不忽略、不延後（`[quality] warnings_fail = true` 時警告也讓 `check` 不通過）。[檢查：review_guard:strict]
 - **RULE-CORE-016**：任務卡標工作規模（`task create --scope`）：`feature` 修 bug／重構走 TDD；`module` 新功能、改 API／資料結構／MCP、跨模組先寫 `docs/specs/` 規格再 BDD → TDD；`system` 改分層、部署、安裝更新或發版，另加多角色計畫與完成定義。[檢查：scale:scope]
 <!-- RULES_END -->
 

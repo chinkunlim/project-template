@@ -13,17 +13,24 @@ Usage:
     python3 scripts/agentctl.py release v1.2.0 --yes  # create the GitHub Release (after consent)
     python3 scripts/agentctl.py release push          # preview the atomic push of the branch + release tag
     python3 scripts/agentctl.py release push --yes    # push both, then wait for CI (after consent; SPEC-004 R1.4)
+
+Verbs (SPEC-007 R2.7; the commands above keep working):
+    release preflight            quick checks only: no tests, no version bump (`finish --preflight`)
+    release prepare [--bump X]   full release check, bump, commit, local tag (`finish --tag`)
+    release push [--yes]         push branch + tag together, wait for CI
+    release publish vX.Y.Z [--yes]  create the GitHub Release (`release vX.Y.Z`)
+    release ship [--bump X] [--yes]  prepare → push → publish, stopping at the first failure; preview without --yes
 """
 from __future__ import annotations
 
 import argparse
 import logging
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 logger = logging.getLogger(__name__)
@@ -125,6 +132,51 @@ def push_main(argv: list[str]) -> int:
     return 0
 
 
+def finish(args: list[str]) -> int:
+    """Run `finish.py` with the given options.
+
+    Args:
+        args: Options such as `--tag --bump patch` or `--preflight`.
+
+    Returns:
+        Its exit code.
+    """
+    return subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "finish.py"), *args], cwd=ROOT, check=False).returncode
+
+
+def ship(argv: list[str]) -> int:
+    """`release ship`: prepare, push and publish in one consented command (SPEC-007 R2.7).
+
+    Without `--yes` it only prints the three steps. With `--yes` (the user agreed to push and
+    publish) it stops at the first step that fails.
+
+    Args:
+        argv: Arguments after `ship` (`--bump X`, `--yes`).
+
+    Returns:
+        0 when every step succeeded (or for the preview), otherwise the failing step's code.
+    """
+    parser = argparse.ArgumentParser(prog="agentctl release ship", description="發版、推送並建立 GitHub Release（預設只預覽）")
+    parser.add_argument("--bump", choices=["auto", "patch", "minor", "major"], default="auto")
+    parser.add_argument("--yes", action="store_true", help="真的推送與發布（需使用者同意）")
+    args = parser.parse_args(argv)
+    steps = [f"1. release prepare --bump {args.bump}（finish --tag：快速檢查、測試、升版、本機 tag）",
+             "2. release push --yes（分支與 tag 一起推送，等 CI）", "3. release publish vX.Y.Z --yes（建立 GitHub Release）"]
+    if not args.yes:
+        print("🚢 release ship 會依序執行（任何一步失敗就停）：\n" + "\n".join(f"   {s}" for s in steps))
+        print("（預覽）使用者同意推送與發布後執行：python3 scripts/agentctl.py release ship --yes")
+        return 0
+    code = finish(["--tag", "--bump", args.bump]) or push_main(["--yes"])
+    if code:
+        return code
+    tag = git("describe", "--tags", "--abbrev=0")
+    return main([tag, "--yes"])
+
+
+VERBS = {"preflight": lambda rest: finish(["--preflight", *rest]), "prepare": lambda rest: finish(["--tag", *rest]),
+         "push": lambda rest: push_main(rest), "publish": lambda rest: main(rest), "ship": ship}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
@@ -135,8 +187,8 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
     """
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["push"]:
-        return push_main(argv[1:])
+    if argv[:1] and argv[0] in VERBS:
+        return VERBS[argv[0]](argv[1:])
     parser = argparse.ArgumentParser(description="用 CHANGELOG 該版內容建立 GitHub Release（預設只預覽）")
     parser.add_argument("tag", nargs="?", default="", help="版本標籤（預設最新的 v*）")
     parser.add_argument("--yes", action="store_true", help="真的建立 GitHub Release（需使用者同意）")

@@ -35,9 +35,12 @@
 - **平常**：每次 commit 只把一行說明加到 `CHANGELOG.md` 的 `## [Unreleased]`，版本號不變，避免版本號因頻繁 commit 而膨脹。
 - **發布**（交付、里程碑，或使用者說要出版本）。升版幅度預設 auto：有 Added 就 minor，否則 patch；要大改版時加 `--bump major`。
   ```bash
-  python3 scripts/agentctl.py finish --tag
+  python3 scripts/agentctl.py release preflight
+  python3 scripts/agentctl.py release prepare
+  python3 scripts/agentctl.py release ship
   ```
-  完成驗收全部通過後才會：把 Unreleased 改成 `## [X.Y.Z] - 日期`、更新版本檔（`pyproject.toml` / `package.json` / `VERSION`）、做一個 `chore(release)` commit、建立本機 tag `vX.Y.Z`（不推送）。
+  `preflight` 幾秒內列出所有快速檢查的問題（不跑測試、不升版）；`prepare` 等同 `finish --tag`；`ship` 預覽 prepare → push → publish，使用者同意推送與發布後加 `--yes`。
+  `prepare` 先跑快速檢查，有 ❌ 就不跑測試；同一份程式碼已通過完整測試時沿用結果（`--no-cache` 強制重跑）。全部通過後才會：把 Unreleased 改成 `## [X.Y.Z] - 日期`、更新版本檔（`pyproject.toml` / `package.json` / `VERSION`）、做一個 `chore(release)` commit、建立本機 tag `vX.Y.Z`（不推送）。
 
 ## 3. 主動提醒推送
 

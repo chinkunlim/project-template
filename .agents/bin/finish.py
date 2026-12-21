@@ -142,24 +142,39 @@ def parked_tasks(folder: Path | None = None) -> list[str]:
     return items
 
 
-def test_result(test: str, clean: bool) -> tuple[bool, str]:
+def test_result(test: str, clean: bool, use_cache: bool = True) -> tuple[bool, str]:
     """Run the test command, in a clean checkout of HEAD when releasing (SPEC-004 R1.2).
+
+    A clean working tree whose source, tests and lock files already passed (`agentctl check --tests`
+    cache in `DATA_DIR/cache/`) is the same code a clean checkout would test, so that pass is reused
+    instead of running the full suite again (SPEC-007 R3.1).
 
     Args:
         test: The `[commands] test` command ("" when not set).
         clean: Use a temporary worktree with only committed files.
+        use_cache: Reuse a cached pass of the identical tree (`--no-cache` turns it off).
 
     Returns:
         `(passed, description)`.
     """
     if not test:
         return True, "測試通過（未設定）"
+    import check_runner  # noqa: E402  (shares the test-result cache of `agentctl check --tests`)
+
+    key = check_runner.cache_key(ROOT)
+    if use_cache and not git("status", "--porcelain") and check_runner.cache_hit(ROOT, key):
+        return True, "測試通過（沿用同一份程式碼先前通過的結果；--no-cache 強制重跑）"
     if not clean:
-        return sh(test).returncode == 0, f"測試通過（{test}）"
-    code, output = release_tools.run_in_clean_checkout(ROOT, test)
-    if code != 0:
-        print(output[-3000:])
-    return code == 0, f"測試在乾淨的 checkout 通過（只有已 commit 的檔案；{test}）"
+        passed = sh(test).returncode == 0
+    else:
+        code, output = release_tools.run_in_clean_checkout(ROOT, test)
+        if code != 0:
+            print(output[-3000:])
+        passed = code == 0
+    if passed and not git("status", "--porcelain"):
+        check_runner.store_pass(ROOT, key)
+    where = "在乾淨的 checkout 通過（只有已 commit 的檔案；" if clean else "通過（"
+    return passed, f"測試{where}{test}）"
 
 
 def run_checks(config: dict, level: str | None = None, clean: bool = False, verbose: bool = True) -> list[tuple[bool, str]]:
@@ -199,20 +214,21 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False, verb
     ]
 
 
-def tests_after_quick_checks(config: dict, quick_ok: bool, clean: bool) -> tuple[bool, str]:
+def tests_after_quick_checks(config: dict, quick_ok: bool, clean: bool, use_cache: bool = True) -> tuple[bool, str]:
     """Run the (slow) tests only when every quick check passed (TASK-015 T1: fail fast).
 
     Args:
         config: Loaded project configuration.
         quick_ok: Whether all other checks and the completion definition passed.
         clean: Releasing: run the tests in a clean checkout.
+        use_cache: Reuse a cached pass of the identical tree.
 
     Returns:
         `(passed, description)` for the test item.
     """
     if not quick_ok:
         return False, "測試未執行：先修正其他 ❌ 項目，再重跑（省下完整測試的時間）"
-    return test_result(str(config["commands"].get("test", "")).strip(), clean)
+    return test_result(str(config["commands"].get("test", "")).strip(), clean, use_cache)
 
 
 def _release_checks(config: dict, clean: bool) -> list[tuple[bool, str]]:
@@ -349,6 +365,9 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="專案完成驗收（交付或封存前）")
     parser.add_argument("--json", action="store_true", help="只輸出 JSON（不發版）")
+    parser.add_argument("--preflight", action="store_true",
+                        help="只跑快速檢查（不跑測試、不發版），幾秒內列出所有問題（agentctl release preflight，SPEC-007 R1.4）")
+    parser.add_argument("--no-cache", action="store_true", help="不沿用測試結果快取，一定重跑完整測試")
     parser.add_argument("--verbose", action="store_true", help="列出每一個 ✅ 與 ☐ 項目，並顯示 check／審計的完整輸出")
     parser.add_argument("--tag", action="store_true", help="全部通過後發布：Unreleased → vX.Y.Z、升版、commit、打本機 tag")
     parser.add_argument("--bump", choices=["auto", "patch", "minor", "major"], default="auto",
@@ -371,7 +390,11 @@ def main(argv: list[str] | None = None) -> int:
             results.append((vuln_ok, vuln_text))
     report = dod.evaluate(ROOT, config)
     quick_ok = all(p for p, _ in results) and all(ok for ok, _, _ in report["results"])
-    results.insert(1, tests_after_quick_checks(config, quick_ok, clean=args.tag))
+    if args.preflight:
+        args.tag = False
+        print("🛫 preflight：只跑快速檢查，未執行測試、不發版")
+    else:
+        results.insert(1, tests_after_quick_checks(config, quick_ok, clean=args.tag, use_cache=not args.no_cache))
     if args.json:  # SPEC-004 R3.2
         items = [{"ok": p, "item": d} for p, d in results]
         items += [{"ok": ok, "item": f"{category}：{text}"} for ok, category, text in report["results"]]

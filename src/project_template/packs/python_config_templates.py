@@ -27,6 +27,7 @@ import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -150,6 +151,15 @@ class AppConfig:
         return self.data_dir / "reports"
 
     @property
+    def runs_db(self) -> Path:
+        """Run-status database of long jobs (progress, heartbeat, stuck detection; SPEC-005).
+
+        Returns:
+            `<data_dir>/runs/runs.db`.
+        """
+        return self.data_dir / "runs" / "runs.db"
+
+    @property
     def backups_dir(self) -> Path:
         """Folder for database backups.
 
@@ -251,8 +261,24 @@ def load_config() -> AppConfig:
         timeout_seconds=int(os.environ.get("API_TIMEOUT_SECONDS", "15")),
         ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/"),
         data_dir=data_dir,
-        credentials_dir=credentials_dir,{extra_loads}
+        credentials_dir=credentials_dir,
+        **_extra_settings(data_dir),
     )
+
+
+def _extra_settings(data_dir: Path) -> dict[str, Any]:
+    """Settings that belong to the chosen add-ons (kept apart so `load_config` stays short).
+
+    Args:
+        data_dir: Resolved `DATA_DIR` (the default database lives under it).
+
+    Returns:
+        Keyword arguments for `AppConfig` (empty when no add-on has settings).
+
+    Raises:
+        ValueError: When a numeric setting is not an integer.
+    """
+    return {extra_return}
 '''
 
 PY_LOGGING = '''\"\"\"Logging setup shared by every entrypoint, built for tracing one run or one request.

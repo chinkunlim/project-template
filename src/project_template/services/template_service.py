@@ -71,6 +71,8 @@ PROJECT_COMMANDS = {
     "setup": ["setup", "--install"],
     "sync": ["sync"],
     "check": ["check"],
+    "preflight": ["release", "preflight"],  # read-only quick release checks (SPEC-007 R3.6)
+    "spec-trace": ["spec", "trace"],  # read-only: which spec scenarios have tests
 }
 
 

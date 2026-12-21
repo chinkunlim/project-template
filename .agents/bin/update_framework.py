@@ -173,6 +173,22 @@ def retire_skills(root: Path, lock_files: dict[str, str], retired: dict[str, str
 MARKER_RE = re.compile(r"\n# generated-by: project-template (\d+\.\d+\.\d+)[^\n]*")  # the whole marker line
 
 
+def strict_check_hint(root: Path) -> str:
+    """Suggest turning warnings into failures when an existing project has not chosen yet (SPEC-007 R1.2).
+
+    Args:
+        root: Project root.
+
+    Returns:
+        One hint line, or "" when `[quality] warnings_fail` is already set (either way).
+    """
+    toml = root / ".agents" / "project.toml"
+    if not toml.is_file() or re.search(r"^\s*warnings_fail\s*=", toml.read_text(encoding="utf-8"), re.M):
+        return ""
+    return ("💡 RULE-CORE-015：在 .agents/project.toml 的 [quality] 加 `warnings_fail = true`，"
+            "code-review-guard 的警告也會讓 agentctl check 不通過（先執行 agentctl check --verbose 看有哪些警告）")
+
+
 def storage_hints(root: Path, template_dir: Path) -> list[str]:
     """Say when the project's generated storage tools are older than the template's (SPEC-005 R1.3).
 
@@ -290,6 +306,9 @@ def main(argv: list[str] | None = None) -> int:
             data = json.loads(lock_path.read_text(encoding="utf-8"))
             data["files"].update(kept)
             lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    strict = strict_check_hint(ROOT)
+    if strict:
+        print(strict)
     for hint in storage_hints(ROOT, template_dir):
         print(hint)
     adopted = adopt_scale(ROOT)

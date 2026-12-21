@@ -21,3 +21,5 @@
 | [ADR-007](007-support-claude-code-and-antigravity-only.md) | 只支援 Claude Code 與 Antigravity 兩個 Agent 工具 | Accepted | 2026-12-14 | `.agents/lib/project_config.py`（`[agents] adapters`）、`.agents/bin/sync_agent_adapters.py`、`docs/specs/003-integrate-gemini-feedback.md` R8.27 |
 | [ADR-008](008-superpowers-owns-methodology-template-skills-own-project-rules.md) | 方法論交給 superpowers，母版 skill 只寫本專案的做法 | Accepted | 2026-12-15 | `.agents/skills/tdd-bugfix/SKILL.md` |
 | [ADR-009](009-hub-docs-page-relaxed-csp.md) | 總控台的 `/docs` 只在這一條路徑放寬 CSP | Accepted | 2026-12-22 | `src/project_template/entrypoints/web_ui.py`、`docs/specs/006-hub-strict-csp.md` |
+| [ADR-010](010-changelog-fragments.md) | CHANGELOG 改用每個變更一個片段檔（草稿） | Proposed | 2026-12-22 | .agents/bin/auto_commit.py、.agents/bin/finish.py |
+| [ADR-011](011-framework-as-uv-tool.md) | 框架改成 uv tool 安裝的指令，不再複製進每個專案（草稿） | Proposed | 2026-12-22 | scripts/agentctl.py、.agents/bin/、.agents/lib/、update.sh |

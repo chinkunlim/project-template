@@ -793,7 +793,10 @@ def count_removed_comments(root: Path, staged_only: bool = False) -> int:
     Returns:
         Number of deleted comment lines that do not reappear in the diff or in new files.
     """
-    cmd = ["git", "diff", "--cached", "--unified=0"] if staged_only else ["git", "diff", "HEAD", "--unified=0"]
+    # Deleting or moving a whole file is not "deleting someone's comments": --no-renames turns a move
+    # into delete + add, and --diff-filter=d drops deleted files (migration removes legacy/ this way).
+    base = ["git", "diff", "--no-renames", "--diff-filter=d", "--unified=0"]
+    cmd = [*base, "--cached"] if staged_only else [*base, "HEAD"]
     res = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
     if res.returncode != 0:
         return 0
@@ -1062,6 +1065,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("target", nargs="?", default=".", help="專案根目錄")
     parser.add_argument("--json", action="store_true", help="以 JSON 輸出")
     parser.add_argument("--quiet", action="store_true", help="只輸出 CRITICAL（給 git hook 使用）")
+    parser.add_argument("--strict", action="store_true",
+                        help="IMPORTANT 警告也算不通過（agentctl check 在 [quality] warnings_fail = true 時使用，SPEC-007 R1.2）")
     parser.add_argument("--staged", action="store_true", help="只檢查已暫存 (staged) 的檔案，避免受其他並行修改干擾")
     parser.add_argument("--allow-legacy-moves", action="store_true",
                         help="本次 commit 從 legacy/ 原樣搬入的檔案，註解/大小/分層問題先降為警告（給 pre-commit 使用）")
@@ -1070,6 +1075,8 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.target).resolve()
     only = set(args.files) if args.files is not None else None
     issues, passed = run_review(root, args.allow_legacy_moves, staged_only=args.staged, only_files=only)
+    if args.strict and any(i["severity"] == "IMPORTANT" for i in issues):
+        passed = False
     registry = _registry()
     if registry and not passed:  # rule-hit statistics (SPEC-003 R8.26): rule ID and time only
         registry.log_rule_hits(root, [i.get("rule", "") for i in issues if i["severity"] == "CRITICAL"], "review_guard")

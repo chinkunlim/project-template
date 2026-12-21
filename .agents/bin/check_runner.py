@@ -16,15 +16,14 @@ Behaviour:
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
 import logging
-import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / ".agents" / "bin"
@@ -52,6 +51,18 @@ class GateResult:
     returncode: int
     summary: str
 
+
+
+def warnings_fail() -> bool:
+    """Whether `[quality] warnings_fail` makes IMPORTANT warnings fail `agentctl check`.
+
+    Returns:
+        The setting; False when it is missing (existing projects keep their behaviour).
+    """
+    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    from project_config import load_config  # noqa: E402
+
+    return bool(load_config(ROOT).get("quality", {}).get("warnings_fail", False))
 
 def run_gate(name: str, cmd: list[str] | str, cwd: Path, verbose: bool) -> GateResult:
     """Run one gate and keep its output only when it matters.
@@ -273,6 +284,8 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
     """
     py = sys.executable
     guard = [py, str(SKILLS / "code-review-guard" / "scripts" / "review_guard.py"), str(ROOT)]
+    if warnings_fail():  # RULE-CORE-015: warnings are fixed now, so they fail the gate (SPEC-007 R1.2)
+        guard.append("--strict")
     if args.changed:
         guard += ["--files", *files] if files else ["--files"]
     gates: list[tuple[str, list[str] | str]] = [
@@ -365,6 +378,11 @@ def main(argv: list[str] | None = None) -> int:
             hints = [ln for ln in r.summary.splitlines() if ln.startswith(("ℹ️", "⚠️"))]
             if hints:
                 print("\n".join(hints))
+        if args.changed:  # RULE-CORE-003 at the moment it matters (SPEC-007 R1.1)
+            import adr_links  # noqa: E402
+
+            for line in adr_links.hint_lines(ROOT, changed_files(ROOT)):
+                print(line)
         print(f"{'✅ 全部通過' if not failed else f'❌ {len(failed)} 項未通過'}（{len(results)} 項檢查）")
     return 1 if failed else 0
 

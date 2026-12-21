@@ -11,19 +11,19 @@ Usage (through agentctl):
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
 import logging
-from pathlib import Path
 import re
 import sys
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 sys.path.insert(0, str(ROOT / ".agents" / "bin"))
 
-from project_config import load_config  # noqa: E402
 import rule_registry  # noqa: E402
+from project_config import load_config  # noqa: E402
 
 logger = logging.getLogger(__name__)
 LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
@@ -40,16 +40,30 @@ INTENTS: list[tuple[str, str]] = [
     ("暫停這個任務、等我測試", f'{A} task defer|wait-user TASK-NNN --reason "..."'),
     ("結束對話、收工、手工、今天先這樣", f"先更新所有 md（session-closeout skill），再 {A} closeout --agent <名字> --goal ... --next ... "
      "--habit project:…／template:…／check:…／skill:<名稱>:…／conflict:…"),
-    ("推上去", f"先列出未推送的 commit 並確認，同意後 {A} commit --push"),
-    ("出版本、專案完成了", f"{A} finish（依規模檢查完成定義；要發布再加 --tag：乾淨環境測試、漏洞掃描、版本一致；發版前先 {A} inventory）"),
-    ("發版並推送、推送發版、推 tag", f"{A} finish --tag 後先 {A} release push 預覽，使用者同意再加 --yes（分支與 tag 一起推送並等 CI；失敗只往前修）"),
+    ("推上去、推送並等 CI", f"先列出未推送的 commit 並確認，同意後 {A} commit --push --wait-ci（推送後等 CI 結果）"),
+    ("出版本、專案完成了", f"{A} finish（依規模檢查完成定義；成功只印 ❌ 與統計，--verbose 列出全部）"),
+    ("發版前先檢查、發版會不會過", f"{A} release preflight（幾秒內列出所有快速檢查的問題；不跑測試、不升版）"),
+    ("發版、出新版", f"{A} release prepare --bump <patch|minor|major>（= finish --tag：快速檢查 → 測試（同一份程式碼已通過就沿用）→ 升版 → 本機 tag）"),
+    ("發版並推送、推送發版、推 tag", f"{A} release push 先預覽，使用者同意再加 --yes（分支與 tag 一起推送並等 CI；失敗只往前修）"),
+    ("一次發版推送並建立 Release", f"{A} release ship 先預覽三個步驟，使用者同意推送與發布後 {A} release ship --yes"),
+    ("記錄驗收結果、記下這個決定", f'{A} task note TASK-NNN "<內容>"（寫進任務卡，對話被壓縮也不會遺失）'),
+    ("寫 ADR、做了架構取捨", f'{A} adr new <slug> --title "..." --summary ... --decision ...（--status Proposed 為草稿）；改狀態 {A} adr status ADR-NNN <狀態>'),
+    ("找到錯誤根因、寫 ISSUE", f'{A} issue new <slug> --title "..." --summary ... --cause ... --fix ...；修好後 {A} issue status ISSUE-NNN resolved'),
+    ("列出 ADR、列出已知問題、列出規格", f"{A} adr list／{A} issue list／{A} spec list"),
+    ("寫規格、改規格狀態", f'{A} spec new "<標題>" --slug <english-slug>；{A} spec status SPEC-NNN <Draft|Approved|Implemented>'),
+    ("ROADMAP 新增、改狀態", f'{A} roadmap add <類別> "<項目>"；{A} roadmap set R-NN <狀態> --note "..."'),
+    ("計畫步驟完成、勾選計畫", f"{A} plan done PLAN-NNN <步驟...>（--all 全部勾選並改成完成）"),
+    ("補文件反向連結", f"{A} docs fix（commit 時也會自動補）"),
+    ("看新專案會產生什麼（母版）", f"{A} probe --with api,db,web（--keep 保留暫時的專案）"),
+    ("總控台 CSP 驗收、檢查總控台網頁", "用 Claude 內建瀏覽器開 http://127.0.0.1:8766/（preview_start template-web-ui），"
+     "把 tests/e2e/hub_csp_probe.js 的內容交給 javascript_tool 執行，回傳 violations、errors、tabs"),
     ("專案變大了、升級、降級、改規模", f'{A} scale show；{A} scale set <feature|module|system>（先看 dry-run，降級加 --reason "..."，確認後 --yes）'),
     ("這次工作算多大、改工作規模", f'{A} task scope TASK-NNN <feature|module|system> --reason "..."'),
     ("工作跑到哪了、是不是卡住了", f"{A} runs（列出執行與可能卡住的）；{A} runs <run_id> --tail 50（進度與該次 log）"),
     ("CI 過了嗎、等 CI", f"{A} ci --wait（只讀）"),
     ("發 GitHub Release", f"{A} release vX.Y.Z（先預覽；使用者同意且 tag 已推送後加 --yes）"),
     ("文件連結對不對、文件聯動檢查", f"{A} docs check（必須修的項目沒清完，closeout 不會執行）"),
-    ("規格的場景都有測試嗎", "python3 .agents/bin/spec_trace.py（測試 docstring 標 @spec SPEC-NNN Sx）"),
+    ("規格的場景都有測試嗎（spec trace）", f"{A} spec trace（測試 docstring 標 @spec SPEC-NNN Sx）"),
     ("寫計畫、多角色計畫", f'{A} plan "<標題>" --scope <module|system> --task TASK-NNN'),
     ("啟用 skill 草稿", f"{A} skill list；{A} skill promote <名稱>（先預覽，使用者同意後 --yes）"),
     ("整理回饋", "（在母版）python3 scripts/hub.py feedback-consolidate"),
@@ -318,6 +332,10 @@ def main(argv: list[str] | None = None) -> int:
     if command == "help":
         print_help(" ".join(rest))
         return 0
+    if command == "fix":  # add missing back-links (SPEC-007 R2.6)
+        import docs_check  # noqa: E402
+
+        return docs_check.main(["--fix", *rest])
     if command == "check":  # document linkage (SPEC-003 R4.4)
         import docs_check  # noqa: E402
 
