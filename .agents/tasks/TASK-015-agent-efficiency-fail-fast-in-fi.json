@@ -1,0 +1,37 @@
+{
+  "id": "TASK-015",
+  "title": "Agent efficiency: fail fast in finish, concise output, route-aware inventory, push --wait-ci, slimmer PROJECT_RULES",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    ".agents/bin/finish.py",
+    ".agents/bin/feature_inventory.py",
+    ".agents/bin/auto_commit.py",
+    "docs/standards/PROJECT_RULES.md"
+  ],
+  "done_items": "",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-21 17:32 UTC",
+  "scope": "feature",
+  "scope_reason": "各自是現有指令的小修正與重構，不改 API 或資料結構",
+  "scale_at_create": "system",
+  "base_commit": "ed3712d15e653c0fcba65c2328eb0d1b1c2704fd",
+  "updated_at": "2026-12-21 17:39 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-21 17:32 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-21 17:39 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": ""
+    }
+  ],
+  "summary": ""
+}

@@ -20,9 +20,9 @@ from __future__ import annotations
 import argparse
 import ast
 import logging
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
@@ -87,6 +87,28 @@ def scan_file(path: Path, rel: str) -> list[tuple[str, str, str]]:
     return rows
 
 
+def mentioned(key: str, tests_text: str) -> bool:
+    """Whether a test mentions a feature, matching route parameters against concrete URLs (TASK-015 T4).
+
+    A route such as `/{name}.js` counts as tested when a test calls `/app.js`; `{param}` matches one
+    path segment (or an f-string `{...}`). Other names (MCP tools, CLI commands) must appear as written.
+
+    Args:
+        key: Route path, tool name or command name.
+        tests_text: All test files joined.
+
+    Returns:
+        True when the feature is mentioned.
+    """
+    if key in tests_text:
+        return True
+    if "{" not in key or not key.startswith("/"):
+        return False
+    parts = re.split(r"\{[^}/]+\}", key)
+    pattern = r"(?:\{[^}/]*\}|[^/\"'\s{}]+)".join(re.escape(part) for part in parts)
+    return re.search(rf"[\"']{pattern}[\"']", tests_text) is not None
+
+
 def collect(root: Path) -> list[tuple[str, str, str, bool]]:
     """Every feature in the source, with whether a test mentions it.
 
@@ -104,7 +126,7 @@ def collect(root: Path) -> list[tuple[str, str, str, bool]]:
             rel = path.relative_to(root).as_posix()
             for kind, name, loc in scan_file(path, rel):
                 key = name.split(" ", 1)[-1]
-                rows.append((kind, name, loc, key in tests_text))
+                rows.append((kind, name, loc, mentioned(key, tests_text)))
     return sorted(set(rows))
 
 

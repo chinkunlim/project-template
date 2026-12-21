@@ -25,13 +25,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from dataclasses import dataclass, field
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
@@ -414,6 +414,30 @@ def push_with_permission() -> None:
     subprocess.run(["git", "push"], cwd=ROOT, check=True, env={**os.environ, "ALLOW_PUSH": "1"})
 
 
+def wait_for_ci() -> int:
+    """Wait for the CI run of the pushed commit (`agentctl ci --wait`, read-only).
+
+    Returns:
+        0 when CI passed, otherwise non-zero.
+    """
+    res = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
+    return res.returncode
+
+
+def push_then_wait(wait_ci: bool) -> int:
+    """Push, then optionally wait for CI, in one command (TASK-015 T5).
+
+    Args:
+        wait_ci: Wait for the CI run of the pushed commit.
+
+    Returns:
+        0 when pushed (and CI passed when waited for), otherwise the CI exit code.
+    """
+    push_with_permission()
+    print("🚀 已推送至遠端儲存庫 (git push)。")
+    return wait_for_ci() if wait_ci else 0
+
+
 def get_unpushed_commits() -> tuple[list[str], bool]:
     """List commits that are not on the upstream branch yet.
 
@@ -514,6 +538,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="只預覽，不修改任何檔案")
     parser.add_argument("--closeout", action="store_true", help="輸出結束對話收尾報告")
     parser.add_argument("--push", action="store_true", help="Commit 後推送至遠端（只有使用者明確同意時才可使用）")
+    parser.add_argument("--wait-ci", action="store_true", help="和 --push 一起用：推送後等 CI 結果（agentctl ci --wait）")
     return parser.parse_args(argv)
 
 
@@ -535,8 +560,8 @@ def _handle_no_changes(args: argparse.Namespace, config: dict, threshold: int) -
             print("⚠️ 這個分支沒有遠端分支（upstream），無法推送。", file=sys.stderr)
             return 1
         if unpushed:
-            push_with_permission()
-            print(f"🚀 已推送 {len(unpushed)} 個既有的本機 Commit 至遠端儲存庫 (git push)。")
+            print(f"📦 推送 {len(unpushed)} 個既有的本機 Commit。")
+            return push_then_wait(args.wait_ci)
         else:
             print("✅ 遠端分支已是最新，無須推送。")
         return 0
@@ -581,8 +606,9 @@ def main(argv: list[str] | None = None) -> int:
     if rc != 0:
         return rc
     if args.push:
-        push_with_permission()
-        print("🚀 已推送至遠端儲存庫 (git push)。")
+        code = push_then_wait(args.wait_ci)
+        if code:
+            return code
     else:
         print_push_reminder(plan.version, args.closeout, threshold)
     return 0

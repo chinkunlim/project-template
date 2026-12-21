@@ -188,3 +188,11 @@
 ### [2026-12-16 02:24 UTC] 建立任務 `TASK-013`: R-08: scan staged changes with gitleaks at commit time (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `.agents/hooks/pre-commit, .agents/bin/push_scan.py`
+
+### [2026-12-16 02:31 UTC] 完成任務 `TASK-013` — R-08: scan staged changes with gitleaks at commit time (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
+
+### [2026-12-21 16:28 UTC] 建立任務 `TASK-014`: R-03: strict CSP for the template hub page (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `src/project_template/entrypoints/web, src/project_template/entrypoints/web_ui.py`

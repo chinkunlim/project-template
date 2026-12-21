@@ -31,12 +31,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from datetime import date
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from datetime import date
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
@@ -60,16 +60,21 @@ TEMPLATE_MARKERS = {
 }
 
 
-def sh(cmd: list[str] | str) -> subprocess.CompletedProcess:
+def sh(cmd: list[str] | str, verbose: bool = True) -> subprocess.CompletedProcess:
     """Run a command in the project root.
 
     Args:
         cmd: Argument list, or a shell string (for configured commands).
+        verbose: Show the command's output as it runs; otherwise capture it and show only its
+            last lines when it fails (TASK-015: fewer lines for agents to read).
 
     Returns:
-        The completed process (output is shown to the user).
+        The completed process.
     """
-    return subprocess.run(cmd, cwd=ROOT, shell=isinstance(cmd, str), check=False)
+    res = subprocess.run(cmd, cwd=ROOT, shell=isinstance(cmd, str), check=False, capture_output=not verbose, text=True)
+    if not verbose and res.returncode != 0:
+        print(((res.stdout or "") + (res.stderr or ""))[-3000:].rstrip())
+    return res
 
 
 def git(*args: str) -> str:
@@ -157,20 +162,20 @@ def test_result(test: str, clean: bool) -> tuple[bool, str]:
     return code == 0, f"測試在乾淨的 checkout 通過（只有已 commit 的檔案；{test}）"
 
 
-def run_checks(config: dict, level: str | None = None, clean: bool = False) -> list[tuple[bool, str]]:
-    """Evaluate every completion criterion.
+def run_checks(config: dict, level: str | None = None, clean: bool = False, verbose: bool = True) -> list[tuple[bool, str]]:
+    """Evaluate every quick completion criterion (everything except the test run).
 
     Args:
         config: Loaded project configuration.
         level: Release size being checked (`patch`, `minor`, `major`), or None for completion.
-        clean: Releasing (`--tag`): run tests in a clean checkout and fail on hard-coded versions.
+        clean: Releasing (`--tag`): fail on hard-coded versions.
+        verbose: Show the output of `agentctl check` and the integrity audit even when they pass.
 
     Returns:
         `(passed, description)` pairs.
     """
     commands = config["commands"]
     check_args = ["--evals"] if commands.get("evals") else []
-    test = str(commands.get("test", "")).strip()
     untouched = [rel for rel, marker in TEMPLATE_MARKERS.items() if (ROOT / rel).exists() and marker in (ROOT / rel).read_text(encoding="utf-8")]
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
     tasks = open_tasks(level)
@@ -179,14 +184,12 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False) -> l
     audit_passed = True
     audit_msg = "對話紀錄與架構/已知問題檔案審計通過"
     if auditor_script.exists():
-        audit_res = sh([sys.executable, str(auditor_script), "--strict"])
-        audit_passed = (audit_res.returncode == 0)
+        audit_passed = sh([sys.executable, str(auditor_script), "--strict"], verbose).returncode == 0
         if not audit_passed:
             audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 .agents/bin/audit_project_integrity.py 查看）"
-
+    check_ok = sh([sys.executable, "scripts/agentctl.py", "check", *check_args], verbose).returncode == 0
     return [
-        (sh([sys.executable, "scripts/agentctl.py", "check", *check_args]).returncode == 0, "agentctl check 通過" + ("（含 evals）" if check_args else "")),
-        test_result(test, clean),
+        (check_ok, "agentctl check 通過" + ("（含 evals）" if check_args else "")),
         *_release_checks(config, clean),
         (not tasks, "任務卡都已完成" + (f"：未完成 {', '.join(tasks)}" if tasks else "")),
         (not untouched, "README / ARCHITECTURE 已改寫" + (f"：尚未改寫 {', '.join(untouched)}" if untouched else "")),
@@ -194,6 +197,22 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False) -> l
         (audit_passed, audit_msg),
         (not dirty, "所有變更都已 commit"),
     ]
+
+
+def tests_after_quick_checks(config: dict, quick_ok: bool, clean: bool) -> tuple[bool, str]:
+    """Run the (slow) tests only when every quick check passed (TASK-015 T1: fail fast).
+
+    Args:
+        config: Loaded project configuration.
+        quick_ok: Whether all other checks and the completion definition passed.
+        clean: Releasing: run the tests in a clean checkout.
+
+    Returns:
+        `(passed, description)` for the test item.
+    """
+    if not quick_ok:
+        return False, "測試未執行：先修正其他 ❌ 項目，再重跑（省下完整測試的時間）"
+    return test_result(str(config["commands"].get("test", "")).strip(), clean)
 
 
 def _release_checks(config: dict, clean: bool) -> list[tuple[bool, str]]:
@@ -287,23 +306,36 @@ def release(config: dict, bump: str) -> str:
     return f"v{version}"
 
 
-def print_dod(config: dict) -> list[tuple[bool, str]]:
-    """Print the completion definition for the project scale (SPEC-003 R3.2).
+def print_report(results: list[tuple[bool, str]], report: dict, vuln_unknown: str, verbose: bool) -> None:
+    """Print the completion report: only failures and counts by default, every line with --verbose.
 
     Args:
-        config: Loaded project configuration.
-
-    Returns:
-        `(passed, description)` pairs of the auto-checked items.
+        results: `(passed, description)` of the checks and the test run.
+        report: `dod.evaluate()` output (completion definition for the project scale, SPEC-003 R3.2).
+        vuln_unknown: Text of a vulnerability scan that could not run ("" when it ran or was not needed).
+        verbose: Print every ✅ and ☐ line.
     """
-    report = dod.evaluate(ROOT, config)
-    carried = f"；進行中的任務維持建立時的級別：{', '.join(report['carried'])}" if report["carried"] else ""
-    print(f"\n📐 完成定義（{report['scale']} 級{carried}）")
-    for ok, category, text in report["results"]:
-        print(f"  {'✅' if ok else '❌'} {category}：{text}")
-    for category, text in report["manual"]:
-        print(f"  ☐ {category}：{text}（請使用者確認）")
-    return [(ok, f"{category}：{text}") for ok, category, text in report["results"]]
+    manual = [f"{category}：{text}" for category, text in report["manual"]]
+    if vuln_unknown:
+        manual.insert(0, f"依賴漏洞掃描：{vuln_unknown}")
+    dod_rows = [(ok, f"{category}：{text}") for ok, category, text in report["results"]]
+    if verbose:
+        print("\n🧾 專案完成驗收")
+        for passed, desc in results:
+            print(f"  {'✅' if passed else '❌'} {desc}")
+        carried = f"；進行中的任務維持建立時的級別：{', '.join(report['carried'])}" if report["carried"] else ""
+        print(f"\n📐 完成定義（{report['scale']} 級{carried}）")
+        for ok, desc in dod_rows:
+            print(f"  {'✅' if ok else '❌'} {desc}")
+        for item in manual:
+            print(f"  ☐ {item}（請使用者確認）")
+        return
+    rows = results + dod_rows
+    print(f"\n🧾 專案完成驗收（{report['scale']} 級）")
+    for passed, desc in rows:
+        if not passed:
+            print(f"  ❌ {desc}")
+    print(f"✅ {sum(1 for ok, _ in rows if ok)} 項通過；☐ {len(manual)} 項請你確認（--verbose 列出全部）")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -317,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="專案完成驗收（交付或封存前）")
     parser.add_argument("--json", action="store_true", help="只輸出 JSON（不發版）")
+    parser.add_argument("--verbose", action="store_true", help="列出每一個 ✅ 與 ☐ 項目，並顯示 check／審計的完整輸出")
     parser.add_argument("--tag", action="store_true", help="全部通過後發布：Unreleased → vX.Y.Z、升版、commit、打本機 tag")
     parser.add_argument("--bump", choices=["auto", "patch", "minor", "major"], default="auto",
                         help="發布的升版幅度（auto：有 Added 就 minor，否則 patch）")
@@ -327,27 +360,28 @@ def main(argv: list[str] | None = None) -> int:
         changelog = ROOT / "CHANGELOG.md"
         text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
         level = release_bump(unreleased_entries(text)) if args.bump == "auto" else args.bump
-    results = run_checks(config, level, clean=args.tag)
+    verbose = args.verbose and not args.json
+    results = run_checks(config, level, clean=args.tag, verbose=verbose)
+    vuln_unknown = ""
     if args.tag:
         vuln_ok, vuln_text = vulnerability_item()
-        if vuln_ok is not None:
+        if vuln_ok is None:
+            vuln_unknown = vuln_text
+        else:
             results.append((vuln_ok, vuln_text))
+    report = dod.evaluate(ROOT, config)
+    quick_ok = all(p for p, _ in results) and all(ok for ok, _, _ in report["results"])
+    results.insert(1, tests_after_quick_checks(config, quick_ok, clean=args.tag))
     if args.json:  # SPEC-004 R3.2
-        report = dod.evaluate(ROOT, config)
         items = [{"ok": p, "item": d} for p, d in results]
         items += [{"ok": ok, "item": f"{category}：{text}"} for ok, category, text in report["results"]]
         manual = [f"{category}：{text}" for category, text in report["manual"]]
         print(json.dumps({"ok": all(i["ok"] for i in items), "items": items, "manual": manual}, ensure_ascii=False))
         return 0 if all(i["ok"] for i in items) else 1
-    print("\n🧾 專案完成驗收")
-    for passed, desc in results:
-        print(f"  {'✅' if passed else '❌'} {desc}")
-    if args.tag and vuln_ok is None:
-        print(f"  ☐ 依賴漏洞掃描：{vuln_text}（請使用者確認）")
-    results += print_dod(config)
+    print_report(results, report, vuln_unknown, verbose)
     for line in reminders(config):
         print(f"  💡 {line}")
-    ok = all(p for p, _ in results)
+    ok = all(p for p, _ in results) and all(ok for ok, _, _ in report["results"])
     if ok and args.tag:
         try:
             tag = release(config, args.bump)

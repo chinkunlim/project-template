@@ -141,7 +141,8 @@ project_template/
 │   │   ├── TASK-011-implement-spec-004-release-safet.json
 │   │   ├── TASK-012-implement-spec-005-shared-io-and.json
 │   │   ├── TASK-013-r-08-scan-staged-changes-with-gi.json
-│   │   └── TASK-014-r-03-strict-csp-for-the-template.json
+│   │   ├── TASK-014-r-03-strict-csp-for-the-template.json
+│   │   └── TASK-015-agent-efficiency-fail-fast-in-fi.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -356,6 +357,7 @@ project_template/
 │       └── __init__.py
 ├── tests/                                  # 【測試層】單元與整合測試
 │   ├── __init__.py
+│   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
 │   ├── test_master_linkage.py

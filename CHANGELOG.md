@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Changed
+- perf(agent): fail fast in finish, print a short report, match route parameters in the inventory, add commit --push --wait-ci, slim PROJECT_RULES (TASK-015) (by `@claude-code`)
+
 ## [3.10.0] - 2026-12-22
 
 ### Added
