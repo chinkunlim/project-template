@@ -6,6 +6,9 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+### Added
+- feat(hub): serve the template hub under the strict CSP with page modules and an in-page confirm dialog (SPEC-006, R-03, TASK-014) (by `@claude-code`)
+
 ### Documentation
 - docs(spec): add SPEC-006 draft for a strict CSP on the template hub (R-03, TASK-014) (by `@claude-code`)
 - docs(spec): link SPEC-003 to SPEC-006 (by `@claude-code`)

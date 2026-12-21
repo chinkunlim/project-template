@@ -16,6 +16,8 @@ Safety (same model as the projects' API, literature-fetch ADR-008):
       Open WebUI in Docker). Changes from a web page must come from this page or an allowed origin
       (default Open WebUI http://127.0.0.1:8080, which also gets CORS).
     - Changing endpoints and MCP tools need `confirm: true`; one job at a time; no push, no delete.
+    - Every response carries the same strict CSP and security headers as the `--with web` template
+      (SPEC-006); only `/docs` (Swagger UI from FastAPI's CDN) gets a relaxed CSP (ADR-009).
 
 Dependencies:
     Runs with FastAPI + MCP. When they are missing it re-runs itself through `uv run --with ...`
@@ -46,6 +48,7 @@ from project_template.config.framework import FRAMEWORK_VERSION
 from project_template.config.logging_setup import run_command
 from project_template.config.settings import env_value
 from project_template.entrypoints.linkage_routes import router as linkage_router
+from project_template.entrypoints.page_routes import router as page_router
 from project_template.entrypoints.template_mcp import build_template_mcp
 from project_template.entrypoints.web_launcher_routes import router as web_launcher_router
 from project_template.entrypoints.web_routes import ERROR_HANDLERS, operation_id, router
@@ -54,6 +57,24 @@ logger = logging.getLogger(__name__)
 DEFAULT_PORT = 8766
 OPEN_WEBUI = "http://127.0.0.1:8080"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+# Same text as the `--with web` template's CSP (packs/api_http_templates.py); a test keeps them equal (SPEC-006 S2).
+HUB_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+    "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
+# Swagger UI at /docs only: FastAPI's CDN files, its inline start-up script and favicon (ADR-009).
+DOCS_CSP = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
+    "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=()",
+}
+DOCS_PATHS = {"/docs", "/docs/oauth2-redirect"}
 
 
 def add_guard(app: FastAPI, port: int, extra_hosts: list[str], origins: list[str]) -> None:
@@ -94,6 +115,32 @@ def add_guard(app: FastAPI, port: int, extra_hosts: list[str], origins: list[str
             allow_headers=["*"],
             expose_headers=["Mcp-Session-Id"],
         )
+
+
+def add_security_headers(app: FastAPI) -> None:
+    """Add the CSP and the other security headers to every response (SPEC-006 R1, ADR-009).
+
+    Args:
+        app: The application; call this after the other middleware so it also covers their answers.
+    """
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        """Set the headers after the route (or another middleware) has answered.
+
+        Args:
+            request: Incoming request.
+            call_next: The rest of the app.
+
+        Returns:
+            The response with security headers.
+        """
+        response = await call_next(request)
+        csp = DOCS_CSP if request.url.path in DOCS_PATHS else HUB_CSP
+        response.headers.setdefault("Content-Security-Policy", csp)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
 
 def mcp_lifespan(mcp: Any) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
@@ -151,8 +198,10 @@ def create_app(port: int = DEFAULT_PORT, extra_hosts: list[str] | None = None, o
         description="Create, migrate and maintain projects. AI agents can also use MCP at /mcp.",
     )
     add_guard(app, port, extra_hosts, origins)
+    add_security_headers(app)
     for error, handler in ERROR_HANDLERS.items():
         app.add_exception_handler(error, handler)
+    app.include_router(page_router)
     app.include_router(router)
     app.include_router(web_launcher_router)
     app.include_router(linkage_router)

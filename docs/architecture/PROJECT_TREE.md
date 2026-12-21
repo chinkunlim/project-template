@@ -279,7 +279,14 @@ project_template/
 │       ├── entrypoints/
 │       │   ├── web/
 │       │   │   ├── API.md
-│       │   │   └── index.html
+│       │   │   ├── app.css
+│       │   │   ├── app.js
+│       │   │   ├── core.js
+│       │   │   ├── feedback.js
+│       │   │   ├── forms.js
+│       │   │   ├── index.html
+│       │   │   ├── jobs.js
+│       │   │   └── projects.js
 │       │   ├── __init__.py
 │       │   ├── feedback_cli.py
 │       │   ├── hub_cli.py
@@ -287,6 +294,7 @@ project_template/
 │       │   ├── linkage_routes.py
 │       │   ├── migrate_cli.py
 │       │   ├── openwebui_tool.py
+│       │   ├── page_routes.py
 │       │   ├── skills_sync_cli.py
 │       │   ├── template_mcp.py
 │       │   ├── template_mcp_hub.py
@@ -361,6 +369,7 @@ project_template/
 │   ├── test_spec003_phase6.py
 │   ├── test_spec004.py
 │   ├── test_spec005.py
+│   ├── test_spec006.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

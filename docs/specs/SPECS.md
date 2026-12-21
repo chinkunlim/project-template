@@ -15,4 +15,4 @@
 | [`003-integrate-gemini-feedback.md`](003-integrate-gemini-feedback.md) | Implemented | 整合 gemini-notebook-study-studio 的 106 條母版回饋：專案規模與工作規模、精簡規則與載入方式、資安底線、完成定義、文件聯動、網頁模組與規範文件，分 7 個階段 |
 | [`004-release-safety-and-agent-efficiency.md`](004-release-safety-and-agent-efficiency.md) | Implemented | 發版前在乾淨環境做完 CI 的檢查、產生檔案的指令重跑不變、只跑受影響的測試、Agent 環境檢查與減少常駐內容，分 4 個階段（階段 5 移至 SPEC-005） |
 | [`005-shared-io-and-run-status.md`](005-shared-io-and-run-status.md) | Implemented | 共用寫檔工具（原子寫入、跨程序鎖、RunLock）與執行狀態工具（心跳、卡住偵測、`agentctl runs`），ROADMAP R-04、R-05 |
-| [`006-hub-strict-csp.md`](006-hub-strict-csp.md) | Approved | 母版總控台套用和 `--with web` 範本相同的嚴格 CSP 與資安標頭：拆出 app.js／app.css、移除內嵌樣式、confirm() 改頁面內對話框，ROADMAP R-03 |
+| [`006-hub-strict-csp.md`](006-hub-strict-csp.md) | Implemented | 母版總控台套用和 `--with web` 範本相同的嚴格 CSP 與資安標頭：拆出 app.js／app.css、移除內嵌樣式、confirm() 改頁面內對話框，ROADMAP R-03 |

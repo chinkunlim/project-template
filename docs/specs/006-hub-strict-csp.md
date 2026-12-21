@@ -1,6 +1,6 @@
 # SPEC-006：母版總控台套用嚴格 CSP
 
-- **狀態**：Approved
+- **狀態**：Implemented
 - **日期**：2026-12-22
 - **相關任務 / ADR**：TASK-014 / [ADR-009](../adr/009-hub-docs-page-relaxed-csp.md)；ROADMAP R-03（由 [SPEC-003](003-integrate-gemini-feedback.md) R5.4、R6.1 移出）
 - **工作規模**：module（理由：改總控台前端的檔案結構與 HTTP 回應標頭，跨 `entrypoints` 與網頁檔；不改分層、發版或安裝流程；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
@@ -23,14 +23,14 @@
 ## 2. 使用情境
 
 - 使用者用 `agentctl hub` 開總控台，照常建立專案、看總覽、推送、更新、啟動子專案網頁，感覺不到差異。
-- 要確認一個會改檔案的動作（例：推送、更新全部專案）時，頁面內出現確認對話框，可用鍵盤操作（Enter 確認、Esc 取消），不再是瀏覽器原生的 `confirm()`。
+- 要確認一個會改檔案的動作（例：推送、更新全部專案）時，頁面內出現確認對話框，可用鍵盤操作（預設焦點在「取消」，Enter 按下目前焦點的按鈕、Esc 取消），不再是瀏覽器原生的 `confirm()`。
 - 之後有人在 `index.html` 加了一個 `style="…"` 或內嵌 `<script>`，測試立刻失敗並指出檔案和行號。
 
 ## 3. 需求
 
 - **R1**：總控台每個回應（頁面、JSON API、靜態檔、錯誤回應）都加上資安標頭：`Content-Security-Policy`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`X-Frame-Options: DENY`、`Permissions-Policy`（預設全部關閉）。CSP 的內容和 `--with web` 範本的 `CSP` 相同，並有測試確認兩者一致。
 - **R1.1**：`/mcp`、`/openapi.json` 與 `/docs` 不能因為標頭而壞掉。FastAPI 內建的 `/docs`（Swagger UI）會從外部 CDN 載入腳本與樣式，還有一段內嵌的初始化腳本，嚴格 CSP 下無法顯示；處理方式見 §6 D4，決定後寫進 ADR。
-- **R2**：頁面拆成三個檔：`web/index.html`（結構）、`web/app.js`（ES module）、`web/app.css`，由總控台以同源路徑提供；靜態檔回應 `Cache-Control: no-cache`（每次重新驗證，改版後不會拿到舊檔）。
+- **R2**：頁面拆成 `web/index.html`（結構）、`web/app.js`（ES module 入口）與 `web/app.css`，由總控台以同源路徑提供。實作時 `app.js` 超過檔案長度建議，依職責再拆成 `core.js`、`jobs.js`、`forms.js`、`projects.js`、`feedback.js`，由 `app.js` 匯入；伺服器只提供 `web/` 裡名稱為小寫英數與 `-` 的 `.js`、`.css`（`entrypoints/page_routes.py`），其他名稱回 404。靜態檔回應 `Cache-Control: no-cache`（每次重新驗證，改版後不會拿到舊檔）。
 - **R3**：頁面、`app.js` 產生的 HTML、彈出視窗都不使用 `style="…"`；改用 `app.css` 的 class。啟動中彈出視窗（`about:blank`，會繼承 CSP）改成不帶樣式的純文字或 class。
 - **R4**：6 處 `confirm()` 改成頁面內的確認對話框（`<dialog>`，`await ask(message)` 回傳 true／false）；對話框可用鍵盤操作，Esc 等於取消，預設焦點在「取消」。不使用 `alert()`、`prompt()`。
 - **R5**：新增靜態檢查測試：`index.html`、`app.js`、`app.css` 不含內嵌 `<script>` 內容、`<style>` 標籤、`style=` 屬性、`on<事件>=` 屬性、`confirm(`／`alert(`／`prompt(`、`eval(`／`new Function(`；失敗時列出檔案與行號。
@@ -47,7 +47,7 @@
 ## 4. 介面 / API
 
 - `GET /` → `index.html`（`Cache-Control: no-store`，維持現狀）。
-- `GET /app.js`、`GET /app.css` → 靜態檔（`Cache-Control: no-cache`，`Content-Type` 分別為 `text/javascript`、`text/css`）。
+- `GET /<name>.js`、`GET /<name>.css` → `web/` 裡的頁面模組與樣式（`Cache-Control: no-cache`，`Content-Type` 分別為 `text/javascript`、`text/css`；名稱不合規或檔案不存在回 404）。
 - 所有回應增加 R1 的標頭；既有 API 的路徑、輸入與輸出不變。
 - `app.js` 內新增 `ask(message: string): Promise<boolean>`，取代 `confirm()`。
 
@@ -80,7 +80,7 @@
 - **S7（瀏覽器驗收）**：
   - **Given** 在 Claude 內建瀏覽器開啟的總控台
   - **When** 切換每個分頁、開關每個對話框、觸發一次確認對話框並取消
-  - **Then** CSP 違規 0、主控台錯誤 0（人工驗收，結果記錄在任務卡）
+  - **Then** CSP 違規 0、主控台錯誤 0。自動化的部分（每個對話框都有接上的關閉按鈕、Esc 回傳 false）由測試檢查；瀏覽器結果記錄在 TASK-014（2026-12-22，拆成模組後重做一次：違規 0、錯誤 0，`/docs` 正常顯示）
 
 ## 6. 決策（2026-12-22，使用者：照建議）
 

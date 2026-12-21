@@ -15,12 +15,11 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from project_template.adapters import project_registry
-from project_template.config.settings import WEB_PAGE
 from project_template.services import template_service as ts
 
 logger = logging.getLogger(__name__)
@@ -198,16 +197,6 @@ async def not_confirmed(_request: Request, exc: Exception) -> Response:
 ERROR_HANDLERS: dict[type[Exception], Callable[[Request, Exception], Awaitable[Response]]] = {
     ValueError: bad_request, RuntimeError: busy, PermissionError: not_confirmed,
 }
-
-
-@router.get("/", include_in_schema=False)
-def page() -> FileResponse:
-    """Serve the page.
-
-    Returns:
-        index.html.
-    """
-    return FileResponse(WEB_PAGE, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/api/info")

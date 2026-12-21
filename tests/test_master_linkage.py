@@ -195,8 +195,10 @@ class MasterLinkageTest(unittest.TestCase):
         st_page, _, body_page = _asgi_call(app, "GET", "/")
         self.assertEqual(st_page, 200)
         html = body_page.decode("utf-8")
+        _, _, body_js = _asgi_call(app, "GET", "/app.js")  # page logic lives in app.js (SPEC-006)
+        page = html + body_js.decode("utf-8")
         for needle in ('id="p-graphify-all"', 'id="f-project"', 'id="f-add"', "visibilitychange", "maybeRefresh"):
-            self.assertIn(needle, html)
+            self.assertIn(needle, page)
 
         st_no_conf, _, _ = _asgi_call(
             app, "POST", "/api/feedback/add", body={"project": "proj-fb", "root": str(ws), "text": "HTTP rule", "confirm": False},

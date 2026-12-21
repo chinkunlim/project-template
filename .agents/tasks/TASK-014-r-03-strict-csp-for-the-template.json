@@ -1,7 +1,7 @@
 {
   "id": "TASK-014",
   "title": "R-03: strict CSP for the template hub page",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
@@ -9,7 +9,10 @@
     "src/project_template/entrypoints/web",
     "src/project_template/entrypoints/web_ui.py"
   ],
-  "done_items": "",
+  "done_items": [
+    "S7 瀏覽器驗收（2026-12-22，Claude 內建瀏覽器）：載入總控台、切換 5 個分頁、開關確認框（Esc 取消、預設焦點在取消）與啟動日誌對話框、開啟 /docs（Swagger UI 顯示 22 個 API）：CSP 違規 0、主控台錯誤 0。另以故意加入的內嵌樣式確認偵測有效（抓到 style-src-attr 違規）。資料夾瀏覽器對話框未開到：本機有原生選資料夾視窗，取消原生視窗時頁面不會改開內建瀏覽器。",
+    "S7 重做（2026-12-22，app.js 拆成 6 個 ES module 之後）：總覽 10 列、5 張啟動卡、4 個摘要；5 個分頁切換；改進建議彙整（8 個專案）；確認框兩次（Esc 與「取消」都回傳取消、不執行、預設焦點在取消）；啟動日誌開關：CSP 違規 0、本次載入主控台錯誤 0。"
+  ],
   "todo_items": "",
   "blockers": "",
   "created_at": "2026-12-21 16:28 UTC",
@@ -17,12 +20,19 @@
   "scope_reason": "改總控台前端結構與 HTTP 標頭，跨 entrypoints 與網頁檔，需要規格",
   "scale_at_create": "system",
   "base_commit": "aaf84b535bedf04f080ffd724478ab2a0e09d62e",
-  "updated_at": "2026-12-21 16:28 UTC",
+  "updated_at": "2026-12-21 16:36 UTC",
   "history": [
     {
       "timestamp": "2026-12-21 16:28 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-21 16:36 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": ""
     }
-  ]
+  ],
+  "summary": ""
 }
