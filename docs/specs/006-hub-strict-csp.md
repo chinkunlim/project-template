@@ -1,8 +1,8 @@
 # SPEC-006：母版總控台套用嚴格 CSP
 
-- **狀態**：Draft
+- **狀態**：Approved
 - **日期**：2026-12-22
-- **相關任務 / ADR**：TASK-014 / ROADMAP R-03（由 [SPEC-003](003-integrate-gemini-feedback.md) R5.4、R6.1 移出）
+- **相關任務 / ADR**：TASK-014 / [ADR-009](../adr/009-hub-docs-page-relaxed-csp.md)；ROADMAP R-03（由 [SPEC-003](003-integrate-gemini-feedback.md) R5.4、R6.1 移出）
 - **工作規模**：module（理由：改總控台前端的檔案結構與 HTTP 回應標頭，跨 `entrypoints` 與網頁檔；不改分層、發版或安裝流程；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
 
 ## 1. 目標
@@ -82,7 +82,11 @@
   - **When** 切換每個分頁、開關每個對話框、觸發一次確認對話框並取消
   - **Then** CSP 違規 0、主控台錯誤 0（人工驗收，結果記錄在任務卡）
 
-## 6. 未決問題
+## 6. 決策（2026-12-22，使用者：照建議）
+
+- D1 不改寫成 `data-on-*`；D2 `confirm()` 改頁面內對話框；D3 不把 Playwright 加進 CI；D4 只對 `/docs` 放寬，見 [ADR-009](../adr/009-hub-docs-page-relaxed-csp.md)。計畫：[PLAN-003](../plans/003-spec-006-strict-csp-for-the-template-hub.md)。
+
+以下是當時的選項與建議，保留作紀錄：
 
 - **D1**：要不要順便把 `.onclick = …` 改寫成 `data-on-*` 分派器？建議**不要**：嚴格 CSP 允許，改寫範圍大、容易漏掉事件。ROADMAP R-03 原文提到「data-on-* 改寫」，若採用此建議，R-03 的說明一併更新。
 - **D2**：`confirm()` 改成頁面內 `<dialog>`？建議**要**：SPEC-003 R5.4 已禁用 `confirm/alert/prompt`，母版應一致；`<dialog>` 可用鍵盤操作，也能顯示較長的說明（例：要推送的 commit 清單）。

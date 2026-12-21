@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | R-01 | 核心 | 檢查並填寫 docs/architecture/GLOSSARY.md（名詞表） | 完成 | scale set system 2026-12-15 | 已填入母版的 14 個名詞 |
 | R-02 | 核心 | 檢查並填寫 update.sh（一鍵更新（可重跑、先備份、依版本標籤）） | 完成 | scale set system 2026-12-15 | 母版是開發中的 repo，用 `./update.sh --branch`；已用 --dry-run 驗證 |
-| R-03 | 資安 | 母版總控台網頁套用嚴格 CSP（data-on-* 改寫，同 --with web 範本） | 待辦 | SPEC-003 階段 6 2026-12-15 | |
+| R-03 | 資安 | 母版總控台網頁套用嚴格 CSP（同 --with web 範本；事件不改寫成 data-on-*，見 SPEC-006 D1） | 進行中 | SPEC-003 階段 6 2026-12-15 | [SPEC-006](specs/006-hub-strict-csp.md)、TASK-014 |
 | R-04 | 改進 | 共用寫檔工具 atomic_write、file_lock、RunLock 與兩程序同寫測試範本（回饋 C11） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：adapters/storage/fileio.py（atomic_write、file_lock、RunLock）＋新專案的兩程序測試範本 |
 | R-05 | 改進 | 執行狀態工具：activity 資料表、看門狗、SSE 與 logs 查詢指令（回饋 C17） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：run_status.py（SQLite、心跳、卡住偵測）與 agentctl runs；SSE 另列 R-07 |
 | R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 待辦 | SPEC-003 階段 6 2026-12-15 | |

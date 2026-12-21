@@ -163,6 +163,7 @@ project_template/
 │   │   ├── 006-project-scale-and-work-scope.md
 │   │   ├── 007-support-claude-code-and-antigravity-only.md
 │   │   ├── 008-superpowers-owns-methodology-template-skills-own-project-rules.md
+│   │   ├── 009-hub-docs-page-relaxed-csp.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -195,6 +196,7 @@ project_template/
 │   ├── plans/
 │   │   ├── 001-spec-004-release-safety-and-agent-effici.md
 │   │   ├── 002-spec-005-shared-io-and-run-status.md
+│   │   ├── 003-spec-006-strict-csp-for-the-template-hub.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md

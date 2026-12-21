@@ -20,3 +20,4 @@
 | [ADR-006](006-project-scale-and-work-scope.md) | 專案規模 scale 與工作規模 scope（feature／module／system） | Accepted | 2026-12-14 | `docs/specs/003-integrate-gemini-feedback.md`、`.agents/project.toml`（`[project] scale`，待實作） |
 | [ADR-007](007-support-claude-code-and-antigravity-only.md) | 只支援 Claude Code 與 Antigravity 兩個 Agent 工具 | Accepted | 2026-12-14 | `.agents/lib/project_config.py`（`[agents] adapters`）、`.agents/bin/sync_agent_adapters.py`、`docs/specs/003-integrate-gemini-feedback.md` R8.27 |
 | [ADR-008](008-superpowers-owns-methodology-template-skills-own-project-rules.md) | 方法論交給 superpowers，母版 skill 只寫本專案的做法 | Accepted | 2026-12-15 | `.agents/skills/tdd-bugfix/SKILL.md` |
+| [ADR-009](009-hub-docs-page-relaxed-csp.md) | 總控台的 `/docs` 只在這一條路徑放寬 CSP | Accepted | 2026-12-22 | `src/project_template/entrypoints/web_ui.py`、`docs/specs/006-hub-strict-csp.md` |
