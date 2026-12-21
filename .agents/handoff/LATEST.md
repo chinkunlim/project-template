@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-21 17:11 UTC`
+- **最後更新時間**: `2026-12-21 17:16 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `be02871 feat(hub): serve the template hub under the strict CSP with page modules and an in-page confirm dialog (SPEC-006, R-03, TASK-014) [agent:claude-code]`
+- **最新 Git Commit**: `4cd57ec docs(inventory): list the hub page module routes and name them in the SPEC-006 test [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

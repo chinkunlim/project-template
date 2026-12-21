@@ -6,6 +6,8 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-22
+
 ### Added
 - feat(hub): serve the template hub under the strict CSP with page modules and an in-page confirm dialog (SPEC-006, R-03, TASK-014) (by `@claude-code`)
 
