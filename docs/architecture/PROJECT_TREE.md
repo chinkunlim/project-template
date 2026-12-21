@@ -140,7 +140,8 @@ project_template/
 │   │   ├── TASK-010-v3-7-1-ci-fixes-and-superpowers-.json
 │   │   ├── TASK-011-implement-spec-004-release-safet.json
 │   │   ├── TASK-012-implement-spec-005-shared-io-and.json
-│   │   └── TASK-013-r-08-scan-staged-changes-with-gi.json
+│   │   ├── TASK-013-r-08-scan-staged-changes-with-gi.json
+│   │   └── TASK-014-r-03-strict-csp-for-the-template.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -201,6 +202,7 @@ project_template/
 │   │   ├── 003-integrate-gemini-feedback.md
 │   │   ├── 004-release-safety-and-agent-efficiency.md
 │   │   ├── 005-shared-io-and-run-status.md
+│   │   ├── 006-hub-strict-csp.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

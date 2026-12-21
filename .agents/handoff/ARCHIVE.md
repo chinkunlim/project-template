@@ -180,3 +180,7 @@
 ### [2026-12-15 14:17 UTC] 建立任務 `TASK-012`: Implement SPEC-005 shared IO and run status (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-15 17:52 UTC] 完成任務 `TASK-012` — Implement SPEC-005 shared IO and run status (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-005 implemented: atomic_write/file_lock/RunLock, run_status with stuck detection, agentctl runs, scaffold copies with update hints, guard warning; ISSUE-015..017 fixed

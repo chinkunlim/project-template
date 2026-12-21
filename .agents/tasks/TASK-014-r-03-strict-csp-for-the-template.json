@@ -1,0 +1,28 @@
+{
+  "id": "TASK-014",
+  "title": "R-03: strict CSP for the template hub page",
+  "status": "in_progress",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    "src/project_template/entrypoints/web",
+    "src/project_template/entrypoints/web_ui.py"
+  ],
+  "done_items": "",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-21 16:28 UTC",
+  "scope": "module",
+  "scope_reason": "改總控台前端結構與 HTTP 標頭，跨 entrypoints 與網頁檔，需要規格",
+  "scale_at_create": "system",
+  "base_commit": "aaf84b535bedf04f080ffd724478ab2a0e09d62e",
+  "updated_at": "2026-12-21 16:28 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-21 16:28 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    }
+  ]
+}
