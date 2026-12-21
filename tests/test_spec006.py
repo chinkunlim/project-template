@@ -123,6 +123,8 @@ class PageFilesTest(unittest.TestCase):
     def test_page_loads_split_files(self) -> None:
         """S3: index.html loads /app.js as a module and /app.css; page files are revalidated, other names 404.
 
+        Covers the routes `GET /{name}.js` and `GET /{name}.css` (entrypoints/page_routes.py).
+
         @spec SPEC-006 S3
         """
         app = hub_app()

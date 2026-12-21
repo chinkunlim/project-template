@@ -20,7 +20,7 @@
 | CLI | `template_mcp` | `src/project_template/entrypoints/template_mcp.py` | ✅ |
 | CLI | `update_all_cli` | `src/project_template/entrypoints/update_all_cli.py` | ❌ |
 | CLI | `web_ui` | `src/project_template/entrypoints/web_ui.py` | ✅ |
-| HTTP | `GET /` | `src/project_template/entrypoints/web_routes.py` | ✅ |
+| HTTP | `GET /` | `src/project_template/entrypoints/page_routes.py` | ✅ |
 | HTTP | `GET /api/dirs` | `src/project_template/entrypoints/web_routes.py` | ❌ |
 | HTTP | `GET /api/feedback` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/info` | `src/project_template/entrypoints/web_routes.py` | ✅ |
@@ -29,6 +29,8 @@
 | HTTP | `GET /api/projects` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/web/logs` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `GET /api/web/services` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
+| HTTP | `GET /{name}.css` | `src/project_template/entrypoints/page_routes.py` | ✅ |
+| HTTP | `GET /{name}.js` | `src/project_template/entrypoints/page_routes.py` | ✅ |
 | HTTP | `POST /api/create` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `POST /api/data-preview` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `POST /api/feedback/add` | `src/project_template/entrypoints/linkage_routes.py` | ✅ |
@@ -48,4 +50,4 @@
 | HTTP | `POST /api/web/stop` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `POST /api/web/stop-all` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 
-共 42 項，13 項在測試中找不到名稱。
+共 44 項，13 項在測試中找不到名稱。

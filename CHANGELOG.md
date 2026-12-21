@@ -13,6 +13,7 @@ The template's version is the framework version that projects record in `.agents
 - docs(spec): add SPEC-006 draft for a strict CSP on the template hub (R-03, TASK-014) (by `@claude-code`)
 - docs(spec): link SPEC-003 to SPEC-006 (by `@claude-code`)
 - docs(spec): approve SPEC-006, add ADR-009 for the /docs CSP and the multi-role plan (TASK-014) (by `@claude-code`)
+- docs(inventory): list the hub page module routes and name them in the SPEC-006 test (by `@claude-code`)
 
 ## [3.9.2] - 2026-12-16
 
