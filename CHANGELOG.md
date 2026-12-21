@@ -8,6 +8,7 @@ The template's version is the framework version that projects record in `.agents
 
 ### Documentation
 - docs(spec): add SPEC-006 draft for a strict CSP on the template hub (R-03, TASK-014) (by `@claude-code`)
+- docs(spec): link SPEC-003 to SPEC-006 (by `@claude-code`)
 
 ## [3.9.2] - 2026-12-16
 

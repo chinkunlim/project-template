@@ -614,7 +614,7 @@
 ### 實作時的調整（階段 6，2026-12-15）
 
 - **R6.1 規範內容**：十份新規範檔依來源回饋的同編號小節改寫成有編號的規則（RULE-SEC-020～043、RULE-ARCH-020～034、RULE-CODE-035～037、050～096、RULE-DATA-006～008、RULE-TEST-030），各由一個 skill 載入並列入 `STANDARDS.md`；沒有需要依資料夾載入的檔案，所以 `[context.paths]` 沒有變動。
-- **R6.1 只寫規範、工具另案**：C11 的共用寫檔工具、C17 的 activity 資料表／SSE／logs 查詢、E5／E13 的 Chrome 登入範本是較大的工具，已在母版 ROADMAP 開 R-04～R-06；母版總控台網頁套用嚴格 CSP 開 R-03。
+- **R6.1 只寫規範、工具另案**：C11 的共用寫檔工具、C17 的 activity 資料表／SSE／logs 查詢、E5／E13 的 Chrome 登入範本是較大的工具，已在母版 ROADMAP 開 R-04～R-06；母版總控台網頁套用嚴格 CSP 開 R-03（規格見 [SPEC-006](006-hub-strict-csp.md)）。
 - **R6.2 對照表**：`ARCHITECTURE.md` 範本內建兩節，範本已做到的先填好，專案要決定的寫「待填」；`system` 級時 `agentctl scan` 列出待填的格子、`finish` 把它當成完成定義的一項；升級到 `system` 時缺少就補上（只加不改）。母版自己的對照已填。
 - **R6.3 技術債**：計算 Mixin、籠統的 `except`、沒有型別提示的函式三種；上限寫在 `[quality.ceilings]`，新專案以產生當下的數量為起點；比上一個 commit 調高上限或超過上限都擋下，數量下降時提示調低。檔案行數上限依使用者決定維持 500／800，不採用回饋建議的 450。
 - **R6.4 選用測試**：`security` 預設用 `uv run --with` 執行 Bandit 與 Semgrep（不加進專案依賴）；`crud`、`load`、`a11y`、`visual` 和專案內容有關，打開時要在 `[testing.optional.commands]` 寫指令，沒寫會提示。

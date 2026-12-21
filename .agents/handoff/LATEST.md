@@ -5,10 +5,10 @@
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `2026-12-21 16:29 UTC`
+- **最後更新時間**: `2026-12-21 16:30 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `aaf84b5 chore(release): v3.9.2 [agent:claude-code]`
+- **最新 Git Commit**: `389ec45 docs(spec): add SPEC-006 draft for a strict CSP on the template hub (R-03, TASK-014) [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
