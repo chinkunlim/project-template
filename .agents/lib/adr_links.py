@@ -103,14 +103,16 @@ def related_adrs(root: Path, changed: list[str]) -> list[tuple[str, str]]:
 
 
 def hint_lines(root: Path, changed: list[str]) -> list[str]:
-    """One reminder line per related ADR, ready to print.
+    """Reminder lines for the related ADRs: one heading, then one short line per ADR.
 
     Args:
         root: Project root.
         changed: Repo-relative paths of the changed files.
 
     Returns:
-        Lines such as `📐 相關決策 ADR-002：…（改動與它衝突時先停下來問）`.
+        `[]` when nothing is related; otherwise the heading followed by `  ADR-NNN 標題` lines.
     """
-    return [f"📐 相關決策 {adr}：{title}（docs/adr/；改動和它衝突時先停下來問使用者，RULE-CORE-003）"
-            for adr, title in related_adrs(root, changed)]
+    found = related_adrs(root, changed)
+    if not found:
+        return []
+    return ["📐 相關決策（docs/adr/；改動和它衝突時先停下來問使用者，RULE-CORE-003）："] + [f"   {adr} {title}" for adr, title in found]

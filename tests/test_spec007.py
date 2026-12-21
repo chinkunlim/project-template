@@ -107,7 +107,10 @@ class Stage1Test(unittest.TestCase):
         self.assertEqual(ids(["src/app/entrypoints/cli.py"]), ["ADR-001"])
         self.assertEqual(ids(["src/app/packs/web_pack.py", ".agents/bin/finish.py"]), ["ADR-003"])
         self.assertEqual(ids(["README.md"]), [])
-        self.assertIn("RULE-CORE-003", adr_links.hint_lines(self.root, ["src/x/services/update_all.py"])[0])
+        lines = adr_links.hint_lines(self.root, ["src/x/services/update_all.py"])
+        self.assertIn("RULE-CORE-003", lines[0])
+        self.assertEqual(lines[1:], ["   ADR-001 追蹤的專案"])
+        self.assertEqual(adr_links.hint_lines(self.root, ["README.md"]), [])
 
     def test_strict_review_fails_on_warnings(self) -> None:
         """S2: `review_guard --strict` turns an IMPORTANT warning into a failure; without it the gate passes.

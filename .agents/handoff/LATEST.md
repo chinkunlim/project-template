@@ -8,7 +8,7 @@
 - **最後更新時間**: `2026-12-21 18:35 UTC`
 - **最近操作 Agent**: `claude-code`
 - **目前 Git 分支**: `main`
-- **最新 Git Commit**: `6959b62 perf(agent): fail fast in finish, print a short report, match route parameters in the inventory, add commit --push --wait-ci, slim PROJECT_RULES (TASK-015) [agent:claude-code]`
+- **最新 Git Commit**: `6adaa69 feat(agent): enforce rules with tools, add noun-verb state commands, release preflight/ship, probe and run-status MCP tools (SPEC-007, TASK-016) [agent:claude-code]`
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
