@@ -6,6 +6,23 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-23
+
+### Added
+- feat(task): add agentctl quick, the short flow for small changes without a spec or plan (R-11) (by `@claude-code`)
+- feat(tests): default parallel test processes to CPU count minus two with [testing] parallel_jobs, and lock records with msvcrt on Windows (R-19, R-18) (by `@claude-code`)
+- feat(records): list fixes without an ISSUE at spec done and closeout, and suggest splitting a fix that names several ISSUEs (R-15) (by `@claude-code`)
+- feat(handover): give the autosave summary a goal, today's commits and a next step from task cards and the ROADMAP (R-20) (by `@claude-code`)
+- feat(review): check transactions, file routes and logged secrets in code-review-guard instead of by hand (R-16) (by `@claude-code`)
+- feat(web): stream run progress over SSE in projects with api and web, and stop treating StreamingResponse as a file route (SPEC-014, R-07) (by `@claude-code`)
+- feat(adapter): scaffold a browser login adapter for sites that need a login, and keep generated SSE lines within ruff's limit (SPEC-015, R-06) (by `@claude-code`)
+
+### Fixed
+- fix(closeout): count records committed and pushed earlier in the session, and hint agentctl issue/adr new (ISSUE-043, R-21) (by `@claude-code`)
+
+### Testing
+- test(types): type check the framework library with mypy in the test suite, starting non-strict (R-17) (by `@claude-code`)
+
 ## [3.14.5] - 2026-12-23
 
 ### Fixed
