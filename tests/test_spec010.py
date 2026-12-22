@@ -156,7 +156,8 @@ class RightMomentTest(ProjectCase):
         toml = (self.root / ".agents" / "project.toml").read_text(encoding="utf-8")
         self.assertIn('"src/app/adapters/db/**" = ["RULE-WEB-030"', toml)
         nested = (self.root / "src" / "app" / "adapters" / "db" / "CLAUDE.md").read_text(encoding="utf-8")
-        self.assertIn("**RULE-WEB-032**", nested)
+        self.assertIn("**RULE-WEB-033**", nested)
+        self.assertNotIn("**RULE-WEB-032**", nested, "R-16: a rule code-review-guard checks is not listed as manual")
         self.assertNotIn("先讀", nested)
 
     def test_commit_lists_the_folder_rules(self) -> None:

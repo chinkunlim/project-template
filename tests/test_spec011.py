@@ -24,6 +24,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "session-closeout" / "scripts"))
 
+import guard_security  # noqa: E402
 import guard_web  # noqa: E402
 
 from project_template.services.scaffold import scaffold_project  # noqa: E402
@@ -339,6 +340,34 @@ class EfficiencyTest(unittest.TestCase):
         self.assertEqual(test_cmd.parallel_jobs(0, {}, None), 1)
         self.assertEqual(test_cmd.parallel_jobs(0, {"testing": {"parallel_jobs": 3}}, 10), 3)
         self.assertEqual(test_cmd.parallel_jobs(5, {"testing": {"parallel_jobs": 3}}, 10), 5)
+
+    def test_transaction_path_and_log_checks(self) -> None:
+        """R-16: RULE-WEB-032, RULE-WEB-010 and RULE-CODE-006 are found by code-review-guard instead of by hand."""
+        tx = ast.parse(
+            "def save(session, item):\n    session.add(item)\n    session.commit()\n\n"
+            "def sync(url):\n    with session_scope() as session:\n        data = requests.get(url)\n        session.add(data)\n\n"
+            "@contextmanager\ndef session_scope():\n    session = Session()\n    try:\n        yield session\n        session.commit()\n"
+            "    except Exception:\n        session.rollback()\n        raise\n\n"
+            "def tag(repo):\n    repo.commit()\n\n"
+            "def build(request_session):\n    def greet():\n        session = request_session()\n        session.commit()\n    return greet\n")
+        found = [m for _, _, m in guard_web.transaction_issues(tx)]
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(any("session.commit()" in m and "session_scope" in m for m in found))
+        self.assertTrue(any("requests.get" in m for m in found))
+        routes = ast.parse(
+            "@router.get('/files/{name}')\ndef download(name: str):\n    return FileResponse(DATA / name)\n\n"
+            "@router.get('/safe/{name}')\ndef safe(name: str):\n    return FileResponse(safe_resolve_under(DATA, name))\n\n"
+            "def helper(name):\n    return open(name)\n\n"
+            "@router.get('/')\ndef page():\n    return FileResponse(WEB_PAGE)\n")
+        found = [m for _, _, m in guard_web.path_traversal_issues(routes)]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("download", found[0])
+        logs = ast.parse(
+            "def call(api_key, token_count, user):\n    logger.info('key %s', api_key)\n    logger.info(f'used {token_count}')\n"
+            "    logger.debug('auth %s', self.password)\n    logger.info('user %s', user.id)\n")
+        found = [m for _, _, m in guard_security.log_secret_issues(logs)]
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(any("api_key" in m for m in found) and any("password" in m for m in found))
 
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""

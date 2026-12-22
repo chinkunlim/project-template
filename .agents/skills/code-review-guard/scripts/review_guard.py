@@ -445,6 +445,7 @@ def audit_python_file(text: str, rel: str, layer: str | None, config: dict) -> l
     write_layers = set(config["quality"].get("atomic_write_layers", ["services"]))
     extra += [] if is_test_file(rel) else guard_security.direct_write_issues(tree, layer, write_layers)
     extra += [] if is_test_file(rel) else guard_web.module_app_issues(tree) + guard_web.mcp_confirm_issues(tree, rel)
+    extra += [] if is_test_file(rel) else guard_web.transaction_issues(tree) + guard_web.path_traversal_issues(tree) + guard_security.log_secret_issues(tree)  # R-16
     issues += [_issue(sev, rel, line, msg) for sev, line, msg in extra]
     has_functions = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
     if layer and has_functions and logger_required(rel, layer, config) and not python_has_module_logger(tree):
