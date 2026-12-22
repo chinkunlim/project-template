@@ -354,7 +354,10 @@ def split_failures(check_json: str) -> tuple[list[str], list[str]]:
         if not gate.get("returncode"):
             continue
         lines = [ln.strip() for ln in str(gate.get("output", "")).splitlines()[1:] if ln.strip()]
-        item = f"{gate['name']}：{lines[0] if lines else '未通過'}"
+        reason = lines[0] if lines else "未通過"
+        if reason.endswith(("：", ":")) and len(lines) > 1:  # "…如下：" says nothing without the next line
+            reason += lines[1]
+        item = f"{gate['name']}：{reason}"
         (own if gate["name"] in PROJECT_CODE_GATES else other).append(item)
     return own, other
 

@@ -141,12 +141,24 @@ class MigrateAgentsMdTest(unittest.TestCase):
                 self.assertIn(f"**RULE-CORE-{n:03d}**", new)
             self.assertIn("# AGENTS.md — demo", new)
             self.assertIn("> 舊專案的說明", new)
-            self.assertIn("INTEGRATIONS.md", new, "languages come from project.toml (api add-on)")
             self.assertLessEqual(len(new), 4000)
             self.assertEqual((root / ".agents" / "retired" / "AGENTS.v3.6.0.md").read_text(encoding="utf-8"), old)
             text = "\n".join(messages)
             self.assertIn("2.5 Agent 分工", text)
             self.assertIn("PROJECT_RULES.md", text)
+
+    def test_link_only_to_files_the_project_has(self) -> None:
+        """@spec SPEC-013 S3: an api project without docs/INTEGRATIONS.md gets no link to it (ISSUE-038); with the file it does."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.project(tmp, old_agents_md())
+            update_framework.migrate_agents_md(root, TEMPLATE_ROOT, "3.6.0", dry_run=False)
+            self.assertNotIn("INTEGRATIONS.md", (root / "AGENTS.md").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.project(tmp, old_agents_md())
+            (root / "docs").mkdir()
+            (root / "docs" / "INTEGRATIONS.md").write_text("# 整合\n", encoding="utf-8")
+            update_framework.migrate_agents_md(root, TEMPLATE_ROOT, "3.6.0", dry_run=False)
+            self.assertIn("docs/INTEGRATIONS.md", (root / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_dry_run_and_new_format_leave_the_file(self) -> None:
         """@spec SPEC-013 S4: an AGENTS.md that already has RULE-CORE ids is not touched; a dry run touches nothing."""
@@ -190,10 +202,10 @@ class SplitFailuresTest(unittest.TestCase):
 
     def test_split(self) -> None:
         """Project-code gates go left with their first reason line; other gates right; unreadable output is a failure."""
-        data = {"passed": False, "gates": [gate("graph", False, "逆向依賴：a -> b"), gate("imports", False), gate("tree", True),
+        data = {"passed": False, "gates": [gate("graph", False, "逆向依賴：a -> b"), gate("imports", False, "未宣告的依賴：\n  - yaml"), gate("tree", True),
                                            gate("docs lint", False, "AGENTS.md 超過 4000 字")]}
         own, other = update_all.split_failures(json.dumps(data))
-        self.assertEqual(own, ["graph：逆向依賴：a -> b", "imports：原因"])
+        self.assertEqual(own, ["graph：逆向依賴：a -> b", "imports：未宣告的依賴：- yaml"], "a line ending with a colon takes the next one")
         self.assertEqual(other, ["docs lint：AGENTS.md 超過 4000 字"])
         self.assertEqual(update_all.split_failures("not json")[1][0].split("：")[0], "check")
 

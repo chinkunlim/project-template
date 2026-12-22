@@ -87,3 +87,4 @@
 ## 相關文件
 
 - [ADR-012](../adr/012-evaluate-copier-for-template-updates.md)（專案改過的框架檔用三方合併）
+- [ISSUE-038](../known-issues/038-migrated-agents-md-links-missing-integrations.md)

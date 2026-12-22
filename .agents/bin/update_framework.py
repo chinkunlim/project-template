@@ -310,6 +310,8 @@ def migrate_agents_md(root: Path, template_dir: Path, old_version: str, dry_run:
         return []
     project = load_config(root)["project"]
     languages = [project.get("stack", "generic"), *project.get("addons", [])]
+    if not (root / "docs" / "INTEGRATIONS.md").is_file():  # the `api` sentence links it; old projects lack it (Refs: ISSUE-038)
+        languages = [lang for lang in languages if lang != "api"]
     new = renderer.build_agents_md(project.get("name") or root.name, renderer.description_of(old) or project.get("description", ""), languages)
     archive = f".agents/retired/AGENTS.v{old_version}.md"
     if not dry_run:
