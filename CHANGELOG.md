@@ -6,11 +6,21 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-22
+
 ### Added
 - feat(agent): enforce rules with tools, add noun-verb state commands, release preflight/ship, probe and run-status MCP tools (SPEC-007, TASK-016) (by `@claude-code`)
+- feat(agent): write CHANGELOG entries as changelog.d fragments merged at release, keep only the task table on the handoff board, report unattributed commits (SPEC-008, ADR-010, ISSUE-020, TASK-017) (`TASK-017`, by `@claude-code`)
+- feat(framework): run the framework from a shared per-version cache outside the project, with framework path/exec/mode, hook and skill support, external-aware update and CI (SPEC-009, ADR-011, ISSUE-021, TASK-018) (`TASK-018`, by `@claude-code`)
 
 ### Changed
 - perf(agent): fail fast in finish, print a short report, match route parameters in the inventory, add commit --push --wait-ci, slim PROJECT_RULES (TASK-015) (by `@claude-code`)
+
+### Fixed
+- fix(release): treat a network timeout in the vulnerability scan as unchecked and keep CHANGELOG fragments out of the project tree (ISSUE-022, ISSUE-023) (by `@claude-code`)
+
+### Testing
+- test(closeout): run the graphify closeout test with this interpreter so it never downloads Python (ISSUE-024) (by `@claude-code`)
 
 ## [3.10.0] - 2026-12-22
 
