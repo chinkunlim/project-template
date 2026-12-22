@@ -316,13 +316,14 @@ def unfinished_lines(changed: int) -> list[str]:
     except ImportError:  # a framework older than SPEC-011
         return []
     lines = []
+    status = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=ROOT, capture_output=True, text=True).stdout
+    paths = [ln[3:].split(" -> ")[-1].strip('"') for ln in status.splitlines() if ln.strip()]
     snap = handover.read_wip(ROOT)
-    if snap and snap.get("files"):
-        lines.append(f"⚠️ 上一次對話沒有收尾：`{snap.get('agent')}`（{snap.get('event')}，{snap.get('saved_at')}）；"
-                     "摘要在 docs/history/，接手前先確認那些檔案")
+    left = [f for files in (snap or {}).get("files", {}).values() for f in files if f in paths]
+    if left:  # only while some of those files are still uncommitted
+        lines.append(f"⚠️ 上一次對話沒有收尾：`{snap.get('agent')}`（{snap.get('event')}，{snap.get('saved_at')}），"
+                     f"還有 {len(left)} 個檔案沒提交；摘要在 docs/history/，接手前先確認")
     if changed:
-        status = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=ROOT, capture_output=True, text=True).stdout
-        paths = [ln[3:].split(" -> ")[-1].strip('"') for ln in status.splitlines() if ln.strip()]
         for key, files in list(collab.group_by_task(ROOT, paths).items())[:4]:
             lines.append(f"  - {key if key != '-' else '沒有任務卡'}：{len(files)} 個（{', '.join(files[:3])}{' …' if len(files) > 3 else ''}）")
     return lines
