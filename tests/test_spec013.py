@@ -210,6 +210,14 @@ class SplitFailuresTest(unittest.TestCase):
         self.assertEqual(update_all.split_failures("not json")[1][0].split("：")[0], "check")
 
 
+    def test_reason_skips_banners_and_prefers_the_worst(self) -> None:
+        """@spec SPEC-013 S6: code-review-guard's banner is skipped; the most severe finding is shown with the count (ISSUE-039)."""
+        output = ("❌ code-review-guard\n" + "=" * 64 + "\n🛡️  Code Review Guard\n" + "=" * 64
+                  + "\n  ⚠️ [IMPORTANT] a.py:L1 ➔ [Size] 檔案太長\n  🚨 [CRITICAL] b.py:L9 ➔ [Except] 空的 except\n  ⚠️ [IMPORTANT] c.py:L3 ➔ [Size] 函式太長\n")
+        own, _other = update_all.split_failures(json.dumps({"gates": [{"name": "code-review-guard", "returncode": 1, "output": output}]}))
+        self.assertEqual(own, ["code-review-guard：🚨 [CRITICAL] b.py:L9 ➔ [Except] 空的 except（共 3 項）"])
+
+
 def completed(code: int = 0, out: str = "") -> subprocess.CompletedProcess[str]:
     """A finished process for mocks.
 

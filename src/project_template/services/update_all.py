@@ -354,12 +354,29 @@ def split_failures(check_json: str) -> tuple[list[str], list[str]]:
         if not gate.get("returncode"):
             continue
         lines = [ln.strip() for ln in str(gate.get("output", "")).splitlines()[1:] if ln.strip()]
-        reason = lines[0] if lines else "未通過"
-        if reason.endswith(("：", ":")) and len(lines) > 1:  # "…如下：" says nothing without the next line
-            reason += lines[1]
-        item = f"{gate['name']}：{reason}"
+        item = f"{gate['name']}：{gate_reason(lines)}"
         (own if gate["name"] in PROJECT_CODE_GATES else other).append(item)
     return own, other
+
+
+def gate_reason(lines: list[str]) -> str:
+    """One line saying why a gate failed: its most severe finding, never a banner (Refs: ISSUE-039).
+
+    Args:
+        lines: The gate's output lines after its title, stripped, without blank lines.
+
+    Returns:
+        The first 🚨/❌ finding (else the first ⚠️ one, else the first line with words) without its
+        `修正：` hint, with the next line when it ends in a colon and `（共 N 項）` when there are
+        several findings.
+    """
+    flagged = [ln for ln in lines if ln.startswith(("🚨", "❌", "⚠️"))]
+    worst = next((ln for ln in flagged if ln.startswith(("🚨", "❌"))), flagged[0] if flagged else "")
+    reason = (worst or next((ln for ln in lines if re.search(r"\w", ln)), "未通過")).split(" 修正：")[0]  # the fix hint is in the check output
+    index = lines.index(reason) if reason in lines else -1
+    if reason.endswith(("：", ":")) and 0 <= index < len(lines) - 1:  # "…如下：" says nothing without the next line
+        reason += lines[index + 1]
+    return reason + (f"（共 {len(flagged)} 項）" if len(flagged) > 1 else "")
 
 
 def record_findings(project: Path, target: str, findings: list[str]) -> str:
