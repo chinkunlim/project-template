@@ -71,7 +71,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # test_quick: fast subset for `agentctl check --tests --quick`; e2e: CI's parallel end-to-end job (SPEC-003 R3.4)
     "commands": {"test": "", "test_quick": "", "e2e": "", "lint": "", "typecheck": "", "dbcheck": "", "evals": ""},
     # coverage_min: whole-project percent CI requires (0 = report only); coverage_modules: {"src/x/services": 90}
-    "testing": {"coverage_min": 0, "coverage_modules": {},
+    # parallel_jobs: processes for `agentctl test --parallel` (0 = CPU count minus two, ROADMAP R-19)
+    "testing": {"coverage_min": 0, "coverage_modules": {}, "parallel_jobs": 0,
                 # Slow or tool-heavy tests run only by `agentctl check --extra` (SPEC-003 R6.4)
                 "optional": {"crud": False, "load": False, "security": False, "a11y": False, "visual": False, "commands": {}}},
     "skills": {"enabled": []},  # empty list = every skill installed in .agents/skills

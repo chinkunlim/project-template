@@ -86,6 +86,8 @@ evals = {evals}
 [testing]
 # Whole-project coverage percent CI requires (0 = only report it); raise it as tests grow
 coverage_min = 0
+# Processes for `agentctl test --parallel` (0 = CPU count minus two, at least one)
+parallel_jobs = 0
 
 [testing.coverage_modules]
 # Per-module minimums, e.g. "src/my_app/services" = 90

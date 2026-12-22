@@ -302,6 +302,29 @@ class EfficiencyTest(unittest.TestCase):
         with mock.patch.object(test_cmd, "load_config", lambda root: {"commands": {"test": "pytest"}}):
             self.assertEqual(test_cmd.project_python(), [sys.executable])
 
+    def test_records_lock_uses_msvcrt_on_windows(self) -> None:
+        """R-18: without fcntl the records lock takes and releases a byte lock with msvcrt (it used to do nothing)."""
+        import records_io
+
+        calls: list[tuple[int, int]] = []
+        fake = mock.Mock(LK_LOCK=1, LK_UNLCK=0)
+        fake.locking.side_effect = lambda fd, mode, size: calls.append((mode, size))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(records_io, "fcntl", None), \
+                mock.patch.object(records_io, "msvcrt", fake), mock.patch.object(records_io, "git_dir", lambda root, common=False: Path(tmp)):
+            with records_io.records_lock(Path(tmp)):
+                self.assertEqual(calls, [(1, 1)])
+        self.assertEqual(calls, [(1, 1), (0, 1)])
+
+    def test_parallel_jobs_leave_two_cpus(self) -> None:
+        """R-19: the default is the CPU count minus two (at least one); `[testing] parallel_jobs` and `--parallel N` override it."""
+        import test_cmd
+
+        self.assertEqual(test_cmd.parallel_jobs(0, {}, 10), 8)
+        self.assertEqual(test_cmd.parallel_jobs(0, {}, 2), 1)
+        self.assertEqual(test_cmd.parallel_jobs(0, {}, None), 1)
+        self.assertEqual(test_cmd.parallel_jobs(0, {"testing": {"parallel_jobs": 3}}, 10), 3)
+        self.assertEqual(test_cmd.parallel_jobs(5, {"testing": {"parallel_jobs": 3}}, 10), 5)
+
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""
         bad = ast.parse("from fastapi import FastAPI\napp = FastAPI()\n")
