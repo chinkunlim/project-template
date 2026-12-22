@@ -13,7 +13,7 @@
 | R-04 | 改進 | 共用寫檔工具 atomic_write、file_lock、RunLock 與兩程序同寫測試範本（回饋 C11） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：adapters/storage/fileio.py（atomic_write、file_lock、RunLock）＋新專案的兩程序測試範本 |
 | R-05 | 改進 | 執行狀態工具：activity 資料表、看門狗、SSE 與 logs 查詢指令（回饋 C17） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：run_status.py（SQLite、心跳、卡住偵測）與 agentctl runs；SSE 另列 R-07 |
 | R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 待辦 | SPEC-003 階段 6 2026-12-15 | 做法（2026-12-22）：module 級 SPEC；api-adapter-scaffold 加 --with browser，產生 Playwright adapter，登入狀態存在 DATA_DIR 的瀏覽器設定檔、帳密不落地、先驗證新登入可用才取代舊的；依 docs/standards/coding/browser_automation.md。建議順序：R-11、R-07 之後 |
-| R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 待辦 | SPEC-005 R2.3 2026-12-15 | 做法（2026-12-22）：module 級 SPEC；有網頁的專案加 /api/runs/{id}/events（SSE，讀 SPEC-005 的 run_status），前端用 EventSource；總控台另開一項，等專案端穩定再接 |
+| R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 完成 | SPEC-005 R2.3 2026-12-15 | 2026-12-23：SPEC-014；有 api＋web 的新專案產生 /api/runs/{id} 與 /api/runs/{id}/events（SSE）及 web/runs.js 的 watchRun()；總控台另開項目 |
 | R-08 | 資安 | commit 時的秘密掃描在有 gitleaks 時也用 gitleaks（和推送時同一套規則，ISSUE-018） | 完成 | v3.9.0 推送 2026-12-16 | TASK-013：pre-commit 執行 `push_scan.py --staged`；ISSUE-018 已根治 |
 | R-09 | 改進 | external 模式（SPEC-009）改成新專案預設：先由使用者指定一個真實專案試用 | 待辦 | SPEC-011 R21 | |
 | R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：只有要給其他團隊或非中文使用者時才做；框架訊息集中到 .agents/lib/messages.py 並加語系設定，工程量大，排最後 |
@@ -29,6 +29,7 @@
 | R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 完成 | 2026-12-22 對話整理 | 2026-12-23：自動摘要加上目標（進行中任務卡、ROADMAP 進行中）、今天的 commit、下一步（任務卡待辦，否則最後的 task note）；沒填 paths 的任務卡筆記之前不會出現，一併修正 |
 | R-21 | 維運 | 收尾的兩個問題：「本次沒有更新 ISSUE／ADR」的警告只看未推送的 commit（已推送的紀錄被誤判）；提示的指令還是 tracker_cli.py，改成 agentctl issue new／adr new | 完成 | 2026-12-22 收尾 | 2026-12-23：ISSUE-043；收尾從對話檔取本次開始時間，已推送的 commit 也算；提示改成 agentctl issue new／adr new |
 | R-22 | 改進 | 下一批人工規則改成工具檢查（剩 174 條）：先挑容易用 AST 判斷、常被忘記的規則 | 待辦 | R-16 完成後 2026-12-23 | |
+| R-23 | 改進 | 母版總控台也用 SSE 顯示 update_all 等長工作的進度（SPEC-014 的專案端穩定後） | 待辦 | R-07 完成後 2026-12-23 | |
 
 ## 待辦（#NN）
 

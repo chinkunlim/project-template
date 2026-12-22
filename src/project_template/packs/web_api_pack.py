@@ -6,14 +6,18 @@ Purpose:
     - `tests/e2e/browser_csp.py`: loads the page in Chromium and requires 0 CSP violations and
       0 console errors (S14); CI runs it as the parallel `e2e` job (`[commands] e2e`);
     - `entrypoints/ui_snapshots.py`: 3 widths × light/dark screenshots into DATA_DIR/reports;
-    - `entrypoints/gen_api_types.py`: JSDoc types for `web/` from the OpenAPI schemas.
+    - `entrypoints/gen_api_types.py`: JSDoc types for `web/` from the OpenAPI schemas;
+    - `entrypoints/http/run_events.py` + `web/runs.js`: run progress over server-sent events (SPEC-014).
     Playwright is used through `uv run --with playwright` (no project dependency); the browser
     is downloaded once with `uv run --with playwright playwright install chromium`.
 """
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
+
+from project_template.packs.run_events_templates import RUN_EVENTS_PY, RUNS_JS
 
 logger = logging.getLogger(__name__)
 
@@ -357,10 +361,28 @@ def scaffold_web_api_tools(target_dir: Path, pkg: str, with_db: bool) -> None:
         entry / "gen_api_types.py": API_TYPES_PY.replace("__DB_IMPORTS__", types_imports).replace("__DB_ARG__", types_arg),
         target_dir / "tests" / "e2e" / "__init__.py": '"""Browser end-to-end tests (run with [commands] e2e, not with the unit tests)."""\n',
         target_dir / "tests" / "e2e" / "browser_csp.py": E2E_TEST,
+        entry / "http" / "run_events.py": RUN_EVENTS_PY,
+        target_dir / "web" / "runs.js": RUNS_JS,
     }
     for path, text in files.items():
         _write(path, text.replace("__PKG__", pkg))
+    _add_run_events_router(entry / "http" / "app.py", pkg)
     index = target_dir / "web" / "index.html"
     if with_db and index.is_file():  # preferences live on the server (SPEC-003 R5.2)
         index.write_text(index.read_text(encoding="utf-8").replace('data-prefs="local"', 'data-prefs="server"'), encoding="utf-8")
     logger.debug("web+api tools written for %s", pkg)
+
+
+def _add_run_events_router(app_py: Path, pkg: str) -> None:
+    """Import and include the run progress router in the generated `create_app()` (SPEC-014 R1).
+
+    Args:
+        app_py: The project's `entrypoints/http/app.py`.
+        pkg: Package name.
+    """
+    text = app_py.read_text(encoding="utf-8")
+    platform = f"from {pkg}.entrypoints.http.platform import install_platform\n"
+    text = text.replace(platform, platform + f"from {pkg}.entrypoints.http.run_events import build_run_events_router\n", 1)
+    text = re.sub(r"(    app\.include_router\(build_greeting_router\([^\n]*\)\)\n)",
+                  r"\1    app.include_router(build_run_events_router(config))  # run progress over SSE (SPEC-014)\n", text, count=1)
+    app_py.write_text(text, encoding="utf-8")

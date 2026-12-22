@@ -23,3 +23,4 @@
 | [`011-collaboration-and-records.md`](011-collaboration-and-records.md) | Implemented | Collaboration safety and automatic records |
 | [`012-records-required-at-commit.md`](012-records-required-at-commit.md) | Implemented | Records required at commit |
 | [`013-upgrade-old-projects.md`](013-upgrade-old-projects.md) | Implemented | Upgrade old projects without failing on retired files, old AGENTS.md or project findings |
+| [`014-run-progress-sse.md`](014-run-progress-sse.md) | Implemented | 有網頁的專案用 SSE 推送執行進度 |

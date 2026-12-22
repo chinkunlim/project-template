@@ -116,3 +116,4 @@ with RunLock("nightly-import"):
 ## 相關文件
 
 - [SPEC-007](007-rules-by-tools-and-noun-verb-cli.md)
+- [SPEC-014](014-run-progress-sse.md)

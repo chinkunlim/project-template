@@ -25,7 +25,7 @@ MIGRATION_DIRS = ("alembic/versions/", "migrations/versions/")
 SESSION_NAMES = {"session", "db", "db_session", "dbsession"}
 OUTSIDE_CALLS = {"requests", "httpx", "aiohttp", "urllib", "subprocess"}  # module names that reach outside the process
 ROUTE_VERBS = {"get", "post", "put", "patch", "delete", "api_route", "route"}
-FILE_CALLS = {"FileResponse", "StreamingResponse", "send_file", "open"}
+FILE_CALLS = {"FileResponse", "send_file", "open"}  # StreamingResponse also streams non-file data (SSE)
 
 
 def module_app_issues(tree: ast.Module) -> list[tuple[str, int, str]]:
