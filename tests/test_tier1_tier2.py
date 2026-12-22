@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -258,6 +259,13 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
         fake_graphify.chmod(0o755)
         (self.root / "graphify-out").mkdir(exist_ok=True)
         (self.root / "graphify-out" / ".hook.lock").mkdir(exist_ok=True)
+        # HOME is emptied below, so `uv run` would not find its Python and would download one: run the
+        # project's tests with this interpreter instead, keeping the test offline (ISSUE-024).
+        toml = self.root / ".agents" / "project.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace(
+            'test = "uv run python -m unittest discover -s tests -t . -b"',
+            f'test = "{shlex.quote(sys.executable)} -m unittest discover -s tests -t . -b"'), encoding="utf-8")
+        self.assertNotIn('test = "uv run', toml.read_text(encoding="utf-8"), "the offline test command is in place")
 
         res = _run(
             self.root,

@@ -36,3 +36,4 @@
 | [ISSUE-021](021-external-mode-first-commit-blocked.md) | 🟢 已根治 (Resolved) | The first commit after switching to external mode was blocked by the gitleaks config and the test-deletion guard | - | TODO |
 | [ISSUE-022](022-vuln-scan-network-error-reported-as-vulnerability.md) | 🟢 已根治 (Resolved) | A network timeout during the vulnerability scan was reported as a known vulnerability | - | TODO |
 | [ISSUE-023](023-tree-lists-changelog-fragments.md) | 🟢 已根治 (Resolved) | The project tree listed CHANGELOG fragments and went stale after every commit | - | TODO |
+| [ISSUE-024](024-closeout-test-downloads-python.md) | 🟢 已根治 (Resolved) | The closeout graphify test emptied HOME, so uv run tried to download Python and the test needed the network | - | TODO |
