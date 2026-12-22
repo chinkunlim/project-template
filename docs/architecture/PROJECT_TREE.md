@@ -208,6 +208,7 @@ project_template/
 │   │   ├── 2026-12-22-1710-claude-code.md
 │   │   ├── 2026-12-22-claude-code-2d15a6c5.md
 │   │   ├── 2026-12-22-claude-code-8143f6f9.md
+│   │   ├── 2026-12-22-claude-code-ad1451d0.md
 │   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
