@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-23
+
+### Added
+- feat(messages): move closeout, commit and scale messages to the zh-TW/en catalog and lower the hard-coded Chinese ceiling to 188 (R-10) (by `@claude-code`)
+
 ## [3.16.0] - 2026-12-23
 
 ### Added
