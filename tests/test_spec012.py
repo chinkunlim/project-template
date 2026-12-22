@@ -181,6 +181,14 @@ class CommitGateTest(unittest.TestCase):
         self.assertTrue(any("sneaky" in ln for ln in lines), lines)
         self.assertTrue(any("issue new" in ln for ln in lines), lines)
 
+    def test_framework_scripts_are_not_project_tests(self) -> None:
+        """ISSUE-044: a framework update touching `.agents/bin/test_cmd.py` is not a fix that changed a test."""
+        changes = [("M", ".agents/bin/test_cmd.py"), ("M", ".agents/bin/auto_commit.py")]
+        self.assertFalse(record_gate.is_test(".agents/bin/test_cmd.py"))
+        self.assertEqual(record_gate.fix_reason("chore", "chore(framework): update to v9.9.9", changes), "")
+        self.assertTrue(record_gate.is_test("tests/test_cache.py"))
+        self.assertTrue(record_gate.is_test("src/app/test_parser.py"))
+
     def test_one_fix_commit_for_several_issues_is_told_to_split(self) -> None:
         """R-15: a fix naming two ISSUEs gets a hint to split it; one ISSUE gets none."""
         self.assertIn("拆", record_gate.split_hint("fix", "fix(a): two bugs (ISSUE-001, ISSUE-002)"))
