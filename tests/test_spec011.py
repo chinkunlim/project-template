@@ -350,7 +350,8 @@ class EfficiencyTest(unittest.TestCase):
             "@contextmanager\ndef session_scope():\n    session = Session()\n    try:\n        yield session\n        session.commit()\n"
             "    except Exception:\n        session.rollback()\n        raise\n\n"
             "def tag(repo):\n    repo.commit()\n\n"
-            "def build(request_session):\n    def greet():\n        session = request_session()\n        session.commit()\n    return greet\n")
+            "def build(request_session):\n    def greet():\n        session = request_session()\n        session.commit()\n    return greet\n\n"
+            "class Repo:\n    def commit(self):\n        self.session.commit()\n\n    def rollback(self):\n        self.session.rollback()\n")
         found = [m for _, _, m in guard_web.transaction_issues(tx)]
         self.assertEqual(len(found), 2, found)
         self.assertTrue(any("session.commit()" in m and "session_scope" in m for m in found))
