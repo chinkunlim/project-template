@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.17.4] - 2026-12-23
+
+### Fixed
+- fix(commit): leave git-ignored files such as an ignored handoff board out of the staged set (ISSUE-047) (by `@claude-code`)
+
 ## [3.17.3] - 2026-12-23
 
 ### Fixed
