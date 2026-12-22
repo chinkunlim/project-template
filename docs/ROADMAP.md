@@ -27,6 +27,7 @@
 | R-18 | 改進 | Windows 支援：records_io 的檔案鎖改用 msvcrt.locking | 待辦 | 2026-12-22 對話整理 | |
 | R-19 | 改進 | 平行測試預設程序數改成 CPU 數減 2，並可用 [testing] parallel_jobs 設定 | 待辦 | 2026-12-22 對話整理 | |
 | R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 待辦 | 2026-12-22 對話整理 | |
+| R-21 | 維運 | 收尾的兩個問題：「本次沒有更新 ISSUE／ADR」的警告只看未推送的 commit（已推送的紀錄被誤判）；提示的指令還是 tracker_cli.py，改成 agentctl issue new／adr new | 待辦 | 2026-12-22 收尾 | |
 
 ## 待辦（#NN）
 
