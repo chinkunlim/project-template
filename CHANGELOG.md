@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.3] - 2026-12-22
+
+### Fixed
+- fix(tests): use a version no release can reach as the sample in the SPEC-013 ROADMAP title test (ISSUE-040) (by `@claude-code`)
+
 ## [3.14.2] - 2026-12-22
 
 ### Fixed

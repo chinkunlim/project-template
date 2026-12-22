@@ -635,7 +635,7 @@ wheels = [
 
 [[package]]
 name = "project-template"
-version = "3.14.2"
+version = "3.14.3"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
