@@ -39,6 +39,9 @@ def start_project_web(project: str, folder: str = "", confirm: bool = False) -> 
 
     Returns:
         Confirmation prompt when `confirm=False`, or updated status dictionary with `url`.
+
+    Raises:
+        ValueError: When the project has no web service configured.
     """
     target = wl.resolve_project_path(project, ts.resolve_root(folder))
     spec = wl.discover_web_service(target)

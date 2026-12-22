@@ -73,6 +73,9 @@ def units(start: str, top: str) -> list[str]:
 
         Args:
             item: A suite or a test case.
+
+        Raises:
+            RuntimeError: When a test module cannot be loaded.
         """
         if isinstance(item, unittest.TestSuite):
             for child in item:

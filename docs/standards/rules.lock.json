@@ -121,13 +121,13 @@
   },
   "RULE-CODE-002": {
     "file": "docs/standards/coding/comments.md",
-    "manual": true,
-    "len": 82
+    "manual": false,
+    "len": 98
   },
   "RULE-CODE-003": {
     "file": "docs/standards/coding/comments.md",
-    "manual": true,
-    "len": 45
+    "manual": false,
+    "len": 65
   },
   "RULE-CODE-004": {
     "file": "docs/standards/coding/comments.md",
@@ -346,8 +346,8 @@
   },
   "RULE-CODE-071": {
     "file": "docs/standards/coding/observability.md",
-    "manual": true,
-    "len": 88
+    "manual": false,
+    "len": 109
   },
   "RULE-CODE-072": {
     "file": "docs/standards/coding/observability.md",
@@ -936,8 +936,8 @@
   },
   "RULE-TEST-001": {
     "file": "docs/standards/testing/virtual_testing.md",
-    "manual": true,
-    "len": 55
+    "manual": false,
+    "len": 81
   },
   "RULE-TEST-002": {
     "file": "docs/standards/testing/virtual_testing.md",

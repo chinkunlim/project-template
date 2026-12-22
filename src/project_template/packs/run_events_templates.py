@@ -160,6 +160,9 @@ def build_run_events_router(config: AppConfig) -> APIRouter:
 
         Returns:
             The run record.
+
+        Raises:
+            HTTPException: 404 when the run does not exist.
         """
         run = fetch(run_id)
         if run is None:
@@ -189,6 +192,9 @@ def events_route(fetch: Fetch) -> Callable[[str], StreamingResponse]:
 
         Returns:
             A `text/event-stream` response.
+
+        Raises:
+            HTTPException: 404 when the run does not exist (checked before the stream opens).
         """
         try:
             events = run_event_stream(fetch, run_id, StreamTiming())

@@ -24,6 +24,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "session-closeout" / "scripts"))
 
+import guard_rules  # noqa: E402
 import guard_security  # noqa: E402
 import guard_web  # noqa: E402
 
@@ -368,6 +369,34 @@ class EfficiencyTest(unittest.TestCase):
         found = [m for _, _, m in guard_security.log_secret_issues(logs)]
         self.assertEqual(len(found), 2, found)
         self.assertTrue(any("api_key" in m for m in found) and any("password" in m for m in found))
+
+    def test_timeout_network_and_raises_checks(self) -> None:
+        """R-22: RULE-CODE-071, RULE-TEST-001 and RULE-CODE-003 are found by code-review-guard instead of by hand."""
+        calls = ast.parse(
+            "def fetch(url):\n    return requests.get(url)\n\n"
+            "def fetch_ok(url):\n    return httpx.post(url, json={}, timeout=10)\n\n"
+            "def legacy(url):\n    return urllib.request.urlopen(url)\n\n"
+            "def client(c, url):\n    return c.get(url)\n")
+        found = [m for _, _, m in guard_rules.timeout_issues(calls)]
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(any("requests.get" in m for m in found) and any("urlopen" in m for m in found))
+        test = ast.parse("def test_live():\n    requests.get('https://example.com', timeout=5)\n")
+        self.assertEqual(len(guard_rules.network_in_test_issues(test, "tests/test_live.py")), 1)
+        self.assertEqual(guard_rules.network_in_test_issues(test, "tests/e2e/browser_live.py"), [])
+        self.assertEqual(guard_rules.network_in_test_issues(test, "src/app/adapters/http.py"), [])
+        local = ast.parse("BASE = 'http://127.0.0.1:8765'\n\ndef test_api():\n    urllib.request.urlopen(BASE + '/health', timeout=5)\n")
+        self.assertEqual(guard_rules.network_in_test_issues(local, "tests/test_api.py"), [], "its own local server is not the network")
+        raises = ast.parse(
+            'def parse(text):\n    """Parse.\n\n    Args:\n        text: Input.\n    """\n    if not text:\n        raise ValueError("empty")\n\n'
+            'def parse_ok(text):\n    """Parse.\n\n    Raises:\n        ValueError: When empty.\n    """\n    raise ValueError("empty")\n\n'
+            'def rethrow():\n    """Rethrow."""\n    try:\n        pass\n    except OSError:\n        raise\n\n'
+            'def nested():\n    """Outer."""\n    def inner():\n        raise KeyError("x")\n    return inner\n\n'
+            'def todo():\n    """Abstract."""\n    raise NotImplementedError\n\n'
+            'def main():\n    """Run."""\n    raise SystemExit(1)\n')
+        found = [m for _, _, m in guard_rules.raises_doc_issues(raises)]
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(any("parse" in m and "ValueError" in m for m in found))
+        self.assertTrue(any("inner" in m for m in found))
 
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""

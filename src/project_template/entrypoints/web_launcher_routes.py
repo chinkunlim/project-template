@@ -58,6 +58,9 @@ def start_project_web(body: WebActionIn) -> dict[str, Any]:
 
     Returns:
         Updated service descriptor with `url`, `started`, and `already_running`.
+
+    Raises:
+        HTTPException: 500 when the web service cannot be started.
     """
     need_confirm(body.confirm, "啟動專案網頁")
     target = wl.resolve_project_path(body.path or body.project, ts.resolve_root(body.root))
@@ -76,6 +79,9 @@ def stop_project_web(body: WebActionIn) -> dict[str, Any]:
 
     Returns:
         Stop result with `stopped`, `running`, and `message`.
+
+    Raises:
+        HTTPException: 500 when the web service cannot be stopped.
     """
     need_confirm(body.confirm, "停止專案網頁")
     target = wl.resolve_project_path(body.path or body.project, ts.resolve_root(body.root))

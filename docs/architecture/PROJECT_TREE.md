@@ -104,6 +104,7 @@ project_template/
 │   │   │   ├── references/
 │   │   │   │   └── checks_and_fixes.md
 │   │   │   ├── scripts/
+│   │   │   │   ├── guard_rules.py
 │   │   │   │   ├── guard_security.py
 │   │   │   │   ├── guard_web.py
 │   │   │   │   └── review_guard.py
