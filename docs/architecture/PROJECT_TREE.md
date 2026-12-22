@@ -202,6 +202,7 @@ project_template/
 │   │   ├── GLOSSARY.md
 │   │   └── PROJECT_TREE.md                 # 完整檔案結構樹 (自動產生)
 │   ├── history/
+│   │   ├── 2026-12-22-1710-claude-code.md
 │   │   ├── 2026-12-22-claude-code-2d15a6c5.md
 │   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案

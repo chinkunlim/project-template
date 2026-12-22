@@ -67,7 +67,7 @@
 
 ## 6. 未決問題
 
-- 是否啟用 `python3 scripts/hub.py autostart on`（開機自動背景常駐約 60 MB 總控台）由使用者確認。
+- 是否啟用 `python3 scripts/hub.py autostart on`（開機自動背景常駐約 60 MB 總控台）由使用者確認。（2026-12-22 使用者決定：不開機常駐，需要時手動 `python3 scripts/hub.py start`。）
 
 ## 相關文件
 

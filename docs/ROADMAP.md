@@ -12,12 +12,21 @@
 | R-03 | 資安 | 母版總控台網頁套用嚴格 CSP（同 --with web 範本；事件不改寫成 data-on-*，見 SPEC-006 D1） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-006](specs/006-hub-strict-csp.md)、TASK-014：拆出 app.js／app.css、資安標頭、頁面內確認框；/docs 依 ADR-009 放寬 |
 | R-04 | 改進 | 共用寫檔工具 atomic_write、file_lock、RunLock 與兩程序同寫測試範本（回饋 C11） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：adapters/storage/fileio.py（atomic_write、file_lock、RunLock）＋新專案的兩程序測試範本 |
 | R-05 | 改進 | 執行狀態工具：activity 資料表、看門狗、SSE 與 logs 查詢指令（回饋 C17） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：run_status.py（SQLite、心跳、卡住偵測）與 agentctl runs；SSE 另列 R-07 |
-| R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 待辦 | SPEC-003 階段 6 2026-12-15 | |
-| R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 待辦 | SPEC-005 R2.3 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md) |
+| R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 待辦 | SPEC-003 階段 6 2026-12-15 | 做法（2026-12-22）：module 級 SPEC；api-adapter-scaffold 加 --with browser，產生 Playwright adapter，登入狀態存在 DATA_DIR 的瀏覽器設定檔、帳密不落地、先驗證新登入可用才取代舊的；依 docs/standards/coding/browser_automation.md。建議順序：R-11、R-07 之後 |
+| R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 待辦 | SPEC-005 R2.3 2026-12-15 | 做法（2026-12-22）：module 級 SPEC；有網頁的專案加 /api/runs/{id}/events（SSE，讀 SPEC-005 的 run_status），前端用 EventSource；總控台另開一項，等專案端穩定再接 |
 | R-08 | 資安 | commit 時的秘密掃描在有 gitleaks 時也用 gitleaks（和推送時同一套規則，ISSUE-018） | 完成 | v3.9.0 推送 2026-12-16 | TASK-013：pre-commit 執行 `push_scan.py --staged`；ISSUE-018 已根治 |
 | R-09 | 改進 | external 模式（SPEC-009）改成新專案預設：先由使用者指定一個真實專案試用 | 待辦 | SPEC-011 R21 | |
-| R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 待辦 | SPEC-011 R21 | |
-| R-11 | 改進 | feature 級的最短流程：小工具不需要 SPEC 與計畫時的一頁指引與指令 | 待辦 | SPEC-011 R21 | |
+| R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：只有要給其他團隊或非中文使用者時才做；框架訊息集中到 .agents/lib/messages.py 並加語系設定，工程量大，排最後 |
+| R-11 | 改進 | feature 級的最短流程：小工具不需要 SPEC 與計畫時的一頁指引與指令 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：feature 級；一頁指引加 agentctl quick "標題"（建 feature 任務卡＋TDD 清單，不需 SPEC 與計畫），小而常用，建議 R-12、R-13 之後最先做 |
+| R-12 | 維運 | v3.6 → v3.13 升級轉移：update 時自動處理退役的規範檔（ARCHITECTURE_RULES 等三份）、AGENTS.md 改成新格式並重建 rules.lock；專案自己的分層違規另列清單，不讓更新失敗（試套用 5 個專案都被 check 擋下，已還原） | 待辦 | 2026-12-22 對話整理 | |
+| R-13 | 維運 | R-12 完成後，用 update_all 更新各專案到最新版；notebooklm-batch-studio 有 7 個雙方都改過的框架檔要人工合併 | 待辦 | 2026-12-22 對話整理 | |
+| R-14 | 改進 | external 模式試用：Gemini Notebook Study Studio（先由專案 commit 目前 59 個未提交檔案，並完成 R-12） | 待辦 | 2026-12-22 對話整理 | |
+| R-15 | 改進 | 修正判斷更準：spec done 與 closeout 列出「實作中修掉的 bug」要求各寫 ISSUE；一個 commit 修多個 bug 時提示拆開 | 待辦 | 2026-12-22 對話整理 | |
+| R-16 | 改進 | 繼續把人工規則改成工具檢查（目前 176 條）：優先資料庫交易（RULE-WEB-032）、路徑穿越（RULE-WEB-010）、log 秘密（RULE-CODE-006） | 待辦 | 2026-12-22 對話整理 | |
+| R-17 | 改進 | 框架程式逐步型別檢查：先對 .agents/lib 開 mypy（非 strict），再逐檔提高 | 待辦 | 2026-12-22 對話整理 | |
+| R-18 | 改進 | Windows 支援：records_io 的檔案鎖改用 msvcrt.locking | 待辦 | 2026-12-22 對話整理 | |
+| R-19 | 改進 | 平行測試預設程序數改成 CPU 數減 2，並可用 [testing] parallel_jobs 設定 | 待辦 | 2026-12-22 對話整理 | |
+| R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 待辦 | 2026-12-22 對話整理 | |
 
 ## 待辦（#NN）
 

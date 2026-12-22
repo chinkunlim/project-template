@@ -252,3 +252,7 @@
 ### [2026-12-22 07:54 UTC] 建立任務 `TASK-021`: SPEC-012: fixes need an ISSUE and decisions an ADR at commit time, with a written reason to skip (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-22 08:13 UTC] 完成任務 `TASK-021` — SPEC-012: fixes need an ISSUE and decisions an ADR at commit time, with a written reason to skip (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-012 implemented; every scenario has a test
