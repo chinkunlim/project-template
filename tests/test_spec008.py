@@ -188,6 +188,8 @@ class CommitFragmentTest(unittest.TestCase):
         self.commit("src/proj/services/cache.py")
         self.assertEqual(len(self.fragment_files()), 1)
         self.assertEqual((self.root / "CHANGELOG.md").read_text(encoding="utf-8"), before)
+        tree = (self.root / "docs" / "architecture" / "PROJECT_TREE.md").read_text(encoding="utf-8")
+        self.assertNotIn(self.fragment_files()[0], tree, "ISSUE-023: fragments are not listed in the tree")
         shown = run(self.root, "git", "show", "--name-only", "--pretty=format:").stdout
         self.assertIn(f"changelog.d/{self.fragment_files()[0]}", shown)
         self.assertNotIn("CHANGELOG.md", shown)

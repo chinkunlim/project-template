@@ -167,6 +167,16 @@ class VulnerabilityScanTest(Case):
         self.assertEqual(status, "unchecked")
         self.assertIn("未檢查", message)
 
+    def test_network_failure_is_unchecked(self) -> None:
+        """ISSUE-022: pip-audit dying on a pypi.org timeout is "unchecked", not a vulnerability."""
+        (self.tmp / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+        output = ("Traceback (most recent call last):\n  ...\nrequests.exceptions.ReadTimeout: HTTPSConnectionPool("
+                  "host='pypi.org', port=443): Read timed out. (read timeout=15)\n")
+        status, message = release_tools.vulnerability_scan(self.tmp, runner=lambda c, d: (1, output), online=True)
+        self.assertEqual(status, "unchecked")
+        self.assertIn("未檢查", message)
+        self.assertNotIn("已知漏洞", message)
+
     def test_nothing_to_scan(self) -> None:
         """A project without lock files has nothing to scan."""
         status, _ = release_tools.vulnerability_scan(self.tmp, runner=lambda c, d: (1, "boom"), online=True)

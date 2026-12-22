@@ -64,10 +64,11 @@ def is_hidden(entry: Path, rel_path: str) -> bool:
         rel_path: Its repo-relative path.
 
     Returns:
-        True for names in `IGNORE_NAMES` and git-ignored paths.
+        True for names in `IGNORE_NAMES`, git-ignored paths and CHANGELOG fragments (only `_TEMPLATE.md` is listed).
     """
     ignored = git_ignored_paths()
-    return entry.name in IGNORE_NAMES or rel_path in ignored or f"{rel_path}/" in ignored
+    fragment = rel_path.startswith("changelog.d/") and not entry.name.startswith("_")  # come and go per commit (ISSUE-023)
+    return entry.name in IGNORE_NAMES or fragment or rel_path in ignored or f"{rel_path}/" in ignored
 
 
 def generate_tree_lines(

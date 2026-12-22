@@ -34,3 +34,5 @@
 | [ISSUE-019](019-release-latest-label-on-older-version.md) | 🟢 已根治 (Resolved) | 補建舊版本的 GitHub Release 會搶走 Latest 標記 | v3.9.0 補建後被標成 Latest，v3.9.1 反而不是 | .agents/bin/release_tag.py |
 | [ISSUE-020](020-surgical-counts-deleted-functions.md) | 🟢 已根治 (Resolved) | Surgical comment check counts the docstring of a function deleted as a whole | - | TODO |
 | [ISSUE-021](021-external-mode-first-commit-blocked.md) | 🟢 已根治 (Resolved) | The first commit after switching to external mode was blocked by the gitleaks config and the test-deletion guard | - | TODO |
+| [ISSUE-022](022-vuln-scan-network-error-reported-as-vulnerability.md) | 🟢 已根治 (Resolved) | A network timeout during the vulnerability scan was reported as a known vulnerability | - | TODO |
+| [ISSUE-023](023-tree-lists-changelog-fragments.md) | 🟢 已根治 (Resolved) | The project tree listed CHANGELOG fragments and went stale after every commit | - | TODO |

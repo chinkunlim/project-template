@@ -28,6 +28,9 @@ logger = logging.getLogger(__name__)
 Runner = Callable[[list[str], Path], tuple[int, str]]
 _UV_LOCK_PROJECT_RE = re.compile(r'\[\[package\]\]\nname = "[^"]+"\nversion = "([^"]+)"\nsource = \{ (?:editable|virtual) = "\." \}')
 _VULN_LINE_RE = re.compile(r"^(\S+)\s+(\S+)\s+((?:CVE|GHSA|PYSEC)-\S+)\s*(\S*)", re.M)
+# A scan that died on the network (pypi.org / npm registry) found nothing: "unchecked", not "fail" (ISSUE-022)
+_NETWORK_ERROR_RE = re.compile(r"ReadTimeout|ConnectTimeout|ConnectionError|Max retries exceeded|timed out|"
+                               r"Temporary failure in name resolution|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN")
 
 
 class ReleaseError(RuntimeError):
@@ -204,6 +207,8 @@ def vulnerability_scan(root: Path, runner: Runner = _run, online: bool | None = 
             return "unchecked", f"未檢查：{output}"
         if code != 0:
             found = [f"{m.group(1)} {m.group(2)} {m.group(3)}（修正版本 {m.group(4) or '尚無'}）" for m in _VULN_LINE_RE.finditer(output)]
+            if not found and _NETWORK_ERROR_RE.search(output):
+                return "unchecked", f"未檢查：{name} 漏洞掃描連線逾時或失敗，請稍後重跑（{output.strip().splitlines()[-1][:200]}）"
             problems.append(f"{name}：" + ("；".join(found) if found else output.strip()[-400:]))
     if problems:
         return "fail", "依賴有已知漏洞，先升級再發版：" + " ／ ".join(problems)

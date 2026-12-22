@@ -164,7 +164,6 @@ project_template/
 │   ├── launch.json
 │   └── settings.json
 ├── changelog.d/                            # [變更片段] 每個 commit 一個檔案，發版時合併進 CHANGELOG（SPEC-008）
-│   ├── 20261222T020141-ae6230.md
 │   └── _TEMPLATE.md
 ├── docs/                                   # 【工程知識庫】架構、規格、決策、已知問題、維運、規範
 │   ├── adr/                                # [架構決策庫] 一決定一檔案
@@ -208,6 +207,8 @@ project_template/
 │   │   ├── 019-release-latest-label-on-older-version.md
 │   │   ├── 020-surgical-counts-deleted-functions.md
 │   │   ├── 021-external-mode-first-commit-blocked.md
+│   │   ├── 022-vuln-scan-network-error-reported-as-vulnerability.md
+│   │   ├── 023-tree-lists-changelog-fragments.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
