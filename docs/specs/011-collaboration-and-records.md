@@ -97,3 +97,10 @@
 ## 6. 未決問題
 
 - copier 是否採用（ADR-012）、external 預設的試用專案：等使用者決定。
+
+## 相關文件
+
+- [ISSUE-033](../known-issues/033-closeout-skips-commit-in-external-mode.md)
+- [ISSUE-034](../known-issues/034-parallel-tests-used-system-python.md)
+- [ISSUE-035](../known-issues/035-wip-snapshot-cut-first-path.md)
+- [SPEC-012](012-records-required-at-commit.md)

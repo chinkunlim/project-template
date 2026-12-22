@@ -343,6 +343,32 @@ def update_changelog(plan: CommitPlan, snapshot: FileSnapshot) -> list[str]:
     return [p.relative_to(ROOT).as_posix() for p in written]
 
 
+def record_gate_block(plan: CommitPlan, changes: list[tuple[str, str]]) -> bool:
+    """Stop a fix without an ISSUE or a decision without an ADR, unless a reason was written (SPEC-012).
+
+    Args:
+        plan: The commit plan (type, subject, trailers).
+        changes: `(status, path)` pairs about to be committed.
+
+    Returns:
+        True (and prints what is missing and how to fix it) when the commit must stop.
+    """
+    import record_gate  # noqa: E402  (.agents/lib is on sys.path)
+
+    watched = [p for _, p in changes if Path(p).name in record_gate.DEP_FILES or p == ".agents/project.toml"]
+    diffs = {p: run_git(["diff", "HEAD", "--", p], check=False) if has_head() else "" for p in watched}
+    problems = record_gate.commit_problems("\n".join([plan.summary, *plan.trailers]), plan.commit_type, changes, diffs)
+    if not problems:
+        return False
+    print("❌ 沒有 commit：" + "；".join(problems) + "。", file=sys.stderr)
+    if any(p.startswith("修正") for p in problems):
+        print('   補紀錄：agentctl issue new <slug> --title "…" --symptom … --cause … --fix … --test …，再在訊息加 ISSUE-NNN（或一起提交）', file=sys.stderr)
+        print('   真的不需要（錯字、措辭、只改測試）：加 --no-issue "原因"（會留在 commit 的 No-Issue: 欄位）', file=sys.stderr)
+    if any(p.startswith("決策") for p in problems):
+        print('   補紀錄：agentctl adr new <slug> --title "…"，再在訊息加 ADR-NNN；或加 --no-adr "原因"（例如安全性小版本升級）', file=sys.stderr)
+    return True
+
+
 def foreign_files_block(agent: str, changes: list[tuple[str, str]]) -> bool:
     """Stop when uncommitted files belong to another agent's in-progress task card (SPEC-011 R6).
 
@@ -555,6 +581,8 @@ def build_plan(args: argparse.Namespace, config: dict, changes: list[tuple[str, 
     bump = bump if args.bump == "auto" else args.bump
     extra = [f"Reason: {args.reason.strip()}"] if args.reason.strip() else []
     extra += [f"Refs: {', '.join(args.refs)}"] if args.refs else []
+    extra += [f"No-Issue: {args.no_issue.strip()}"] if args.no_issue.strip() else []
+    extra += [f"No-Adr: {args.no_adr.strip()}"] if args.no_adr.strip() else []
     return CommitPlan(agent, model, task, commit_type, scope, summary, bullets, bump, read_version(ROOT, config), changes, extra)
 
 
@@ -623,23 +651,8 @@ def agent_mode() -> bool:
     return any(os.environ.get(name, "") not in ("", "0") for name in ("CLAUDECODE", "AGENT_MODE"))
 
 
-def issue_reminder(commit_type: str, message: str) -> str:
-    """A one-line reminder to record the root cause of a fix (SPEC-007 R1.3, RULE-CORE-004).
-
-    Args:
-        commit_type: Conventional commit type, e.g. `fix`.
-        message: Full commit message (summary, body and trailers).
-
-    Returns:
-        The reminder, or "" when it is not a fix or already names an ISSUE.
-    """
-    if commit_type != "fix" or re.search(r"\bISSUE-\d{3}\b", message):
-        return ""
-    return "🧭 這是 fix：找到根因就記錄 `agentctl issue new <slug> --title ...`，並在訊息加 Refs: ISSUE-NNN（RULE-CORE-004）"
-
-
 def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
-    """Rules worth recalling at commit time: related ADRs, the folders' manual rules and the fix → ISSUE habit.
+    """Rules worth recalling at commit time: related ADRs and the folders' manual rules.
 
     Args:
         plan: The commit plan.
@@ -653,9 +666,7 @@ def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
     import path_rules  # noqa: E402
 
     lines = adr_links.hint_lines(ROOT, paths) + path_rules.hint_lines(ROOT, load_config(ROOT), paths)  # SPEC-010 R7
-    message = "\n".join([plan.summary, *plan.trailers])  # not the auto "refs:" bullet scraped from the diff
-    reminder = issue_reminder(plan.commit_type, message)
-    return lines + ([reminder] if reminder else [])
+    return lines  # the fix → ISSUE reminder became a check (SPEC-012, record_gate_block)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -678,6 +689,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--task", default="", help="綁定任務編號 (如 TASK-001)，只提交該任務 paths 內的檔案")
     parser.add_argument("--reason", default="", help="寫進訊息的 Reason: 行（刪除測試檔時必填）")
     parser.add_argument("--refs", nargs="+", default=[], help="寫進訊息的 Refs: 行，如 ISSUE-012 ADR-008")
+    parser.add_argument("--no-issue", default="", metavar="原因",
+                        help="這個修正不寫 ISSUE 的原因（錯字、措辭、只改測試…），寫進 No-Issue: trailer（SPEC-012）")
+    parser.add_argument("--no-adr", default="", metavar="原因",
+                        help="這個依賴或分層變更不寫 ADR 的原因（例如安全性小版本升級），寫進 No-Adr: trailer（SPEC-012）")
     parser.add_argument("--force-all", action="store_true",
                         help="確認已接手後，連其他 Agent 進行中任務的檔案也一起提交（預設會擋下，SPEC-011）")
     parser.add_argument("--dry-run", action="store_true", help="只預覽，不修改任何檔案")
@@ -736,6 +751,8 @@ def main(argv: list[str] | None = None) -> int:
 
     plan = build_plan(args, config, changes)
     if not prefixes and not args.force_all and foreign_files_block(plan.agent, changes):
+        return 1
+    if record_gate_block(plan, changes):  # SPEC-012: a fix needs an ISSUE, a decision an ADR (or a written reason)
         return 1
     if not agent_mode():
         print("=" * 64)

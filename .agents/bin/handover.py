@@ -20,6 +20,7 @@ import json
 import logging
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -180,6 +181,11 @@ def hook_input() -> dict:
     if sys.stdin is None or sys.stdin.isatty():
         return {}
     try:
+        # a hook writes its JSON and closes stdin; a script or test may leave stdin open and empty, so
+        # never wait more than a moment (reading blindly hung forever: ISSUE-036)
+        ready, _, _ = select.select([sys.stdin], [], [], 1.0)
+        if not ready:
+            return {}
         raw = sys.stdin.read()
         return json.loads(raw) if raw.strip() else {}
     except (OSError, ValueError) as exc:

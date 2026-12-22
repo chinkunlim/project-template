@@ -191,3 +191,7 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 
 > 實作紀錄：[ISSUE-012](../known-issues/012-spec-trace-fixture-and-moved-scenarios.md)、[ISSUE-013](../known-issues/013-changed-tests-silently-passed.md) 是實作時發現並根治的問題。
 > 發版後：[ISSUE-014](../known-issues/014-framework-lock-timestamp-not-idempotent.md) 由 v3.8.0 tag 的 CI 發現，以 v3.8.1 修正。
+
+## 相關文件
+
+- [ISSUE-031](../known-issues/031-opentelemetry-cve-2026-126360.md)

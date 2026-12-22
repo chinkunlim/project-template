@@ -56,6 +56,7 @@ INTENTS: list[tuple[str, str]] = [
      f'修好後 {A} issue status ISSUE-NNN resolved（防回歸的測試要存在）'),
     ("列出 ADR、列出已知問題、列出規格", f"{A} adr list／{A} issue list／{A} spec list"),
     ("寫規格、改規格狀態", f'{A} spec new "<標題>" --slug <english-slug>；{A} spec status SPEC-NNN <Draft|Approved|Implemented>'),
+    ("commit 被擋：修正沒有 ISSUE、決策沒有 ADR", "先 agentctl issue new／adr new 並在訊息寫編號；真的不需要：commit --no-issue \"原因\"／--no-adr \"原因\"（SPEC-012）"),
     ("規格做完、結束規格、規格完成", f"{A} spec done SPEC-NNN（場景都有測試才會把規格、計畫、任務一起改成完成）"),
     ("ROADMAP 新增、改狀態", f'{A} roadmap add <類別> "<項目>"；{A} roadmap set R-NN <狀態> --note "..."'),
     ("計畫步驟完成、勾選計畫", f"{A} plan done PLAN-NNN <步驟...>（--all 全部勾選並改成完成）"),

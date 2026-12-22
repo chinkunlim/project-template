@@ -78,6 +78,7 @@ project_template/
 │   │   ├── path_rules.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
+│   │   ├── record_gate.py
 │   │   ├── records_audit.py
 │   │   ├── records_io.py
 │   │   ├── release_tools.py
@@ -163,7 +164,8 @@ project_template/
 │   │   ├── TASK-017-spec-008-changelog-fragments-and.json
 │   │   ├── TASK-018-spec-009-run-the-framework-from-.json
 │   │   ├── TASK-019-spec-010-more-rules-checked-by-t.json
-│   │   └── TASK-020-spec-011-collaboration-safety-au.json
+│   │   ├── TASK-020-spec-011-collaboration-safety-au.json
+│   │   └── TASK-021-spec-012-fixes-need-an-issue-and.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -231,6 +233,13 @@ project_template/
 │   │   ├── 027-generated-fix-to-dirty-file-missed.md
 │   │   ├── 028-tests-need-uv-cache.md
 │   │   ├── 029-hash-read-as-phone-number.md
+│   │   ├── 030-status-unclosed-warning-after-commit.md
+│   │   ├── 031-opentelemetry-cve-2026-126360.md
+│   │   ├── 032-ts-multiline-signature-missed.md
+│   │   ├── 033-closeout-skips-commit-in-external-mode.md
+│   │   ├── 034-parallel-tests-used-system-python.md
+│   │   ├── 035-wip-snapshot-cut-first-path.md
+│   │   ├── 036-autosave-waits-on-open-stdin.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -254,6 +263,7 @@ project_template/
 │   │   ├── 009-framework-outside-project.md
 │   │   ├── 010-rules-at-the-right-moment.md
 │   │   ├── 011-collaboration-and-records.md
+│   │   ├── 012-records-required-at-commit.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -431,6 +441,7 @@ project_template/
 │   ├── test_spec009.py
 │   ├── test_spec010.py
 │   ├── test_spec011.py
+│   ├── test_spec012.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

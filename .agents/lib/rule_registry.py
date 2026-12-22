@@ -32,7 +32,7 @@ CHECKS: dict[str, tuple[str, str]] = {
     "review_guard:syntax": ("RULE-CORE-015", "先修正語法錯誤"),
     "review_guard:strict": ("RULE-CORE-015", "修正 check 列出的每個 ⚠️ 警告；[quality] warnings_fail = true 時警告也不通過"),
     "commit:adr_hints": ("RULE-CORE-003", "看 commit／check --changed 列出的相關 Accepted ADR；改動和它衝突時先停下來問使用者"),
-    "commit:issue_reminder": ("RULE-CORE-004", "用 `agentctl issue new <slug> --title ...` 記錄根因，commit 加 Refs: ISSUE-NNN"),
+    "commit:record_gate": ("RULE-CORE-004", "修正先 `agentctl issue new`、決策先 `agentctl adr new`，訊息加編號；真的不需要才寫 --no-issue／--no-adr \"原因\""),
     "build_graph:layers": ("RULE-CORE-007", "改由上層注入依賴，下層不可 import 上層"),
     "pre-commit:secrets": ("RULE-CORE-005", "把秘密移到 .env，只在 config 層讀取"),
     "pre-commit:credential_files": ("RULE-CORE-005", "憑證檔放 ~/.config/<專案>/（權限 600），不要加入 git"),

@@ -30,6 +30,8 @@
 4. **中途離開**（去上課、開會）：`python3 scripts/agentctl.py pause "<English reason>"`，在交接看板留紀錄並做一次 `wip(handoff)` commit（不寫 CHANGELOG）。程式還沒寫完、過不了檢查時不會 commit，改動和紀錄都留在工作區，回來補齊再 commit。
 5. **不要繞過 pre-commit hook**（`--no-verify`）。Hook 由 `git config core.hooksPath .agents/hooks` 啟用，會檢查秘密（有 gitleaks 時用和推送前同一套規則掃暫存區）、憑證檔與 `code-review-guard`；新電腦請先執行 `python3 scripts/agentctl.py doctor --fix`。
 
+- **修正要有 ISSUE、決策要有 ADR（SPEC-012）**：修正類的 commit（`fix`，或訊息提到修正、或同時改了程式與既有測試）要在訊息寫 `ISSUE-NNN` 或一起提交新的 ISSUE；依賴或分層的變更要寫 `ADR-NNN`。真的不需要時加 `--no-issue "原因"`／`--no-adr "原因"`，原因留在 commit 裡。發版前 `release preflight` 會列出漏掉的 commit。
+
 ## 2. 版本：平常累積，發布時才升版
 
 - **平常**：每次 commit 只新增一個片段檔到 `changelog.d/`，版本號不變，避免版本號因頻繁 commit 而膨脹。

@@ -236,3 +236,11 @@
 ### [2026-12-22 03:38 UTC] 建立任務 `TASK-019`: SPEC-010: more rules checked by tools, rules at the right moment, fewer manual steps, smaller MCP context, honest network errors (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-22 06:09 UTC] 完成任務 `TASK-019` — SPEC-010: more rules checked by tools, rules at the right moment, fewer manual steps, smaller MCP context, honest network errors (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-010 implemented; every scenario has a test
+
+### [2026-12-22 07:01 UTC] 建立任務 `TASK-020`: SPEC-011: collaboration safety, automatic records and handover, framework quality gates, faster tests (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`

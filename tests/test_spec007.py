@@ -149,9 +149,12 @@ class Stage1Test(unittest.TestCase):
 
         @spec SPEC-007 S3
         """
-        self.assertIn("agentctl issue new", auto_commit.issue_reminder("fix", "fix(x): y"))
-        self.assertEqual(auto_commit.issue_reminder("fix", "fix(x): y\nRefs: ISSUE-012"), "")
-        self.assertEqual(auto_commit.issue_reminder("feat", "feat(x): y"), "")
+        # the reminder became a check (SPEC-012): a fix without an ISSUE is now stopped
+        import record_gate
+
+        self.assertTrue(record_gate.commit_problems("fix(x): y", "fix", [], {}))
+        self.assertEqual(record_gate.commit_problems("fix(x): y\nRefs: ISSUE-012", "fix", [], {}), [])
+        self.assertEqual(record_gate.commit_problems("feat(x): y", "feat", [], {}), [])
 
     def test_missing_backlinks_are_added_once(self) -> None:
         """S5: a record mentioned without a link back gets one line under 相關文件; a second run adds nothing.

@@ -30,7 +30,7 @@ Agent 的上下文有限：對話越長，開頭的規則越容易被稀釋；�
 
 - **R1.1**（RULE-CORE-003）：`commit` 與 `check --changed` 依 `docs/adr/DECISIONS.md` 的「相關程式」欄，列出和這次修改的檔案相關的 Accepted ADR（每個一行：編號、標題）。只提醒，不擋。
 - **R1.2**（RULE-CORE-015）：`[quality] warnings_fail = true` 時，`code-review-guard` 的 IMPORTANT 警告也讓 `check` 不通過；母版與新專案預設 `true`，既有專案沒有這個設定時維持原行為，`agentctl update` 提示如何開啟。pre-commit 仍只擋 CRITICAL（開發途中不被警告打斷）。
-- **R1.3**（RULE-CORE-004）：`fix` 類 commit 的訊息沒有 `ISSUE-NNN` 時，`commit` 輸出一行提醒「找到根因請 `agentctl issue new`」。只提醒，不擋。
+- **R1.3**（RULE-CORE-004）：`fix` 類 commit 的訊息沒有 `ISSUE-NNN` 時，`commit` 輸出一行提醒「找到根因請 `agentctl issue new`」。只提醒，不擋。（後續：2026-12-22 由 SPEC-012 改成擋下，可寫 `--no-issue "原因"` 放行。）
 - **R1.4**：`agentctl release preflight`（等同 `finish --preflight`）只跑快速檢查（`check`、任務、文件、完成定義、版本、CHANGELOG），不跑測試、不升版；列出全部問題後結束。
 - **R1.5**：`commit` 提交前自動更新產生的檔案並一起提交：README 數字、功能盤點（有 `FEATURES.md` 時）、文件反向連結（RULE-DOCS-010）。只更新已存在的檔案，輸出一行說明更新了哪些。
 

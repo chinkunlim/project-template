@@ -21,3 +21,4 @@
 | [`009-framework-outside-project.md`](009-framework-outside-project.md) | Implemented | Framework outside the project |
 | [`010-rules-at-the-right-moment.md`](010-rules-at-the-right-moment.md) | Implemented | Rules by tools and at the right moment |
 | [`011-collaboration-and-records.md`](011-collaboration-and-records.md) | Implemented | Collaboration safety and automatic records |
+| [`012-records-required-at-commit.md`](012-records-required-at-commit.md) | Implemented | Records required at commit |

@@ -292,7 +292,23 @@ def _release_checks(config: dict, clean: bool) -> list[tuple[bool, str]]:
     found = release_tools.hardcoded_version_findings(ROOT, read_version(ROOT, config))
     for line in found:
         print(f"  ❌ {line}")
-    return [(not found, "測試沒有寫死目前的版本" + (f"：{len(found)} 處" if found else ""))]
+    return [(not found, "測試沒有寫死目前的版本" + (f"：{len(found)} 處" if found else "")), record_item()]
+
+
+def record_item() -> tuple[bool, str]:
+    """Every fix since the last tag has an ISSUE and every decision an ADR, or a written reason (SPEC-012 R5).
+
+    Returns:
+        `(passed, description)`; the commits that miss a record are printed.
+    """
+    import record_gate  # noqa: E402
+
+    missing = record_gate.unrecorded_since_tag(ROOT)
+    for line in missing:
+        print(f"  ❌ {line}")
+    if missing:
+        print("  💡 補一份 ISSUE／ADR，內文寫上那個 commit 的短 SHA（例：`修正 commit：a1b2c3d`）就算補記")
+    return not missing, "修正都有 ISSUE、決策都有 ADR" + (f"：缺 {len(missing)} 個 commit" if missing else "")
 
 
 def vulnerability_item() -> tuple[bool | None, str]:
@@ -446,6 +462,8 @@ def main(argv: list[str] | None = None) -> int:
     report = dod.evaluate(ROOT, config)
     quick_ok = all(p for p, _ in results) and all(ok for ok, _, _ in report["results"])
     if args.preflight:
+        if not args.tag:  # preflight checks the records as a release would (SPEC-012 R5)
+            results.append(record_item())
         args.tag = False
         print("🛫 preflight：只跑快速檢查，未執行測試、不發版")
     else:

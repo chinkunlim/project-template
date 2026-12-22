@@ -220,7 +220,7 @@ class CommitFragmentTest(unittest.TestCase):
             "## [Unreleased]\n", "## [Unreleased]\n\n### Changed\n- chore: an older line\n", 1), encoding="utf-8")
         run(self.root, "git", "commit", "-qam", "chore: old unreleased line\n\nAgent: test-harness")
         self.commit("src/proj/services/cache.py", "feat(services): add cache")
-        self.commit("src/proj/services/queue.py", "fix(services): clamp queue size")
+        self.commit("src/proj/services/queue.py", "fix(services): clamp queue size (ISSUE-001)")  # a fix names its ISSUE (SPEC-012)
         code = ("import sys; sys.path[:0] = ['.agents/bin', '.agents/lib']; import finish, project_config; "
                 "print(finish.release(project_config.load_config(), 'auto'))")
         res = run(self.root, sys.executable, "-c", code, env={"AI_AGENT_NAME": "claude-code"})

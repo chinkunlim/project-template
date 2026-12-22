@@ -101,3 +101,35 @@ def adr_code_problems(root: Path) -> list[tuple[str, str]]:
             if not outside and not any(adr_links.matches(pattern, f) for f in files):
                 problems.append((adr, pattern))
     return problems
+
+
+PATH_RE = re.compile(r"(?<![\w/.-])((?:\.agents|src|scripts|tests|docs|web|\.github)/[\w/.-]+\.\w+)")
+
+
+def code_paths(text: str, root: Path | None = None) -> list[str]:
+    """Repository paths mentioned in a piece of text, in order, without repeats.
+
+    Args:
+        text: Prose such as an ISSUE's root cause and fix.
+        root: When given, only paths that exist under it are kept.
+
+    Returns:
+        Repo-relative paths.
+    """
+    found = list(dict.fromkeys(PATH_RE.findall(text)))
+    return [p for p in found if root is None or (root / p).exists()]
+
+
+def issue_index_problems(root: Path) -> list[str]:
+    """ISSUE index rows whose 相關程式 column is still TODO.
+
+    Args:
+        root: Project root.
+
+    Returns:
+        `ISSUE-NNN` ids.
+    """
+    index = root / "docs" / "known-issues" / "KNOWN_ISSUES.md"
+    if not index.is_file():
+        return []
+    return [m.group(1) for m in re.finditer(r"^\| \[(ISSUE-\d{3})\][^\n]*\| TODO \|\s*$", index.read_text(encoding="utf-8"), re.M)]

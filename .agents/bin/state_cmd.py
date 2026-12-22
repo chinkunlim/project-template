@@ -219,6 +219,12 @@ def new_record(kind_name: str, rest: list[str]) -> int:
     known, passthrough = parser.parse_known_args(rest)
     passthrough += ["--summary", known.symptom] if known.symptom else []
     passthrough += ["--prevention", known.test] if known.test else []
+    if kind_name == "issue" and "--code-refs" not in passthrough:  # the index row names the code, not TODO
+        import records_audit  # noqa: E402
+
+        text = " ".join(passthrough[i + 1] for i, a in enumerate(passthrough[:-1]) if a in ("--cause", "--fix"))
+        refs = records_audit.code_paths(text, ROOT)
+        passthrough += ["--code-refs", "、".join(f"`{r}`" for r in refs)] if refs else []
     status = known.status
     extra = ["--status", status] if kind_name == "issue" and status else []
     res = subprocess.run([sys.executable, str(TRACKER), f"--add-{kind_name}", known.slug, *passthrough, *extra], cwd=ROOT, check=False)

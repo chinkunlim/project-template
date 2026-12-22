@@ -57,9 +57,21 @@ class RecordsAuditTest(unittest.TestCase):
         problems = records_audit.adr_code_problems(self.root)
         self.assertEqual([p[0] for p in problems], ["ADR-002", "ADR-003"])
 
+    def test_code_paths_and_unfilled_issue_rows(self) -> None:
+        """Paths in prose become the index's 相關程式; a row still saying TODO is listed."""
+        (self.root / "src").mkdir()
+        (self.root / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
+        self.assertEqual(records_audit.code_paths("see `src/a.py` and src/gone.py", self.root), ["src/a.py"])
+        index = self.root / "docs" / "known-issues"
+        index.mkdir(parents=True)
+        (index / "KNOWN_ISSUES.md").write_text("| [ISSUE-001](001-a.md) | 🟢 | A | x | TODO |\n| [ISSUE-002](002-b.md) | 🟢 | B | y | `src/a.py` |\n",
+                                               encoding="utf-8")
+        self.assertEqual(records_audit.issue_index_problems(self.root), ["ISSUE-001"])
+
     def test_template_records_pass(self) -> None:
         """The template's own records have no such problem."""
         self.assertEqual(records_audit.adr_code_problems(TEMPLATE_ROOT), [])
+        self.assertEqual(records_audit.issue_index_problems(TEMPLATE_ROOT), [])
         for path in sorted((TEMPLATE_ROOT / "docs" / "known-issues").glob("[0-9]*.md")):
             text = path.read_text(encoding="utf-8")
             if "- **狀態**：🟢 已根治" in text:
