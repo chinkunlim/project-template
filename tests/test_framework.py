@@ -668,7 +668,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotEqual(run(self.root, ".agents/skills/tdd-bugfix/scripts/tdd_runner.py", "--verify").returncode, 0, "RED phase fails")
 
     def test_update_framework_keeps_project_edits(self) -> None:
-        """Files edited in the project are not overwritten; the template version is saved aside."""
+        """Files edited in the project are not overwritten: the edit is merged into the new version (ADR-012)."""
         edited = self.root / ".agents" / "bin" / "finish.py"
         edited.write_text(edited.read_text(encoding="utf-8") + "\n# project-specific tweak\n", encoding="utf-8")
         stale = self.root / ".agents" / "bin" / "doctor.py"
@@ -680,7 +680,10 @@ class WorkflowTest(unittest.TestCase):
         res = run(self.root, "scripts/agentctl.py", "update", "--from", str(TEMPLATE_ROOT))
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("project-specific tweak", edited.read_text(encoding="utf-8"))
-        self.assertTrue((self.root / ".agents" / "bin" / "finish.py.template").exists())
+        # the project's edit does not touch the template's lines, so it merges; *.template only on a clash
+        self.assertEqual(edited.read_text(encoding="utf-8"),
+                         (TEMPLATE_ROOT / ".agents" / "bin" / "finish.py").read_text(encoding="utf-8") + "\n# project-specific tweak\n")
+        self.assertFalse((self.root / ".agents" / "bin" / "finish.py.template").exists())
         self.assertNotEqual(stale.read_text(encoding="utf-8"), "# stale copy\n", "unmodified files are updated")
 
     def test_update_lists_v30_scripts_without_deleting(self) -> None:
