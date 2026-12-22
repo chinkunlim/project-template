@@ -6,6 +6,16 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-22
+
+### Added
+- feat(agent): block commits of other agents' in-progress files, write records atomically under a lock, renumber duplicates, autosave conversations and WIP snapshots from hooks, keep summaries in docs/history, add handover bundles, lint the framework, run tests in parallel, check FastAPI factories, MCP confirm and committed migrations (SPEC-011, ISSUE-029, TASK-020) (`TASK-020`, by `@claude-code`)
+- feat(agent): stop fix commits without an ISSUE and dependency or layer changes without an ADR unless a reason is written, list unrecorded commits before a release, fill the ISSUE index code column, backfill seven missing ISSUEs (SPEC-012, ISSUE-030, ISSUE-031, ISSUE-032, ISSUE-033, ISSUE-034, ISSUE-035, ISSUE-036, TASK-021) (`TASK-021`, by `@claude-code`)
+- feat(update): merge framework files the project edited with the new template version three-way, keep *.template only when both changed the same lines (ADR-012, TASK-022) (`TASK-022`, by `@claude-code`)
+
+### Fixed
+- fix(records): require resolved ISSUEs to name existing regression tests and ADR code paths to exist in docs check, add the missing ISSUE-005 and ISSUE-012 regression tests, correct stale ADR, SPEC and ISSUE records, point the indexes at agentctl commands (ISSUE-004, ISSUE-005, ISSUE-011, ISSUE-012, ISSUE-014) (by `@claude-code`)
+
 ## [3.12.1] - 2026-12-22
 
 ### Testing
