@@ -29,6 +29,9 @@ from typing import Any
 
 CONFIG_RELATIVE_PATH = Path(".agents") / "project.toml"
 FRAMEWORK_VERSION = "3.11.0"
+# ruff rules new projects enable so the tool, not the agent's memory, enforces them (SPEC-010 R1)
+RUFF_RULES = ("E", "F", "W", "I", "B", "BLE001", "S110", "S112", "E722", "DTZ", "T20", "SLF001",
+              "S105", "S106", "S107", "S301", "S506", "S602", "S608")
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
@@ -88,6 +91,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "board_max_lines": 40,
         "skill_md_max_lines": 500,
         "always_loaded_max_chars": 12000,
+        "mcp_max_chars": 8000,  # MCP tool descriptions + input schemas an agent loads (SPEC-010 R13)
+        "mcp_measure": "",  # command printing that number, e.g. the template's `... template_mcp --measure`
         "paths": {},
     },
     # Extra "user says -> command" rows for `agentctl help` (framework rows live in docs_tool.py)

@@ -15,7 +15,9 @@ Usage:
     agentctl adr status ADR-NNN <Proposed|Accepted|Deprecated|"Superseded by ADR-NNN">
     agentctl adr list
     agentctl issue new <slug> --title "..." [--status open|mitigated|resolved] [tracker_cli options]
-    agentctl issue status ISSUE-NNN <open|mitigated|resolved>
+    agentctl issue status ISSUE-NNN <open|mitigated|resolved>   (resolved needs an existing regression test)
+    agentctl issue new <slug> --title T --symptom S --cause C --fix F --test tests/test_x.py::test_y
+    agentctl spec done SPEC-NNN                              (every scenario tested → spec, plans, tasks done)
     agentctl issue list
     agentctl spec new "<title>" --slug <english-slug>
     agentctl spec status SPEC-NNN <Draft|Approved|Implemented|Deprecated>
@@ -40,6 +42,8 @@ from pathlib import Path
 FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 sys.path.insert(0, str(FW / "lib"))
+import state_flow  # noqa: E402  (same folder: multi-step flows, SPEC-010)
+
 logger = logging.getLogger(__name__)
 TRACKER = ROOT / ".agents" / "skills" / "adr-issue-tracker" / "scripts" / "tracker_cli.py"
 STATUS_LINE = re.compile(r"^(- \*\*狀態\*\*：)([^\n]*?)(\s*<!--.*-->)?$", re.M)
@@ -171,6 +175,10 @@ def set_status(kind_name: str, ident: str, value: str) -> str:
     kind = KINDS[kind_name]
     text = status_value(kind_name, value)
     path = record_path(kind, ident)
+    if kind_name == "issue" and value.lower() == "resolved":  # SPEC-010 R12: resolved needs a real regression test
+        problem = state_flow.regression_problem(path)
+        if problem:
+            raise StateError(f"{kind.prefix}-{path.name[:3]}：{problem}")
     set_header_status(path, text)
     set_index_status(kind, path, text)
     logger.info("%s %s -> %s", kind_name, path.name, text)
@@ -205,7 +213,11 @@ def new_record(kind_name: str, rest: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=f"agentctl {kind_name} new", add_help=False)
     parser.add_argument("slug")
     parser.add_argument("--status", default="")
+    parser.add_argument("--symptom", default="")  # SPEC-010 R11: names the help uses; tracker_cli calls them --summary
+    parser.add_argument("--test", default="")  # and --prevention (--cause and --fix pass through unchanged)
     known, passthrough = parser.parse_known_args(rest)
+    passthrough += ["--summary", known.symptom] if known.symptom else []
+    passthrough += ["--prevention", known.test] if known.test else []
     status = known.status
     extra = ["--status", status] if kind_name == "issue" and status else []
     res = subprocess.run([sys.executable, str(TRACKER), f"--add-{kind_name}", known.slug, *passthrough, *extra], cwd=ROOT, check=False)
@@ -240,7 +252,9 @@ def spec_new(title: str, slug: str) -> str:
     path.write_text(text, encoding="utf-8")
     index = folder / KINDS["spec"].index
     index.write_text(index.read_text(encoding="utf-8").rstrip("\n") + f"\n| [`{path.name}`]({path.name}) | Draft | {title} |\n", encoding="utf-8")
-    return f"✅ 已建立 {path.relative_to(ROOT).as_posix()} 並加入 SPECS.md（Draft）"
+    import path_rules  # noqa: E402  (same .agents/lib already on sys.path)
+
+    return f"✅ 已建立 {path.relative_to(ROOT).as_posix()} 並加入 SPECS.md（Draft）\n{path_rules.JUDGMENT_REMINDER}"
 
 
 def roadmap_set(ident: str, status: str, note: str) -> str:
@@ -334,6 +348,7 @@ def build_parser() -> argparse.ArgumentParser:
             new = verbs.add_parser("new")
             new.add_argument("title")
             new.add_argument("--slug", required=True)
+            verbs.add_parser("done").add_argument("ident")  # SPEC-010 R10
     road = nouns.add_parser("roadmap").add_subparsers(dest="verb", required=True)
     add = road.add_parser("add")
     add.add_argument("category")
@@ -364,6 +379,8 @@ def dispatch(args: argparse.Namespace) -> str:
         return set_status(args.noun, args.ident, args.value)
     if args.verb == "list":
         return list_rows(args.noun)
+    if args.noun == "spec" and args.verb == "done":
+        return "\n".join(state_flow.spec_done(args.ident, set_status, plan_done))
     if args.noun == "spec":
         return spec_new(args.title, args.slug)
     if args.noun == "roadmap":
@@ -387,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         return subprocess.run([sys.executable, str(FW / "bin" / "spec_trace.py"), *argv[2:]], cwd=ROOT, check=False).returncode
     try:
         print(dispatch(build_parser().parse_args(argv)))
-    except StateError as exc:
+    except (StateError, state_flow.FlowError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
     return 0

@@ -42,13 +42,17 @@ src = ["src", "tests"]
 extend-exclude = ["scripts", ".agents", "gas", "web", "legacy", "data"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B"]
+# Same tool-checked rules as new projects (SPEC-010 R1); DTZ011 (`date.today()`) is allowed: local calendar dates
+select = ["E", "F", "W", "I", "B", "BLE001", "S110", "S112", "E722", "DTZ", "T20", "SLF001",
+          "S105", "S106", "S107", "S301", "S506", "S602", "S608"]
+ignore = ["DTZ011"]
 
 [tool.ruff.lint.per-file-ignores]
 # Starter files for new projects are text templates: their lines are the generated files' lines
 "src/project_template/packs/*" = ["E501"]
-# Test fixtures are file contents written in one line
-"tests/*" = ["E501"]
+# Test fixtures are file contents written in one line; tests use fixture secrets and internals
+"tests/*" = ["E501", "S", "SLF001", "T20", "DTZ"]
+"src/project_template/entrypoints/*" = ["T20"]
 
 [tool.mypy]
 python_version = "3.11"

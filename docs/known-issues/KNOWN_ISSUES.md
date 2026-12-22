@@ -38,3 +38,5 @@
 | [ISSUE-023](023-tree-lists-changelog-fragments.md) | 🟢 已根治 (Resolved) | The project tree listed CHANGELOG fragments and went stale after every commit | - | TODO |
 | [ISSUE-024](024-closeout-test-downloads-python.md) | 🟢 已根治 (Resolved) | The closeout graphify test emptied HOME, so uv run tried to download Python and the test needed the network | - | TODO |
 | [ISSUE-025](025-ci-status-unreadable-reported-as-failure.md) | 🟢 已根治 (Resolved) | An unreadable CI status (network timeout) was reported as a CI failure | - | TODO |
+| [ISSUE-026](026-new-issue-read-as-resolved.md) | 🟢 已根治 (Resolved) | docs_check read every new ISSUE as resolved because the template hint text says 已根治 | check failed on a brand-new ISSUE: 狀態矛盾 標「已根治」但「防回歸」沒有寫測試, while its status line said 🔴 未解決 (Open) | TODO |
+| [ISSUE-027](027-generated-fix-to-dirty-file-missed.md) | 🟢 已根治 (Resolved) | A generated fix to an already modified or untracked file was not reported | check printed no auto-update line although docs_check --fix had added a back-link to a new, untracked SPEC | TODO |

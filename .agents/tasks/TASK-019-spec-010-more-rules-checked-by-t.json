@@ -1,0 +1,38 @@
+{
+  "id": "TASK-019",
+  "title": "SPEC-010: more rules checked by tools, rules at the right moment, fewer manual steps, smaller MCP context, honest network errors",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "SPEC-010 implemented; every scenario has a test",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-22 03:38 UTC",
+  "scope": "module",
+  "scope_reason": "adds checks, CLI verbs and shorter MCP descriptions; no change to layers, install, release steps or MCP tool behaviour; project.toml gets a [context] measure line",
+  "scale_at_create": "system",
+  "base_commit": "07898fb508c9ed3156937cfaa43171341c22bd6d",
+  "updated_at": "2026-12-22 06:09 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-22 03:38 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-22 06:00 UTC",
+      "action": "scope_changed",
+      "scope": "module -> module",
+      "reason": "adds checks, CLI verbs and shorter MCP descriptions; no change to layers, install, release steps or MCP tool behaviour; project.toml gets a [context] measure line"
+    },
+    {
+      "timestamp": "2026-12-22 06:09 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-010 implemented; every scenario has a test"
+    }
+  ],
+  "summary": "SPEC-010 implemented; every scenario has a test"
+}

@@ -25,6 +25,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -552,13 +553,30 @@ def refresh_generated_docs() -> list[str]:
     Returns:
         Repo-relative paths that these steps changed (they are committed with the change).
     """
-    before = set(git_lines("status", "--porcelain"))
+    before = _dirty_contents()
     for script_name, extra, needed in GENERATED_STEPS:
         s_path = FW / "bin" / script_name
         if s_path.exists() and (not needed or (ROOT / needed).exists()):
             subprocess.run([sys.executable, str(s_path), *extra], cwd=ROOT, check=False, capture_output=True)
-    after = set(git_lines("status", "--porcelain"))
-    return sorted({line[3:] for line in after - before})
+    after = _dirty_contents()
+    return sorted(path for path, digest in after.items() if before.get(path) != digest)
+
+
+def _dirty_contents() -> dict[str, str]:
+    """Hash every changed or untracked file, so an edit to an already-dirty file is noticed too.
+
+    Comparing `git status` lines missed a generated fix to a file that was already modified or
+    untracked (its status line stays the same).
+
+    Returns:
+        Repo-relative path -> SHA-256 of its content ("" for a deleted file).
+    """
+    contents = {}
+    for line in git_lines("status", "--porcelain", "-uall"):
+        rel = line[3:].split(" -> ")[-1].strip('"')
+        path = ROOT / rel
+        contents[rel] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
+    return contents
 
 
 def git_lines(*args: str) -> list[str]:
@@ -599,7 +617,7 @@ def issue_reminder(commit_type: str, message: str) -> str:
 
 
 def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
-    """Rules worth recalling at commit time: related ADRs and the fix → ISSUE habit.
+    """Rules worth recalling at commit time: related ADRs, the folders' manual rules and the fix → ISSUE habit.
 
     Args:
         plan: The commit plan.
@@ -610,8 +628,9 @@ def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
     """
     sys.path.insert(0, str(FW / "lib"))
     import adr_links  # noqa: E402
+    import path_rules  # noqa: E402
 
-    lines = adr_links.hint_lines(ROOT, paths)
+    lines = adr_links.hint_lines(ROOT, paths) + path_rules.hint_lines(ROOT, load_config(ROOT), paths)  # SPEC-010 R7
     message = "\n".join([plan.summary, *plan.trailers])  # not the auto "refs:" bullet scraped from the diff
     reminder = issue_reminder(plan.commit_type, message)
     return lines + ([reminder] if reminder else [])

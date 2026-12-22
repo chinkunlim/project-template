@@ -31,11 +31,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
+import time
+from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 
@@ -77,6 +81,43 @@ def sh(cmd: list[str] | str, verbose: bool = True) -> subprocess.CompletedProces
     if not verbose and res.returncode != 0:
         print(((res.stdout or "") + (res.stderr or ""))[-3000:].rstrip())
     return res
+
+
+def stage(text: str) -> None:
+    """Announce one step at once, so a long release never looks stuck (SPEC-010 R16).
+
+    Args:
+        text: What starts now.
+    """
+    print(f"▶ {text}", flush=True)
+
+
+@contextlib.contextmanager
+def heartbeat(what: str) -> Iterator[None]:
+    """Print "still running" every `AGENTCTL_PROGRESS_SECONDS` (default 60) while a slow step runs.
+
+    Args:
+        what: Name of the step, e.g. 完整測試.
+
+    Yields:
+        Nothing; the heartbeat stops when the block ends.
+    """
+    interval = float(os.environ.get("AGENTCTL_PROGRESS_SECONDS") or 60)
+    started = time.monotonic()
+    done = threading.Event()
+
+    def beat() -> None:
+        """Print one line per interval until the step ends."""
+        while not done.wait(interval):
+            print(f"⏳ {what}仍在執行（已 {int((time.monotonic() - started) // 60)} 分 {int((time.monotonic() - started) % 60)} 秒）", flush=True)
+
+    thread = threading.Thread(target=beat, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        done.set()
+        thread.join(timeout=1)
 
 
 def git(*args: str) -> str:
@@ -166,10 +207,13 @@ def test_result(test: str, clean: bool, use_cache: bool = True) -> tuple[bool, s
     key = check_runner.cache_key(ROOT)
     if use_cache and not git("status", "--porcelain") and check_runner.cache_hit(ROOT, key):
         return True, "測試通過（沿用同一份程式碼先前通過的結果；--no-cache 強制重跑）"
+    stage("完整測試" + ("（乾淨的 checkout，只有已 commit 的檔案）" if clean else ""))
     if not clean:
-        passed = sh(test).returncode == 0
+        with heartbeat("完整測試"):
+            passed = sh(test).returncode == 0
     else:
-        code, output = release_tools.run_in_clean_checkout(ROOT, test)
+        with heartbeat("完整測試"):
+            code, output = release_tools.run_in_clean_checkout(ROOT, test)
         if code != 0:
             print(output[-3000:])
         passed = code == 0
@@ -204,7 +248,7 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False, verb
         audit_passed = sh([sys.executable, str(auditor_script), "--strict"], verbose).returncode == 0
         if not audit_passed:
             audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 scripts/agentctl.py framework exec audit_project_integrity.py 查看）"
-    check_ok = sh([sys.executable, "scripts/agentctl.py", "check", *check_args], verbose).returncode == 0
+    check_ok = sh([sys.executable, "scripts/agentctl.py", "check", "--no-fix", *check_args], verbose).returncode == 0  # read-only
     return [
         (check_ok, "agentctl check 通過" + ("（含 evals）" if check_args else "")),
         *_release_checks(config, clean),
@@ -388,9 +432,11 @@ def main(argv: list[str] | None = None) -> int:
         text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
         level = release_bump(fragments.pending_entries(ROOT, text)) if args.bump == "auto" else args.bump
     verbose = args.verbose and not args.json
+    stage("快速檢查（check、任務、文件、版本、CHANGELOG、完成定義）")
     results = run_checks(config, level, clean=args.tag, verbose=verbose)
     vuln_unknown = ""
     if args.tag:
+        stage("依賴漏洞掃描")
         vuln_ok, vuln_text = vulnerability_item()
         if vuln_ok is None:
             vuln_unknown = vuln_text
@@ -414,6 +460,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  💡 {line}")
     ok = all(p for p, _ in results) and all(ok for ok, _, _ in report["results"])
     if ok and args.tag:
+        stage("發版：合併 CHANGELOG 片段、升版、commit、建立本機 tag")
         try:
             tag = release(config, args.bump)
         except release_tools.ReleaseError as exc:

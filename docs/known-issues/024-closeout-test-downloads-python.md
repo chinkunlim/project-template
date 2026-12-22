@@ -24,3 +24,7 @@
 ## 4. 防回歸
 
 同一個測試：`assertNotIn('test = "uv run', …)` 確認離線的測試指令已就位；測試不再需要網路。
+
+## 相關文件
+
+- [SPEC-010](../specs/010-rules-at-the-right-moment.md)

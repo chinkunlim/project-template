@@ -35,6 +35,7 @@ FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the 
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 sys.path.insert(0, str(FW / "lib"))
 
+import path_rules as path_rules_lib  # noqa: E402
 from project_config import layer_names_top_down, load_config  # noqa: E402
 
 SKILLS_BLOCK_RE = re.compile(r"(<!-- SKILLS_START -->\n)[\s\S]*?(\n<!-- SKILLS_END -->)")
@@ -306,8 +307,9 @@ def render_path_map(config: dict) -> str:
     rules = path_rules(config)
     if not rules:
         return ""
-    lines = ["- **動到這些路徑時，先讀對應規範**："]
-    lines += [f"  - `{pattern}` → " + "、".join(f"`docs/standards/{f}`" for f in files) for pattern, files in rules.items()]
+    lines = ["- **動到這些路徑時，先確認對應規則**（`agentctl docs show <編號>`；commit 時也會列出）："]
+    lines += [f"  - `{pattern}` → " + "、".join(f if path_rules_lib.RULE_ID_RE.match(f) else f"`docs/standards/{f}`" for f in files)
+              for pattern, files in rules.items()]
     return "\n".join(lines)
 
 
@@ -328,9 +330,14 @@ def write_nested_rules(root: Path, config: dict) -> list[str]:
         if folder == Path(".") or (target.exists() and GENERATED_NOTE not in target.read_text(encoding="utf-8")):
             continue
         back = "../" * len(folder.parts)
-        links = "\n".join(f"- [`docs/standards/{f}`]({back}docs/standards/{f})" for f in files)
+        pairs, docs = path_rules_lib.folder_rules(root, files)  # SPEC-010 R6: the rules themselves, not "go read"
+        parts = [f"# CLAUDE.md — `{pattern}`", GENERATED_NOTE]
+        if pairs:
+            parts.append("動到這個資料夾的檔案時，這些規則要自己確認（工具不檢查）：\n\n" + "\n".join(path_rules_lib.rule_block(pairs)))
+        if docs:
+            parts.append("完整規範：\n\n" + "\n".join(f"- [`docs/standards/{f}`]({back}docs/standards/{f})" for f in docs))
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(f"# CLAUDE.md — `{pattern}`\n\n{GENERATED_NOTE}\n\n動到這個資料夾的檔案時，先讀：\n\n{links}\n", encoding="utf-8")
+        target.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
         written.append(target.relative_to(root).as_posix())
     return written
 

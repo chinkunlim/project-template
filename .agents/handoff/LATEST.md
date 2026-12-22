@@ -15,14 +15,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
+### [2026-12-22 06:09 UTC] 完成任務 `TASK-019` — SPEC-010: more rules checked by tools, rules at the right moment, fewer manual steps, smaller MCP context, honest network errors (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-010 implemented; every scenario has a test
+
+### [2026-12-22 03:38 UTC] 建立任務 `TASK-019`: SPEC-010: more rules checked by tools, rules at the right moment, fewer manual steps, smaller MCP context, honest network errors (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
+
 ### [2026-12-22 02:22 UTC] 完成任務 `TASK-018` — SPEC-009: run the framework from a shared per-version store instead of copying it into every project (ADR-011) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: Framework scripts take the project root from AGENTCTL_PROJECT_ROOT when outside a project; framework path/exec/mode; hooks and skills work without .agents/bin; per-version cache fetched from [framework] source; update and CI aware; 15 SPEC-009 tests
-
-### [2026-12-22 02:01 UTC] 完成任務 `TASK-017` — SPEC-008: changelog fragments and a handoff board without per-commit churn (ADR-010) (by `claude-code`)
-- **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: Commits write changelog.d fragments, finish --tag merges them, the board keeps only the task table, unattributed commits are reported; 14 SPEC-008 tests
-
-### [2026-12-22 01:49 UTC] 建立任務 `TASK-018`: SPEC-009: run the framework from a shared per-version store instead of copying it into every project (ADR-011) (by `claude-code`)
-- **狀態**: `in_progress`
-- **相關範圍**: `-`

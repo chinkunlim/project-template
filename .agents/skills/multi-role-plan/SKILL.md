@@ -26,7 +26,7 @@ python3 scripts/agentctl.py plan "<標題>" --scope module --task TASK-NNN --spe
 1. 每個角色填「要求／驗收條件／不做什麼」；驗收條件能測的寫成規格的 `S` 編號。
 2. 角色之間有衝突（例如 UX 要多一步確認、PM 要少一步），寫進「角色衝突」表，**交給使用者決定**，不要自己取捨。
 3. 心智圖用 Mermaid `mindmap`，一個角色一個分支。
-4. 使用者確認後把狀態改成「使用者確認」，再開始實作；每完成一步執行 `agentctl plan done PLAN-NNN <步驟>`，全部完成用 `agentctl plan done PLAN-NNN --all`（狀態一起改成「完成」）；驗收結果用 `agentctl task note TASK-NNN "..."` 記錄。
+4. 使用者確認後把狀態改成「使用者確認」，再開始實作；每完成一步執行 `agentctl plan done PLAN-NNN <步驟>`，全部完成用 `agentctl plan done PLAN-NNN --all`（狀態一起改成「完成」）；驗收結果用 `agentctl task note TASK-NNN "..."` 記錄。規格的場景都有測試後，`agentctl spec done SPEC-NNN` 一次把規格、計畫與任務改成完成。
 
 ## 相關規範（需要時才讀）
 

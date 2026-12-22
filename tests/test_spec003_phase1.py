@@ -397,7 +397,11 @@ class StatusAndSyncTest(ScaffoldedProject):
 
         @spec SPEC-003 S32
         """
-        self.append(".agents/project.toml", '\n[context.paths]\n"src/demo/entrypoints/**" = ["web/fastapi_mcp.md"]\n')
+        toml = self.root / ".agents" / "project.toml"
+        entry = '"src/demo/entrypoints/**" = ["web/fastapi_mcp.md"]\n'
+        text = toml.read_text(encoding="utf-8")  # new projects already have the table (SPEC-010 R5): add to it
+        text = text.replace("[context.paths]\n", "[context.paths]\n" + entry, 1) if "[context.paths]\n" in text else text + "\n[context.paths]\n" + entry
+        toml.write_text(text, encoding="utf-8")
         res = self.agentctl("sync")
         self.assertEqual(res.returncode, 0, res.stderr)
         nested = (self.root / "src" / "demo" / "entrypoints" / "CLAUDE.md").read_text(encoding="utf-8")

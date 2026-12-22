@@ -26,3 +26,7 @@
 ## 4. 防回歸
 
 `tests/test_agent_efficiency.py` 的 `CiStatusTest.test_failed_reads_are_retried_until_a_result` 與 `test_unreadable_status_exits_4_not_1`。
+
+## 相關文件
+
+- [SPEC-010](../specs/010-rules-at-the-right-moment.md)

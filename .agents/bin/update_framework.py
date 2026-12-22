@@ -191,6 +191,46 @@ def strict_check_hint(root: Path) -> str:
             "code-review-guard 的警告也會讓 agentctl check 不通過（先執行 agentctl check --verbose 看有哪些警告）")
 
 
+def template_ruff_rules(template_dir: Path) -> list[str]:
+    """Read `RUFF_RULES` from the template's `project_config.py` (the version being installed).
+
+    Args:
+        template_dir: Template folder.
+
+    Returns:
+        Rule codes, or [] for a template that predates SPEC-010.
+    """
+    text = (template_dir / ".agents" / "lib" / "project_config.py").read_text(encoding="utf-8")
+    match = re.search(r"^RUFF_RULES\s*=\s*\((.*?)\)", text, re.M | re.S)
+    return re.findall(r'"([A-Z]+[0-9]*)"', match.group(1)) if match else []
+
+
+def ruff_rules_hint(root: Path, rules: list[str]) -> str:
+    """Say which tool-checked ruff rules an existing Python project does not enable yet (SPEC-010 R4).
+
+    The project's `pyproject.toml` belongs to the project, so it is never changed here.
+
+    Args:
+        root: Project root.
+        rules: Codes new projects enable (`template_ruff_rules`).
+
+    Returns:
+        One hint line, or "" (no `pyproject.toml`, no ruff table, or nothing missing).
+    """
+    pyproject = root / "pyproject.toml"
+    text = pyproject.read_text(encoding="utf-8") if pyproject.is_file() else ""
+    match = re.search(r"^\[tool\.ruff\.lint\]\s*$(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    select = re.search(r"^select\s*=\s*\[(.*?)\]", match.group(1), re.M | re.S) if match else None
+    if select is None:
+        return ""
+    have = set(re.findall(r'"([A-Z]+[0-9]*)"', select.group(1)))
+    missing = [code for code in rules if code not in have]
+    if not missing:
+        return ""
+    return ("💡 SPEC-010：新專案的 ruff 還多檢查 " + ", ".join(missing) + "（吞掉例外、時區、print、私有成員、注入）；"
+            "要啟用就加進 pyproject.toml 的 [tool.ruff.lint] select（entrypoints 允許 T20，tests 允許 S、SLF001、T20、DTZ）")
+
+
 def storage_hints(root: Path, template_dir: Path) -> list[str]:
     """Say when the project's generated storage tools are older than the template's (SPEC-005 R1.3).
 
@@ -320,6 +360,9 @@ def main(argv: list[str] | None = None) -> int:
     strict = strict_check_hint(ROOT)
     if strict:
         print(strict)
+    ruff_hint = ruff_rules_hint(ROOT, template_ruff_rules(template_dir))
+    if ruff_hint:
+        print(ruff_hint)
     for hint in storage_hints(ROOT, template_dir):
         print(hint)
     adopted = adopt_scale(ROOT)

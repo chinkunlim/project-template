@@ -10,7 +10,7 @@ OWASP Top 10 是十個「風險類別」，不是十條規則；每類底下有�
 - **RULE-SEC-021**：A02 安全設定：只綁 127.0.0.1、除錯關閉、嚴格 CSP 與安全標頭、500 不洩漏內部訊息、私人檔案 600／700、設定只來自 `.env` 並附不含真值的 `.env.example`。[人工]
 - **RULE-SEC-022**：A03 供應鏈：依賴一律鎖定並用 `--locked`／`--frozen-lockfile` 安裝；CI 掃漏洞與授權；GitHub Actions 用 commit SHA 鎖版、權限唯讀；不執行來路不明的 `curl | sh`。[人工]
 - **RULE-SEC-023**：A04 加密：本機以外一律 HTTPS；cookie 一律 `HttpOnly`、`SameSite`，https 時加 `Secure`；密碼用慢雜湊加鹽並以 `hmac.compare_digest` 比對；token 用 `secrets.token_urlsafe(32)`，資料庫只存雜湊；離開這台電腦的備份要加密。[人工]
-- **RULE-SEC-024**：A05 注入：資料庫一律參數化或 ORM，識別字不得來自輸入；不用 `shell=True`；外部與 AI 內容顯示前跳脫，連結只允許 http(s)；嚴格 CSP 是第二道防線。[人工]
+- **RULE-SEC-024**：A05 注入：資料庫一律參數化或 ORM，識別字不得來自輸入；不用 `shell=True`；外部與 AI 內容顯示前跳脫，連結只允許 http(s)；嚴格 CSP 是第二道防線。[檢查：ruff:injection]
 - **RULE-SEC-025**：A06 不安全的設計：規格寫「不做什麼」與威脅；會改資料的流程先預覽、要確認、只封存不刪除；請求大小、次數、檔案數、解壓縮總量都有上限；重要取捨寫 ADR 並記下考慮過的攻擊方式。[人工]
 - **RULE-SEC-026**：A07 身分驗證：失敗次數限制（同一來源 10 分鐘 10 次後回 429）；憑證不放網址；每台裝置自己的 session，可撤銷、會過期；log 遮蔽 token（存取模式見 `architecture/access_modes.md`）。[人工]
 - **RULE-SEC-027**：A08 完整性：寫檔用原子寫入加跨程序鎖；匯入檔先驗證再寫入；會花錢或額度的請求用冪等鍵；更新前備份，還原用備份 API；只從自己的發布標籤更新。[人工]

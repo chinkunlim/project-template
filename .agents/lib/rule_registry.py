@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,10 @@ CHECKS: dict[str, tuple[str, str]] = {
     "sync:mcp": ("RULE-COLLAB-015", "把 MCP 伺服器寫進 .agents/mcp_config.json，再執行 `agentctl sync`"),
     "doctor:peers": ("RULE-COLLAB-016", "把 .env 的 DATA_DIR／CREDENTIALS_DIR 或 [web] port 改成本專案自己的"),
     "spec_trace:scenarios": ("RULE-TEST-023", "在測試加 `@spec SPEC-NNN Sx`，或在規格該場景標 [Superseded by ADR-NNN]"),
+    "ruff:except": ("RULE-CODE-032", "捕捉具體的例外，記 WARNING／ERROR 後上拋或回傳明確失敗，不要 except: pass"),
+    "ruff:print": ("RULE-CODE-004", "改用模組 logger；只有 entrypoints 可以 print"),
+    "ruff:private": ("RULE-CODE-028", "改呼叫公開介面，或把需要的函式改成公開並寫說明"),
+    "ruff:injection": ("RULE-SEC-024", "SQL 用參數化或 ORM，識別字無法參數化時先跳脫並寫明原因；不要 shell=True"),
     "docs_check:links": ("RULE-DOCS-010", "依 `agentctl docs check` 的訊息補連結、補索引、改編號或狀態"),
     "tests:web_rules": ("RULE-WEB-043", "照 tests/test_web_rules.py 的訊息改：動作用 data-on-*、樣式用 class、不可信內容用 safe.js"),
     "ci:e2e": ("RULE-WEB-044", "執行 [commands] e2e，修到 CSP 違規與主控台錯誤都是 0"),
@@ -75,6 +80,28 @@ PREFIX_TO_CHECK: dict[str, str] = {
     "[Project Rule]": "review_guard:project_rule", "[Credential]": "review_guard:credentials",
     "[Config]": "review_guard:config", "[Except]": "review_guard:except", "[Debt]": "review_guard:debt", "[AtomicWrite]": "review_guard:atomic_write", "語法錯誤": "review_guard:syntax",
 }
+
+
+# ruff codes the new-project config enables -> check names above (SPEC-010 R2)
+RUFF_CODE_TO_CHECK = {"BLE001": "ruff:except", "S110": "ruff:except", "S112": "ruff:except", "E722": "ruff:except",
+                      "T201": "ruff:print", "T203": "ruff:print", "SLF001": "ruff:private",
+                      "S608": "ruff:injection", "S602": "ruff:injection"}
+
+
+def ruff_rule_lines(output: str) -> list[str]:
+    """Name the project rule behind each ruff code in a lint report (SPEC-010 R2).
+
+    Args:
+        output: ruff output.
+
+    Returns:
+        One line per rule found, e.g. `📏 RULE-CODE-032（BLE001）：<fix>`; empty when none applies.
+    """
+    found: dict[str, list[str]] = {}
+    for code, check in RUFF_CODE_TO_CHECK.items():
+        if re.search(rf"\b{code}\b", output):
+            found.setdefault(check, []).append(code)
+    return [f"📏 {CHECKS[check][0]}（{'、'.join(codes)}）：{CHECKS[check][1]}" for check, codes in found.items()]
 
 
 def check_for_message(msg: str) -> str:

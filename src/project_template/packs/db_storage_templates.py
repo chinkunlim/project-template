@@ -135,9 +135,25 @@ def drill(backup_file: Path) -> dict[str, int]:
             if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise ValueError(f"備份損壞：{backup_file}")
             tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-            counts = {t: conn.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in tables}
+            counts = {t: conn.execute(_count_sql(t)).fetchone()[0] for t in tables}
     logger.info("restore drill passed for %s: %s", backup_file, counts)
     return counts
+
+
+def _count_sql(table: str) -> str:
+    """Build `SELECT COUNT(*)` for one table name read from the backup itself.
+
+    Table names cannot be bound as SQL parameters, so the name is quoted as an SQLite identifier
+    (an embedded `"` is doubled); a crafted name in a backup cannot break out of the quotes.
+
+    Args:
+        table: Table name from `sqlite_master`.
+
+    Returns:
+        The SQL statement.
+    """
+    quoted = '"' + table.replace('"', '""') + '"'
+    return "SELECT COUNT(*) FROM " + quoted  # noqa: S608 - identifier quoted above; identifiers cannot be parameters
 
 
 def _openssl(args: list[str], passphrase: str) -> None:

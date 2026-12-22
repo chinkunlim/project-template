@@ -38,6 +38,7 @@ project_template/
 │   │   ├── skill_cmd.py
 │   │   ├── spec_trace.py
 │   │   ├── state_cmd.py
+│   │   ├── state_flow.py
 │   │   ├── sync_agent_adapters.py
 │   │   ├── test_cmd.py
 │   │   ├── update_framework.py
@@ -68,7 +69,9 @@ project_template/
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── habits.py
+│   │   ├── netcheck.py
 │   │   ├── optional_tests.py
+│   │   ├── path_rules.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
 │   │   ├── release_tools.py
@@ -151,7 +154,8 @@ project_template/
 │   │   ├── TASK-015-agent-efficiency-fail-fast-in-fi.json
 │   │   ├── TASK-016-spec-007-rules-enforced-by-tools.json
 │   │   ├── TASK-017-spec-008-changelog-fragments-and.json
-│   │   └── TASK-018-spec-009-run-the-framework-from-.json
+│   │   ├── TASK-018-spec-009-run-the-framework-from-.json
+│   │   └── TASK-019-spec-010-more-rules-checked-by-t.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -211,6 +215,8 @@ project_template/
 │   │   ├── 023-tree-lists-changelog-fragments.md
 │   │   ├── 024-closeout-test-downloads-python.md
 │   │   ├── 025-ci-status-unreadable-reported-as-failure.md
+│   │   ├── 026-new-issue-read-as-resolved.md
+│   │   ├── 027-generated-fix-to-dirty-file-missed.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -219,6 +225,7 @@ project_template/
 │   │   ├── 003-spec-006-strict-csp-for-the-template-hub.md
 │   │   ├── 004-spec-007-rules-by-tools-and-noun-verb-cl.md
 │   │   ├── 005-spec-009-framework-outside-the-project.md
+│   │   ├── 006-spec-010-rules-at-the-right-moment.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -230,6 +237,7 @@ project_template/
 │   │   ├── 007-rules-by-tools-and-noun-verb-cli.md
 │   │   ├── 008-changelog-fragments.md
 │   │   ├── 009-framework-outside-project.md
+│   │   ├── 010-rules-at-the-right-moment.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -337,6 +345,7 @@ project_template/
 │       │   ├── api_runs_templates.py
 │       │   ├── api_templates.py
 │       │   ├── common.py
+│       │   ├── context_paths.py
 │       │   ├── db_pack.py
 │       │   ├── db_platform_pack.py
 │       │   ├── db_platform_templates.py
@@ -355,6 +364,7 @@ project_template/
 │       │   ├── ollama_pack.py
 │       │   ├── other_packs.py
 │       │   ├── project_docs.py
+│       │   ├── pyproject_template.py
 │       │   ├── python_config_templates.py
 │       │   ├── python_pack.py
 │       │   ├── rust_pack.py
@@ -402,6 +412,7 @@ project_template/
 │   ├── test_spec007.py
 │   ├── test_spec008.py
 │   ├── test_spec009.py
+│   ├── test_spec010.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

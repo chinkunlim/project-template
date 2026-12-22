@@ -12,7 +12,7 @@ import logging
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -142,7 +142,7 @@ def _graphify_summary(project: Path) -> dict[str, Any]:
     newest = graph_json if graph_json.is_file() else (arch_json if arch_json.is_file() else None)
     updated_at = ""
     if newest is not None:
-        updated_at = datetime.fromtimestamp(newest.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+        updated_at = datetime.fromtimestamp(newest.stat().st_mtime, tz=timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
     return {"ready": graph_json.is_file(), "updated_at": updated_at, "arch_graph": arch_json.is_file()}
 
 

@@ -12,7 +12,10 @@ Purpose:
 """
 from __future__ import annotations
 
+import inspect
 import logging
+import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -358,6 +361,53 @@ TOOLS = (
 )
 
 
+COMMON_PARAMS = {"folder", "confirm"}  # explained once in MCP_INSTRUCTIONS, not in every tool
+
+
+def tool_description(fn: Any) -> str:
+    """Short tool description for agents: the docstring's first paragraph plus one clause per parameter.
+
+    Every tool description is loaded into the agent's context, so it carries only what is needed to
+    call the tool; the full docstring stays in the code (SPEC-010 R14).
+
+    Args:
+        fn: Tool function.
+
+    Returns:
+        The description.
+    """
+    doc = inspect.getdoc(fn) or ""
+    summary = " ".join(doc.split("\n\n", 1)[0].split())
+    args = re.search(r"^Args:\n(.*?)(?:\n\n|\Z)", doc, re.M | re.S)
+    notes = []
+    for name, text in re.findall(r"^\s{4}(\w+):\s*(.+?)(?=\n\s{4}\w+:|\Z)", args.group(1) if args else "", re.M | re.S):
+        if name not in COMMON_PARAMS:
+            clause = " ".join(text.split()).split("; ")[0].rstrip(".")
+            if "Options`" not in clause:  # option objects describe their fields in the input schema
+                notes.append(f"{name}: {clause[:60]}")
+    return summary + (" Args — " + "; ".join(notes) + "." if notes else "")
+
+
+def _without_titles(schema: Any) -> Any:
+    """Drop what repeats elsewhere from a JSON schema: `title` keys (the parameter names again) and the
+    docstrings of option classes under `$defs` (the choices come from `describe_options`).
+
+    Args:
+        schema: JSON schema (or part of one).
+
+    Returns:
+        The compact schema.
+    """
+    if isinstance(schema, dict):
+        defs = {name: {k: _without_titles(v) for k, v in body.items() if k not in ("title", "description")}
+                for name, body in schema.get("$defs", {}).items()}
+        compact = {key: _without_titles(value) for key, value in schema.items() if key not in ("title", "$defs")}
+        return {**compact, **({"$defs": defs} if defs else {})}
+    if isinstance(schema, list):
+        return [_without_titles(value) for value in schema]
+    return schema
+
+
 def build_template_mcp() -> Any:
     """Create the MCP server with the template's tools.
 
@@ -366,9 +416,21 @@ def build_template_mcp() -> Any:
     """
     from mcp.server import MCPServer
 
-    server = MCPServer("project-template", instructions=MCP_INSTRUCTIONS, version=FRAMEWORK_VERSION)
+    class CompactMCPServer(MCPServer):
+        """Lists tools with title-free input schemas: what agents load stays small (SPEC-010 R14)."""
+
+        async def list_tools(self) -> list[Any]:
+            """List the tools with compact input schemas.
+
+            Returns:
+                MCP tool definitions.
+            """
+            tools = await super().list_tools()
+            return [tool.model_copy(update={"input_schema": _without_titles(tool.input_schema)}) for tool in tools]
+
+    server = CompactMCPServer("project-template", instructions=MCP_INSTRUCTIONS, version=FRAMEWORK_VERSION)
     for tool in TOOLS:
-        server.tool()(tool)
+        server.tool(description=tool_description(tool))(tool)
     return server
 
 
@@ -393,4 +455,20 @@ def main() -> int:
     Returns:
         Process exit code.
     """
+    if "--measure" in sys.argv[1:]:  # `[context] mcp_measure` (SPEC-010 R13): print the size agents load, then exit
+        print(measure_tools())
+        return 0
     return run_command("template_mcp", _serve_stdio, [])
+
+
+def measure_tools() -> int:
+    """Characters an agent loads from this server: every tool's description plus its input schema.
+
+    Returns:
+        The character count.
+    """
+    import asyncio
+    import json
+
+    tools = asyncio.run(build_template_mcp().list_tools())
+    return sum(len(tool.description or "") + len(json.dumps(tool.input_schema, ensure_ascii=False)) for tool in tools)

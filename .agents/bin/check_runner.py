@@ -317,6 +317,37 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
     return gates
 
 
+def refresh_generated() -> list[str]:
+    """Update generated files before checking, the same set `commit` updates (SPEC-010 R9).
+
+    A stale README count or a missing back-link is fixed instead of failing the check and making
+    the agent run two more commands. CI and `finish` pass `--no-fix` so they stay read-only.
+
+    Returns:
+        Repo-relative paths that changed.
+    """
+    sys.path.insert(0, str(SCRIPTS))
+    import auto_commit  # noqa: E402  (same folder; owns the list of generated files)
+
+    return auto_commit.refresh_generated_docs()
+
+
+def rule_lines(output: str) -> list[str]:
+    """Rule IDs behind the ruff codes in a failed lint (SPEC-010 R2); empty without the registry.
+
+    Args:
+        output: Lint output.
+
+    Returns:
+        Lines from `rule_registry.ruff_rule_lines`.
+    """
+    try:
+        import rule_registry
+    except ImportError:
+        return []
+    return rule_registry.ruff_rule_lines(output) if hasattr(rule_registry, "ruff_rule_lines") else []
+
+
 def run_all(args: argparse.Namespace) -> list[GateResult]:
     """Run every gate, configured command and (optionally) the tests.
 
@@ -332,7 +363,8 @@ def run_all(args: argparse.Namespace) -> list[GateResult]:
         command, hints = configured_command(name)
         if command:
             result = run_gate(name, command, ROOT, args.verbose)
-            result.summary = "\n".join([result.summary, *hints])
+            rules = rule_lines(result.summary) if name == "lint" and result.returncode else []
+            result.summary = "\n".join([result.summary, *rules, *hints])
             results.append(result)
         elif hints:
             results.append(GateResult(name, 0, "\n".join(hints)))
@@ -363,9 +395,13 @@ def main(argv: list[str] | None = None) -> int:
                        ("--changed", "只檢查 git diff 涉及的檔案"), ("--tests", "也執行 [commands] test"),
                        ("--quick", "搭配 --tests：只跑快速測試組（[commands] test_quick，未設定時跑改到的檔案相關測試）"),
                        ("--no-cache", "不沿用測試結果快取"),
-                       ("--extra", "也執行 [testing.optional] 打開的選用測試（負載、資安掃描、無障礙、視覺）"), ("--evals", "也執行 [commands] evals")):
+                       ("--extra", "也執行 [testing.optional] 打開的選用測試（負載、資安掃描、無障礙、視覺）"), ("--evals", "也執行 [commands] evals"),
+                       ("--no-fix", "只檢查，不自動更新產生的檔案（CI、--json 與 finish 一律如此）")):
         parser.add_argument(flag, action="store_true", help=text)
     args = parser.parse_args(argv)
+    fixed = [] if args.no_fix or args.json or os.environ.get("CI") else refresh_generated()
+    if fixed:
+        print(f"🔄 已自動更新產生的檔案（目錄樹、README 數字、功能盤點、反向連結）：{', '.join(fixed)}；記得 commit")
     results = run_all(args)
     failed = [r for r in results if r.returncode != 0]
     if args.json:
@@ -380,10 +416,12 @@ def main(argv: list[str] | None = None) -> int:
             hints = [ln for ln in r.summary.splitlines() if ln.startswith(("ℹ️", "⚠️"))]
             if hints:
                 print("\n".join(hints))
-        if args.changed:  # RULE-CORE-003 at the moment it matters (SPEC-007 R1.1)
+        if args.changed:  # RULE-CORE-003 and the folder's manual rules at the moment they matter (SPEC-007 R1.1, SPEC-010 R7)
             import adr_links  # noqa: E402
+            import path_rules  # noqa: E402
 
-            for line in adr_links.hint_lines(ROOT, changed_files(ROOT)):
+            changed = changed_files(ROOT)
+            for line in adr_links.hint_lines(ROOT, changed) + path_rules.hint_lines(ROOT, load_config(ROOT), changed):
                 print(line)
         print(f"{'✅ 全部通過' if not failed else f'❌ {len(failed)} 項未通過'}（{len(results)} 項檢查）")
     return 1 if failed else 0

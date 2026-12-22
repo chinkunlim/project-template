@@ -145,3 +145,7 @@ command = 'python3 scripts/hub.py autostart on / python3 scripts/hub.py autostar
 [[help.intents]]
 words = '從母版更新各專案 Graphify / 掃描狀態 / 寫建議'
 command = 'python3 scripts/hub.py graphify [專案] / python3 scripts/hub.py scan [專案] / python3 scripts/hub.py feedback-add <專案> "<內容>"'
+
+[context]
+# MCP tool descriptions + input schemas agents load from the template MCP (SPEC-010 R13)
+mcp_measure = "python3 scripts/template_mcp.py --measure"

@@ -238,7 +238,7 @@ def is_project_markdown(rel: str) -> bool:
     """
     if not rel.endswith(".md") or rel in GENERATED_MD or rel.startswith(GENERATED_MD_PREFIXES):
         return False
-    if rel.endswith("/_TEMPLATE.md"):
+    if rel.endswith(("/_TEMPLATE.md", "/CLAUDE.md", "/GEMINI.md")):  # nested agent files come from `sync` (SPEC-010 R6)
         return False
     return not rel.startswith("docs/standards/") or rel == "docs/standards/PROJECT_RULES.md"
 

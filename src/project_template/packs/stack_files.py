@@ -13,6 +13,7 @@ import logging
 from typing import Any
 
 from project_template.packs.api_platform_pack import ENV_LINES as API_ENV_LINES
+from project_template.packs.context_paths import context_paths_toml
 from project_template.packs.db_platform_pack import ENV_LINES as DB_ENV_LINES
 
 logger = logging.getLogger(__name__)
@@ -301,7 +302,7 @@ def build_project_toml(
     )
     if settings.get("web_port") and settings.get("web_command"):
         rendered += f"\n[web]\nport = {int(settings['web_port'])}\ncommand = {_toml_list(settings['web_command'])}\n"
-    return rendered
+    return rendered + context_paths_toml(settings)  # rules shown when these folders are touched (SPEC-010 R5)
 
 
 def build_gitignore(languages: list[str]) -> str:

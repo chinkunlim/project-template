@@ -24,10 +24,10 @@ python3 scripts/agentctl.py adr list
 ```
 
 - `--status Proposed`：ADR 草稿，等使用者決定；ADR 狀態可用 `Proposed`、`Accepted`、`Deprecated`、`"Superseded by ADR-NNN"`。
-- ISSUE 狀態：`open`、`mitigated`、`resolved`；`adr list`／`issue list` 一行一筆：編號、狀態、標題。
+- ISSUE 狀態：`open`、`mitigated`、`resolved`；標 `resolved` 時，「防回歸」寫的測試檔與 `test_…` 名稱必須存在，否則拒絕（SPEC-010）。`--symptom`、`--test` 是 `--summary`、`--prevention` 的別名。`adr list`／`issue list` 一行一筆：編號、狀態、標題。
 
 - `--roadmap`：同時在 `docs/ROADMAP.md` 開一個 `R-NN`；`--supersedes ADR-NNN`：舊 ADR 改成 `Superseded by <新編號>` 並互相連結。
-- 文件反向連結由 `agentctl commit` 自動補（也可 `agentctl docs fix`）；`agentctl docs check` 確認連結、索引與狀態（RULE-DOCS-010）。
+- 文件反向連結由 `agentctl commit` 與 `agentctl check` 自動補（也可 `agentctl docs fix`）；`agentctl docs check` 確認連結、索引與狀態（RULE-DOCS-010）。
 - `fix` 類 commit 沒有 `Refs: ISSUE-NNN` 時，`agentctl commit` 會提醒（RULE-CORE-004）；改到 ADR 相關的檔案時會列出那份 ADR（RULE-CORE-003）。
 
 新紀錄依照資料夾裡的 `_TEMPLATE.md` 產生（可自行修改範本）；產生的檔案會留下 `TODO` 欄位（方案比較、根因、防回歸測試），**Agent 必須補完**；並在相關程式碼加註 `Refs: ADR-NNN` / `Refs: ISSUE-NNN`。

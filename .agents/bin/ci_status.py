@@ -26,6 +26,9 @@ import time
 
 FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
+import netcheck  # noqa: E402  (SPEC-010 R15)
+
 logger = logging.getLogger(__name__)
 FIELDS = "databaseId,name,status,conclusion,url,headSha"
 
@@ -58,8 +61,9 @@ def fetch_runs(root: Path, sha: str) -> list[dict] | None:
     """
     res = subprocess.run(["gh", "run", "list", "--commit", sha, "--json", FIELDS], cwd=root,
                          capture_output=True, text=True, check=False)
-    if res.returncode != 0:
-        logger.warning("gh run list failed: %s", res.stderr.strip())
+    if res.returncode != 0:  # network trouble is retried by wait_for (ISSUE-025); other errors too, until the deadline
+        kind = "network" if netcheck.is_network_error(res.stderr) else "gh"
+        logger.warning("gh run list failed (%s): %s", kind, res.stderr.strip()[-200:])
         return None
     return json.loads(res.stdout or "[]")
 

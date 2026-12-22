@@ -212,7 +212,8 @@ def record_findings(root: Path, known: dict[str, list[Path]]) -> list[Finding]:
         superseded = re.search(r"Superseded by (ADR-\d{3})", STATUS_RE.search(text).group(1) if STATUS_RE.search(text) else "")
         if superseded and superseded.group(1) not in known:
             out.append(Finding("must", "狀態矛盾", rel, f"標為被 {superseded.group(1)} 取代，但它不存在"))
-        if rid.startswith("ISSUE-") and "已根治" in text:
+        status_line = STATUS_RE.search(text)  # the status line only: the template's hint text also says 已根治 (ISSUE-026)
+        if rid.startswith("ISSUE-") and status_line and "已根治" in status_line.group(1):
             section = text.split("## 4.", 1)[1] if "## 4." in text else ""
             if not section.strip() or "TODO" in section.split("\n## ", 1)[0]:
                 out.append(Finding("must", "狀態矛盾", rel, "標「已根治」但「防回歸」沒有寫測試：補上測試名稱，或改回「已規避」"))

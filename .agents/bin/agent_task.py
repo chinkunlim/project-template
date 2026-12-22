@@ -449,6 +449,9 @@ def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False
         [f"**狀態**: `{task['status']}`", f"**相關範圍**: `{md_cell(', '.join(paths) or '-')}`"],
     )
     print(f"✅ 已建立任務卡 `{task_id}` ({path.relative_to(ROOT)})" + (f"，工作規模 {scope[0]}" if scope[0] else ""))
+    import path_rules  # noqa: E402  (same .agents/lib already on sys.path)
+
+    print(path_rules.JUDGMENT_REMINDER)
     _scope_hints(scope[0], task["scale_at_create"])
     return 0
 

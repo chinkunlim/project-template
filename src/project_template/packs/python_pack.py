@@ -26,10 +26,10 @@ from project_template.packs.common import write_file as _write
 from project_template.packs.db_pack import DB_DEPENDENCIES, scaffold_db_pack
 from project_template.packs.db_platform_pack import scaffold_db_platform
 from project_template.packs.ollama_pack import scaffold_ollama_pack
+from project_template.packs.pyproject_template import PYPROJECT_TEMPLATE
 from project_template.packs.python_config_templates import (
     PY_LOGGING,
     PY_SETTINGS,
-    PYPROJECT_TEMPLATE,
     PYTHON_VERSION,
 )
 from project_template.packs.security_pack import PY_TEST_GUARD

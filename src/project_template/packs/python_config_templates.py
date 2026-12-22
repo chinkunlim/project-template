@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Starter Python configuration, logging and `pyproject.toml` text templates.
+"""Starter Python configuration and logging text templates.
 
 Purpose:
     Keeps `packs/python_pack.py` concise while storing the full starter source
-    templates for `config/settings.py`, `config/logging_setup.py`, and `pyproject.toml`.
+    templates for `config/settings.py` and `config/logging_setup.py` (`pyproject.toml` lives in
+    `packs/pyproject_template.py`).
 """
 
 from __future__ import annotations
@@ -451,46 +452,4 @@ def setup_logging(level: str = "INFO", log_dir: Path | None = None) -> str:
     python = sys.version.split()[0]
     logger.info("run started pid=%s python=%s log_dir=%s", os.getpid(), python, log_dir)
     return run_id
-'''
-
-PYPROJECT_TEMPLATE = '''[project]
-name = {dist_json}
-version = "0.1.0"
-description = {description_json}
-readme = "README.md"
-requires-python = ">={python_version}"
-dependencies = {deps_toml}  # add with `uv add <package>` (never `pip install`)
-
-[project.scripts]
-{dist} = "{pkg}.entrypoints.cli:main"{server}
-
-[dependency-groups]
-dev = {dev_toml}  # add with `uv add --dev <package>`
-
-[build-system]
-requires = ["setuptools>=68.0"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.uv]
-# Use uv's own downloaded Python (see .python-version), never the system / Homebrew one
-python-preference = "only-managed"
-
-[tool.ruff]
-line-length = 110
-target-version = "py311"
-src = ["src", "tests"]
-# Framework-managed files (updated by `agentctl update`) and non-Python folders are not linted here
-extend-exclude = ["scripts", ".agents", "gas", "web", "legacy", "data"]
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "B"]
-
-[tool.mypy]
-python_version = "{python_version}"
-files = ["src"]
-mypy_path = "src"
-strict = true
 '''

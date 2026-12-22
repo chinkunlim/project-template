@@ -15,6 +15,8 @@ import json
 import logging
 import os
 import re
+import shlex
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -50,9 +52,11 @@ INTENTS: list[tuple[str, str]] = [
     ("一次發版推送並建立 Release", f"{A} release ship 先預覽三個步驟，使用者同意推送與發布後 {A} release ship --yes"),
     ("記錄驗收結果、記下這個決定", f'{A} task note TASK-NNN "<內容>"（寫進任務卡，對話被壓縮也不會遺失）'),
     ("寫 ADR、做了架構取捨", f'{A} adr new <slug> --title "..." --summary ... --decision ...（--status Proposed 為草稿）；改狀態 {A} adr status ADR-NNN <狀態>'),
-    ("找到錯誤根因、寫 ISSUE", f'{A} issue new <slug> --title "..." --summary ... --cause ... --fix ...；修好後 {A} issue status ISSUE-NNN resolved'),
+    ("找到錯誤根因、寫 ISSUE", f'{A} issue new <slug> --title "..." --symptom ... --cause ... --fix ... --test tests/test_x.py::test_y；'
+     f'修好後 {A} issue status ISSUE-NNN resolved（防回歸的測試要存在）'),
     ("列出 ADR、列出已知問題、列出規格", f"{A} adr list／{A} issue list／{A} spec list"),
     ("寫規格、改規格狀態", f'{A} spec new "<標題>" --slug <english-slug>；{A} spec status SPEC-NNN <Draft|Approved|Implemented>'),
+    ("規格做完、結束規格、規格完成", f"{A} spec done SPEC-NNN（場景都有測試才會把規格、計畫、任務一起改成完成）"),
     ("ROADMAP 新增、改狀態", f'{A} roadmap add <類別> "<項目>"；{A} roadmap set R-NN <狀態> --note "..."'),
     ("計畫步驟完成、勾選計畫", f"{A} plan done PLAN-NNN <步驟...>（--all 全部勾選並改成完成）"),
     ("補文件反向連結", f"{A} docs fix（commit 時也會自動補）"),
@@ -248,6 +252,30 @@ def skill_descriptions(root: Path) -> int:
     return total
 
 
+def mcp_chars(root: Path, command: str) -> int | None:
+    """Measure the MCP tool descriptions and input schemas an agent loads (SPEC-010 R13).
+
+    The framework uses only the standard library, so the project's own Python measures its server:
+    `[context] mcp_measure` is a command that prints one number.
+
+    Args:
+        root: Project root directory.
+        command: The measuring command ("" when the project has not set one).
+
+    Returns:
+        Characters, or None when there is no command or it failed.
+    """
+    if not command.strip():
+        return None
+    try:
+        res = subprocess.run(shlex.split(command), cwd=root, capture_output=True, text=True, timeout=120, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        logger.warning("mcp measure failed: %s", exc)
+        return None
+    numbers = re.findall(r"^\d+$", res.stdout, re.M)
+    return int(numbers[-1]) if res.returncode == 0 and numbers else None
+
+
 def context_report(root: Path) -> dict:
     """Measure what every conversation loads, against the `[context]` budgets.
 
@@ -278,8 +306,10 @@ def context_report(root: Path) -> dict:
     others = [g for g in agent_env.global_skills(Path.home()) if g["name"] not in agent_env.project_skills(root)]
     report["global_skill_chars"] = sum(g["chars"] for g in others)
     report["global_skill_count"] = len(others)
+    report["mcp_chars"] = mcp_chars(root, str(limits.get("mcp_measure", "")))
     report["within_limits"] = (
-        agents_chars <= int(limits.get("agents_md_max_chars", 4000))
+        (report["mcp_chars"] is None or report["mcp_chars"] <= int(limits.get("mcp_max_chars", 8000)))
+        and agents_chars <= int(limits.get("agents_md_max_chars", 4000))
         and report["always_loaded_chars"] <= int(limits.get("always_loaded_max_chars", 12000))
         and report["board_lines"] <= int(limits.get("board_max_lines", 40))
         and not report["volatile"]
@@ -296,6 +326,10 @@ def print_context(report: dict) -> None:
     lim = report["limits"]
     print(f"AGENTS.md：{report['agents_md_chars']} 字（上限 {lim.get('agents_md_max_chars')}）")
     print(f"skill 描述：{report['skill_description_chars']} 字；每次常駐合計 {report['always_loaded_chars']} 字（上限 {lim.get('always_loaded_max_chars')}）")
+    if report.get("mcp_chars") is not None:
+        print(f"MCP 工具描述＋參數：{report['mcp_chars']} 字（上限 {lim.get('mcp_max_chars', 8000)}；agent 連上這個 MCP 時載入）")
+    elif lim.get("mcp_measure"):
+        print("MCP：量測失敗（[context] mcp_measure 的指令沒有印出數字）")
     print(f"這台電腦的全域 skill：{report.get('global_skill_count', 0)} 個、描述 {report.get('global_skill_chars', 0)} 字"
           "（每台電腦不同，不算進預算；`agentctl doctor --agents` 看重複與同名）")
     print(f"交接看板＋最近一次交接：{report['board_lines']} 行（上限 {lim.get('board_max_lines')}）")

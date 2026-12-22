@@ -220,3 +220,11 @@
 ### [2026-12-22 01:39 UTC] 建立任務 `TASK-017`: SPEC-008: changelog fragments and a handoff board without per-commit churn (ADR-010) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-22 01:49 UTC] 建立任務 `TASK-018`: SPEC-009: run the framework from a shared per-version store instead of copying it into every project (ADR-011) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
+
+### [2026-12-22 02:01 UTC] 完成任務 `TASK-017` — SPEC-008: changelog fragments and a handoff board without per-commit churn (ADR-010) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: Commits write changelog.d fragments, finish --tag merges them, the board keeps only the task table, unattributed commits are reported; 14 SPEC-008 tests
