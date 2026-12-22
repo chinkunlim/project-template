@@ -333,9 +333,9 @@ class EfficiencyTest(unittest.TestCase):
         self.assertTrue(secret_rules.pii_findings("電話 0912-345-678"))  # gitleaks:allow - a fake number that the phone rule must still catch
 
     def test_decisions_and_roadmap(self) -> None:
-        """@spec SPEC-011 S16: ADR-012 is Proposed, the ROADMAP has the three items, ISSUE-006 is resolved."""
+        """@spec SPEC-011 S16: ADR-012 exists (Proposed, later Accepted), the ROADMAP has the three items, ISSUE-006 is resolved."""
         decisions = (TEMPLATE_ROOT / "docs" / "adr" / "DECISIONS.md").read_text(encoding="utf-8")
-        self.assertRegex(decisions, r"\[ADR-012\][^\n]*\| Proposed \|")
+        self.assertRegex(decisions, r"\[ADR-012\][^\n]*\| (Proposed|Accepted) \|")  # accepted on 2026-12-22 (option C)
         roadmap = (TEMPLATE_ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
         for words in ("external 模式", "框架訊息集中管理", "feature 級的最短流程"):
             self.assertIn(words, roadmap)

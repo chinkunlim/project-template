@@ -33,6 +33,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009; `--project` overrides
@@ -124,6 +125,71 @@ def apply_plan(plan: dict[str, list[str]], mapping: dict[str, Path], installer) 
     for rel in plan["conflict"]:
         shutil.copy2(mapping[rel], ROOT / f"{rel}.template")
     return plan["update"] + plan["add"] + plan["same"]
+
+
+def template_base(template_dir: Path, commit: str, rel: str) -> str | None:
+    """The template's copy of a file at the commit the project last installed (ADR-012 option C).
+
+    Args:
+        template_dir: Template folder (a git repository).
+        commit: `template_commit` from `framework.lock` (a `+dirty` suffix is ignored).
+        rel: Repo-relative path inside the template.
+
+    Returns:
+        The file text, or None when that version cannot be read.
+    """
+    sha = commit.split("+", 1)[0].strip()
+    if not sha or sha == "unversioned":
+        return None
+    res = subprocess.run(["git", "show", f"{sha}:{rel}"], cwd=template_dir, capture_output=True, text=True, check=False)
+    return res.stdout if res.returncode == 0 else None
+
+
+def merge_text(current: str, base: str, new: str) -> str | None:
+    """Three-way merge: the project's edits and the template's changes since `base`.
+
+    Args:
+        current: The project's file.
+        base: The template's file when it was installed.
+        new: The template's file now.
+
+    Returns:
+        The merged text, or None when both sides changed the same lines.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = []
+        for name, text in (("current", current), ("base", base), ("new", new)):
+            path = Path(tmp) / name
+            path.write_text(text, encoding="utf-8")
+            paths.append(str(path))
+        res = subprocess.run(["git", "merge-file", "-p", *paths], capture_output=True, text=True, check=False)
+    return res.stdout if res.returncode == 0 else None
+
+
+def merge_conflicts(conflicts: list[str], mapping: dict[str, Path], template_dir: Path, commit: str) -> tuple[list[str], list[str]]:
+    """Merge every file the project edited with the template's new version; keep `*.template` only when that fails.
+
+    Args:
+        conflicts: Repo-relative files the project changed.
+        mapping: Destination path -> template source path.
+        template_dir: Template folder.
+        commit: `template_commit` recorded in the project's lock.
+
+    Returns:
+        `(merged, still_conflicting)` paths.
+    """
+    merged, still = [], []
+    for rel in conflicts:
+        base = template_base(template_dir, commit, mapping[rel].relative_to(template_dir).as_posix())
+        target = ROOT / rel
+        text = merge_text(target.read_text(encoding="utf-8"), base, mapping[rel].read_text(encoding="utf-8")) if base is not None else None
+        if text is None:
+            still.append(rel)
+            continue
+        target.write_text(text, encoding="utf-8")
+        (ROOT / f"{rel}.template").unlink(missing_ok=True)
+        merged.append(rel)
+    return merged, still
 
 
 def retire_skills(root: Path, lock_files: dict[str, str], retired: dict[str, str], sha256_of, dry_run: bool) -> list[str]:
@@ -343,9 +409,14 @@ def main(argv: list[str] | None = None) -> int:
             print('📐 會寫入 [project] scale = "system" 並記錄基準（更新前就缺的檔案只列為建議）')
         return 0
     current = apply_plan(plan, mapping, installer)
+    merged, still = merge_conflicts(plan["conflict"], mapping, template_dir, str(lock.get("template_commit", "")))
+    if merged:  # ADR-012 option C: the project's edits and the template's changes, merged
+        print(f"🔀 自動合併 {len(merged)} 個專案改過的框架檔：{', '.join(merged[:8])}" + ("；其餘留 *.template 請手動合併" if still else ""))
     for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False):
         print(message)
-    kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in plan["conflict"]}
+    kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in still}
+    # a merged file still differs from the template: record the template's hash so the next update merges again
+    kept.update({rel: installer.sha256_of(mapping[rel]) for rel in merged})
     try:  # keep the original install hash of conflicts so they stay detectable next time
         installer.write_lock(ROOT, template_dir, version, skills, current, keep=kept)
     except TypeError:  # a template older than SPEC-004 has no `keep`
@@ -374,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         for line in res.stdout.splitlines():  # cleanups of leftovers from older versions (SPEC-004 R2.3)
             if line.startswith("🧹"):
                 print(line)
-    print(f"✅ 已更新 {len(plan['update']) + len(plan['add'])} 個檔案；{len(plan['conflict'])} 個衝突請手動合併 (*.template)。")
+    print(f"✅ 已更新 {len(plan['update']) + len(plan['add'])} 個檔案、自動合併 {len(merged)} 個；{len(still)} 個衝突請手動合併 (*.template)。")
     return 0
 
 

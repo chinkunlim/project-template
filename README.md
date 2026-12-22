@@ -202,7 +202,7 @@ my_app/
 10. **網頁與 API 模組**（`--with api`／`--with web`／`--with db`）：HTTP、MCP、網頁三個入口共用 `entrypoints/composition.py` 的單一組裝點；錯誤一律 `{detail, code, hint}`、500 不洩漏內部訊息；嚴格 CSP（只能跑自己的檔案）、請求大小上限、`ACCESS_MODE`（open／token／login）讓手機平板安全連線；資料庫預設 WAL 與 UTC、冪等鍵、偏好設定存伺服器、備份含還原演練與加密異地副本（拒絕 iCloud）、單一背景排程器；`agentctl resource new <名稱>` 一次產生服務、路由、MCP 工具（含 confirm）、網頁呼叫與測試；CI 的 `e2e` job 用瀏覽器確認 CSP 違規與主控台錯誤都是 0；`frontend-design` 會檢查 8pt 間距與文字對比，並用 `--gallery` 比較 3～5 版原型。
 11. **規範與選用測試**：`docs/standards/` 新增 OWASP Top 10、Twelve-Factor、存取模式、開工第一天資安清單、提示注入、CRUD、設計模式、可觀察性、外部服務、瀏覽器自動化與選用測試總覽；`system` 級專案在 `ARCHITECTURE.md` 填 OWASP 與 Twelve-Factor 對照；`[quality.ceilings]` 讓技術債只減不增；負載、資安掃描、無障礙、視覺回歸測試在 `[testing.optional]` 打開後用 `agentctl check --extra` 執行，不拖慢一般檢查。
 7. **AGENTS.md**：「使用者說什麼 → 執行什麼」對照表；核心規則包括出示執行證據、與 ADR 衝突要先問、錯誤與決策即時記錄、通用規則回寫模板（`docs/TEMPLATE_FEEDBACK.md`）；專案特有規則寫 `docs/standards/PROJECT_RULES.md`（模板更新不會覆蓋）。
-8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案，衝突檔另存 `*.template`。
+8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案；專案改過的檔案用三方合併（ADR-012），兩邊改到同一行才另存 `*.template`。
    - **規則交給工具、在對的時機出現（SPEC-010）**：新專案的 ruff 多檢查吞掉例外、時區、print、私有成員與注入；動到 `services`、`adapters`、`entrypoints`、`adapters/db`、`web` 時，巢狀 `CLAUDE.md`、`commit` 與 `check --changed` 列出那個資料夾的人工規則；`check` 自動更新產生的檔案；`spec done`、`issue new --symptom … --test …` 一個指令完成。
    - **協作安全與自動紀錄（SPEC-011）**：`commit` 不會提交其他 Agent 進行中任務的檔案；任務卡與看板原子寫入加鎖；Claude Code 的 hook 自動保存對話、WIP 快照與 `docs/history/` 摘要；`conversations bundle` 產生交接包；`records check|renumber` 處理平行工作的撞號；母版測試平行執行（約 1.5 分鐘）。
    - **框架放在專案外（選用）**：`agentctl framework mode external --yes` 把 `.agents/bin`、`.agents/lib`（約 1.6 萬行）移出專案，改用 `~/.cache/agentctl/<版本>/`（依 `framework.lock` 的版本從 `[framework] source` 取一次，之後離線可用，多版本並存）；Agent 搜尋與圖譜只看到專案自己的程式。`framework mode vendored --yes` 切回。新專案預設仍是 vendored（SPEC-009、ADR-011）。
@@ -283,7 +283,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->404<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
+母版目前有 <!-- fact:tests -->408<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
 
 ```bash
 python3 tests/test_framework.py -v

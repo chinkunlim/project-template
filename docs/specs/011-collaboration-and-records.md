@@ -61,7 +61,7 @@
 
 ### 決策與待辦（R20、R21）
 
-- **R20**：ADR-012（Proposed）評估改用 copier 做範本更新，等使用者決定。
+- **R20**：ADR-012（Proposed）評估改用 copier 做範本更新，等使用者決定。（後續：2026-12-22 使用者選方案 C，改為 Accepted：衝突檔用三方合併。）
 - **R21**：ROADMAP 加上：external 模式改預設（需要使用者指定試用專案）、框架訊息集中管理以便翻譯、feature 級的最短流程。
 
 ### 不做 (Out of scope)

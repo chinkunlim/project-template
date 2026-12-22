@@ -1,6 +1,6 @@
-# ADR-012：評估改用 copier 做範本更新（草稿）
+# ADR-012：框架更新時，專案改過的檔案用三方合併（不改用 copier）
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-22
 - **Agent**：`claude-code`
 - **任務**：`TASK-020`
@@ -19,11 +19,11 @@
 
 ## 3. 決策與理由
 
-草稿：建議 C——保留現有流程，只把衝突檔改成三方合併（共同祖先取自母版上一版 tag），得到 copier 最有價值的部分而不重寫產生器。等使用者決定。
+選 C（2026-12-22 使用者決定）：保留現有的 `update_framework.py`，只把「專案改過的框架檔」改成三方合併。共同基準是專案上次安裝時的母版版本（`framework.lock` 的 `template_commit`，從母版 git 取出），用 `git merge-file` 合併「專案目前的檔案」與「母版的新版本」：合併成功直接寫回；兩邊改到同一行才另存 `*.template` 給人合併。合併後的檔案在 lock 記下母版新版的雜湊，下次更新仍會看出專案的修改並再次合併，不會被直接覆蓋。不採用 copier：要重寫整個產生器，且和 external 模式（SPEC-009）重疊。
 
 ## 4. 影響與代價
 
-C：`update_framework.py` 的衝突處理改成 `git merge-file`，合併失敗才留 `*.template`；需要讀得到母版的舊版 tag（本機母版或 `[framework] source`）。B：工作量最大，且和 SPEC-009 的 external 模式重疊。
+`update_framework.py` 的衝突處理改成 `git merge-file`（`merge_conflicts`），測試見 `tests/test_update_merge.py`。需要讀得到 lock 記錄的母版 commit；讀不到（例如 `unversioned`）時維持舊做法（留 `*.template`）。
 
 ## 相關文件
 
