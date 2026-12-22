@@ -54,6 +54,9 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "legacy", ".skills-cache",
 PLAN_LABELS = {"🔄 更新": "update", "➕ 新增": "add", "⚠️ 專案已修改": "conflict", "🗑️ 母版已移除": "removed"}
 # Gates about the project's own code: their failures do not block a framework update (SPEC-013 R5)
 PROJECT_CODE_GATES = frozenset({"code-review-guard", "graph", "imports", "lint", "typecheck", "dbcheck"})
+# The ROADMAP item's title puts the findings after this mark; an earlier update's unfinished item (ISSUE-041).
+FINDINGS_MARK = "（專案自己的程式）："
+OPEN_ITEM_RE = re.compile(r"^\| (R-\d+) \| 維運 \| (.+?) \| (?:待辦|進行中) \| update_all v[\w.]+ \|", re.MULTILINE)
 VERSION_RE = re.compile(r"框架 v([0-9A-Za-z.?+-]+) ➔ v([0-9A-Za-z.?+-]+)")
 
 
@@ -389,7 +392,7 @@ def roadmap_title(target: str, findings: list[str]) -> str:
     Returns:
         One line; `|` is escaped so it cannot split the table cell (Refs: ISSUE-039).
     """
-    return f"更新到 v{target} 後 agentctl check 未通過（專案自己的程式）：{'；'.join(findings)}".replace("|", "\\|")
+    return f"更新到 v{target} 後 agentctl check 未通過{FINDINGS_MARK}{'；'.join(findings)}".replace("|", "\\|")
 
 
 def record_findings(project: Path, target: str, findings: list[str]) -> str:
@@ -401,7 +404,8 @@ def record_findings(project: Path, target: str, findings: list[str]) -> str:
         findings: `split_failures()` items for the project's own code.
 
     Returns:
-        The new `R-NN`, or `?` when the item could not be added.
+        The `R-NN` of the item (an open one with the same findings is reused, an open one with other findings
+        is marked superseded by the new one; Refs: ISSUE-041), or `?` when the item could not be added.
     """
     roadmap = project / "docs" / "ROADMAP.md"
     template = project / ".agents" / "lib" / "scale_templates" / "ROADMAP.md"
@@ -409,9 +413,31 @@ def record_findings(project: Path, target: str, findings: list[str]) -> str:
         roadmap.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(roadmap, template.read_text(encoding="utf-8").replace("{name}", project.name))
     title = roadmap_title(target, findings)
+    findings_text = title.split(FINDINGS_MARK, 1)[1]
+    open_item = open_update_item(roadmap.read_text(encoding="utf-8") if roadmap.is_file() else "")
+    if open_item and open_item[1] == findings_text:
+        logger.info("roadmap: %s already lists the same findings", open_item[0])
+        return open_item[0]
     res = agentctl(project, "roadmap", "add", "維運", title, "--source", f"update_all v{target}")
     found = re.search(r"R-\d+", res.stdout)
-    return found.group(0) if found else "?"
+    if not found:
+        return "?"
+    if open_item:
+        agentctl(project, "roadmap", "set", open_item[0], "被取代", "--note", f"被 {found.group(0)} 取代（update_all v{target}）")
+    return found.group(0)
+
+
+def open_update_item(text: str) -> tuple[str, str] | None:
+    """Find the last unfinished ROADMAP item that an earlier update_all added.
+
+    Args:
+        text: ROADMAP.md content.
+
+    Returns:
+        `(R-NN, findings text)` of that item, or None when there is none.
+    """
+    items = [(m.group(1), m.group(2).split(FINDINGS_MARK, 1)[-1]) for m in OPEN_ITEM_RE.finditer(text)]
+    return items[-1] if items else None
 
 
 def render_table(plans: list[ProjectPlan]) -> str:

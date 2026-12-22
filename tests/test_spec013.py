@@ -290,6 +290,57 @@ class ApplyTest(unittest.TestCase):
         self.assertFalse(any(c[:1] == ("commit",) for c in calls))
 
 
+class RecordFindingsTest(unittest.TestCase):
+    """R5: a repeat update does not pile up ROADMAP items for the same findings (ISSUE-041)."""
+
+    def record(self, status: str, findings: list[str]) -> tuple[str, list[tuple[str, ...]]]:
+        """Record findings in a project whose ROADMAP already has an update_all item from v9.9.8.
+
+        Args:
+            status: Status of the existing item.
+            findings: Findings of the new update.
+
+        Returns:
+            The returned R-NN and the agentctl calls made.
+        """
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "docs").mkdir()
+        old = update_all.roadmap_title("9.9.8", ["graph：a -> b"])
+        (root / "docs" / "ROADMAP.md").write_text(
+            "| 編號 | 類別 | 項目 | 狀態 | 來源 | 備註 |\n|---|---|---|---|---|---|\n"
+            f"| R-01 | 維運 | {old} | {status} | update_all v9.9.8 | |\n", encoding="utf-8")
+        calls: list[tuple[str, ...]] = []
+
+        def fake_agentctl(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+            calls.append(args)
+            return completed(0, "✅ 已加入 ROADMAP：R-02" if args[:2] == ("roadmap", "add") else "")
+
+        with mock.patch.object(update_all, "agentctl", side_effect=fake_agentctl):
+            item = update_all.record_findings(root, "9.9.9", findings)
+        return item, calls
+
+    def test_same_findings_keep_the_open_item(self) -> None:
+        """An open item listing the same findings is reused; nothing is added."""
+        item, calls = self.record("待辦", ["graph：a -> b"])
+        self.assertEqual(item, "R-01")
+        self.assertEqual(calls, [])
+
+    def test_new_findings_supersede_the_open_item(self) -> None:
+        """Different findings add a new item and mark the open one superseded by it."""
+        item, calls = self.record("進行中", ["graph：c -> d"])
+        self.assertEqual(item, "R-02")
+        self.assertEqual(calls[0][:2], ("roadmap", "add"))
+        self.assertEqual(calls[1], ("roadmap", "set", "R-01", "被取代", "--note", "被 R-02 取代（update_all v9.9.9）"))
+
+    def test_finished_items_are_left_alone(self) -> None:
+        """A finished item does not count: the same findings returning get a new item."""
+        item, calls = self.record("完成", ["graph：a -> b"])
+        self.assertEqual(item, "R-02")
+        self.assertEqual(len(calls), 1)
+
+
 class OldProjectUpgradeTest(unittest.TestCase):
     """S8: a project carrying v3.6 leftovers passes docs lint after the update."""
 

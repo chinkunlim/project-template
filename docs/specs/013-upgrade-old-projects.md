@@ -28,7 +28,7 @@
 - **R2**：`AGENTS.md` 的規則區段（`RULES_START`～`RULES_END`）沒有任何 `**RULE-CORE-NNN**` 時視為舊格式：原檔封存到 `.agents/retired/AGENTS.v<舊版本>.md`，用母版的新格式重寫，保留專案名稱與第一段說明（`> …`）與 `[project]` 的語言設定（同新專案的產生方式）。訊息列出舊檔有、新格式沒有的章節標題，提醒把專案專屬內容搬到 `PROJECT_RULES.md`。已是新格式的 `AGENTS.md` 不動。
 - **R3**：產生 `AGENTS.md` 的範本與函式只有一份，放在框架函式庫（`.agents/lib/agents_md.py`，只用標準函式庫）；新專案產生器（`packs/project_docs.py`）與更新器都用它。
 - **R4**：`rules.lock.json` 維持是框架檔、由母版複製，不在專案內重建：R2 之後專案的 `AGENTS.md` 就有 lock 登記的 `RULE-CORE` 編號；在專案重建會讓它的雜湊和母版不同，下次更新被當成「專案改過」。
-- **R5**：`update_all --apply` 更新後用 `agentctl check --json` 判斷：失敗的檢查都屬於專案自己的程式（`code-review-guard`、`graph`、`imports`、`lint`、`typecheck`、`dbcheck`）時，照樣 commit 框架更新，並在該專案的 `docs/ROADMAP.md` 新增一項「更新到 vX 後 check 未通過：<檢查名稱與第一行原因>」（同一個 commit；沒有 ROADMAP 時從框架範本建立）。其他檢查失敗（框架或文件檢查）維持不 commit。`check` 無法執行或輸出不是 JSON 時也不 commit。
+- **R5**：`update_all --apply` 更新後用 `agentctl check --json` 判斷：失敗的檢查都屬於專案自己的程式（`code-review-guard`、`graph`、`imports`、`lint`、`typecheck`、`dbcheck`）時，照樣 commit 框架更新，並在該專案的 `docs/ROADMAP.md` 新增一項「更新到 vX 後 check 未通過：<檢查名稱與第一行原因>」（同一個 commit；沒有 ROADMAP 時從框架範本建立）。之前更新加入、還沒結束的項目問題相同時沿用它不新增；問題不同時新增一項並把舊的標「被取代」（ISSUE-041）。其他檢查失敗（框架或文件檢查）維持不 commit。`check` 無法執行或輸出不是 JSON 時也不 commit。
 - **R6**：更新結果表的狀態寫明哪一種：「✅ 已更新並 commit」、「✅ 已更新並 commit；專案程式有 N 項檢查待修（ROADMAP R-NN）」、「⚠️ 已更新，但框架檢查 <名稱> 未通過，未 commit」。
 
 ### 不做 (Out of scope)

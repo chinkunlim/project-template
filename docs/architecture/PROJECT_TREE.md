@@ -168,7 +168,8 @@ project_template/
 │   │   ├── TASK-020-spec-011-collaboration-safety-au.json
 │   │   ├── TASK-021-spec-012-fixes-need-an-issue-and.json
 │   │   ├── TASK-022-adr-012-option-c-three-way-merge.json
-│   │   └── TASK-023-r-12-upgrade-projects-from-v3-6-.json
+│   │   ├── TASK-023-r-12-upgrade-projects-from-v3-6-.json
+│   │   └── TASK-024-update-all-adds-a-duplicate-road.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -207,6 +208,7 @@ project_template/
 │   ├── history/
 │   │   ├── 2026-12-22-1710-claude-code.md
 │   │   ├── 2026-12-22-claude-code-2d15a6c5.md
+│   │   ├── 2026-12-22-claude-code-616e1eb5.md
 │   │   ├── 2026-12-22-claude-code-8143f6f9.md
 │   │   ├── 2026-12-22-claude-code-ad1451d0.md
 │   │   └── INDEX.md
@@ -251,6 +253,7 @@ project_template/
 │   │   ├── 038-migrated-agents-md-links-missing-integrations.md
 │   │   ├── 039-roadmap-item-shows-banner-not-finding.md
 │   │   ├── 040-spec013-test-literal-matches-release-version.md
+│   │   ├── 041-update-all-duplicate-roadmap-items.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
