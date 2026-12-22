@@ -686,8 +686,8 @@ class WorkflowTest(unittest.TestCase):
         self.assertFalse((self.root / ".agents" / "bin" / "finish.py.template").exists())
         self.assertNotEqual(stale.read_text(encoding="utf-8"), "# stale copy\n", "unmodified files are updated")
 
-    def test_update_lists_v30_scripts_without_deleting(self) -> None:
-        """A v3.0 project (framework scripts in `scripts/`) gets them listed as removed, never deleted."""
+    def test_update_removes_untouched_v30_scripts(self) -> None:
+        """A v3.0 project (framework scripts in `scripts/`): untouched leftovers are listed and removed (ADR-013; git history keeps them)."""
         old = self.root / "scripts" / "doctor.py"
         old.write_text("# v3.0 framework copy\n", encoding="utf-8")
         lock_path = self.root / ".agents" / "framework.lock"
@@ -698,7 +698,8 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("母版已移除", res.stdout)
         self.assertIn("scripts/doctor.py", res.stdout)
-        self.assertTrue(old.exists(), "removed framework files are only listed")
+        self.assertFalse(old.exists(), "untouched framework files the template removed are deleted")
+        self.assertIn("已移除 scripts/doctor.py", res.stdout)
 
 
 def make_old_project(base: Path) -> Path:

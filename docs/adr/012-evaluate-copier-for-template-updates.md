@@ -28,3 +28,5 @@
 ## 相關文件
 
 - [SPEC-011](../specs/011-collaboration-and-records.md)
+- [ADR-013](013-update-removes-retired-files-and-migrates-agents-md.md)
+- [SPEC-013](../specs/013-upgrade-old-projects.md)

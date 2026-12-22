@@ -195,3 +195,4 @@ v3.7.0 與 v3.7.1 發版時，本機的驗收與測試全部通過，推上 GitH
 ## 相關文件
 
 - [ISSUE-031](../known-issues/031-opentelemetry-cve-2026-126360.md)
+- [ADR-013](../adr/013-update-removes-retired-files-and-migrates-agents-md.md)

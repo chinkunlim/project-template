@@ -256,3 +256,11 @@
 ### [2026-12-22 08:13 UTC] 完成任務 `TASK-021` — SPEC-012: fixes need an ISSUE and decisions an ADR at commit time, with a written reason to skip (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: SPEC-012 implemented; every scenario has a test
+
+### [2026-12-22 08:36 UTC] 建立任務 `TASK-022`: ADR-012 option C: three-way merge framework files the project edited (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
+
+### [2026-12-22 08:37 UTC] 完成任務 `TASK-022` — ADR-012 option C: three-way merge framework files the project edited (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: update_framework merges project-edited framework files three-way against the installed template version; *.template only on overlapping edits

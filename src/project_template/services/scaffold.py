@@ -34,6 +34,7 @@ from typing import Any
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.framework import (
     FRAMEWORK_VERSION,
+    build_agents_md,
     debt_lib,
     dod_checklist,
     framework_file_map,
@@ -49,7 +50,6 @@ from project_template.config.settings import TEMPLATE_ROOT, env_flag, env_value
 from project_template.packs.docs_templates import docs_skeleton
 from project_template.packs.language_packs import generate_stack_files
 from project_template.packs.project_docs import (
-    build_agents_md,
     build_changelog_md,
     build_changelog_readme,
     build_handoff_md,

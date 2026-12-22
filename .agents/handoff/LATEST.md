@@ -15,6 +15,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
+### [2026-12-22 09:59 UTC] 完成任務 `TASK-023` — R-12: upgrade projects from v3.6 without failing on retired files, old AGENTS.md or project findings (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-013 implemented; every scenario has a test
+
+### [2026-12-22 09:49 UTC] 建立任務 `TASK-023`: R-12: upgrade projects from v3.6 without failing on retired files, old AGENTS.md or project findings (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `.agents/bin/update_framework.py, .agents/lib/agents_md.py, .agents/lib/framework_install.py, src/project_template/services/update_all.py, src/project_template/packs/project_docs.py, tests`
+
 ### [2026-12-22 09:10 UTC] Session Closeout (結束對話收尾) (by `claude-code`)
 - **檢查結果**: 測試與 Code Review Guard 通過
 - **目標**: 依使用者的優化關鍵（規則不靠記憶、內容少而準、不浪費不重複、能寫成工具的都寫、專業）持續改進母版，並完成深度掃描列出的所有問題
@@ -22,11 +30,3 @@
 - **下一步**: 照 ROADMAP 進行：R-12（v3.6→v3.13 升級轉移，試套用 5 個專案被 check 擋下已還原）→ R-13（更新各專案）→ R-14（Gemini 專案試 external，需先 commit 59 個檔案）→ R-11、R-07、R-06、R-10；R-15～R-20 是已知限制的修法
 - **交接備註**: 下一位 Agent 請先閱讀上方看板。
 - **本機對話紀錄**: `.agents/conversations/2026-12-22-1710-claude-code-summary.md`（只在這台電腦）
-
-### [2026-12-22 08:37 UTC] 完成任務 `TASK-022` — ADR-012 option C: three-way merge framework files the project edited (by `claude-code`)
-- **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: update_framework merges project-edited framework files three-way against the installed template version; *.template only on overlapping edits
-
-### [2026-12-22 08:36 UTC] 建立任務 `TASK-022`: ADR-012 option C: three-way merge framework files the project edited (by `claude-code`)
-- **狀態**: `in_progress`
-- **相關範圍**: `-`

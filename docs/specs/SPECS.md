@@ -22,3 +22,4 @@
 | [`010-rules-at-the-right-moment.md`](010-rules-at-the-right-moment.md) | Implemented | Rules by tools and at the right moment |
 | [`011-collaboration-and-records.md`](011-collaboration-and-records.md) | Implemented | Collaboration safety and automatic records |
 | [`012-records-required-at-commit.md`](012-records-required-at-commit.md) | Implemented | Records required at commit |
+| [`013-upgrade-old-projects.md`](013-upgrade-old-projects.md) | Implemented | Upgrade old projects without failing on retired files, old AGENTS.md or project findings |

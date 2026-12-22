@@ -10,12 +10,15 @@ Purpose:
         recorded in the lock (old projects) -> NOT overwritten; the template version is saved
                                          next to it as `<file>.template` for manual merging
       - new in the template           -> added
-      - removed from the template     -> reported only (never deleted automatically)
+      - removed from the template     -> deleted when unchanged since install, moved to
+                                         `.agents/retired/<path>` when the project edited it (ADR-013)
     Skills follow `[skills] enabled` in `.agents/project.toml` (core skills are always kept).
     A project without `[project] scale` gets `scale = "system"` and a baseline: files and
     documents it was already missing are only suggestions afterwards (SPEC-003 R0.1, S2).
     Project-owned files (`.agents/project.toml`, `AGENTS.md`, `README.md`, `src/`, `docs/`
-    except `docs/standards/`, tests) are never touched.
+    except `docs/standards/`, tests) are never touched, with one exception: an `AGENTS.md` still in
+    the v3.6 format (no RULE-CORE ids) is archived to `.agents/retired/` and rewritten in the new
+    format (SPEC-013 R2).
 
 Usage:
     python3 scripts/agentctl.py update --from "/path/to/01 project_template" --dry-run
@@ -102,7 +105,7 @@ def print_plan(plan: dict[str, list[str]]) -> None:
     """
     labels = {
         "update": "🔄 更新", "add": "➕ 新增", "conflict": "⚠️ 專案已修改（不覆蓋，另存 .template）",
-        "removed": "🗑️ 母版已移除（請自行確認是否刪除）",
+        "removed": "🗑️ 母版已移除（沒改過的刪除，改過的封存到 .agents/retired/）",
     }
     for key, label in labels.items():
         for rel in plan[key]:
@@ -235,6 +238,89 @@ def retire_skills(root: Path, lock_files: dict[str, str], retired: dict[str, str
         verb = "會移除" if dry_run else "已移除"
         note = f"；你改過的 {len(kept)} 個檔案{'會' if dry_run else '已'}封存到 .agents/retired/{name}/" if kept else ""
         messages.append(f"🧹 {verb} skill {name}（母版已不再提供，改用 {replacement}）{note}")
+    return messages
+
+
+def retire_files(root: Path, lock_files: dict[str, str], removed: list[str], sha256_of, dry_run: bool) -> list[str]:
+    """Remove framework files the template no longer ships; archive the ones the project changed (SPEC-013 R1, ADR-013).
+
+    Args:
+        root: Project root directory.
+        lock_files: Destination path -> SHA-256 recorded at install time.
+        removed: Repo-relative files in the lock that the template no longer has (`classify()`'s `removed`).
+        sha256_of: Hash function taking a `Path`.
+        dry_run: Only describe what would happen.
+
+    Returns:
+        One message per file.
+    """
+    messages = []
+    for rel in removed:
+        path = root / rel
+        if not path.is_file():
+            continue
+        if lock_files.get(rel) == sha256_of(path):  # untouched: git history keeps it
+            if not dry_run:
+                path.unlink()
+            messages.append(f"🧹 {'會移除' if dry_run else '已移除'} {rel}（母版已不再提供）")
+            continue
+        target = root / ".agents" / "retired" / rel  # edited by the project: keep the edits (RULE-DATA-008)
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(path), target)
+        messages.append(f"📦 {'會封存' if dry_run else '已封存'} {rel} → .agents/retired/{rel}（母版已不再提供，你改過它）")
+    return messages
+
+
+def load_agents_md(template_dir: Path):
+    """Import the template's `agents_md` module without leaving it in `sys.modules`.
+
+    Args:
+        template_dir: Template folder.
+
+    Returns:
+        The module.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("template_agents_md", template_dir / ".agents" / "lib" / "agents_md.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def migrate_agents_md(root: Path, template_dir: Path, old_version: str, dry_run: bool) -> list[str]:
+    """Rewrite an AGENTS.md of the old format (no RULE-CORE ids) in the new one; archive the old file (SPEC-013 R2).
+
+    Args:
+        root: Project root directory.
+        template_dir: Template folder (its `.agents/lib/agents_md.py` renders the new file).
+        old_version: Framework version the project had, used in the archive name.
+        dry_run: Only describe what would happen.
+
+    Returns:
+        Messages for the user ([] when AGENTS.md is missing or already in the new format).
+    """
+    path = root / "AGENTS.md"
+    if not path.is_file() or not (template_dir / ".agents" / "lib" / "agents_md.py").is_file():
+        return []
+    renderer = load_agents_md(template_dir)
+    old = path.read_text(encoding="utf-8")
+    if not renderer.is_old_format(old):
+        return []
+    project = load_config(root)["project"]
+    languages = [project.get("stack", "generic"), *project.get("addons", [])]
+    new = renderer.build_agents_md(project.get("name") or root.name, renderer.description_of(old) or project.get("description", ""), languages)
+    archive = f".agents/retired/AGENTS.v{old_version}.md"
+    if not dry_run:
+        (root / archive).parent.mkdir(parents=True, exist_ok=True)
+        (root / archive).write_text(old, encoding="utf-8")
+        path.write_text(new, encoding="utf-8")
+    verb = "會" if dry_run else "已"
+    messages = [f"📝 AGENTS.md 是舊格式（沒有 RULE-CORE 編號）：{verb}封存到 {archive}，{verb}改用新格式"]
+    extra = renderer.extra_sections(old, new)
+    if extra:
+        messages.append(f"   舊檔有、新格式沒有的章節：{'、'.join(extra)}；專案專屬的內容請搬到 docs/standards/PROJECT_RULES.md")
     return messages
 
 
@@ -401,9 +487,12 @@ def main(argv: list[str] | None = None) -> int:
         print("⚠️ 偵測到專案自有設定與母版規則漂移（需手動對齊）：")
         for item in drift:
             print(f"  ⚠️ {item}")
-    for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=True) if args.dry_run else []:
-        print(message)
+    old_version = str(lock.get("framework_version", "old"))
     if args.dry_run:
+        for message in (retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=True)
+                        + retire_files(ROOT, lock.get("files", {}), plan["removed"], installer.sha256_of, dry_run=True)
+                        + migrate_agents_md(ROOT, template_dir, old_version, dry_run=True)):
+            print(message)
         toml = ROOT / ".agents" / "project.toml"
         if toml.is_file() and not re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
             print('📐 會寫入 [project] scale = "system" 並記錄基準（更新前就缺的檔案只列為建議）')
@@ -412,7 +501,9 @@ def main(argv: list[str] | None = None) -> int:
     merged, still = merge_conflicts(plan["conflict"], mapping, template_dir, str(lock.get("template_commit", "")))
     if merged:  # ADR-012 option C: the project's edits and the template's changes, merged
         print(f"🔀 自動合併 {len(merged)} 個專案改過的框架檔：{', '.join(merged[:8])}" + ("；其餘留 *.template 請手動合併" if still else ""))
-    for message in retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False):
+    for message in (retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False)
+                    + retire_files(ROOT, lock.get("files", {}), plan["removed"], installer.sha256_of, dry_run=False)
+                    + migrate_agents_md(ROOT, template_dir, old_version, dry_run=False)):  # before `sync` regenerates CLAUDE.md
         print(message)
     kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in still}
     # a merged file still differs from the template: record the template's hash so the next update merges again

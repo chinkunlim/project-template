@@ -13,13 +13,16 @@ Purpose:
          (version, files to update / add, conflicts, removed files);
       3. with `--apply` (after you confirm), updates each project, re-activates its hooks
          (`agentctl doctor --fix`), runs `agentctl check`, and makes one local commit
-         `chore(framework): update to vX.Y.Z` — only when there are no conflicts and the
-         check passes; otherwise the changes are left uncommitted for you to review.
+         `chore(framework): update to vX.Y.Z` — only when there are no conflicts and every
+         failed check is about the project's own code (layers, imports, lint…: SPEC-013 R5); those
+         are listed as one item in the project's ROADMAP in the same commit. Other failures leave
+         the changes uncommitted for you to review.
 
 Safety:
     - The template must be committed (projects record which template commit they got).
     - Projects with uncommitted changes are skipped, so every update is its own clean diff.
-    - Nothing is pushed and nothing is deleted (files removed from the template are listed).
+    - Nothing is pushed. Framework files the template removed are deleted when untouched and
+      archived to `.agents/retired/` when edited (ADR-013).
 
 Usage:
     `scripts/update_all.py` (see `entrypoints/update_all_cli.py`) and the web page call
@@ -28,6 +31,7 @@ Usage:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -37,6 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from project_template.adapters import project_registry
+from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.config.settings import TEMPLATE_ROOT, child_env
 
@@ -47,6 +52,8 @@ UPDATER = TEMPLATE_ROOT / ".agents" / "bin" / "update_framework.py"
 DEFAULT_ROOT = TEMPLATE_ROOT.parent
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "legacy", ".skills-cache", "__pycache__", "dist", "build"}
 PLAN_LABELS = {"🔄 更新": "update", "➕ 新增": "add", "⚠️ 專案已修改": "conflict", "🗑️ 母版已移除": "removed"}
+# Gates about the project's own code: their failures do not block a framework update (SPEC-013 R5)
+PROJECT_CODE_GATES = frozenset({"code-review-guard", "graph", "imports", "lint", "typecheck", "dbcheck"})
 VERSION_RE = re.compile(r"框架 v([0-9A-Za-z.?+-]+) ➔ v([0-9A-Za-z.?+-]+)")
 
 
@@ -312,13 +319,66 @@ def _apply(plan: ProjectPlan, commit: bool) -> str:
     agentctl(project, "doctor", "--fix")  # re-activates hooks after layout changes (v3.0 -> v3.1 moved them to .agents/hooks)
     if plan.files["conflict"]:
         return f"⚠️ 已更新，{len(plan.files['conflict'])} 個衝突待合併（*.template），未 commit"
-    if agentctl(project, "check").returncode != 0:
-        return "⚠️ 已更新，但 `agentctl check` 未通過，未 commit"
+    own: list[str] = []
+    if agentctl(project, "check").returncode != 0:  # the plain run also refreshes generated files first
+        own, other = split_failures(agentctl(project, "check", "--json").stdout)
+        if other:
+            return f"⚠️ 已更新，但框架檢查未通過，未 commit：{'；'.join(other)}"
+    found = f"；專案程式有 {len(own)} 項檢查待修" if own else ""
     if not commit:
-        return "✅ 已更新（未 commit）"
+        return f"✅ 已更新（未 commit）{found}"
+    found += f"（ROADMAP {record_findings(project, plan.target, own)}）" if own else ""
     message = f"chore(framework): update to v{plan.target}"
     res = agentctl(project, "commit", "--agent", "update_all", "--bump", "none", "-m", message)
-    return "✅ 已更新並 commit" if res.returncode == 0 else "⚠️ 已更新，但 commit 失敗（看 pre-commit 訊息）"
+    return f"✅ 已更新並 commit{found}" if res.returncode == 0 else "⚠️ 已更新，但 commit 失敗（看 pre-commit 訊息）"
+
+
+def split_failures(check_json: str) -> tuple[list[str], list[str]]:
+    """Split the failed gates of `agentctl check --json` into the project's own code and the rest (SPEC-013 R5).
+
+    Args:
+        check_json: Standard output of `agentctl check --json`.
+
+    Returns:
+        `(own, other)`: each item is `<gate>：<first reason line>`. Output that is not the expected
+        JSON is one `other` item named `check`, so the update is not committed.
+    """
+    try:
+        gates = json.loads(check_json)["gates"]
+    except (ValueError, KeyError, TypeError):
+        logger.warning("check --json output is not readable", extra=FILE_ONLY)
+        return [], ["check：輸出無法解析（在專案執行 agentctl check 看原因）"]
+    own: list[str] = []
+    other: list[str] = []
+    for gate in gates:
+        if not gate.get("returncode"):
+            continue
+        lines = [ln.strip() for ln in str(gate.get("output", "")).splitlines()[1:] if ln.strip()]
+        item = f"{gate['name']}：{lines[0] if lines else '未通過'}"
+        (own if gate["name"] in PROJECT_CODE_GATES else other).append(item)
+    return own, other
+
+
+def record_findings(project: Path, target: str, findings: list[str]) -> str:
+    """Add one ROADMAP item listing the project's own failed checks (creates ROADMAP.md from the framework template).
+
+    Args:
+        project: Project root (already updated, so it has the new `agentctl roadmap`).
+        target: Framework version the project was updated to.
+        findings: `split_failures()` items for the project's own code.
+
+    Returns:
+        The new `R-NN`, or `?` when the item could not be added.
+    """
+    roadmap = project / "docs" / "ROADMAP.md"
+    template = project / ".agents" / "lib" / "scale_templates" / "ROADMAP.md"
+    if not roadmap.is_file() and template.is_file():
+        roadmap.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(roadmap, template.read_text(encoding="utf-8").replace("{name}", project.name))
+    title = f"更新到 v{target} 後 agentctl check 未通過（專案自己的程式）：{'；'.join(findings)}"
+    res = agentctl(project, "roadmap", "add", "維運", title, "--source", f"update_all v{target}")
+    found = re.search(r"R-\d+", res.stdout)
+    return found.group(0) if found else "?"
 
 
 def render_table(plans: list[ProjectPlan]) -> str:

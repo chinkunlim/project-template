@@ -1,9 +1,11 @@
-"""Project documents every new project starts with: AGENTS.md, README.md, CHANGELOG.md, the handoff board.
+"""Project documents every new project starts with: README.md, CHANGELOG.md, the handoff board.
 
 Purpose:
     `services/scaffold.py` writes these files when it creates a project. The long texts are
-    module-level templates (`AGENTS_TEMPLATE`, `README_TEMPLATE`) filled with `str.format()`, so the
-    functions only decide which stack-specific sentences apply.
+    module-level templates (`README_TEMPLATE`) filled with `str.format()`, so the
+    functions only decide which stack-specific sentences apply. `AGENTS.md` is rendered by the
+    framework library (`.agents/lib/agents_md.py`, through `config.framework`) because the framework
+    updater renders the same file for old projects (SPEC-013 R3).
 """
 from __future__ import annotations
 
@@ -14,49 +16,6 @@ from typing import Any
 from project_template.packs.common import slugify_package_name
 
 logger = logging.getLogger(__name__)
-
-AGENTS_TEMPLATE = """# AGENTS.md — {project_name}
-
-> {description}
->
-> 本檔與 [`.agents/project.toml`](.agents/project.toml) 是 Claude Code 與 Antigravity 的唯一規則來源（母版的 ADR-007）；`CLAUDE.md`、`GEMINI.md` 由 `python3 scripts/agentctl.py sync` 產生，請勿直接修改。
-
-<!-- RULES_START -->
-## 1. 開工
-
-- 每次對話先執行 `python3 scripts/agentctl.py status --brief`，再讀 [`PROJECT_RULES.md`](docs/standards/PROJECT_RULES.md)。
-- 使用者的說法對應哪個指令：`python3 scripts/agentctl.py help <說法>`（例：`help 收工`）。能用指令完成的事直接執行並貼出結果。
-
-## 2. 規則衝突時的優先順序
-
-使用者當下的明確指令（和 Accepted 的 ADR 衝突時先停下來問）＞ `docs/adr/` 的 ADR ＞ `PROJECT_RULES.md` ＞ 本檔核心規則 ＞ `docs/standards/` ＞ skill 內文。
-
-## 3. 核心規則
-
-- **RULE-CORE-001**：每個程式檔開頭寫用途；每個函數／類別寫功能、每個參數與回傳值。[檢查：review_guard:docs]
-- **RULE-CORE-002**：不能只說「已完成／已修好」，要貼出測試或指令的實際輸出。[人工]
-- **RULE-CORE-003**：動手前看 `docs/adr/` 中 Accepted 的決策；指令或做法和它衝突時停下來問（`commit`、`check --changed` 會列出改到的檔案相關的 ADR）。[檢查：commit:adr_hints]
-- **RULE-CORE-004**：找到錯誤根因立刻寫 ISSUE，做了架構取捨立刻寫 ADR（`agentctl issue new`／`adr new`，改狀態用 `issue status`／`adr status`）；沒有紀錄的修正與決策 commit 會被擋下，真的不需要時寫 `--no-issue`／`--no-adr "原因"`。[檢查：commit:record_gate]
-- **RULE-CORE-005**：API key、token 只放 `.env`，只在 `config` 層讀取；憑證檔放 `~/.config/<專案>/`（權限 600）。[檢查：review_guard:security, pre-commit:secrets, pre-commit:credential_files]
-- **RULE-CORE-006**：輸入、輸出、資料庫、log 放 `.env` 的 `DATA_DIR`（專案資料夾外），程式透過 config 取得路徑。[檢查：pre-commit:data_files]
-- **RULE-CORE-007**：依 `[architecture] layers` 單向分層，上層可依賴下層，反之禁止。[檢查：review_guard:layer, build_graph:layers]
-- **RULE-CORE-008**：Python 只用 `uv add`／`uv run`，Node 只用 `pnpm add`／`pnpm exec`；禁止 `pip install`、`npm`、`npx`、全域安裝與 `sudo`。[檢查：setup_env:imports]
-- **RULE-CORE-009**：本機服務只綁 `127.0.0.1`，網址寫 `http://127.0.0.1:<port>`。{mobile_rule}[檢查：scan:iron_laws]
-- **RULE-CORE-010**：完成可通過測試的修改就用 `agentctl commit`，訊息用英文；未經同意不 push，「收工」代表同意推送。[檢查：auto_commit:english, pre-push:consent]
-- **RULE-CORE-011**：「以後每個專案都要這樣」寫進 `docs/TEMPLATE_FEEDBACK.md`；只適用本專案的寫進 `PROJECT_RULES.md`。[人工]
-- **RULE-CORE-012**：有函式的程式檔建立模組 logger；記錄開始與結束、外部呼叫、跳過與重試、例外，不記秘密與個資。{log_how}。[檢查：review_guard:logging]
-- **RULE-CORE-013**：使用者要網頁、API 或給 AI 工具用時，先依 [`LOCAL_AI_ENVIRONMENT.md`](docs/standards/LOCAL_AI_ENVIRONMENT.md) §2 確認需求，再用 FastAPI，同一組 `services` 接 HTTP、MCP、網頁三個入口；改資料的 MCP 工具要有 `confirm`{integrations_link}。[人工]
-- **RULE-CORE-014**：專案最後要能一鍵安裝與平滑更新，不覆蓋使用者設定與資料。[檢查：scan:iron_laws, scale:files]
-- **RULE-CORE-015**：檢查回報的任何警告或錯誤，當次就修正，不忽略、不延後（`[quality] warnings_fail = true` 時警告也讓 `check` 不通過）。[檢查：review_guard:strict]
-- **RULE-CORE-016**：任務卡標工作規模（`task create --scope`）：`feature` 修 bug／重構走 TDD；`module` 新功能、改 API／資料結構／MCP、跨模組先寫 `docs/specs/` 規格再 BDD → TDD；`system` 改分層、部署、安裝更新或發版，另加多角色計畫與完成定義。[檢查：scale:scope]
-<!-- RULES_END -->
-
-## 4. 索引
-
-- 規範：[`docs/standards/STANDARDS.md`](docs/standards/STANDARDS.md)（由 skill 依任務載入，不需一次讀完）；單一規則：`agentctl docs show RULE-…`。
-- Skills：`.agents/skills/`（Claude Code 與 Antigravity 自動載入）。
-- 文件放哪裡：決策 `docs/adr/`、問題 `docs/known-issues/`、規格 `docs/specs/`、架構與目錄樹 `docs/architecture/`、交接 `.agents/handoff/LATEST.md`、任務卡 `.agents/tasks/`、資料 `DATA_DIR`。
-"""
 
 README_TEMPLATE = """# {project_name}
 
@@ -152,42 +111,6 @@ def _utc_now() -> str:
         Timestamp such as `2026-10-19 08:30 UTC`.
     """
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-
-
-def build_agents_md(project_name: str, description: str, languages: list[str] | None = None) -> str:
-    """Render the root `AGENTS.md` (rules every agent reads first).
-
-    Args:
-        project_name: Project name shown in the title.
-        description: One-line project description.
-        languages: Base stack plus add-ons; stack-specific sentences are added only when they apply.
-
-    Returns:
-        Markdown text (≤ 4,000 characters, SPEC-003 R8.6).
-    """
-    langs = languages or []
-    integrations_link = "（各工具怎麼接：[`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md)）" if "api" in langs else ""
-    integrations_row = (
-        "\n| 讓 AI 工具使用本專案（Open WebUI、Claude Code、Antigravity、OpenCode…） | `docs/INTEGRATIONS.md`、`.mcp.json` 等設定檔 | 建立專案時產生 |"
-    ) if "api" in langs else ""
-    mobile_rule = (
-        "手機 App 預設在 iOS 模擬器 / Android 模擬器測試（`adb reverse` 轉接後端 port）；用真的手機時只用 `expo start --tunnel`，"
-        "後端不開放到網路（見 `mobile/MOBILE.md`）。"
-    ) if "mobile" in langs else ""
-    log_how = "；".join(part for part in (
-        "Python 每個模組用 `logger = logging.getLogger(__name__)`，只有 entrypoints 可 `print`，log 檔在 `DATA_DIR/logs/`，用 run id 追蹤一次執行"
-        if "python" in langs else "",
-        "Node 每個模組用 `const logger = createLogger(\"<模組>\")`（`src/config/logger.js`，entrypoint 呼叫 `setupLogging(config)`）" if "node" in langs else "",
-        "網頁用 `web/logger.js` 的 `createLogger`" if "web" in langs else "",
-        "GAS 在函式內 `var log = createLogger(\"<模組>\")`（`src/Log.js`，不要用 `Logger.log`）" if "gas" in langs else "",
-        "手機 App 每個模組 `const logger = createLogger(\"<層>/<模組>\")`" if "mobile" in langs else "",
-        "Go 每個 package 用 `func logger() *slog.Logger`（log/slog），`main` 呼叫 `config.SetupLogging`" if "go" in langs else "",
-        "Rust 用 `log` crate（`use log::info;`），`main` 呼叫 `logging::setup_logging`" if "rust" in langs else "",
-    ) if part) or "依語言使用標準的 logger"
-    return AGENTS_TEMPLATE.format(
-        project_name=project_name, description=description, mobile_rule=mobile_rule, log_how=log_how,
-        integrations_link=integrations_link, integrations_row=integrations_row,
-    )
 
 
 README_GUIDES = (

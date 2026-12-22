@@ -2,7 +2,8 @@
 
 Purpose:
     Previews by default; with `--apply` asks once, then updates every clean project and commits
-    the ones without conflicts whose `agentctl check` passes. Nothing is pushed or deleted.
+    the ones without conflicts whose `agentctl check` passes, or fails only on the project's own code
+    (listed in its ROADMAP, SPEC-013). Nothing is pushed.
 
     Without folders it works on every tracked project: the folder that contains the template plus the
     registered projects (`.local/projects.json`) elsewhere. With folders it scans only those, unless
@@ -105,7 +106,7 @@ def _main(argv: list[str] | None) -> int:
     print(render_table(plans))
     for p in plans:
         for rel in p.files["removed"]:
-            print(f"🗑️ `{p.path.name}`：{rel} 已不在母版（不會自動刪除，確認後自行刪除）")
+            print(f"🗑️ `{p.path.name}`：{rel} 已不在母版（更新時沒改過的刪除，改過的封存到 .agents/retired/）")
     if not args.apply or not ready:
         if ready:
             print("\n👉 確認後執行：python3 scripts/update_all.py --apply")
