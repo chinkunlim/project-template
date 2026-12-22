@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.13.1] - 2026-12-22
+
+### Fixed
+- fix(docs): report absolute file:/// links as broken everywhere and make ISSUE-006's links relative (ISSUE-037) (by `@claude-code`)
+
 ## [3.13.0] - 2026-12-22
 
 ### Added
