@@ -6,6 +6,15 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.2] - 2026-12-22
+
+### Fixed
+- fix(update): show the most severe finding, not code-review-guard's banner, in the ROADMAP item (ISSUE-039) (by `@claude-code`)
+- fix(update): escape pipes in the post-update ROADMAP item so a finding cannot split the table row (ISSUE-039) (by `@claude-code`)
+
+### Documentation
+- docs(history): add the autosaved record of this session (by `@claude-code`)
+
 ## [3.14.1] - 2026-12-22
 
 ### Fixed
