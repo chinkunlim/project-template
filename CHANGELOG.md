@@ -6,6 +6,14 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.17.1] - 2026-12-23
+
+### Fixed
+- fix(records): do not count framework scripts such as .agents/bin/test_cmd.py as project tests (ISSUE-044) (by `@claude-code`)
+
+### Documentation
+- docs(roadmap): record the R-13 decisions, open R-24 for the next manual rules and note R-18's verification limit (by `@claude-code`)
+
 ## [3.17.0] - 2026-12-23
 
 ### Added
