@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.1] - 2026-12-22
+
+### Fixed
+- fix(update): do not link docs/INTEGRATIONS.md from a migrated AGENTS.md when the project lacks it, and show the line after a reason ending in a colon (ISSUE-038) (by `@claude-code`)
+
 ## [3.14.0] - 2026-12-22
 
 ### Added
