@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.17.3] - 2026-12-23
+
+### Fixed
+- fix(review): do not flag a unit of work's own commit()/rollback() methods as commits outside session_scope (ISSUE-046) (by `@claude-code`)
+
 ## [3.17.2] - 2026-12-23
 
 ### Fixed
