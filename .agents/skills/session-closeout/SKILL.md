@@ -16,7 +16,7 @@ description: >-
 > **使用者的決定**：說「收工 / 結束對話」就代表同意**更新所有文件並推送到 GitHub**，收尾時不必再問一次要不要推送。
 > 使用者明確說「先不要推送」時才加 `--no-push`。
 >
-> 結案、交付或發版前改用 `agentctl finish`（含稽核：對話紀錄裡的決策與錯誤根因是否都有 ADR／ISSUE；單獨執行 `python3 .agents/bin/audit_project_integrity.py`，`--fix` 補建）。
+> 結案、交付或發版前改用 `agentctl finish`（含稽核：對話紀錄裡的決策與錯誤根因是否都有 ADR／ISSUE；單獨執行 `python3 scripts/agentctl.py framework exec audit_project_integrity.py`，`--fix` 補建）。
 
 ## 1. 先全面更新所有 Markdown 文件（Agent 做，在執行收尾指令之前）
 

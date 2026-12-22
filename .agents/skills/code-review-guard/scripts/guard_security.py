@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import ast
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -31,6 +32,20 @@ CREDENTIAL_EXTS = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", "
 Finding = tuple[str, int, str]
 
 
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
+
+
 def load_secret_rules(root: Path) -> object | None:
     """Import `.agents/lib/secret_rules.py` from the project.
 
@@ -40,7 +55,7 @@ def load_secret_rules(root: Path) -> object | None:
     Returns:
         The module, or None for projects whose framework predates it.
     """
-    lib = root / ".agents" / "lib"
+    lib = framework_lib(root)
     if not (lib / "secret_rules.py").exists():
         return None
     sys.path.insert(0, str(lib))

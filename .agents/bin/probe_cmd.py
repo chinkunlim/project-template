@@ -24,7 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 logger = logging.getLogger(__name__)
 FRAMEWORK_PREFIXES = (".agents/skills/", ".agents/bin/", ".agents/lib/", ".agents/hooks/", ".agents/retired/",
                       "docs/standards/", ".claude/skills/")

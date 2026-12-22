@@ -125,6 +125,19 @@ AGENT_ENV_MARKERS = (
 # ---------------------------------------------------------------------------
 
 
+def framework_dir(root: Path) -> Path:
+    """The framework's `.agents` folder serving `root`: the project's own copy, or the shared one (SPEC-009).
+
+    Args:
+        root: Project root.
+
+    Returns:
+        `root/.agents` when the project carries `.agents/bin`, else the folder this library was loaded from.
+    """
+    own = root / ".agents"
+    return own if (own / "bin").is_dir() else Path(__file__).resolve().parents[1]
+
+
 def find_project_root(start: Path | None = None) -> Path:
     """Walk upward until a directory containing `.agents/project.toml` or `.git` is found.
 

@@ -3,7 +3,7 @@
 - **工作規模**：system（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-018 / [SPEC-009](../specs/009-framework-outside-project.md)
 - **日期**：2026-12-22
-- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：完成 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -111,13 +111,13 @@ mindmap
 
 > 每完成一步執行 `agentctl plan done PLAN-NNN <步驟>`；全部完成用 `--all`（狀態一起改成「完成」）。
 
-1. [ ] 階段 1：bin 腳本改用 `AGENTCTL_PROJECT_ROOT`，框架內部路徑相對於腳本（R1.1）
-2. [ ] 階段 1：`agentctl framework path|exec`（R1.2）
-3. [ ] 階段 1：hooks 經啟動檔執行、秘密掃描 fail closed（R1.3）
-4. [ ] 階段 1：skills 腳本找 lib 的順序（R1.4）
-5. [ ] 階段 1：S1–S5 測試與完整測試（R1.5）
-6. [ ] 階段 2：`framework_store`：從 `[framework] source` 取出 tag 到 `~/.cache/agentctl/<版本>/`（R2.2）
-7. [ ] 階段 2：啟動檔在 external 模式用快取的框架（R2.2）
-8. [ ] 階段 2：`framework mode external|vendored`（R2.3）
-9. [ ] 階段 2：update 在 external 模式不寫 bin/lib（R2.4）
-10. [ ] 階段 2：CI 取得鎖定版本（R2.5）
+1. [x] 階段 1：bin 腳本改用 `AGENTCTL_PROJECT_ROOT`，框架內部路徑相對於腳本（R1.1）
+2. [x] 階段 1：`agentctl framework path|exec`（R1.2）
+3. [x] 階段 1：hooks 經啟動檔執行、秘密掃描 fail closed（R1.3）
+4. [x] 階段 1：skills 腳本找 lib 的順序（R1.4）
+5. [x] 階段 1：S1–S5 測試與完整測試（R1.5）
+6. [x] 階段 2：`framework_store`：從 `[framework] source` 取出 tag 到 `~/.cache/agentctl/<版本>/`（R2.2）
+7. [x] 階段 2：啟動檔在 external 模式用快取的框架（R2.2）
+8. [x] 階段 2：`framework mode external|vendored`（R2.3）
+9. [x] 階段 2：update 在 external 模式不寫 bin/lib（R2.4）
+10. [x] 階段 2：CI 取得鎖定版本（R2.5）

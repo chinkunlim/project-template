@@ -46,6 +46,7 @@ import argparse
 import ast
 import fnmatch
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -100,6 +101,20 @@ LOGGER_FIX = {
 }
 
 
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
+
+
 def _issue(severity: str, rel: str, line: int, msg: str) -> dict:
     """Build one finding.
 
@@ -127,7 +142,8 @@ def _registry():
     try:
         import rule_registry  # type: ignore
     except ImportError:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+        for lib_dir in (Path(__file__).resolve().parents[3] / "lib", framework_lib(Path.cwd())):
+            sys.path.insert(0, str(lib_dir))
         try:
             import rule_registry  # type: ignore
         except ImportError:
@@ -159,7 +175,7 @@ def _load_project_cfg(root: Path) -> tuple[dict, object]:
     Returns:
         Tuple of configuration dict and the `project_config` module (None when unavailable).
     """
-    for lib_dir in (root / ".agents" / "lib", Path(__file__).resolve().parents[3] / "lib"):
+    for lib_dir in (framework_lib(root), Path(__file__).resolve().parents[3] / "lib"):
         if (lib_dir / "project_config.py").exists():
             sys.path.insert(0, str(lib_dir))
             import project_config  # type: ignore

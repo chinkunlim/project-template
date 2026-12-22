@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 from datetime import date
 import logging
+import os
 from pathlib import Path
 import re
 import sys
@@ -48,6 +49,20 @@ KINDS = {
     "adr": {"folder": "docs/adr", "index": "DECISIONS.md", "header": ADR_INDEX_HEADER, "fallback": FALLBACK_ADR, "prefix": "ADR"},
     "issue": {"folder": "docs/known-issues", "index": "KNOWN_ISSUES.md", "header": ISSUE_INDEX_HEADER, "fallback": FALLBACK_ISSUE, "prefix": "ISSUE"},
 }
+
+
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
 
 
 def find_root() -> Path:
@@ -211,7 +226,7 @@ def link_roadmap(root: Path, record_id: str, title: str) -> str:
     if not road.is_file():
         print("ℹ️ 沒有 docs/ROADMAP.md（system 級才有；agentctl scale set system 會補上），略過 --roadmap")
         return ""
-    sys.path.insert(0, str(root / ".agents" / "lib"))
+    sys.path.insert(0, str(framework_lib(root)))
     import roadmap
 
     category = "決策" if record_id.startswith("ADR") else "問題"

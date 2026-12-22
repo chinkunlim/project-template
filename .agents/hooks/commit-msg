@@ -8,10 +8,12 @@
 #   Only this hook can see the commit message, so the check lives here, not in pre-commit.
 # =============================================================================
 set -u
-P="$(command -v python3 || command -v python || true)"
-[ -z "$P" ] || [ ! -f .agents/bin/check_commit_msg.py ] && exit 0
-if ! "$P" .agents/bin/check_commit_msg.py "$1"; then
-  [ -f .agents/lib/rule_registry.py ] && "$P" .agents/lib/rule_registry.py hit commit-msg:test_removal >/dev/null 2>&1 || true
+# shellcheck source=_framework.sh
+. "$(dirname "$0")/_framework.sh"
+fw_has check_commit_msg.py || exit 0
+fw_require COMMIT-MSG
+if ! fw_run check_commit_msg.py "$1"; then
+  fw_has rule_registry.py && fw_run rule_registry.py hit commit-msg:test_removal >/dev/null 2>&1 || true
   exit 1
 fi
 exit 0

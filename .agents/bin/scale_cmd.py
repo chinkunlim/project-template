@@ -26,11 +26,13 @@ import argparse
 from datetime import date
 import json
 import logging
+import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 import roadmap  # noqa: E402
 import scale as sc  # noqa: E402

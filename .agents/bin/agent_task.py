@@ -32,15 +32,17 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import subprocess
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 logger = logging.getLogger(__name__)
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+sys.path.insert(0, str(FW / "lib"))
 
 import work_scope  # noqa: E402
 from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
@@ -462,7 +464,7 @@ def _scope_hints(scope: str, project_scale: str) -> None:
     for line in advice:
         print(line)
     if scope and advice:
-        subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "scale_cmd.py"), "set", scope], cwd=ROOT, check=False)
+        subprocess.run([sys.executable, str(FW / "bin" / "scale_cmd.py"), "set", scope], cwd=ROOT, check=False)
 
 
 def cmd_scope(task_id: str, scope: str, reason: str) -> int:

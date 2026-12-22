@@ -203,6 +203,7 @@ my_app/
 11. **規範與選用測試**：`docs/standards/` 新增 OWASP Top 10、Twelve-Factor、存取模式、開工第一天資安清單、提示注入、CRUD、設計模式、可觀察性、外部服務、瀏覽器自動化與選用測試總覽；`system` 級專案在 `ARCHITECTURE.md` 填 OWASP 與 Twelve-Factor 對照；`[quality.ceilings]` 讓技術債只減不增；負載、資安掃描、無障礙、視覺回歸測試在 `[testing.optional]` 打開後用 `agentctl check --extra` 執行，不拖慢一般檢查。
 7. **AGENTS.md**：「使用者說什麼 → 執行什麼」對照表；核心規則包括出示執行證據、與 ADR 衝突要先問、錯誤與決策即時記錄、通用規則回寫模板（`docs/TEMPLATE_FEEDBACK.md`）；專案特有規則寫 `docs/standards/PROJECT_RULES.md`（模板更新不會覆蓋）。
 8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案，衝突檔另存 `*.template`。
+   - **框架放在專案外（選用）**：`agentctl framework mode external --yes` 把 `.agents/bin`、`.agents/lib`（約 1.6 萬行）移出專案，改用 `~/.cache/agentctl/<版本>/`（依 `framework.lock` 的版本從 `[framework] source` 取一次，之後離線可用，多版本並存）；Agent 搜尋與圖譜只看到專案自己的程式。`framework mode vendored --yes` 切回。新專案預設仍是 vendored（SPEC-009、ADR-011）。
    - **從 v3.0 升級**：v3.1 把框架腳本從 `scripts/` 搬到 `.agents/bin/`、hooks 搬到 `.agents/hooks/`。`update` 會把舊的 `scripts/*.py` 列為「母版已移除」（不會自動刪除）；接著執行 `python3 scripts/agentctl.py doctor --fix` 切換 hooks（`scripts/update_all.py --apply` 會自動做這一步），確認後再自行刪除舊檔。
    - **從 v3.1 升級到 v3.2**：v3.2 的母版本身改成新專案的結構（框架檔案在 `.agents/`、`docs/standards/`，母版程式在 `src/project_template/`，指令在 `scripts/`）。v3.1 專案裡的 `agentctl update` 不認得新結構，**第一次請在母版執行 `python3 scripts/update_all.py`**（它用母版自己的更新程式處理每個專案）；更新後專案內的 `agentctl update --from` 也能用。
 
@@ -280,7 +281,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->335<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
+母版目前有 <!-- fact:tests -->350<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
 
 ```bash
 python3 tests/test_framework.py -v

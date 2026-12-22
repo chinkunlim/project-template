@@ -54,7 +54,7 @@ def load_catalog(template_root: Path) -> dict[str, dict]:
 # Skills the template no longer ships, and what replaces them (SPEC-004 R4.2, ADR-008)
 RETIRED_SKILLS = {
     "compliance-scanner": "agentctl scan（全面掃描）、agentctl check（日常檢查）",
-    "project-auditor": "agentctl finish（發版前稽核）、python3 .agents/bin/audit_project_integrity.py",
+    "project-auditor": "agentctl finish（發版前稽核）、python3 scripts/agentctl.py framework exec audit_project_integrity.py",
 }
 
 
@@ -172,6 +172,68 @@ def template_commit(template_root: Path) -> str:
         return "unversioned"
     dirty = subprocess.run(["git", "status", "--porcelain"], cwd=template_root, capture_output=True, text=True).stdout.strip()
     return head.stdout.strip() + ("+dirty" if dirty else "")
+
+
+EXTERNAL_PARTS = (".agents/bin/", ".agents/lib/")  # what `external` mode keeps out of the project (SPEC-009)
+FRAMEWORK_TABLE_RE = re.compile(r"^\[framework\]\s*$.*?(?=^\[|\Z)", re.M | re.S)
+
+
+def template_source(template_root: Path) -> str:
+    """Where projects fetch framework versions from: the template's `origin` URL, else its folder.
+
+    Args:
+        template_root: Root of the template folder.
+
+    Returns:
+        A git URL or an absolute path (SPEC-009 R2.1).
+    """
+    res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=template_root, capture_output=True, text=True)
+    url = res.stdout.strip() if res.returncode == 0 else ""
+    return url or str(template_root.resolve())
+
+
+def framework_table(project_root: Path) -> dict[str, str]:
+    """Read the `[framework]` table of `.agents/project.toml` (string values only).
+
+    Args:
+        project_root: Project root directory.
+
+    Returns:
+        `{"mode": ..., "source": ...}` with the keys that are present.
+    """
+    toml = project_root / ".agents" / "project.toml"
+    text = toml.read_text(encoding="utf-8") if toml.is_file() else ""
+    match = FRAMEWORK_TABLE_RE.search(text)
+    return dict(re.findall(r'^(\w+)\s*=\s*"([^"]*)"', match.group(0), re.M)) if match else {}
+
+
+def set_framework_table(project_root: Path, mode: str | None = None, source: str | None = None) -> bool:
+    """Write `[framework] mode` / `source` into `.agents/project.toml`, keeping everything else.
+
+    Args:
+        project_root: Project root directory.
+        mode: `vendored` or `external`; None keeps the current value (default `vendored`).
+        source: Template repository URL or path; None keeps the current value.
+
+    Returns:
+        True when the file changed.
+    """
+    toml = project_root / ".agents" / "project.toml"
+    if not toml.is_file():
+        return False
+    text = toml.read_text(encoding="utf-8")
+    current = framework_table(project_root)
+    values = {"mode": mode or current.get("mode", "vendored"), "source": source if source is not None else current.get("source", "")}
+    block = ("[framework]\n# vendored: framework copied into .agents/bin and .agents/lib; external: shared per-version\n"
+             "# cache ~/.cache/agentctl/<version>, fetched from source (SPEC-009, ADR-011)\n"
+             + "".join(f'{k} = "{v}"\n' for k, v in values.items() if v) + "\n")
+    match = FRAMEWORK_TABLE_RE.search(text)
+    new = text[: match.start()] + block + text[match.end():] if match else text.rstrip() + "\n\n" + block
+    new = new.rstrip() + "\n"
+    if new == text:
+        return False
+    toml.write_text(new, encoding="utf-8")
+    return True
 
 
 def write_lock(target_root: Path, template_root: Path, version: str, skills: list[str], files: list[str],

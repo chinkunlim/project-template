@@ -45,6 +45,20 @@ GENERATED_MD = {"CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md", "do
 GENERATED_MD_PREFIXES = (".agents/", ".cursor/", ".windsurf/", "legacy/", "node_modules/")
 
 
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
+
+
 def find_root() -> Path:
     """Locate the project root (working directory first, then script location).
 
@@ -67,7 +81,7 @@ def load_lib(root: Path):
     Returns:
         The imported module, or None when the framework library is missing.
     """
-    lib_dir = root / ".agents" / "lib"
+    lib_dir = framework_lib(root)
     if not lib_dir.exists():
         return None
     sys.path.insert(0, str(lib_dir))
@@ -556,7 +570,7 @@ def habits_lib(root: Path):
     Returns:
         The `habits` module.
     """
-    sys.path.insert(0, str(root / ".agents" / "lib"))
+    sys.path.insert(0, str(framework_lib(root)))
     import habits  # type: ignore
 
     return habits

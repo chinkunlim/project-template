@@ -415,7 +415,8 @@ def main(argv: list[str] | None = None) -> int:
             scaffolded = auto_scaffold_missing(root, findings)
             print(f"✅ 完成補建 {scaffolded} 份骨架紀錄。請手動檢視並補齊細節。")
 
-    linkage = root / ".agents" / "bin" / "docs_check.py"  # document linkage (SPEC-003 R4.4)
+    own = root / ".agents" / "bin" / "docs_check.py"  # document linkage (SPEC-003 R4.4)
+    linkage = own if own.is_file() else Path(__file__).resolve().parent / "docs_check.py"  # shared framework (SPEC-009)
     links_ok = True
     if linkage.is_file():
         print("\n🔗 文件聯動（agentctl docs check）")

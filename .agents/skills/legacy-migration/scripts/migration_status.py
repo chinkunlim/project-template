@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shlex
@@ -46,6 +47,20 @@ TEMPLATE_MARKERS = {
     "README.md": "AI-assisted software project with standard structure and agent handoff.",
     "docs/architecture/ARCHITECTURE.md": "TODO: 用幾句話或一張圖說明主要元件",
 }
+
+
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
 
 
 def legacy_files() -> list[str]:
@@ -102,7 +117,7 @@ def test_command() -> str:
     Returns:
         The command, or an empty string when none is configured.
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(framework_lib(ROOT)))
     import project_config  # type: ignore
 
     return str(project_config.load_config(ROOT)["commands"].get("test", "")).strip()

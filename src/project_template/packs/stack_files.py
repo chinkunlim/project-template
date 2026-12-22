@@ -484,5 +484,5 @@ def _ci_test_steps(test: str) -> list[str]:
         "      - name: Tests (Python under coverage)",
         f"        run: {test.replace('uv run python -m unittest', COVERAGE_RUN)}",
         "      - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)",
-        "        run: uv run --with coverage coverage json -q -o coverage.json && python3 .agents/bin/coverage_gate.py coverage.json",
+        "        run: uv run --with coverage coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json",
     ]

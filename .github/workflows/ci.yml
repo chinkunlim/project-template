@@ -53,4 +53,4 @@ jobs:
       - name: Tests (Python under coverage)
         run: uv run --with coverage coverage run --source=src -m unittest discover -s tests -t . -b
       - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)
-        run: uv run --with coverage coverage json -q -o coverage.json && python3 .agents/bin/coverage_gate.py coverage.json
+        run: uv run --with coverage coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json

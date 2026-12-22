@@ -41,6 +41,7 @@
   ```
   `preflight` 幾秒內列出所有快速檢查的問題（不跑測試、不升版）；`prepare` 等同 `finish --tag`；`ship` 預覽 prepare → push → publish，使用者同意推送與發布後加 `--yes`。
   `prepare` 先跑快速檢查，有 ❌ 就不跑測試；同一份程式碼已通過完整測試時沿用結果（`--no-cache` 強制重跑）。全部通過後才會：把 Unreleased 與 `changelog.d/` 的片段合併成 `## [X.Y.Z] - 日期`（片段檔在發版 commit 中刪除）、更新版本檔（`pyproject.toml` / `package.json` / `VERSION`）、做一個 `chore(release)` commit、建立本機 tag `vX.Y.Z`（不推送）。
+- **框架在專案外（external 模式，SPEC-009）**：專案的 `scripts/agentctl.py` 依 `.agents/framework.lock` 的版本，從 `[framework] source` 取出母版的 tag `vX.Y.Z` 放進 `~/.cache/agentctl/X.Y.Z/`。所以母版發版後要推送 tag（`agentctl release push`），external 專案才取得到新版本；母版未發版的修改不會進到 external 專案的框架程式。
 
 ## 3. 主動提醒推送
 

@@ -27,14 +27,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root (`--project` overrides)
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009; `--project` overrides
+sys.path.insert(0, str(FW / "lib"))
 # The template's own layout matches a project's; these files exist only in the template.
 TEMPLATE_MARKERS = (Path("scripts") / "init_project.py", Path(".agents") / "lib" / "framework_install.py")
 
@@ -274,12 +276,19 @@ def main(argv: list[str] | None = None) -> int:
     languages = [config["project"].get("stack", "generic"), *config["project"].get("addons", [])]
     skills = installer.select_skills(catalog, languages, enabled)
     mapping = installer.framework_file_map(template_dir, skills)
+    external = not (ROOT / ".agents" / "bin").is_dir()  # SPEC-009 R2.4: the framework lives in the shared cache
+    parts = getattr(installer, "EXTERNAL_PARTS", (".agents/bin/", ".agents/lib/"))
+    if external:
+        mapping = {rel: src for rel, src in mapping.items() if not rel.startswith(parts)}
     lock = installer.read_lock(ROOT)
+    if external:
+        lock["files"] = {rel: h for rel, h in lock.get("files", {}).items() if not rel.startswith(parts)}
     plan = classify(mapping, lock.get("files", {}), installer.sha256_of)
     retired = getattr(installer, "RETIRED_SKILLS", {})
     plan["removed"] = [r for r in plan["removed"] if not any(r.startswith(f".agents/skills/{n}/") for n in retired)]
 
-    print(f"📦 框架 v{lock.get('framework_version', '?')} ➔ v{version}（skills: {', '.join(skills)}）")
+    print(f"📦 框架 v{lock.get('framework_version', '?')} ➔ v{version}（skills: {', '.join(skills)}）"
+          + ("；external 模式：不寫 .agents/bin、.agents/lib，下次執行時取得新版本" if external else ""))
     print_plan(plan)
     drift = installer.detect_framework_drift(ROOT, template_dir)
     if drift:
@@ -306,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
             data = json.loads(lock_path.read_text(encoding="utf-8"))
             data["files"].update(kept)
             lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if hasattr(installer, "set_framework_table") and not installer.framework_table(ROOT).get("source"):
+        installer.set_framework_table(ROOT, source=installer.template_source(template_dir))  # SPEC-009 R2.1
     strict = strict_check_hint(ROOT)
     if strict:
         print(strict)
@@ -315,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     if adopted:
         print(adopted)
     for script in ("sync_agent_adapters.py", "update_tree.py"):
-        res = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / script)], cwd=ROOT, check=False,
+        res = subprocess.run([sys.executable, str(FW / "bin" / script)], cwd=ROOT, check=False,
                              capture_output=True, text=True)
         for line in res.stdout.splitlines():  # cleanups of leftovers from older versions (SPEC-004 R2.3)
             if line.startswith("🧹"):

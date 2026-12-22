@@ -1,6 +1,6 @@
 # SPEC-009：框架不再複製進每個專案
 
-- **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
+- **狀態**：Implemented <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-22
 - **相關任務 / ADR**：TASK-018 / [ADR-011](../adr/011-framework-as-uv-tool.md)（Accepted）
 - **工作規模**：system（理由：改安裝、更新、hooks 與 CI；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
@@ -22,16 +22,16 @@
 
 ### 階段 1：框架程式不依賴自己放在哪裡（兩種發佈方式都需要）
 
-- **R1.1**：`.agents/bin` 的程式用環境變數 `AGENTCTL_PROJECT_ROOT` 決定專案根目錄，沒有設定時維持現在的推算（腳本位置往上兩層）；找框架自己的 `lib`、其他 `bin` 腳本一律相對於腳本本身。
+- **R1.1**：`.agents/bin` 的程式在框架資料夾旁有 `project.toml`（框架就在專案裡）時，專案根目錄就是那個專案，維持現在的行為；否則用環境變數 `AGENTCTL_PROJECT_ROOT`。找框架自己的 `lib`、其他 `bin` 腳本一律相對於腳本本身。
 - **R1.2**：`agentctl framework path` 印出框架所在資料夾；`agentctl framework exec <腳本> [參數]` 在目前專案執行框架裡的某個腳本。
 - **R1.3**：hooks 在專案沒有 `.agents/bin` 時改經 `scripts/agentctl.py framework exec` 執行；秘密掃描在找不到框架時擋下（fail closed），不靜默略過。
-- **R1.4**：skills 的腳本找 `lib` 的順序：`AGENTCTL_FRAMEWORK_DIR/lib` → 專案的 `.agents/lib` → 腳本相對位置。
+- **R1.4**：skills 的腳本找 `lib` 的順序：專案自己的 `.agents/lib` → `AGENTCTL_FRAMEWORK_DIR/lib` → 腳本相對位置（專案自己的副本優先，殘留的環境變數不會讓它用錯框架）。
 - **R1.5**：現有的專案與母版本身行為不變（全部測試通過，不需遷移）。
 
 ### 階段 2：框架放在專案外的每版共用快取（2026-12-22 使用者決定，ADR-011 已修訂）
 
 - **R2.1**：`.agents/project.toml` 的 `[framework] mode = "vendored" | "external"` 與 `source = "<母版 repo 的 URL 或本機路徑>"`；沒有設定時是 `vendored`（現在的做法）。
-- **R2.2**：專案沒有 `.agents/bin` 時，`scripts/agentctl.py` 依 `framework.lock` 的版本使用 `~/.cache/agentctl/<版本>/`（`AGENTCTL_CACHE` 可改位置）；沒有時從 `source` 取出 tag `v<版本>` 的 `.agents/bin`、`.agents/lib`，確認裡面的 `FRAMEWORK_VERSION` 等於鎖定版本才放進快取（寫到暫存資料夾再改名，不會留下半份）。取得失敗時結束碼 3，說明原因與兩個做法（改 `source`、切回 `vendored`），不改用別的版本。啟動檔只用標準函式庫。
+- **R2.2**：專案沒有 `.agents/bin` 時，`scripts/agentctl.py` 依 `framework.lock` 的版本使用 `~/.cache/agentctl/<版本>/`（`AGENTCTL_CACHE` 可改位置）；沒有時從 `source` 取出 tag `v<版本>` 的 `.agents/bin`、`.agents/lib`，確認裡面的 `FRAMEWORK_VERSION` 等於鎖定版本、而且是支援放在專案外的版本（有 `bin/framework_cmd.py`）才放進快取（寫到暫存資料夾再改名，不會留下半份）。取得失敗時結束碼 3，說明原因與兩個做法（改 `source`、切回 `vendored`），不改用別的版本。啟動檔只用標準函式庫。
 - **R2.3**：`agentctl framework mode external|vendored`：預設只預覽，`--yes` 才執行。切到 `external`：先確定快取可用，再確認 `.agents/bin`、`.agents/lib` 和 `framework.lock` 記錄的雜湊相同（有本機修改的檔案列出並停下），然後從 git 移除這兩個資料夾、寫入 `[framework]`；`source` 是本機路徑時提醒 CI 讀不到。切回 `vendored`：從快取複製回來。母版本身拒絕切換。
 - **R2.4**：`agentctl update` 在 `external` 模式不寫 `.agents/bin`、`.agents/lib`，只更新版本鎖、hooks、skills 與規範文件；新版本的快取在下次執行時自動取得。
 - **R2.5**：新專案的 CI 不直接呼叫 `.agents/bin/…`，一律經 `scripts/agentctl.py`；`external` 模式下由啟動檔從 `source`（GitHub）取得鎖定版本。
@@ -83,7 +83,7 @@
 - **S8（tag 內容與版本不符）**：
   - **Given** tag 裡的 `FRAMEWORK_VERSION` 和鎖定版本不同
   - **When** 取得
-  - **Then** 拒絕放進快取，結束碼 3
+  - **Then** 拒絕放進快取，結束碼 3；SPEC-009 之前、還不支援放在專案外的版本也一樣拒絕，並說明先在 vendored 模式 `agentctl update`
 - **S9（切到 external）**：
   - **Given** 一個 `vendored` 新專案與可用的 `source`
   - **When** `agentctl framework mode external`（預覽）與加上 `--yes`
@@ -113,3 +113,7 @@
 ## 6. 未決問題
 
 - 已決定（2026-12-22）：發佈方式用每版共用快取；新專案預設 `vendored`。
+
+## 相關文件
+
+- [ISSUE-021](../known-issues/021-external-mode-first-commit-blocked.md)

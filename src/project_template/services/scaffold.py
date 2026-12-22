@@ -41,6 +41,8 @@ from project_template.config.framework import (
     load_catalog,
     scale_lib,
     select_skills,
+    set_framework_table,
+    template_source,
     write_lock,
 )
 from project_template.config.settings import TEMPLATE_ROOT, env_flag, env_value
@@ -330,6 +332,7 @@ def _finalize_scaffold(
     stack_opts = {"description": opts.description, "timezone": opts.timezone or detect_timezone(), "license": opts.license_kind, "http_port": str(http_port)}
     generate_stack_files(target_dir, project_name, settings, stack_opts)
     write_lock(target_dir, TEMPLATE_ROOT, FRAMEWORK_VERSION, skills, installed)
+    set_framework_table(target_dir, mode="vendored", source=template_source(TEMPLATE_ROOT))  # SPEC-009 R2.1, R2.6
     record_debt_ceilings(target_dir, settings["source_roots"])
     lock_python_dependencies(target_dir)
     run_generators(target_dir)

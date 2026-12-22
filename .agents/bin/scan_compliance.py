@@ -64,7 +64,7 @@ def resolve_template_info(root: Path) -> tuple[str, Path | None]:
     Returns:
         Tuple of `(template_version, template_root_or_none)`.
     """
-    candidates = [root / ".agents" / "lib" / "project_config.py"]
+    candidates = [_fw(root) / "lib" / "project_config.py"]
     sibling = root.parent / "01 project_template"
     sibling_cfg = sibling / ".agents" / "lib" / "project_config.py"
     tpl_root = sibling if sibling_cfg.is_file() else None
@@ -88,7 +88,7 @@ def _detect_drift(root: Path, template_root: Path | None) -> list[str]:
     Returns:
         List of drift findings.
     """
-    lib_dir = root / ".agents" / "lib"
+    lib_dir = _fw(root) / "lib"
     if not (lib_dir / "framework_install.py").is_file():
         return []
     if str(lib_dir) not in sys.path:
@@ -117,8 +117,8 @@ def check_framework_status(root: Path) -> dict[str, Any]:
             current_ver = data.get("framework_version", "unknown")
         except Exception:
             pass
-    elif (root / ".agents" / "lib" / "project_config.py").exists():
-        match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', (root / ".agents" / "lib" / "project_config.py").read_text(encoding="utf-8"))
+    elif (_fw(root) / "lib" / "project_config.py").exists():
+        match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', (_fw(root) / "lib" / "project_config.py").read_text(encoding="utf-8"))
         if match:
             current_ver = match.group(1)
     elif config_file.exists():
@@ -138,7 +138,7 @@ def check_framework_status(root: Path) -> dict[str, Any]:
     else:
         if current_ver != template_ver:
             findings.append(f"專案框架版本 ({current_ver}) 落後於母版最新版本 ({template_ver})。")
-        update_bin = root / ".agents" / "bin" / "update_framework.py"
+        update_bin = _fw(root) / "bin" / "update_framework.py"
         if update_bin.exists() and template_dir is not None:
             code, out, _ = run_command(
                 [sys.executable, str(update_bin), "--from", str(template_dir), "--dry-run"],
@@ -204,7 +204,7 @@ def check_dependency_graph(root: Path) -> dict[str, Any]:
         Inspection result for dependency graph and graphify hygiene.
     """
     findings: list[str] = []
-    graph_script = root / ".agents" / "bin" / "build_graph.py"
+    graph_script = _fw(root) / "bin" / "build_graph.py"
     if graph_script.exists():
         code, out, _ = run_command([sys.executable, str(graph_script)], root)
         if "分層違規" in out or "循環依賴" in out:
@@ -231,7 +231,7 @@ def check_environment_and_data(root: Path) -> dict[str, Any]:
         Inspection result for environment and data directory layout.
     """
     findings: list[str] = []
-    doctor_script = root / ".agents" / "bin" / "doctor.py"
+    doctor_script = _fw(root) / "bin" / "doctor.py"
     if doctor_script.exists():
         code, out, _ = run_command([sys.executable, str(doctor_script)], root)
         if code != 0:
@@ -262,7 +262,7 @@ def scale_findings(root: Path) -> list[str]:
     Returns:
         Finding lines (empty when the scale library is not installed).
     """
-    lib = root / ".agents" / "lib"
+    lib = _fw(root) / "lib"
     if not (lib / "scale.py").is_file():
         return []
     sys.path.insert(0, str(lib))
@@ -295,7 +295,7 @@ def check_iron_laws(root: Path) -> dict[str, Any]:
     has_install_script = (
         (root / "install.sh").exists()
         or (root / "scripts" / "setup_env.py").exists()
-        or (root / ".agents" / "bin" / "setup_env.py").exists()
+        or (_fw(root) / "bin" / "setup_env.py").exists()
     )
     if not has_install_script:
         findings.append("【鐵律 14】缺少一鍵安裝腳本（建議提供 ./install.sh 或 agentctl setup）。")
@@ -330,6 +330,19 @@ def check_iron_laws(root: Path) -> dict[str, Any]:
 
 
 ACTIVE_TASK_STATUSES = {"open", "in_progress", "handed_off", "waiting_user", "deferred"}
+
+
+def _fw(root: Path) -> Path:
+    """The framework folder serving `root`: its own `.agents` when it carries `.agents/bin`, else this shared copy (SPEC-009).
+
+    Args:
+        root: Project root being scanned.
+
+    Returns:
+        A folder holding `bin/` and `lib/`.
+    """
+    own = root / ".agents"
+    return own if (own / "bin").is_dir() else Path(__file__).resolve().parents[1]
 
 
 def _git_out(root: Path, *args: str) -> str:
@@ -385,7 +398,7 @@ def version_consistency_issues(root: Path) -> list[str]:
     if not version:
         return []
     problems: list[str] = []
-    lib = root / ".agents" / "lib" / "project_config.py"
+    lib = _fw(root) / "lib" / "project_config.py"
     if (root / "src" / "project_template").exists() and lib.exists():
         match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', lib.read_text(encoding="utf-8"))
         if match and match.group(1) != version:
@@ -465,7 +478,7 @@ def hardcoded_version_issues(root: Path) -> list[str]:
         `path:line` findings; empty when none or when the release helpers are not installed.
     """
     version = _declared_version(root)
-    lib = root / ".agents" / "lib"
+    lib = _fw(root) / "lib"
     if not version or not (lib / "release_tools.py").exists():
         return []
     sys.path.insert(0, str(lib))

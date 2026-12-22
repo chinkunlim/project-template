@@ -33,8 +33,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 from project_config import load_config, venv_moved  # noqa: E402
 
@@ -103,7 +104,7 @@ def check_skill_links(fix: bool) -> list[tuple[str, str]]:
     link_dirs = load_config(ROOT)["agents"].get("skill_link_dirs", [])
     missing = [d for d in link_dirs if not (ROOT / d / "catalog.json").exists() and not any((ROOT / d).glob("*/SKILL.md"))]
     if missing and fix:
-        subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "sync_agent_adapters.py")], cwd=ROOT, check=False, capture_output=True)
+        subprocess.run([sys.executable, str(FW / "bin" / "sync_agent_adapters.py")], cwd=ROOT, check=False, capture_output=True)
         missing = [d for d in missing if not any((ROOT / d).glob("*/SKILL.md"))]
     results: list[tuple[str, str]] = []
     if missing:
@@ -417,7 +418,7 @@ def check_toolchain(fix: bool = False) -> list[tuple[str, str]]:
         if (ROOT / marker).exists():
             results.append(("OK", f"{tool} 已安裝") if shutil.which(tool) else ("WARN", f"{tool} 未安裝：{hint}"))
     lock = ROOT / ".agents" / "framework.lock"
-    if (ROOT / "scripts" / "init_project.py").exists() and (ROOT / ".agents" / "lib" / "framework_install.py").exists():
+    if (ROOT / "scripts" / "init_project.py").exists() and (FW / "lib" / "framework_install.py").exists():
         results.append(("OK", "這是母版：框架檔案就是來源，不需要 framework.lock"))
     else:
         results.append(("OK", "framework.lock 存在") if lock.exists() else ("WARN", "缺少 .agents/framework.lock（舊版專案，執行 agentctl update 後產生）"))
@@ -433,7 +434,7 @@ def check_security(fix: bool) -> list[tuple[str, str]]:
     Returns:
         List of `(status, message)` results.
     """
-    script = ROOT / ".agents" / "bin" / "security_check.py"
+    script = FW / "bin" / "security_check.py"
     if not script.exists():
         return []
     sys.path.insert(0, str(script.parent))

@@ -12,20 +12,22 @@ Purpose:
 
 Usage:
     python3 .agents/bin/readme_facts.py          # check (exit 1 on mismatch)
-    python3 .agents/bin/readme_facts.py --fix    # rewrite README values
+    python3 scripts/agentctl.py framework exec readme_facts.py --fix    # rewrite README values
 """
 from __future__ import annotations
 
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 from project_config import load_config  # noqa: E402
 
@@ -125,7 +127,7 @@ def review(root: Path, fix: bool) -> list[str]:
             problems.append(f"❌ README 的 fact:{name} 不認得（內建：tests、skills、rules；或在 [readme.facts] 定義）")
         elif value != shown.strip():
             if not fix:
-                problems.append(f"❌ README 寫 {name} = {shown.strip()}，實際是 {value}。修正：python3 .agents/bin/readme_facts.py --fix")
+                problems.append(f"❌ README 寫 {name} = {shown.strip()}，實際是 {value}。修正：python3 scripts/agentctl.py framework exec readme_facts.py --fix")
             return f"<!-- fact:{name} -->{value}<!-- /fact -->"
         return match.group(0)
 

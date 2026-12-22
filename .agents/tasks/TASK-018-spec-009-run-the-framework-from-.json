@@ -1,12 +1,12 @@
 {
   "id": "TASK-018",
   "title": "SPEC-009: run the framework from a shared per-version store instead of copying it into every project (ADR-011)",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
   "paths": [],
-  "done_items": "",
+  "done_items": "Framework scripts take the project root from AGENTCTL_PROJECT_ROOT when outside a project; framework path/exec/mode; hooks and skills work without .agents/bin; per-version cache fetched from [framework] source; update and CI aware; 15 SPEC-009 tests",
   "todo_items": "",
   "blockers": "",
   "created_at": "2026-12-22 01:49 UTC",
@@ -14,12 +14,19 @@
   "scope_reason": "",
   "scale_at_create": "system",
   "base_commit": "baa660bd96e93364878a12700d8213dcc93b6c75",
-  "updated_at": "2026-12-22 01:49 UTC",
+  "updated_at": "2026-12-22 02:22 UTC",
   "history": [
     {
       "timestamp": "2026-12-22 01:49 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-22 02:22 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "Framework scripts take the project root from AGENTCTL_PROJECT_ROOT when outside a project; framework path/exec/mode; hooks and skills work without .agents/bin; per-version cache fetched from [framework] source; update and CI aware; 15 SPEC-009 tests"
     }
-  ]
+  ],
+  "summary": "Framework scripts take the project root from AGENTCTL_PROJECT_ROOT when outside a project; framework path/exec/mode; hooks and skills work without .agents/bin; per-version cache fetched from [framework] source; update and CI aware; 15 SPEC-009 tests"
 }

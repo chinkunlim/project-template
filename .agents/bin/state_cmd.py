@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import re
 import subprocess
 import sys
@@ -36,8 +37,9 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 logger = logging.getLogger(__name__)
 TRACKER = ROOT / ".agents" / "skills" / "adr-issue-tracker" / "scripts" / "tracker_cli.py"
 STATUS_LINE = re.compile(r"^(- \*\*狀態\*\*：)([^\n]*?)(\s*<!--.*-->)?$", re.M)
@@ -382,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] in (["adr"], ["issue"]) and argv[1:2] == ["new"]:
         return new_record(argv[0], argv[2:])
     if argv[:2] == ["spec", "trace"]:
-        return subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "spec_trace.py"), *argv[2:]], cwd=ROOT, check=False).returncode
+        return subprocess.run([sys.executable, str(FW / "bin" / "spec_trace.py"), *argv[2:]], cwd=ROOT, check=False).returncode
     try:
         print(dispatch(build_parser().parse_args(argv)))
     except StateError as exc:

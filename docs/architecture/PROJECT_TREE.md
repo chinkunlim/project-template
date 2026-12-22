@@ -24,6 +24,7 @@ project_template/
 │   │   ├── doctor.py
 │   │   ├── feature_inventory.py
 │   │   ├── finish.py
+│   │   ├── framework_cmd.py
 │   │   ├── probe_cmd.py
 │   │   ├── push_scan.py
 │   │   ├── readme_facts.py
@@ -45,6 +46,7 @@ project_template/
 │   │   ├── ARCHIVE.md                      # [歷史交接歸檔] 超過 20 筆之舊交接紀錄自動歸檔
 │   │   └── LATEST.md                       # [即時交接看板] 目前分支、進行中/待接手任務、已完成與待辦事項
 │   ├── hooks/                              # [版本控管的 git hooks] 由 core.hooksPath 啟用（pre-commit、pre-push）
+│   │   ├── _framework.sh
 │   │   ├── commit-msg
 │   │   ├── graphify-refresh.sh
 │   │   ├── post-checkout
@@ -162,6 +164,7 @@ project_template/
 │   ├── launch.json
 │   └── settings.json
 ├── changelog.d/                            # [變更片段] 每個 commit 一個檔案，發版時合併進 CHANGELOG（SPEC-008）
+│   ├── 20261222T020141-ae6230.md
 │   └── _TEMPLATE.md
 ├── docs/                                   # 【工程知識庫】架構、規格、決策、已知問題、維運、規範
 │   ├── adr/                                # [架構決策庫] 一決定一檔案
@@ -204,6 +207,7 @@ project_template/
 │   │   ├── 018-commit-and-push-secret-scans-differ.md
 │   │   ├── 019-release-latest-label-on-older-version.md
 │   │   ├── 020-surgical-counts-deleted-functions.md
+│   │   ├── 021-external-mode-first-commit-blocked.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -394,6 +398,7 @@ project_template/
 │   ├── test_spec006.py
 │   ├── test_spec007.py
 │   ├── test_spec008.py
+│   ├── test_spec009.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig

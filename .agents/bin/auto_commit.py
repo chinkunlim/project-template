@@ -33,8 +33,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 from project_config import (  # noqa: E402
     SECRET_PATTERNS,
@@ -447,7 +448,7 @@ def wait_for_ci() -> int:
     Returns:
         0 when CI passed, otherwise non-zero.
     """
-    res = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
+    res = subprocess.run([sys.executable, str(FW / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
     return res.returncode
 
 
@@ -553,7 +554,7 @@ def refresh_generated_docs() -> list[str]:
     """
     before = set(git_lines("status", "--porcelain"))
     for script_name, extra, needed in GENERATED_STEPS:
-        s_path = ROOT / ".agents" / "bin" / script_name
+        s_path = FW / "bin" / script_name
         if s_path.exists() and (not needed or (ROOT / needed).exists()):
             subprocess.run([sys.executable, str(s_path), *extra], cwd=ROOT, check=False, capture_output=True)
     after = set(git_lines("status", "--porcelain"))
@@ -607,7 +608,7 @@ def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
     Returns:
         Lines to print (may be empty).
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(FW / "lib"))
     import adr_links  # noqa: E402
 
     lines = adr_links.hint_lines(ROOT, paths)

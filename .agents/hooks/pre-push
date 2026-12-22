@@ -11,15 +11,17 @@
 #
 # Manual push after approving it yourself: ALLOW_PUSH=1 git push
 # =============================================================================
-P="$(command -v python3 || command -v python || true)"
+# shellcheck source=_framework.sh
+. "$(dirname "$0")/_framework.sh"
 if [ "${ALLOW_PUSH:-0}" != "1" ]; then
-  [ -n "$P" ] && [ -f .agents/lib/rule_registry.py ] && "$P" .agents/lib/rule_registry.py hit pre-push:consent >/dev/null 2>&1 || true
+  fw_has rule_registry.py && fw_run rule_registry.py hit pre-push:consent >/dev/null 2>&1 || true
   echo "❌ [PRE-PUSH BLOCKED] [RULE-CORE-010] This project is local-first: push only after the user explicitly agrees."
   echo "   Approved?  ALLOW_PUSH=1 git push"
   exit 1
 fi
-if [ -z "$P" ] || [ ! -f .agents/bin/push_scan.py ]; then
+if ! fw_has push_scan.py; then
   echo "❌ [PRE-PUSH BLOCKED] [RULE-SEC-001] Cannot run the secret scan (python3 or .agents/bin/push_scan.py missing)."
   exit 1
 fi
-exec "$P" .agents/bin/push_scan.py
+fw_require PRE-PUSH
+fw_run push_scan.py

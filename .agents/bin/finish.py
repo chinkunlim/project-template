@@ -32,14 +32,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 import changelog_fragments as fragments  # noqa: E402
 import dod  # noqa: E402
@@ -195,13 +197,13 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False, verb
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
     tasks = open_tasks(level)
     dirty = git("status", "--porcelain")
-    auditor_script = ROOT / ".agents" / "bin" / "audit_project_integrity.py"
+    auditor_script = FW / "bin" / "audit_project_integrity.py"
     audit_passed = True
     audit_msg = "對話紀錄與架構/已知問題檔案審計通過"
     if auditor_script.exists():
         audit_passed = sh([sys.executable, str(auditor_script), "--strict"], verbose).returncode == 0
         if not audit_passed:
-            audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 .agents/bin/audit_project_integrity.py 查看）"
+            audit_msg = "對話紀錄中有遺漏未建的 ADR 或 Known Issue（執行 python3 scripts/agentctl.py framework exec audit_project_integrity.py 查看）"
     check_ok = sh([sys.executable, "scripts/agentctl.py", "check", *check_args], verbose).returncode == 0
     return [
         (check_ok, "agentctl check 通過" + ("（含 evals）" if check_args else "")),

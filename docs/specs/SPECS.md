@@ -18,4 +18,4 @@
 | [`006-hub-strict-csp.md`](006-hub-strict-csp.md) | Implemented | 母版總控台套用和 `--with web` 範本相同的嚴格 CSP 與資安標頭：拆出 app.js／app.css、移除內嵌樣式、confirm() 改頁面內對話框，ROADMAP R-03 |
 | [`007-rules-by-tools-and-noun-verb-cli.md`](007-rules-by-tools-and-noun-verb-cli.md) | Implemented | 規則由工具執行（相關 ADR 提醒、警告不通過、preflight、自動更新產生的檔案）、名詞＋動詞的 CLI、測試快取與 Agent 模式輸出 |
 | [`008-changelog-fragments.md`](008-changelog-fragments.md) | Implemented | Changelog fragments and a quiet handoff board |
-| [`009-framework-outside-project.md`](009-framework-outside-project.md) | Approved | Framework outside the project |
+| [`009-framework-outside-project.md`](009-framework-outside-project.md) | Implemented | Framework outside the project |

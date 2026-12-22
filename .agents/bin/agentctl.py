@@ -38,6 +38,7 @@ Sub-commands:
     spec      Specs: new / status / trace               (state_cmd.py, spec_trace.py)
     roadmap   ROADMAP requirements: add / set           (state_cmd.py)
     probe     Template only: scaffold a throwaway project and list its files (probe_cmd.py)
+    framework Where the framework is, run one of its scripts: path / exec (framework_cmd.py, SPEC-009)
 
 Framework scripts live in `.agents/bin/`; the project's `scripts/` folder only holds this
 command's thin launcher (`scripts/agentctl.py`) plus the project's own scripts.
@@ -50,13 +51,15 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
-SCRIPTS = ROOT / ".agents" / "bin"
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+SCRIPTS = FW / "bin"
 SKILLS = ROOT / ".agents" / "skills"
 LIVE_START, LIVE_END = "<!-- LIVE_STATE_START -->", "<!-- LIVE_STATE_END -->"
 STATE_NOUNS = {"adr", "issue", "spec", "roadmap"}  # nouns whose verbs live in state_cmd.py (SPEC-007)
@@ -84,6 +87,7 @@ FORWARDED = {
     "resource": (SCRIPTS / "resource_new.py", "產生資源：HTTP＋MCP＋網頁＋服務＋測試一次建立（resource new <名稱>）"),
     "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),
     "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
+    "framework": (SCRIPTS / "framework_cmd.py", "框架的位置與執行框架腳本：path / exec <腳本>（SPEC-009）"),
     "probe": (SCRIPTS / "probe_cmd.py", "母版專用：產生暫時的專案並列出檔案（--with api,db,web；--keep 保留）"),
     "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),
 }
@@ -190,7 +194,7 @@ def framework_version() -> str:
     lock = ROOT / ".agents" / "framework.lock"
     if lock.exists():
         return str(json.loads(lock.read_text(encoding="utf-8")).get("framework_version", "?"))
-    lib = ROOT / ".agents" / "lib" / "project_config.py"
+    lib = FW / "lib" / "project_config.py"
     if (ROOT / "src" / "project_template").is_dir() and lib.exists():
         match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', lib.read_text(encoding="utf-8"))
         if match:
@@ -251,7 +255,7 @@ def roadmap_summary() -> str:
     Returns:
         Summary line, or "" when there is no ROADMAP or nothing open.
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(FW / "lib"))
     try:
         import roadmap
     except ImportError:
@@ -355,7 +359,7 @@ def cmd_pause(args: list[str]) -> int:
     Returns:
         Exit code of the commit.
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(FW / "lib"))
     sys.path.insert(0, str(SCRIPTS))
     import agent_task  # type: ignore
     from project_config import resolve_agent_identity  # noqa: E402
@@ -408,7 +412,7 @@ def scale_error() -> str:
     Returns:
         An error message, or "" when the value is valid (or the config cannot be read here).
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(FW / "lib"))
     try:
         import scale
         from project_config import load_config

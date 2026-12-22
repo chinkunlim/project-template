@@ -33,3 +33,4 @@
 | [ISSUE-018](018-commit-and-push-secret-scans-differ.md) | 🟢 已根治 (Resolved) | commit 時與推送時的秘密掃描規則不同，假值到推送才被擋 | v3.9.0 推送被 gitleaks 擋；修正後 CI 版面測試失敗 | .agents/hooks/pre-commit、.agents/bin/push_scan.py、.gitleaksignore、src/project_template/packs/security_pack.py |
 | [ISSUE-019](019-release-latest-label-on-older-version.md) | 🟢 已根治 (Resolved) | 補建舊版本的 GitHub Release 會搶走 Latest 標記 | v3.9.0 補建後被標成 Latest，v3.9.1 反而不是 | .agents/bin/release_tag.py |
 | [ISSUE-020](020-surgical-counts-deleted-functions.md) | 🟢 已根治 (Resolved) | Surgical comment check counts the docstring of a function deleted as a whole | - | TODO |
+| [ISSUE-021](021-external-mode-first-commit-blocked.md) | 🟢 已根治 (Resolved) | The first commit after switching to external mode was blocked by the gitleaks config and the test-deletion guard | - | TODO |

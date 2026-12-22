@@ -17,6 +17,7 @@ from pathlib import Path
 import subprocess
 from typing import Any, Callable
 
+from project_config import framework_dir
 import roadmap
 import scale as sc
 
@@ -119,7 +120,7 @@ def _security(root: Path, config: dict[str, Any]) -> tuple[bool, str]:
     Returns:
         `(ok, detail)`.
     """
-    script = root / ".agents" / "bin" / "security_check.py"
+    script = framework_dir(root) / "bin" / "security_check.py"  # SPEC-009: the project's copy or the shared one
     if not script.is_file():
         return True, ""
     res = subprocess.run(["python3", str(script)], cwd=root, capture_output=True, text=True, check=False)
@@ -136,7 +137,7 @@ def _inventory(root: Path, config: dict[str, Any]) -> tuple[bool, str]:
     Returns:
         `(ok, detail)`.
     """
-    script = root / ".agents" / "bin" / "feature_inventory.py"
+    script = framework_dir(root) / "bin" / "feature_inventory.py"  # SPEC-009: the project's copy or the shared one
     if not script.is_file():
         return True, ""
     res = subprocess.run(["python3", str(script), "--check"], cwd=root, capture_output=True, text=True, check=False)

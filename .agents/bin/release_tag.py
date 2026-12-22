@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -32,7 +33,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 logger = logging.getLogger(__name__)
 
 
@@ -101,7 +103,7 @@ def push_main(argv: list[str]) -> int:
     Returns:
         0 when pushed and CI passed (or not waited for), otherwise 1.
     """
-    sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+    sys.path.insert(0, str(FW / "lib"))
     import release_tools  # noqa: E402
 
     parser = argparse.ArgumentParser(description="一次推送分支與發版 tag，再等 CI（預設只預覽）")
@@ -124,7 +126,7 @@ def push_main(argv: list[str]) -> int:
         return 1
     if args.no_wait:
         return 0
-    ci = subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
+    ci = subprocess.run([sys.executable, str(FW / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
     if ci.returncode != 0:
         print(f"❌ CI 沒有通過。{release_tools.fix_forward_hint(plan['version'])}")
         return 1
@@ -141,7 +143,7 @@ def finish(args: list[str]) -> int:
     Returns:
         Its exit code.
     """
-    return subprocess.run([sys.executable, str(ROOT / ".agents" / "bin" / "finish.py"), *args], cwd=ROOT, check=False).returncode
+    return subprocess.run([sys.executable, str(FW / "bin" / "finish.py"), *args], cwd=ROOT, check=False).returncode
 
 
 def ship(argv: list[str]) -> int:

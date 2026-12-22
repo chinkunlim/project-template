@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -41,8 +42,9 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
 
 import project_config as pc  # noqa: E402
 import rule_registry  # noqa: E402
@@ -51,7 +53,7 @@ import secret_rules  # noqa: E402
 logger = logging.getLogger(__name__)
 ZERO = "0" * 40
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
-BASE_CONFIG = ROOT / ".agents" / "lib" / "gitleaks-base.toml"
+BASE_CONFIG = FW / "lib" / "gitleaks-base.toml"
 
 
 @dataclass(frozen=True)
@@ -166,13 +168,28 @@ def scan_commit_fallback(sha: str) -> list[Finding]:
     return findings
 
 
-def gitleaks_config() -> Path | None:
+def gitleaks_config(scratch: Path | None = None) -> Path | None:
     """Pick the gitleaks configuration file.
 
+    A project's `.gitleaks.toml` extends `.agents/lib/gitleaks-base.toml`; when the project keeps
+    no framework copy (external mode, SPEC-009) that path is rewritten to the shared base config
+    in a temporary copy, so the project's own rules still apply.
+
+    Args:
+        scratch: Folder for that temporary copy; None returns the project file unchanged.
+
     Returns:
-        Project `.gitleaks.toml`, else the framework base config, else None (gitleaks defaults).
+        Project `.gitleaks.toml` (or its rewritten copy), else the framework base config, else None.
     """
-    return next((p for p in (ROOT / ".gitleaks.toml", BASE_CONFIG) if p.is_file()), None)
+    project = ROOT / ".gitleaks.toml"
+    relative = ".agents/lib/gitleaks-base.toml"
+    if project.is_file() and scratch is not None and not (ROOT / relative).is_file():
+        text = project.read_text(encoding="utf-8")
+        if relative in text:
+            copy = scratch / "gitleaks.toml"
+            copy.write_text(text.replace(f'"{relative}"', json.dumps(str(BASE_CONFIG))), encoding="utf-8")
+            return copy
+    return next((p for p in (project, BASE_CONFIG) if p.is_file()), None)
 
 
 def _gitleaks_report(exe: str, scope: list[str]) -> list[dict] | None:
@@ -189,7 +206,7 @@ def _gitleaks_report(exe: str, scope: list[str]) -> list[dict] | None:
         report = Path(tmp) / "report.json"
         cmd = [exe, "git", "--no-banner", "--redact", "--exit-code", "0", "--report-format", "json",
                "--report-path", str(report), *scope]
-        config = gitleaks_config()
+        config = gitleaks_config(Path(tmp))
         cmd += ["--config", str(config)] if config else []
         res = subprocess.run([*cmd, str(ROOT)], cwd=ROOT, capture_output=True, text=True, check=False)
         if res.returncode != 0 or not report.exists():

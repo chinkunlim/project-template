@@ -13,14 +13,16 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
-sys.path.insert(0, str(ROOT / ".agents" / "bin"))
+FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
+ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
+sys.path.insert(0, str(FW / "lib"))
+sys.path.insert(0, str(FW / "bin"))
 
 import rule_registry  # noqa: E402
 from project_config import load_config  # noqa: E402
@@ -70,7 +72,10 @@ INTENTS: list[tuple[str, str]] = [
     ("刪掉測試檔", f'{A} commit --reason "<為什麼刪>" --refs ISSUE-NNN'),
     ("做一個網頁、給 Open WebUI / Ollama / Agent 用", "先依 LOCAL_AI_ENVIRONMENT.md §2 的清單確認，再做 FastAPI + MCP（RULE-CORE-013）"),
     ("架構合規嗎、專案健檢、全面掃描、有沒有更新", f"{A} scan"),
-    ("結案前稽核、對話紀錄有沒有漏記 ADR 或 ISSUE", "python3 .agents/bin/audit_project_integrity.py（--fix 補建；agentctl finish 會自動執行）"),
+    ("框架在哪裡、執行框架腳本、hook 找不到框架", "python3 scripts/agentctl.py framework path；framework exec <腳本> [參數]（SPEC-009）"),
+    ("框架移出專案、框架模式、external、vendored、切回複製進專案",
+     "python3 scripts/agentctl.py framework mode external|vendored（預設預覽，--yes 執行；external 用 ~/.cache/agentctl/<版本>/）"),
+    ("結案前稽核、對話紀錄有沒有漏記 ADR 或 ISSUE", "python3 scripts/agentctl.py framework exec audit_project_integrity.py（--fix 補建；agentctl finish 會自動執行）"),
     ("環境怪怪的、換電腦了", f"{A} doctor --fix"),
     ("讀某一節規格或決策", f"{A} docs show SPEC-NNN R1.2 / ADR-NNN / RULE-CORE-001"),
     ("規範體檢", f"{A} docs lint（--semantic 產生語意建議報告）"),
