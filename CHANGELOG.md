@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.17.2] - 2026-12-23
+
+### Fixed
+- fix(records): accept an existing JS/TS test file as an ISSUE's regression test (ISSUE-045) (by `@claude-code`)
+
 ## [3.17.1] - 2026-12-23
 
 ### Fixed
