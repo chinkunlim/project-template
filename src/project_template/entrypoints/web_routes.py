@@ -15,11 +15,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from project_template.adapters import project_registry
+from project_template.services import job_events
 from project_template.services import template_service as ts
 
 logger = logging.getLogger(__name__)
@@ -257,6 +258,18 @@ def get_job_status() -> dict[str, Any] | None:
         The job, or null.
     """
     return ts.job_view(ts.RUNNER.current)
+
+
+@router.get("/api/job/events", include_in_schema=False)
+def job_events_stream() -> StreamingResponse:
+    """Stream the current job as server-sent events until it ends (SPEC-016).
+
+    Returns:
+        A `text/event-stream` response: the whole job once, then new output lines, then `end`.
+    """
+    logger.info("job event stream opened")
+    events = job_events.job_event_stream(lambda: ts.RUNNER.current, job_events.StreamTiming())
+    return StreamingResponse(events, media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/api/dirs", include_in_schema=False)

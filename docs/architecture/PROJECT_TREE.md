@@ -173,7 +173,8 @@ project_template/
 │   │   ├── TASK-023-r-12-upgrade-projects-from-v3-6-.json
 │   │   ├── TASK-024-update-all-adds-a-duplicate-road.json
 │   │   ├── TASK-025-run-progress-over-sse-for-projec.json
-│   │   └── TASK-026-browser-adapter-for-sites-that-n.json
+│   │   ├── TASK-026-browser-adapter-for-sites-that-n.json
+│   │   └── TASK-027-hub-shows-long-job-progress-over.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -273,6 +274,7 @@ project_template/
 │   │   ├── 008-spec-013-upgrade-old-projects.md
 │   │   ├── 009-sse.md
 │   │   ├── 010-api-adapter-scaffold.md
+│   │   ├── 011-sse.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -290,6 +292,7 @@ project_template/
 │   │   ├── 013-upgrade-old-projects.md
 │   │   ├── 014-run-progress-sse.md
 │   │   ├── 015-browser-login-adapter.md
+│   │   ├── 016-hub-job-events.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -435,6 +438,7 @@ project_template/
 │       │   ├── feedback.py
 │       │   ├── feedback_consolidate.py
 │       │   ├── hub_manager.py
+│       │   ├── job_events.py
 │       │   ├── migration.py
 │       │   ├── project_inspector.py
 │       │   ├── scaffold.py
@@ -473,6 +477,7 @@ project_template/
 │   ├── test_spec013.py
 │   ├── test_spec014.py
 │   ├── test_spec015.py
+│   ├── test_spec016.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py

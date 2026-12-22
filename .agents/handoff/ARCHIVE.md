@@ -292,3 +292,11 @@
 ### [2026-12-22 17:16 UTC] 建立任務 `TASK-025`: Run progress over SSE for projects with a web page (R-07) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `src/project_template/packs`
+
+### [2026-12-22 17:19 UTC] 完成任務 `TASK-025` — Run progress over SSE for projects with a web page (R-07) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-014 implemented; every scenario has a test
+
+### [2026-12-22 17:20 UTC] 建立任務 `TASK-026`: Browser adapter for sites that need a login (R-06) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `.agents/skills/api-adapter-scaffold`

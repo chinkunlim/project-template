@@ -25,6 +25,7 @@
 | HTTP | `GET /api/feedback` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/info` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/job` | `src/project_template/entrypoints/web_routes.py` | ✅ |
+| HTTP | `GET /api/job/events` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/overview` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/projects` | `src/project_template/entrypoints/web_routes.py` | ✅ |
 | HTTP | `GET /api/web/logs` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
@@ -50,4 +51,4 @@
 | HTTP | `POST /api/web/stop` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `POST /api/web/stop-all` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 
-共 44 項，13 項在測試中找不到名稱。
+共 45 項，13 項在測試中找不到名稱。
