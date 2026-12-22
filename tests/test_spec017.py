@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 CJK_PRINT = re.compile(r"print\(.*[\u4e00-\u9fff]")
 FRAMEWORK_DIRS = (".agents/bin", ".agents/lib", ".agents/skills")
 # R6: lines with Chinese text inside print(...) in framework code. Lower it when a batch moves to messages.t().
-CJK_PRINT_CEILING = 264
+CJK_PRINT_CEILING = 188
 
 
 def cjk_print_lines() -> int:
