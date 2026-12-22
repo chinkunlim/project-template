@@ -6,6 +6,14 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-23
+
+### Added
+- feat(review): check HTTP timeouts, network calls in unit tests and missing Raises sections, and register type hints under mypy (R-22) (by `@claude-code`)
+- feat(hub): stream the hub's background job over SSE instead of polling /api/job every 0.7s (SPEC-016, R-23) (by `@claude-code`)
+- feat(messages): add a zh-TW/en message catalog with [project] language and move the check, commit and dispatch messages to it (SPEC-017, R-10 phase 1) (by `@claude-code`)
+- feat(messages): move agentctl's status and pause messages to the zh-TW/en catalog and lower the hard-coded Chinese ceiling to 264 (R-10) (by `@claude-code`)
+
 ## [3.15.0] - 2026-12-23
 
 ### Added
