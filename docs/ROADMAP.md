@@ -12,7 +12,7 @@
 | R-03 | 資安 | 母版總控台網頁套用嚴格 CSP（同 --with web 範本；事件不改寫成 data-on-*，見 SPEC-006 D1） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-006](specs/006-hub-strict-csp.md)、TASK-014：拆出 app.js／app.css、資安標頭、頁面內確認框；/docs 依 ADR-009 放寬 |
 | R-04 | 改進 | 共用寫檔工具 atomic_write、file_lock、RunLock 與兩程序同寫測試範本（回饋 C11） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：adapters/storage/fileio.py（atomic_write、file_lock、RunLock）＋新專案的兩程序測試範本 |
 | R-05 | 改進 | 執行狀態工具：activity 資料表、看門狗、SSE 與 logs 查詢指令（回饋 C17） | 完成 | SPEC-003 階段 6 2026-12-15 | [SPEC-005](specs/005-shared-io-and-run-status.md)；SPEC-005：run_status.py（SQLite、心跳、卡住偵測）與 agentctl runs；SSE 另列 R-07 |
-| R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 待辦 | SPEC-003 階段 6 2026-12-15 | 做法（2026-12-22）：module 級 SPEC；api-adapter-scaffold 加 --with browser，產生 Playwright adapter，登入狀態存在 DATA_DIR 的瀏覽器設定檔、帳密不落地、先驗證新登入可用才取代舊的；依 docs/standards/coding/browser_automation.md。建議順序：R-11、R-07 之後 |
+| R-06 | 改進 | api-adapter-scaffold 加「需要登入的網站」選項：Chrome 工作階段、驗證後才取代登入狀態（回饋 E5、E13） | 完成 | SPEC-003 階段 6 2026-12-15 | 2026-12-23：SPEC-015；scaffold_adapter.py --with browser 產生 session（Chrome 啟動參數、登入 cookie 狀態、驗證後才取代、驗證頁兩次通過、CDP 逾時）、selectors 與離線測試；設定頁／HTTP／MCP 入口由專案自己接 |
 | R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 完成 | SPEC-005 R2.3 2026-12-15 | 2026-12-23：SPEC-014；有 api＋web 的新專案產生 /api/runs/{id} 與 /api/runs/{id}/events（SSE）及 web/runs.js 的 watchRun()；總控台另開項目 |
 | R-08 | 資安 | commit 時的秘密掃描在有 gitleaks 時也用 gitleaks（和推送時同一套規則，ISSUE-018） | 完成 | v3.9.0 推送 2026-12-16 | TASK-013：pre-commit 執行 `push_scan.py --staged`；ISSUE-018 已根治 |
 | R-09 | 改進 | external 模式（SPEC-009）改成新專案預設：先由使用者指定一個真實專案試用 | 待辦 | SPEC-011 R21 | |

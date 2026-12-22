@@ -284,3 +284,11 @@
 ### [2026-12-22 15:49 UTC] 建立任務 `TASK-024`: update_all adds a duplicate ROADMAP item on every update (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-22 15:50 UTC] 完成任務 `TASK-024` — update_all adds a duplicate ROADMAP item on every update (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
+
+### [2026-12-22 17:16 UTC] 建立任務 `TASK-025`: Run progress over SSE for projects with a web page (R-07) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `src/project_template/packs`

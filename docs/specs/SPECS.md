@@ -24,3 +24,4 @@
 | [`012-records-required-at-commit.md`](012-records-required-at-commit.md) | Implemented | Records required at commit |
 | [`013-upgrade-old-projects.md`](013-upgrade-old-projects.md) | Implemented | Upgrade old projects without failing on retired files, old AGENTS.md or project findings |
 | [`014-run-progress-sse.md`](014-run-progress-sse.md) | Implemented | 有網頁的專案用 SSE 推送執行進度 |
+| [`015-browser-login-adapter.md`](015-browser-login-adapter.md) | Implemented | api-adapter-scaffold 加上需要登入的網站 |

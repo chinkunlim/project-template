@@ -166,7 +166,8 @@ def build_run_events_router(config: AppConfig) -> APIRouter:
             raise HTTPException(status_code=404, detail="run not found")
         return run
 
-    router.add_api_route("/{run_id}/events", events_route(fetch), methods=["GET"], response_class=StreamingResponse)
+    route = events_route(fetch)
+    router.add_api_route("/{run_id}/events", route, methods=["GET"], response_class=StreamingResponse)
     return router
 
 
@@ -195,7 +196,8 @@ def events_route(fetch: Fetch) -> Callable[[str], StreamingResponse]:
             logger.info("run events for unknown run_id=%s", run_id)
             raise HTTPException(status_code=404, detail="run not found") from exc
         logger.info("run events start run_id=%s", run_id)
-        return StreamingResponse(events, media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+        headers = {"Cache-Control": "no-cache"}
+        return StreamingResponse(events, media_type="text/event-stream", headers=headers)
 
     return run_events
 '''

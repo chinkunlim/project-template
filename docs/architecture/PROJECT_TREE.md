@@ -97,6 +97,7 @@ project_template/
 │   │   │   └── SKILL.md
 │   │   ├── api-adapter-scaffold/           # [Skill] 外部 API 防腐層產生器
 │   │   │   ├── scripts/
+│   │   │   │   ├── browser_templates.py
 │   │   │   │   └── scaffold_adapter.py
 │   │   │   └── SKILL.md
 │   │   ├── code-review-guard/              # [Skill] 註解、分層、秘密與函式大小靜態審查
@@ -170,7 +171,8 @@ project_template/
 │   │   ├── TASK-022-adr-012-option-c-three-way-merge.json
 │   │   ├── TASK-023-r-12-upgrade-projects-from-v3-6-.json
 │   │   ├── TASK-024-update-all-adds-a-duplicate-road.json
-│   │   └── TASK-025-run-progress-over-sse-for-projec.json
+│   │   ├── TASK-025-run-progress-over-sse-for-projec.json
+│   │   └── TASK-026-browser-adapter-for-sites-that-n.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -269,6 +271,7 @@ project_template/
 │   │   ├── 007-spec-011-collaboration-and-records.md
 │   │   ├── 008-spec-013-upgrade-old-projects.md
 │   │   ├── 009-sse.md
+│   │   ├── 010-api-adapter-scaffold.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -285,6 +288,7 @@ project_template/
 │   │   ├── 012-records-required-at-commit.md
 │   │   ├── 013-upgrade-old-projects.md
 │   │   ├── 014-run-progress-sse.md
+│   │   ├── 015-browser-login-adapter.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -467,6 +471,7 @@ project_template/
 │   ├── test_spec012.py
 │   ├── test_spec013.py
 │   ├── test_spec014.py
+│   ├── test_spec015.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py
