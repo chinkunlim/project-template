@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.12.1] - 2026-12-22
+
+### Testing
+- test(offline): run the migration and closeout tests with this interpreter's unittest, ruff and mypy so they pass without uv's cache (ISSUE-028) (by `@claude-code`)
+
 ## [3.12.0] - 2026-12-22
 
 ### Added
