@@ -438,6 +438,7 @@ project_template/
 │   ├── e2e/
 │   │   └── hub_csp_probe.js
 │   ├── __init__.py
+│   ├── mypy_framework.ini
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py

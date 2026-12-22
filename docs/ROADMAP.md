@@ -23,7 +23,7 @@
 | R-14 | 改進 | external 模式試用：Gemini Notebook Study Studio（先由專案 commit 目前 59 個未提交檔案，並完成 R-12） | 待辦 | 2026-12-22 對話整理 | |
 | R-15 | 改進 | 修正判斷更準：spec done 與 closeout 列出「實作中修掉的 bug」要求各寫 ISSUE；一個 commit 修多個 bug 時提示拆開 | 完成 | 2026-12-22 對話整理 | 2026-12-23：spec done 與收尾列出上次發版以來沒有 ISSUE 的修正並要求補寫；fix commit 提到兩個以上 ISSUE 時提示拆開 |
 | R-16 | 改進 | 繼續把人工規則改成工具檢查（目前 176 條）：優先資料庫交易（RULE-WEB-032）、路徑穿越（RULE-WEB-010）、log 秘密（RULE-CODE-006） | 待辦 | 2026-12-22 對話整理 | |
-| R-17 | 改進 | 框架程式逐步型別檢查：先對 .agents/lib 開 mypy（非 strict），再逐檔提高 | 待辦 | 2026-12-22 對話整理 | |
+| R-17 | 改進 | 框架程式逐步型別檢查：先對 .agents/lib 開 mypy（非 strict），再逐檔提高 | 完成 | 2026-12-22 對話整理 | 2026-12-23：tests/test_framework.py 以 tests/mypy_framework.ini（check_untyped_defs，非 strict）檢查 .agents/lib，修掉 test_select 的 2 個錯誤；下一步逐項加嚴（disallow_untyped_defs、warn_return_any…） |
 | R-18 | 改進 | Windows 支援：records_io 的檔案鎖改用 msvcrt.locking | 完成 | 2026-12-22 對話整理 | 2026-12-23：records_lock 在 Windows 用 msvcrt.locking 鎖第一個位元組，拿不到就繼續等（之前在 Windows 不上鎖）；以假的 msvcrt 測試，未在真的 Windows 上跑過 |
 | R-19 | 改進 | 平行測試預設程序數改成 CPU 數減 2，並可用 [testing] parallel_jobs 設定 | 完成 | 2026-12-22 對話整理 | 2026-12-23：test --parallel 預設 CPU 數減 2（至少 1），[testing] parallel_jobs 可設定，--parallel N 優先 |
 | R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 完成 | 2026-12-22 對話整理 | 2026-12-23：自動摘要加上目標（進行中任務卡、ROADMAP 進行中）、今天的 commit、下一步（任務卡待辦，否則最後的 task note）；沒填 paths 的任務卡筆記之前不會出現，一併修正 |

@@ -12,6 +12,7 @@ Run:
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import os
 import re
@@ -80,6 +81,17 @@ def git_log_body(cwd: Path) -> str:
         Commit message text.
     """
     return run(cwd, "git", "log", "-1", "--pretty=format:%B").stdout
+
+
+class FrameworkTypesTest(unittest.TestCase):
+    """R-17: the framework library every project receives passes mypy (not strict yet: tests/mypy_framework.ini)."""
+
+    @unittest.skipUnless(importlib.util.find_spec("mypy"), "mypy is not installed in this interpreter")
+    def test_framework_library_type_checks(self) -> None:
+        """`.agents/lib` has no type errors under the framework mypy settings."""
+        res = subprocess.run([sys.executable, "-m", "mypy", "--config-file", "tests/mypy_framework.ini", ".agents/lib"],
+                             cwd=TEMPLATE_ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, res.stdout[-3000:] + res.stderr[-1000:])
 
 
 class ScaffoldTest(unittest.TestCase):
