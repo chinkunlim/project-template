@@ -113,3 +113,4 @@ agentctl probe --with api,db,web [--keep]
 ## 相關文件
 
 - [ISSUE-020](../known-issues/020-surgical-counts-deleted-functions.md)
+- [ISSUE-043](../known-issues/043-closeout-misses-pushed-records.md)

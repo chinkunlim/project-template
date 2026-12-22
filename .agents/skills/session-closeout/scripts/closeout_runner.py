@@ -255,12 +255,13 @@ def is_project_markdown(rel: str) -> bool:
     return not rel.startswith("docs/standards/") or rel == "docs/standards/PROJECT_RULES.md"
 
 
-def session_changed_files(root: Path, lib) -> set[str]:
-    """Files changed in this session: uncommitted changes plus commits not pushed yet.
+def session_changed_files(root: Path, lib, since: str = "") -> set[str]:
+    """Files changed in this session: uncommitted changes, commits not pushed yet and commits since it started.
 
     Args:
         root: Repository root.
         lib: The `project_config` module (None when missing).
+        since: When the session started (ISO time); commits after it count even when already pushed (R-21).
 
     Returns:
         Repo-relative paths.
@@ -269,22 +270,44 @@ def session_changed_files(root: Path, lib) -> set[str]:
     upstream = upstream_of(root)
     if upstream:
         changed.update(git_lines(root, "diff", "--name-only", f"{upstream}..HEAD"))
+    if since:
+        changed.update(git_lines(root, "log", f"--since={since}", "--name-only", "--format="))
     return changed
 
 
-def report_markdown(root: Path, lib, notes: dict[str, str] | None = None) -> list[str]:
+def session_started_at(root: Path, agent: str) -> str:
+    """Find when this session started, from the agent's transcript (ROADMAP R-21).
+
+    Args:
+        root: Project root directory.
+        agent: Agent name (decides which agent's transcripts are searched first).
+
+    Returns:
+        ISO time, or "" when no transcript is found.
+    """
+    scripts_dir = framework_bin(root)
+    if not (scripts_dir / "conversations.py").exists():
+        return ""
+    sys.path.insert(0, str(scripts_dir))
+    import conversations  # type: ignore
+
+    return conversations.started_at(conversations.detect_transcript(agent))
+
+
+def report_markdown(root: Path, lib, notes: dict[str, str] | None = None, since: str = "") -> list[str]:
     """Print which project documents this session updated and check for missing docs.
 
     Args:
         root: Repository root.
         lib: The `project_config` module (None when missing).
         notes: Optional closeout notes dictionary (goal, decisions, issues).
+        since: When the session started; commits after it count as this session's (R-21).
 
     Returns:
         List of warning messages for missing required documents.
     """
     docs = sorted(rel for rel in git_lines(root, "ls-files", "--cached", "--others", "--exclude-standard", "*.md") if is_project_markdown(rel))
-    changed = session_changed_files(root, lib)
+    changed = session_changed_files(root, lib, since)
     code = [rel for rel in changed if not rel.endswith(".md") and not rel.startswith(".agents/")]
     updated = [rel for rel in docs if rel in changed]
     untouched = [rel for rel in docs if rel not in changed]
@@ -304,7 +327,7 @@ def report_markdown(root: Path, lib, notes: dict[str, str] | None = None) -> lis
             if not has_issue_doc:
                 warnings.append("⚠️ [文件防呆] 本次收尾填寫了錯誤根因 (--issues)，但 docs/known-issues/ 本次未新增/更新紀錄！")
                 print("   ⚠️ [文件防呆] 本次收尾填寫了錯誤根因 (--issues)，但 docs/known-issues/ 本次未新增/更新紀錄！")
-                print("      可執行：python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-issue <slug> --title \"...\"")
+                print("      可執行：python3 scripts/agentctl.py issue new <slug> --symptom \"...\" --test \"...\"")
 
         decisions_text = (notes.get("decisions") or "").strip()
         arch_triggers = any(p in changed for p in (".agents/project.toml", "pyproject.toml")) or any(k in decisions_text for k in ("架構", "ADR", "重構", "選用", "分層", "決定"))
@@ -313,7 +336,7 @@ def report_markdown(root: Path, lib, notes: dict[str, str] | None = None) -> lis
             if not has_adr_doc:
                 warnings.append("⚠️ [文件防呆] 本次涉及架構變更或重要決策，但 docs/adr/ 本次未新增/更新 ADR 紀錄！")
                 print("   ⚠️ [文件防呆] 本次涉及架構變更或重要決策，但 docs/adr/ 本次未新增/更新 ADR 紀錄！")
-                print("      可執行：python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-adr <slug> --title \"...\"")
+                print("      可執行：python3 scripts/agentctl.py adr new <slug> --title \"...\"")
 
         logged = "CHANGELOG.md" in updated or any(p.startswith("changelog.d/") for p in changed)  # SPEC-008 fragments
         if code and not logged:
@@ -645,7 +668,7 @@ def run_closeout(root: Path, args: argparse.Namespace) -> int:
 
     print("\n[3/7] 📚 檢查 Markdown 文件...")
     doc_notes = {"goal": args.goal, "decisions": args.decisions, "issues": args.issues}
-    doc_warnings = report_markdown(root, lib, doc_notes)
+    doc_warnings = report_markdown(root, lib, doc_notes, session_started_at(root, agent))
     if getattr(args, "strict_docs", False) and doc_warnings:
         print("❌ --strict-docs 已啟用，文件檢查未通過，中止收尾。", file=sys.stderr)
         return 1

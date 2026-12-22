@@ -192,5 +192,49 @@ class BackfillTest(unittest.TestCase):
                 self.assertEqual(closeout_runner.framework_bin(root), shared / "bin")
 
 
+class CloseoutSessionTest(unittest.TestCase):
+    """R-21: closeout counts records committed and pushed earlier in this session, and hints agentctl commands."""
+
+    def setUp(self) -> None:
+        """A repository whose ISSUE is committed and already pushed to a bare remote."""
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.root = base / "proj"
+        run(base, "git", "init", "-q", "--bare", "remote.git")
+        run(base, "git", "init", "-q", "-b", "main", "proj")
+        (self.root / "docs" / "known-issues").mkdir(parents=True)
+        (self.root / "docs" / "known-issues" / "001-x.md").write_text("# ISSUE-001\n", encoding="utf-8")
+        run(self.root, "git", "add", "-A")
+        run(self.root, "git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "docs: issue")
+        run(self.root, "git", "remote", "add", "origin", str(base / "remote.git"))
+        run(self.root, "git", "push", "-q", "-u", "origin", "main")
+
+    def test_pushed_records_of_this_session_count(self) -> None:
+        """Only unpushed commits were read before; commits since the session started now count too."""
+        import closeout_runner
+
+        self.assertNotIn("docs/known-issues/001-x.md", closeout_runner.session_changed_files(self.root, None))
+        changed = closeout_runner.session_changed_files(self.root, None, since="2000-01-01T00:00:00")
+        self.assertIn("docs/known-issues/001-x.md", changed)
+        notes = {"issues": "a root cause", "decisions": "決定改分層"}
+        with mock.patch("builtins.print") as shown:
+            warnings = closeout_runner.report_markdown(self.root, None, notes, since="2000-01-01T00:00:00")
+        self.assertFalse(any("known-issues" in w for w in warnings), warnings)
+        text = "\n".join(str(c.args[0]) for c in shown.call_args_list if c.args)
+        self.assertIn("agentctl.py adr new", text)
+        self.assertNotIn("tracker_cli", text)
+
+    def test_session_start_comes_from_the_transcript(self) -> None:
+        """The first timestamp of a Claude-format transcript is the session start."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
+        import conversations
+
+        path = Path(self.tmp.name) / "s.jsonl"
+        path.write_text('{"type": "summary"}\n{"type": "user", "timestamp": "2026-12-22T09:00:00.000Z"}\n', encoding="utf-8")
+        self.assertEqual(conversations.started_at(path), "2026-12-22T09:00:00Z")
+        self.assertEqual(conversations.started_at(None), "")
+
+
 if __name__ == "__main__":
     unittest.main()
