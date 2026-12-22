@@ -210,6 +210,7 @@ project_template/
 │   │   ├── 022-vuln-scan-network-error-reported-as-vulnerability.md
 │   │   ├── 023-tree-lists-changelog-fragments.md
 │   │   ├── 024-closeout-test-downloads-python.md
+│   │   ├── 025-ci-status-unreadable-reported-as-failure.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

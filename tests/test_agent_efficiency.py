@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import logging
 import os
 import re
@@ -123,6 +125,30 @@ class PushWaitCiTest(unittest.TestCase):
         """The flag is part of the command line (help text names it)."""
         res = run(TEMPLATE_ROOT, ".agents/bin/auto_commit.py", "--help")
         self.assertIn("--wait-ci", res.stdout)
+
+
+class CiStatusTest(unittest.TestCase):
+    """ISSUE-025: a CI status that cannot be read (network, TLS) is retried and never reported as a failure."""
+
+    def test_failed_reads_are_retried_until_a_result(self) -> None:
+        """Two failed reads, then a passing run: the verdict is success."""
+        import ci_status  # noqa: PLC0415
+
+        answers = iter([None, None, [{"status": "completed", "conclusion": "success"}]])
+        with mock.patch.object(ci_status, "fetch_runs", lambda root, sha: next(answers)), mock.patch.object(ci_status.time, "sleep"):
+            runs, state = ci_status.wait_for(Path("."), "abc", timeout=60, interval=0)
+        self.assertEqual(state, "success")
+
+    def test_unreadable_status_exits_4_not_1(self) -> None:
+        """Every read fails: exit code 4 (unknown) and a message that says it is not a failure."""
+        import ci_status  # noqa: PLC0415
+
+        out = io.StringIO()
+        with mock.patch.object(ci_status, "fetch_runs", lambda root, sha: None), mock.patch.object(ci_status, "head_sha", lambda root: "abc"), \
+                mock.patch.object(ci_status.shutil, "which", lambda name: "/usr/bin/gh"), contextlib.redirect_stdout(out):
+            code = ci_status.main([])
+        self.assertEqual(code, ci_status.UNKNOWN)
+        self.assertIn("不代表 CI 失敗", out.getvalue())
 
 
 if __name__ == "__main__":

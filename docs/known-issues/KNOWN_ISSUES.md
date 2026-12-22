@@ -37,3 +37,4 @@
 | [ISSUE-022](022-vuln-scan-network-error-reported-as-vulnerability.md) | 🟢 已根治 (Resolved) | A network timeout during the vulnerability scan was reported as a known vulnerability | - | TODO |
 | [ISSUE-023](023-tree-lists-changelog-fragments.md) | 🟢 已根治 (Resolved) | The project tree listed CHANGELOG fragments and went stale after every commit | - | TODO |
 | [ISSUE-024](024-closeout-test-downloads-python.md) | 🟢 已根治 (Resolved) | The closeout graphify test emptied HOME, so uv run tried to download Python and the test needed the network | - | TODO |
+| [ISSUE-025](025-ci-status-unreadable-reported-as-failure.md) | 🟢 已根治 (Resolved) | An unreadable CI status (network timeout) was reported as a CI failure | - | TODO |

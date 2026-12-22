@@ -127,6 +127,10 @@ def push_main(argv: list[str]) -> int:
     if args.no_wait:
         return 0
     ci = subprocess.run([sys.executable, str(FW / "bin" / "ci_status.py"), "--wait"], cwd=ROOT, check=False)
+    if ci.returncode in (3, 4):  # still running, or the status could not be read: not a failure (ISSUE-025)
+        state = "還在執行" if ci.returncode == 3 else "讀不到"
+        print(f"⚠️ {plan['tag']} 已推送；CI 狀態{state}，不是失敗。稍後執行 `python3 scripts/agentctl.py ci --wait` 確認。")
+        return ci.returncode
     if ci.returncode != 0:
         print(f"❌ CI 沒有通過。{release_tools.fix_forward_hint(plan['version'])}")
         return 1

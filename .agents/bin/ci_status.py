@@ -30,6 +30,9 @@ logger = logging.getLogger(__name__)
 FIELDS = "databaseId,name,status,conclusion,url,headSha"
 
 
+UNKNOWN = 4  # the status could not be read: not a failure (ISSUE-025)
+
+
 def head_sha(root: Path) -> str:
     """Commit id of HEAD.
 
@@ -102,14 +105,19 @@ def wait_for(root: Path, sha: str, timeout: int, interval: int) -> tuple[list[di
         interval: Seconds between checks.
 
     Returns:
-        `(runs, state)` from the last check.
+        `(runs, state)` from the last successful check; `(None, "error")` when no check succeeded.
     """
     deadline = time.monotonic() + timeout
+    last: list[dict] | None = None
     while True:
         runs = fetch_runs(root, sha)
+        if runs is not None:
+            last = runs
         state = verdict(runs) if runs is not None else "error"
-        if state in ("success", "failure", "error") or time.monotonic() >= deadline:
+        if state in ("success", "failure"):
             return runs, state
+        if time.monotonic() >= deadline:  # a failed read (network, TLS) is retried until the deadline (ISSUE-025)
+            return last, verdict(last) if last is not None else "error"
         time.sleep(interval)
 
 
@@ -120,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         argv: Arguments; defaults to `sys.argv[1:]`.
 
     Returns:
-        0 when CI passed, 1 when it failed or is unknown, 3 while still pending.
+        0 when CI passed, 1 when it failed, 3 while still pending, 4 when the status could not be read.
     """
     parser = argparse.ArgumentParser(description="查看或等待目前 commit 的 GitHub Actions 結果（只讀）")
     parser.add_argument("--wait", action="store_true", help="等到所有 run 結束")
@@ -134,15 +142,15 @@ def main(argv: list[str] | None = None) -> int:
     sha = head_sha(ROOT)
     runs, state = wait_for(ROOT, sha, args.timeout, args.interval) if args.wait else (fetch_runs(ROOT, sha), "")
     if runs is None:
-        print("❌ 讀不到 CI 狀態（gh 沒有登入或 repo 沒有 GitHub remote）")
-        return 1
+        print("⚠️ 讀不到 CI 狀態（網路逾時、gh 沒有登入或沒有 GitHub remote）：這不代表 CI 失敗，稍後再執行 `agentctl ci --wait`")
+        return UNKNOWN
     state = state or verdict(runs)
     if args.json:
         print(json.dumps({"sha": sha, "state": state, "runs": runs}, ensure_ascii=False, indent=2))
     else:
         print(f"🔁 CI（{sha[:8]}）")
         print_runs(runs, state)
-    return {"success": 0, "pending": 3}.get(state, 1)
+    return {"success": 0, "failure": 1, "pending": 3}.get(state, UNKNOWN)  # no runs at all is not a failure either
 
 
 if __name__ == "__main__":
