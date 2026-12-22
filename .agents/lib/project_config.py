@@ -37,7 +37,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
     # visibility: "private" | "public" — public repos also block emails on push (SPEC-003 R2.8)
     # scale: "feature" | "module" | "system" — the project's baseline (ADR-006, SPEC-003 R0.1)
-    "project": {"name": "", "languages": [], "workspaces": [], "visibility": "private", "scale": "system"},
+    "project": {"name": "", "languages": [], "workspaces": [], "visibility": "private", "scale": "system", "language": "zh-TW"},
     # Licenses CI refuses (pip-licenses --partial-match); SPEC-003 R2.7
     "security": {"license_deny": ["AGPL"]},
     "architecture": {

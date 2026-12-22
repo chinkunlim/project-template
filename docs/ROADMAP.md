@@ -16,7 +16,7 @@
 | R-07 | 改進 | 有網頁的專案用 SSE 推送執行進度（只綁 127.0.0.1）；母版總控台是否也接 | 完成 | SPEC-005 R2.3 2026-12-15 | 2026-12-23：SPEC-014；有 api＋web 的新專案產生 /api/runs/{id} 與 /api/runs/{id}/events（SSE）及 web/runs.js 的 watchRun()；總控台另開項目 |
 | R-08 | 資安 | commit 時的秘密掃描在有 gitleaks 時也用 gitleaks（和推送時同一套規則，ISSUE-018） | 完成 | v3.9.0 推送 2026-12-16 | TASK-013：pre-commit 執行 `push_scan.py --staged`；ISSUE-018 已根治 |
 | R-09 | 改進 | external 模式（SPEC-009）改成新專案預設：先由使用者指定一個真實專案試用 | 待辦 | SPEC-011 R21 | |
-| R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：只有要給其他團隊或非中文使用者時才做；框架訊息集中到 .agents/lib/messages.py 並加語系設定，工程量大，排最後 |
+| R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 進行中 | SPEC-011 R21 | 2026-12-23：第一階段完成（SPEC-017）：.agents/lib/messages.py 的 t()、[project] language／AGENTCTL_LANG、agentctl 分派錯誤與 check、commit 的主要訊息已有英文；框架直接印中文的行數上限 277（tests/test_spec017.py），之後每批遷移就調低，直到 0 |
 | R-11 | 改進 | feature 級的最短流程：小工具不需要 SPEC 與計畫時的一頁指引與指令 | 完成 | SPEC-011 R21 | 2026-12-23：agentctl quick "標題" 建立並接手 feature 級任務卡、列出 TDD 四步；一頁指引在 testing/sdd_bdd_tdd.md；help「小改動」對應 |
 | R-12 | 維運 | v3.6 → v3.13 升級轉移：update 時自動處理退役的規範檔（ARCHITECTURE_RULES 等三份）、AGENTS.md 改成新格式並重建 rules.lock；專案自己的分層違規另列清單，不讓更新失敗（試套用 5 個專案都被 check 擋下，已還原） | 完成 | 2026-12-22 對話整理 | SPEC-013、ADR-013、TASK-023：退役框架檔沒改過的刪除、改過的封存；舊格式 AGENTS.md 封存後換新格式；rules.lock 是框架檔不需重建；update_all 只有專案程式的檢查失敗時照樣 commit 並寫進專案 ROADMAP |
 | R-13 | 維運 | R-12 完成後，用 update_all 更新各專案到最新版；notebooklm-batch-studio 有 7 個雙方都改過的框架檔要人工合併 | 進行中 | 2026-12-22 對話整理 | 2026-12-23：chhskel_teacher、literature-parser、ndhu-course-rush、wk13 已更新到 v3.14.3（各自 ROADMAP R-02 列專案程式待修）；後三個已推送，chhskel_teacher 沒有遠端只在本機。未更新的四個由使用者到各專案跟進：notebooklm-batch-studio（5 個框架檔要人工合併）；gemini-notebook-study-studio、junior-project-hub、video-studio 有未 commit 的修改。 |

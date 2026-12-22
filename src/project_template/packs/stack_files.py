@@ -36,6 +36,8 @@ workspaces = ["."]
 visibility = "private"
 # Project scale: feature | module | system (ADR-006; `agentctl scale set` changes it)
 scale = {scale}
+# Language of framework messages: "zh-TW" | "en" (AGENTCTL_LANG overrides it for one shell; SPEC-017)
+language = "zh-TW"
 
 [security]
 # Licenses CI refuses (pip-licenses --partial-match)

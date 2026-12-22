@@ -47,6 +47,7 @@ from project_config import (  # noqa: E402
     resolve_agent_identity,
 )
 from changelog_fragments import FRAGMENT_DIR, TEMPLATE, write_fragment  # noqa: E402
+import messages  # noqa: E402
 
 CHANGELOG_FILE = ROOT / "CHANGELOG.md"
 GENERATED_FILES = ("AGENTS.md", "docs/architecture/PROJECT_TREE.md")
@@ -360,7 +361,7 @@ def record_gate_block(plan: CommitPlan, changes: list[tuple[str, str]]) -> bool:
     problems = record_gate.commit_problems("\n".join([plan.summary, *plan.trailers]), plan.commit_type, changes, diffs)
     if not problems:
         return False
-    print("❌ 沒有 commit：" + "；".join(problems) + "。", file=sys.stderr)
+    print(messages.t("commit.blocked", ROOT, problems="；".join(problems)), file=sys.stderr)
     if any(p.startswith("修正") for p in problems):
         print('   補紀錄：agentctl issue new <slug> --title "…" --symptom … --cause … --fix … --test …，再在訊息加 ISSUE-NNN（或一起提交）', file=sys.stderr)
         print('   真的不需要（錯字、措辭、只改測試）：加 --no-issue "原因"（會留在 commit 的 No-Issue: 欄位）', file=sys.stderr)
@@ -466,7 +467,7 @@ def stage_scan_commit(plan: CommitPlan, to_stage: list[str], snapshot: FileSnaps
         snapshot.restore()
         print(f"❌ Commit 未完成，已還原本工具修改的檔案。\n{(result.stderr or '') + (getattr(result, 'stdout', '') or '')}", file=sys.stderr)
         return 1
-    print(f"✅ 已完成本機 Git Commit: [{run_git(['rev-parse', '--short', 'HEAD'])}] {plan.summary}")
+    print(messages.t("commit.done", ROOT, sha=run_git(['rev-parse', '--short', 'HEAD']), summary=plan.summary))
     return 0
 
 
@@ -549,7 +550,7 @@ def print_push_reminder(version: str, closeout: bool, threshold: int) -> None:
         print("=" * 64)
         return
     if len(unpushed) >= threshold:
-        print(f"\n💡 [GITHUB PUSH REMINDER] 本機已累積 {len(unpushed)} 個未推送 Commit (閾值: {threshold})，請詢問使用者是否要 `git push`。")
+        print(messages.t("commit.push_reminder", ROOT, count=len(unpushed), threshold=threshold))
 
 
 def build_plan(args: argparse.Namespace, config: dict, changes: list[tuple[str, str]]) -> CommitPlan:
@@ -765,7 +766,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"📂 提交檔案  : {len(changes)} 個")
         print("=" * 64)
     if refreshed:
-        print(f"🔄 已自動更新產生的檔案並一起提交：{', '.join(refreshed)}")
+        print(messages.t("commit.refreshed", ROOT, files=", ".join(refreshed)))
     for line in reminder_lines(plan, [path for _, path in changes]):
         print(line)
     if args.dry_run:

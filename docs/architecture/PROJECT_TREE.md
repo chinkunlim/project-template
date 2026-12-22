@@ -74,6 +74,7 @@ project_template/
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── habits.py
+│   │   ├── messages.py
 │   │   ├── netcheck.py
 │   │   ├── optional_tests.py
 │   │   ├── path_rules.py
@@ -174,7 +175,8 @@ project_template/
 │   │   ├── TASK-024-update-all-adds-a-duplicate-road.json
 │   │   ├── TASK-025-run-progress-over-sse-for-projec.json
 │   │   ├── TASK-026-browser-adapter-for-sites-that-n.json
-│   │   └── TASK-027-hub-shows-long-job-progress-over.json
+│   │   ├── TASK-027-hub-shows-long-job-progress-over.json
+│   │   └── TASK-028-framework-messages-in-one-catalo.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -275,6 +277,7 @@ project_template/
 │   │   ├── 009-sse.md
 │   │   ├── 010-api-adapter-scaffold.md
 │   │   ├── 011-sse.md
+│   │   ├── 012-plan.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -293,6 +296,7 @@ project_template/
 │   │   ├── 014-run-progress-sse.md
 │   │   ├── 015-browser-login-adapter.md
 │   │   ├── 016-hub-job-events.md
+│   │   ├── 017-framework-messages.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -478,6 +482,7 @@ project_template/
 │   ├── test_spec014.py
 │   ├── test_spec015.py
 │   ├── test_spec016.py
+│   ├── test_spec017.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py

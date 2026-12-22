@@ -96,6 +96,22 @@ FORWARDED = {
 }
 
 
+def msg(key: str, **values: object) -> str:
+    """A framework message in the project's language (SPEC-017).
+
+    Args:
+        key: Message key in `.agents/lib/messages.py`.
+        **values: Values for the message's fields.
+
+    Returns:
+        The message text.
+    """
+    sys.path.insert(0, str(FW / "lib"))
+    import messages  # noqa: E402
+
+    return messages.t(key, ROOT, **values)
+
+
 def run_script(script: Path, args: list[str]) -> int:
     """Run a framework script with the current Python interpreter.
 
@@ -107,7 +123,7 @@ def run_script(script: Path, args: list[str]) -> int:
         The script's exit code (1 when the script is not installed).
     """
     if not script.exists():
-        print(f"❌ 找不到 {script.relative_to(ROOT)}（此專案可能未安裝該 skill / 腳本）", file=sys.stderr)
+        print(msg("agentctl.script_missing", script=script.relative_to(ROOT)), file=sys.stderr)
         return 1
     return subprocess.run([sys.executable, str(script), *args], cwd=ROOT, check=False).returncode
 
@@ -502,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_sync(rest)
     if command == "pause":
         return cmd_pause(rest)
-    print(f"❌ 未知的子指令：{command}", file=sys.stderr)
+    print(msg("agentctl.unknown_command", command=command), file=sys.stderr)
     print_help()
     return 2
 

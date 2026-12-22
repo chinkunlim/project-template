@@ -300,3 +300,11 @@
 ### [2026-12-22 17:20 UTC] 建立任務 `TASK-026`: Browser adapter for sites that need a login (R-06) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `.agents/skills/api-adapter-scaffold`
+
+### [2026-12-22 17:28 UTC] 完成任務 `TASK-026` — Browser adapter for sites that need a login (R-06) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-015 implemented; every scenario has a test
+
+### [2026-12-22 18:04 UTC] 建立任務 `TASK-027`: Hub shows long job progress over SSE (R-23) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `src/project_template`
