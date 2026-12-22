@@ -254,6 +254,7 @@ project_template/
 │   │   ├── 039-roadmap-item-shows-banner-not-finding.md
 │   │   ├── 040-spec013-test-literal-matches-release-version.md
 │   │   ├── 041-update-all-duplicate-roadmap-items.md
+│   │   ├── 042-commit-tree-misses-new-changelog-dir.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

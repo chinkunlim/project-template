@@ -195,6 +195,16 @@ class CommitFragmentTest(unittest.TestCase):
         self.assertNotIn("CHANGELOG.md", shown)
         self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")
 
+    def test_first_fragment_folder_is_in_the_committed_tree(self) -> None:
+        """A project without changelog.d (updated from an old version) gets the folder in the same commit's tree (ISSUE-042)."""
+        run(self.root, "git", "rm", "-rq", "changelog.d")
+        run(self.root, "python3", ".agents/bin/update_tree.py")
+        run(self.root, "git", "commit", "-qam", "chore(test): an old project without changelog.d\n\nAgent: test-harness")
+        self.commit("src/proj/services/cache.py")
+        tree = run(self.root, "git", "show", "HEAD:docs/architecture/PROJECT_TREE.md").stdout
+        self.assertIn("changelog.d/", tree)
+        self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")
+
     def test_bookkeeping_commit_writes_no_fragment(self) -> None:
         """@spec SPEC-008 S2: a commit that only touches task cards writes no fragment."""
         res = run(self.root, "scripts/agentctl.py", "task", "create", "Try it", "--agent", "claude-code")

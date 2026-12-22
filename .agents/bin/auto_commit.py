@@ -769,7 +769,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     snapshot = FileSnapshot()
-    extra = update_changelog(plan, snapshot) + refresh_handoff_board(plan.agent, snapshot)
+    extra = update_changelog(plan, snapshot)
+    if f"{FRAGMENT_DIR}/{TEMPLATE}" in extra:  # a new changelog.d: the tree refreshed above does not list it yet (ISSUE-042)
+        extra += [p for p in refresh_generated_docs() if p not in extra]
+    extra += refresh_handoff_board(plan.agent, snapshot)
     rc = stage_scan_commit(plan, [p for _, p in changes] + extra, snapshot)
     if rc != 0:
         return rc
