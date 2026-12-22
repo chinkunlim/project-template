@@ -3,7 +3,7 @@
 - **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-10-22
 - **Agent**：`claude-code`
-- **任務**：`-`
+- **任務**：`-`（建立時沒有任務卡；新增此檔的 commit：1ca7d98）
 
 ## 1. 背景與問題
 

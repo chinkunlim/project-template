@@ -17,6 +17,8 @@
 
 `agentctl commit` 在 stage 之前呼叫 `agent_task.refresh_board()`：只重新產生看板上方的即時狀態（最新 commit、進行中的任務），時間軸不新增項目；commit 失敗時與 CHANGELOG 一起還原。順帶補上 `agent_task.py` 缺少的模組 logger。
 
+> **後續（2026-12-22，SPEC-008）**：這裡的做法（每個 commit 更新看板的即時區）已被取代：看板只保留任務表、不再隨 commit 變動（平行工作不衝突），「沒更新看板」的檢查改成「沒有 `Agent:` 署名的 commit」（`scan_compliance.unattributed_commit_issues`）。本 ISSUE 描述的問題因此不會再出現。
+
 ## 4. 防回歸
 
 - **測試**：`tests/test_framework.py::WorkflowTest::test_commit_keeps_the_handoff_board_current`

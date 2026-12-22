@@ -3,7 +3,7 @@
 - **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-22
 - **Agent**：`claude-code`
-- **任務**：`-`
+- **任務**：`-`（建立時沒有任務卡；新增此檔的 commit：d1739f7）
 
 ## 1. 現象
 
@@ -23,7 +23,7 @@
 
 ## 4. 防回歸
 
-同一個測試：`assertNotIn('test = "uv run', …)` 確認離線的測試指令已就位；測試不再需要網路。
+`tests/test_tier1_tier2.py` 的 `Tier1FrameworkFixesTest.test_closeout_refreshes_graphify_synchronously`：斷言專案的測試指令已換成目前的直譯器（沒有 `uv run`），測試不再需要網路。之後母版測試另以 `UV_OFFLINE=1` 讓子程序離線（SPEC-010 R17）。
 
 ## 相關文件
 

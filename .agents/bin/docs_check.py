@@ -37,6 +37,7 @@ FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the 
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 sys.path.insert(0, str(FW / "lib"))
 
+import records_audit  # noqa: E402
 import scale as sc  # noqa: E402
 from project_config import load_config  # noqa: E402
 
@@ -214,9 +215,15 @@ def record_findings(root: Path, known: dict[str, list[Path]]) -> list[Finding]:
             out.append(Finding("must", "狀態矛盾", rel, f"標為被 {superseded.group(1)} 取代，但它不存在"))
         status_line = STATUS_RE.search(text)  # the status line only: the template's hint text also says 已根治 (ISSUE-026)
         if rid.startswith("ISSUE-") and status_line and "已根治" in status_line.group(1):
-            section = text.split("## 4.", 1)[1] if "## 4." in text else ""
-            if not section.strip() or "TODO" in section.split("\n## ", 1)[0]:
-                out.append(Finding("must", "狀態矛盾", rel, "標「已根治」但「防回歸」沒有寫測試：補上測試名稱，或改回「已規避」"))
+            section = records_audit.regression_section(text)
+            problem = "「防回歸」還是 TODO" if "TODO" in section else records_audit.regression_problem(root, text)
+            if problem:  # the named test must exist, not just be written down (records_audit)
+                out.append(Finding("must", "狀態矛盾", rel, f"標「已根治」但{problem}：補上真的存在的測試，或改回「已規避」"))
+    for adr, pattern in records_audit.adr_code_problems(root):  # 相關程式 must point at real files
+        if pattern in ("TODO", "（空白）"):  # a new ADR may not have code yet: a reminder, not a failure
+            out.append(Finding("suggest", "未填寫", "docs/adr/DECISIONS.md", f"{adr} 的「相關程式」還沒填：寫上這個決策影響的檔案"))
+        else:
+            out.append(Finding("must", "斷鏈", "docs/adr/DECISIONS.md", f"{adr} 的「相關程式」寫了 `{pattern}`，但找不到這個檔案：改成實際的路徑"))
     return out
 
 

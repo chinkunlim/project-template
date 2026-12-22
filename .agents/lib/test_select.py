@@ -228,7 +228,7 @@ def _as_module(rel: str) -> str | None:
     return ".".join(path.with_suffix("").parts)
 
 
-def select_tests(root: Path, files: list[str], graphify: str | None = None, runner: Runner = _run) -> Selection:
+def select_tests(root: Path, files: list[str], graphify: str | None = None, runner: Runner = _run) -> Selection:  # Refs: ISSUE-013
     """Choose the tests to run for the changed files.
 
     Args:

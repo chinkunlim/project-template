@@ -29,8 +29,6 @@ sys.path.insert(0, str(FW / "bin"))
 
 logger = logging.getLogger(__name__)
 TASK_RE = re.compile(r"\bTASK-\d{3}\b")
-TEST_FILE_RE = re.compile(r"(tests/[\w/.-]+\.py)")
-TEST_NAME_RE = re.compile(r"\b(test_\w+)\b(?!\.py)")  # a test name, not the test_x.py file name
 
 
 class FlowError(RuntimeError):
@@ -146,17 +144,8 @@ def regression_problem(path: Path) -> str:
         path: ISSUE file.
 
     Returns:
-        A reason, or "" when the 防回歸 section names a test file that exists and contains the test.
+        A reason, or "" when every test named in the 防回歸 section exists.
     """
-    text = path.read_text(encoding="utf-8")
-    start = text.find("\n## 4.")
-    section = text[start:] if start >= 0 else ""
-    files = [f for f in TEST_FILE_RE.findall(section) if (ROOT / f).is_file()]
-    if not files:
-        return "「防回歸」要寫存在的測試檔（tests/…py）與測試名稱，才能標成已根治"
-    names = TEST_NAME_RE.findall(section)
-    sources = "\n".join((ROOT / f).read_text(encoding="utf-8") for f in files)
-    absent = [n for n in names if f"def {n}(" not in sources]
-    if not names or absent:
-        return "「防回歸」寫的測試在測試檔裡找不到：" + (", ".join(absent) if absent else "沒有寫測試名稱（test_…）")
-    return ""
+    import records_audit  # noqa: E402  (shared with `docs check`)
+
+    return records_audit.regression_problem(ROOT, path.read_text(encoding="utf-8"))

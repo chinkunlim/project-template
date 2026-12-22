@@ -38,6 +38,8 @@ def find_root() -> Path:
 ```
 程式碼已於 commit `f5a7d9e` 修復，加註 `Refs: ISSUE-004`。
 
+> 2026-12-22 紀錄稽核：原本的 `Refs: ISSUE-004` 註解在之後的修改中遺失，已補回 `closeout_runner.find_root()`。
+
 ## 4. 防回歸
 
 測試 `tests/test_framework.py` 中的 `WorkflowTest.test_closeout_lists_docs_and_pushes` 與目錄解析測試，確保在不同工作目錄下皆能鎖定當前專案根目錄。

@@ -71,7 +71,7 @@ def framework_lib(root: Path) -> Path:
     return own if own.is_dir() or not shared else Path(shared) / "lib"
 
 
-def find_root() -> Path:
+def find_root() -> Path:  # working directory first: a symlinked skill folder must not decide the root (Refs: ISSUE-004)
     """Locate the project root (working directory first, then script location).
 
     Returns:

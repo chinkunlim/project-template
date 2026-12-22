@@ -78,6 +78,7 @@ project_template/
 │   │   ├── path_rules.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
+│   │   ├── records_audit.py
 │   │   ├── records_io.py
 │   │   ├── release_tools.py
 │   │   ├── roadmap.py
@@ -413,6 +414,7 @@ project_template/
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
 │   ├── test_master_linkage.py
+│   ├── test_records_audit.py
 │   ├── test_release_fixes.py
 │   ├── test_spec003_phase0.py
 │   ├── test_spec003_phase1.py

@@ -19,6 +19,6 @@
 
 ## 4. 防回歸
 
-- **測試**：`tests/test_spec003_phase4.py`
+- **測試**：`tests/test_spec003_phase4.py` 的 `test_s13_untested_scenario_fails_module_project`（測試樣本用不會撞號的 `SPEC-900`）；`tests/test_records_audit.py` 的 `MissingRegressionTests.test_moved_scenario_needs_no_test`（`[移至 SPEC-NNN …]` 的場景不算缺測試，2026-12-22 補上）。
 - **檔案**：`.agents/bin/spec_trace.py`、`docs/specs/004-release-safety-and-agent-efficiency.md`
 - 規格：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md)

@@ -260,6 +260,7 @@ def _feedback_lock(path: Path) -> AbstractContextManager[None]:
     Returns:
         A context manager holding the lock.
     """
+    # one lock per feedback file, kept outside the project; writes keep the file mode (Refs: ISSUE-016)
     digest = hashlib.sha256(str(path.resolve()).encode()).hexdigest()[:16]
     return file_lock(path, timeout=10, lock_file=Path(tempfile.gettempdir()) / "project-template-locks" / f"{digest}.lock")
 

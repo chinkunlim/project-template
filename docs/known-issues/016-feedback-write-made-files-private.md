@@ -19,6 +19,6 @@
 
 ## 4. 防回歸
 
-- **測試**：`tests/test_master_linkage.py（寫入後權限仍為 644）`
+- **測試**：`tests/test_master_linkage.py` 的 `test_feedback_write_status_http_mcp_cli_and_ui_contracts`（寫入後權限仍為 644）。
 - **檔案**：`src/project_template/services/feedback.py`、`src/project_template/adapters/storage/fileio.py`
 - 規格：[SPEC-005](../specs/005-shared-io-and-run-status.md)

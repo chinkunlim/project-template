@@ -105,3 +105,6 @@
 - [ISSUE-020](../known-issues/020-surgical-counts-deleted-functions.md)
 - [ISSUE-023](../known-issues/023-tree-lists-changelog-fragments.md)
 - [SPEC-011](011-collaboration-and-records.md)
+- [ISSUE-011](../known-issues/011-commit-does-not-refresh-handoff-board.md)
+- [ISSUE-014](../known-issues/014-framework-lock-timestamp-not-idempotent.md)
+- [SPEC-007](007-rules-by-tools-and-noun-verb-cli.md)

@@ -8,7 +8,7 @@
 - **RULE-DOCS-002**：同一條規則的完整內容只寫在一個檔案，其他文件（含 skill）只引用編號；新增規範檔要在本索引加一列。[檢查：docs_lint]
 - **RULE-DOCS-003**：能用工具檢查的規則交給工具（`.agents/lib/rule_registry.py` 登記檢查名稱），規範檔只留一行；`[人工]` 規則不因為沒有命中紀錄就刪除或縮減（`rules.lock.json` 記錄）。[檢查：docs_lint]
 - **RULE-DOCS-004**：規則衝突時的優先順序寫在 `AGENTS.md` 開頭；skill 不得訂出和上層相反的規則，需要例外時寫進 `PROJECT_RULES.md` 並附依據。[人工]
-- **RULE-DOCS-010**：ADR、ISSUE、SPEC 互相引用時兩邊都要有連結，每份紀錄都列在索引、編號不重複、狀態和索引一致；`agentctl docs check` 有「必須修」時 `closeout` 不執行。`module` 級只檢查三者之間的連結，`system` 級另檢查 ROADMAP、計畫與架構文件。[檢查：docs_check:links]
+- **RULE-DOCS-010**：ADR、ISSUE、SPEC 互相引用時兩邊都要有連結，每份紀錄都列在索引、編號不重複、狀態和索引一致；標「已根治」的 ISSUE，防回歸寫的測試必須真的存在；ADR 的「相關程式」必須指向存在的檔案；`agentctl docs check` 有「必須修」時 `closeout` 不執行。`module` 級只檢查三者之間的連結，`system` 級另檢查 ROADMAP、計畫與架構文件。[檢查：docs_check:links]
 
 ## 索引
 

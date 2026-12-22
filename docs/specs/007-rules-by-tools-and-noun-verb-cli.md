@@ -2,7 +2,7 @@
 
 - **狀態**：Implemented
 - **日期**：2026-12-22
-- **相關任務 / ADR**：TASK-016 / [ADR-010](../adr/010-changelog-fragments.md)（Proposed）、[ADR-011](../adr/011-framework-as-uv-tool.md)（Proposed）；計畫 [PLAN-004](../plans/004-spec-007-rules-by-tools-and-noun-verb-cl.md)
+- **相關任務 / ADR**：TASK-016 / [ADR-010](../adr/010-changelog-fragments.md)（當時 Proposed，2026-12-22 改為 Accepted）、[ADR-011](../adr/011-framework-as-uv-tool.md)（當時 Proposed，2026-12-22 改為 Accepted，發佈方式已修訂為每版共用快取）；計畫 [PLAN-004](../plans/004-spec-007-rules-by-tools-and-noun-verb-cl.md)
 - **工作規模**：module（理由：新增 CLI 子指令、改 `check`／`commit` 的行為與新專案的 MCP 工具；不改分層、安裝與發版流程；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
 
 ## 1. 目標
@@ -58,8 +58,8 @@ Agent 的上下文有限：對話越長，開頭的規則越容易被稀釋；�
 
 ### 階段 4：架構決策（只寫 ADR 草稿）
 
-- **R4.1**：ADR-010（Proposed）：CHANGELOG 改用每個變更一個片段檔，避免多個 Agent 同時修改衝突。
-- **R4.2**：ADR-011（Proposed）：框架改成 `uv tool` 安裝的指令，不再複製進每個專案。
+- **R4.1**：ADR-010（Proposed）：CHANGELOG 改用每個變更一個片段檔，避免多個 Agent 同時修改衝突。（後續：2026-12-22 Accepted，由 SPEC-008 實作。）
+- **R4.2**：ADR-011（Proposed）：框架改成 `uv tool` 安裝的指令，不再複製進每個專案。（後續：使用者 2026-12-22 決定改用每版共用快取而非 `uv tool install`，見 ADR-011 修訂與 SPEC-009。）
 
 ### 不做 (Out of scope)
 

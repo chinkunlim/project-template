@@ -35,7 +35,7 @@ def deleted_tests(root: Path) -> list[str]:
     res = subprocess.run(["git", "diff", "--cached", "--name-status", "-M", "--diff-filter=D"],
                          cwd=root, capture_output=True, text=True, check=False)
     paths = [ln.split("\t", 1)[1] for ln in res.stdout.splitlines() if "\t" in ln]
-    framework = (".agents/bin/", ".agents/lib/")  # framework code such as test_cmd.py, moved out in external mode (SPEC-009)
+    framework = (".agents/bin/", ".agents/lib/")  # framework code such as test_cmd.py, moved out in external mode (Refs: ISSUE-021)
     return [p for p in paths if TEST_RE.search(p) and not p.endswith(("__init__.py", ".md")) and not p.startswith(framework)]
 
 

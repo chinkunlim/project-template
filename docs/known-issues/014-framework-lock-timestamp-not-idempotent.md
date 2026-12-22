@@ -21,6 +21,8 @@ v3.8.0 推送後，tag 觸發的 CI 失敗：`IdempotencyTest.test_writers_chang
 
 v3.8.0 的 tag 不刪不移（SPEC-004 R1.5），以 v3.8.1 往前修。
 
+> **後續（2026-12-22，SPEC-008）**：第二部分「發版 commit 更新看板」已不需要：看板不再隨 commit 變動。第一部分（`framework.lock` 冪等）仍有效。
+
 ## 4. 防回歸
 
 - **測試**：`tests/test_spec004.py::LockTimestampTest`（不依賴時間，必定重現）、`tests/test_framework.py::WorkflowTest::test_release_turns_unreleased_into_version_and_tag`

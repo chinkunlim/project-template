@@ -108,6 +108,7 @@ SECRET_PATTERNS = [
     (r"[0-9]{8,10}:AA[0-9A-Za-z_-]{30,}", "Telegram Bot Token"),
     (r"gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}", "GitHub Token"),
     (r"(?<![A-Za-z0-9])sk-ant-[0-9A-Za-z_-]{20,}", "Anthropic API Key"),
+    # the look-behind keeps words such as `Risk-Task-…` from matching (Refs: ISSUE-005)
     (r"(?<![A-Za-z0-9])sk-(?:proj-)?[0-9A-Za-z_-]{20,}", "OpenAI / Generic Secret Key"),
     (r"(?:AKIA|ASIA)[0-9A-Z]{16}", "AWS Access Key ID"),
     (r"xox[abposr]-[0-9A-Za-z-]{10,}", "Slack Token"),

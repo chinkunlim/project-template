@@ -26,6 +26,7 @@ hit() {
   fw_has rule_registry.py && fw_run rule_registry.py hit "$1" >/dev/null 2>&1 || true
 }
 
+# `(^|[^A-Za-z0-9])` before sk-: words like Risk-Task are not keys (Refs: ISSUE-005)
 SECRET_PATTERN='AIza[0-9A-Za-z_-]{20,}|[0-9]{8,10}:AA[0-9A-Za-z_-]{30,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|(^|[^A-Za-z0-9])sk-ant-[0-9A-Za-z_-]{20,}|(^|[^A-Za-z0-9])sk-(proj-)?[0-9A-Za-z_-]{20,}|(AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}|-----BEGIN ([A-Z]+ )?PRIVATE KEY'
 
 # 1. Secrets on added lines (works before the first commit too)

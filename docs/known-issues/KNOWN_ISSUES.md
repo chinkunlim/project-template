@@ -3,7 +3,7 @@
 記錄「踩過的坑」：值得記住的 bug、外部服務的怪行為、環境問題，以及它們的根本原因與修正方式。
 除錯時先查這裡：`grep -rn "關鍵字" docs/known-issues .agents/conversations`（後者只在本機）。
 
-- 新增：`python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-issue <slug> --title "標題" --summary "錯誤訊息" --agent <名字>`
+- 新增：`python3 scripts/agentctl.py issue new <slug> --title "標題" --symptom "現象" --cause "根因" --fix "修正" --test tests/test_x.py::test_y --agent <名字>`；修好後 `agentctl issue status ISSUE-NNN resolved`（防回歸寫的測試必須存在，`agentctl check` 也會檢查）。
 - 格式：[`_TEMPLATE.md`](_TEMPLATE.md)；在修正的程式碼註解加 `Refs: ISSUE-NNN`，並寫防回歸測試。
 - 狀態：🔴 未解決 (open) → 🟡 已規避 (mitigated) → 🟢 已根治 (resolved)
 

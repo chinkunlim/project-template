@@ -3,7 +3,7 @@
 - **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-14
 - **Agent**：`claude-code`
-- **任務**：`-`
+- **任務**：`-`（建立時沒有任務卡；新增此檔的 commit：58329de）
 - **相關規格**：[SPEC-003](../specs/003-integrate-gemini-feedback.md) R8.27、S48、S49；相關決策：[ADR-004](004-global-dual-scope-skills-symlink.md)（兩個工具共用 skills 的軟連結）
 
 ## 1. 背景與問題

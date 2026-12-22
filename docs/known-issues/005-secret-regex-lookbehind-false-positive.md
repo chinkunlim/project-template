@@ -36,7 +36,8 @@ r"(?<![A-Za-z0-9])sk-[A-Za-z0-9]{20,}"
 
 ## 4. 防回歸
 
-在 `tests/test_framework.py` 的安全性測試中加入包含 `Risk-Task` 的合法文字測試案例，確保正常英文單字不會被誤擋。
+- **測試**：`tests/test_records_audit.py` 的 `MissingRegressionTests.test_word_ending_in_sk_is_not_an_api_key`（`Risk-Task-…` 在 `project_config.SECRET_PATTERNS`、pre-commit 與 `secret_rules` 都不算秘密；真的 `sk-` 金鑰仍會被抓到）。
+- 2026-12-22 補上：原本寫「已加入 `Risk-Task` 測試案例」，但測試從未存在；紀錄稽核（`records_audit`）發現後補寫。
 
 ## 相關文件
 

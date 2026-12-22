@@ -3,7 +3,7 @@
 - **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-14
 - **Agent**：`claude-code`
-- **任務**：`-`
+- **任務**：`-`（建立時沒有任務卡；新增此檔的 commit：f0622f4）
 - **相關規格**：[SPEC-003](../specs/003-integrate-gemini-feedback.md)（3.0、R0.1～R0.7、S1～S3、S17、S19～S27）
 
 ## 1. 背景與問題

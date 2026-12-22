@@ -2,7 +2,7 @@
 
 記錄「為什麼這樣設計」：每個重要的架構取捨一個檔案，之後的人（或 Agent）不用再猜。
 
-- 新增：`python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-adr <slug> --title "標題" --agent <名字>`
+- 新增：`python3 scripts/agentctl.py adr new <slug> --title "標題" --agent <名字>`（草稿加 `--status Proposed`）；改狀態：`agentctl adr status ADR-NNN Accepted`。編號在鎖內取得，平行建立不會撞號。
 - 格式：[`_TEMPLATE.md`](_TEMPLATE.md)；在相關程式碼註解加 `Refs: ADR-NNN`。
 - 決策被推翻時不要刪檔，把狀態改成 `Superseded by ADR-NNN`。
 
@@ -17,10 +17,10 @@
 | [ADR-003](003-module-logger-required.md) | 每個有函式的程式檔都要建立模組 logger（code-review-guard 強制） | Accepted | 2026-10-22 | `.agents/skills/code-review-guard/scripts/review_guard.py`（`logger_required`）、`.agents/lib/project_config.py`、`packs/stack_config.py`、`packs/*_pack.py` |
 | [ADR-004](004-global-dual-scope-skills-symlink.md) | 全域雙軌 Skills 軟連結映射 (Dual-Scope Global Skills Symlinking) | Accepted | 2026-11-01 | `.agents/skills/*`、`~/.gemini/config/skills/`、`~/.claude/skills/`、`scripts/update_all.py` |
 | [ADR-005](005-support-global-graphify-and-superpowers.md) | 支援全域 Graphify 代碼圖譜與 Superpowers 開發方法論 | Accepted | 2026-11-02 | `packs/stack_config.py`、`docs/standards/LOCAL_AI_ENVIRONMENT.md`、`.gitignore` |
-| [ADR-006](006-project-scale-and-work-scope.md) | 專案規模 scale 與工作規模 scope（feature／module／system） | Accepted | 2026-12-14 | `docs/specs/003-integrate-gemini-feedback.md`、`.agents/project.toml`（`[project] scale`，待實作） |
+| [ADR-006](006-project-scale-and-work-scope.md) | 專案規模 scale 與工作規模 scope（feature／module／system） | Accepted | 2026-12-14 | `docs/specs/003-integrate-gemini-feedback.md`、`.agents/project.toml`（`[project] scale`）、`.agents/lib/scale.py`、`.agents/bin/scale_cmd.py` |
 | [ADR-007](007-support-claude-code-and-antigravity-only.md) | 只支援 Claude Code 與 Antigravity 兩個 Agent 工具 | Accepted | 2026-12-14 | `.agents/lib/project_config.py`（`[agents] adapters`）、`.agents/bin/sync_agent_adapters.py`、`docs/specs/003-integrate-gemini-feedback.md` R8.27 |
 | [ADR-008](008-superpowers-owns-methodology-template-skills-own-project-rules.md) | 方法論交給 superpowers，母版 skill 只寫本專案的做法 | Accepted | 2026-12-15 | `.agents/skills/tdd-bugfix/SKILL.md` |
 | [ADR-009](009-hub-docs-page-relaxed-csp.md) | 總控台的 `/docs` 只在這一條路徑放寬 CSP | Accepted | 2026-12-22 | `src/project_template/entrypoints/web_ui.py`、`docs/specs/006-hub-strict-csp.md` |
 | [ADR-010](010-changelog-fragments.md) | CHANGELOG 改用每個變更一個片段檔 | Accepted | 2026-12-22 | `.agents/bin/auto_commit.py`、`.agents/bin/finish.py`、`.agents/lib/changelog_fragments.py` |
-| [ADR-011](011-framework-as-uv-tool.md) | 框架放在專案外的每版共用快取，不再複製進每個專案 | Accepted | 2026-12-22 | `scripts/agentctl.py`、`.agents/bin/`、`.agents/lib/framework_store.py`、`.agents/hooks/` |
-| [ADR-012](012-evaluate-copier-for-template-updates.md) | 評估改用 copier 做範本更新（草稿） | Proposed | 2026-12-22 | TODO |
+| [ADR-011](011-framework-as-uv-tool.md) | 框架放在專案外的每版共用快取，不再複製進每個專案 | Accepted | 2026-12-22 | `scripts/agentctl.py`（取得與快取框架版本）、`.agents/bin/framework_cmd.py`、`.agents/hooks/_framework.sh` |
+| [ADR-012](012-evaluate-copier-for-template-updates.md) | 評估改用 copier 做範本更新（草稿） | Proposed | 2026-12-22 | `.agents/bin/update_framework.py`（衝突檔的處理） |

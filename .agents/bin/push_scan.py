@@ -181,7 +181,7 @@ def gitleaks_config(scratch: Path | None = None) -> Path | None:
     Returns:
         Project `.gitleaks.toml` (or its rewritten copy), else the framework base config, else None.
     """
-    project = ROOT / ".gitleaks.toml"
+    project = ROOT / ".gitleaks.toml"  # Refs: ISSUE-021
     relative = ".agents/lib/gitleaks-base.toml"
     if project.is_file() and scratch is not None and not (ROOT / relative).is_file():
         text = project.read_text(encoding="utf-8")

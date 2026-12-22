@@ -34,7 +34,7 @@ ADR_INDEX = """# 架構決策 (Architecture Decision Records)
 
 記錄「為什麼這樣設計」：每個重要的架構取捨一個檔案，之後的人（或 Agent）不用再猜。
 
-- 新增：`python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-adr <slug> --title "標題" --agent <名字>`
+- 新增：`python3 scripts/agentctl.py adr new <slug> --title "標題" --agent <名字>`（草稿加 `--status Proposed`）；改狀態：`agentctl adr status ADR-NNN Accepted`。編號在鎖內取得，平行建立不會撞號。
 - 格式：[`_TEMPLATE.md`](_TEMPLATE.md)；在相關程式碼註解加 `Refs: ADR-NNN`。
 - 決策被推翻時不要刪檔，把狀態改成 `Superseded by ADR-NNN`。
 
@@ -77,7 +77,7 @@ ISSUE_INDEX = """# 已知問題 (Known Issues)
 記錄「踩過的坑」：值得記住的 bug、外部服務的怪行為、環境問題，以及它們的根本原因與修正方式。
 除錯時先查這裡：`grep -rn "關鍵字" docs/known-issues .agents/conversations`（後者只在本機）。
 
-- 新增：`python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-issue <slug> --title "標題" --summary "錯誤訊息" --agent <名字>`
+- 新增：`python3 scripts/agentctl.py issue new <slug> --title "標題" --symptom "現象" --cause "根因" --fix "修正" --test tests/test_x.py::test_y --agent <名字>`；修好後 `agentctl issue status ISSUE-NNN resolved`（防回歸寫的測試必須存在，`agentctl check` 也會檢查）。
 - 格式：[`_TEMPLATE.md`](_TEMPLATE.md)；在修正的程式碼註解加 `Refs: ISSUE-NNN`，並寫防回歸測試。
 - 狀態：🔴 未解決 (open) → 🟡 已規避 (mitigated) → 🟢 已根治 (resolved)
 
@@ -121,7 +121,7 @@ SPECS_INDEX = """# 需求與規格 (Specs)
 
 一個功能一份規格，先寫規格再實作；實作時在任務卡與 commit 中引用規格檔名。
 
-- 新增：複製 [`_TEMPLATE.md`](_TEMPLATE.md) 為 `NNN-<slug>.md`（例如 `001-login-api.md`），並在下表加一列。
+- 新增：`python3 scripts/agentctl.py spec new "標題" --slug <english-slug>`（照 [`_TEMPLATE.md`](_TEMPLATE.md) 建檔並加進下表）；做完：`agentctl spec done SPEC-NNN`（場景都有測試才會改成 Implemented）。
 
 {note}
 ## 規格清單
