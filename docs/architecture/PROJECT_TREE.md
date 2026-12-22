@@ -241,6 +241,7 @@ project_template/
 │   │   ├── 034-parallel-tests-used-system-python.md
 │   │   ├── 035-wip-snapshot-cut-first-path.md
 │   │   ├── 036-autosave-waits-on-open-stdin.md
+│   │   ├── 037-absolute-links-pass-only-locally.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

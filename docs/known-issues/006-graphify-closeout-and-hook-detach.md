@@ -20,9 +20,9 @@
 
 ## 3. 修正或規避方式
 
-- 修改 [closeout_runner.py](file:///Users/limchinkun/Desktop/projects/01%20project_template/.agents/skills/session-closeout/scripts/closeout_runner.py)：於 `[2/7]` 新增 `refresh_knowledge_graphs(root)`，同步執行 `build_graph.py` 與 `graphify update .`（搜尋 `PATH`、`~/.local/bin`、`/opt/homebrew/bin`），並先清理空 `.hook.lock`（`Refs: ISSUE-006`）。
-- 修改 [graphify-refresh.sh](file:///Users/limchinkun/Desktop/projects/01%20project_template/.agents/hooks/graphify-refresh.sh)：補上 `~/.local/bin` 與 `/opt/homebrew/bin` 查找、`trap _cleanup EXIT` 自動移除 `.hook.lock`、以及 `nohup ... </dev/null >/dev/null 2>&1 &` + `disown` 脫離終端。
-- 同步更新 [SKILL.md](file:///Users/limchinkun/Desktop/projects/01%20project_template/.agents/skills/session-closeout/SKILL.md) 文件說明。
+- 修改 [closeout_runner.py](../../.agents/skills/session-closeout/scripts/closeout_runner.py)：於 `[2/7]` 新增 `refresh_knowledge_graphs(root)`，同步執行 `build_graph.py` 與 `graphify update .`（搜尋 `PATH`、`~/.local/bin`、`/opt/homebrew/bin`），並先清理空 `.hook.lock`（`Refs: ISSUE-006`）。
+- 修改 [graphify-refresh.sh](../../.agents/hooks/graphify-refresh.sh)：補上 `~/.local/bin` 與 `/opt/homebrew/bin` 查找、`trap _cleanup EXIT` 自動移除 `.hook.lock`、以及 `nohup ... </dev/null >/dev/null 2>&1 &` + `disown` 脫離終端。
+- 同步更新 [SKILL.md](../../.agents/skills/session-closeout/SKILL.md) 文件說明。
 
 ## 4. 防回歸
 
@@ -35,3 +35,4 @@
 ## 相關文件
 
 - [SPEC-011](../specs/011-collaboration-and-records.md)
+- [ISSUE-037](037-absolute-links-pass-only-locally.md)

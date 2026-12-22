@@ -135,7 +135,10 @@ def link_findings(root: Path, path: Path, text: str, known: dict[str, list[Path]
         local = unquote(target.split("#", 1)[0])
         if not local:
             continue
-        dest = Path(local[len("file://"):]) if local.startswith("file://") else (path.parent / local)
+        if local.startswith("file://") or Path(local).is_absolute():  # exists only on the computer that wrote it (ISSUE-037)
+            out.append(Finding("must", "斷鏈", rel, f"連結用了本機的絕對路徑，別的電腦與 CI 讀不到：{target}；改成相對路徑"))
+            continue
+        dest = path.parent / local
         if not dest.exists():
             out.append(Finding("must", "斷鏈", rel, f"連結的檔案不存在：{target}"))
     return out

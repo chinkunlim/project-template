@@ -78,6 +78,26 @@ class RecordsAuditTest(unittest.TestCase):
                 self.assertEqual(records_audit.regression_problem(TEMPLATE_ROOT, text), "", path.name)
 
 
+class AbsoluteLinkTest(unittest.TestCase):
+    """ISSUE-037: links that only work on the computer that wrote them."""
+
+    def test_absolute_link_is_reported_even_when_the_file_exists_here(self) -> None:
+        """A file:/// link to an existing local file is still a broken link for everyone else."""
+        import docs_check
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "src" / "a.py"
+            target.parent.mkdir()
+            target.write_text("x = 1\n", encoding="utf-8")
+            doc = root / "docs" / "note.md"
+            doc.parent.mkdir()
+            text = f"[a](file://{target}) and [b](../src/a.py)\n"
+            found = docs_check.link_findings(root, doc, text, {})
+        self.assertEqual(len(found), 1)
+        self.assertIn("本機的絕對路徑", found[0].message)
+
+
 class MissingRegressionTests(unittest.TestCase):
     """Regression tests that resolved ISSUEs promised but never had."""
 
