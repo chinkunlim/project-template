@@ -140,6 +140,11 @@ class Tier1FrameworkFixesTest(unittest.TestCase):
         my_file = self.root / "src" / "app" / "services" / "mine.py"
         my_file.write_text('"""Mine."""\n\nimport logging\n\nlogger = logging.getLogger(__name__)\n', encoding="utf-8")
 
+        toml = self.root / ".agents" / "project.toml"  # closeout runs the tests: this interpreter, never uv's download (ISSUE-028)
+        toml.write_text(toml.read_text(encoding="utf-8").replace(
+            'test = "uv run python -m unittest discover -s tests -t . -b"',
+            f'test = "{shlex.quote(sys.executable)} -m unittest discover -s tests -t . -b"'), encoding="utf-8")
+        self.assertNotIn('test = "uv run', toml.read_text(encoding="utf-8"))
         blocked = _run(
             self.root, "scripts/agentctl.py", "closeout", "--agent", "claude-code", "--goal", "Mine", "--no-push"
         )

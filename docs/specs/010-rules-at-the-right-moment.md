@@ -99,3 +99,4 @@
 ## 相關文件
 
 - [ISSUE-026](../known-issues/026-new-issue-read-as-resolved.md)
+- [ISSUE-028](../known-issues/028-tests-need-uv-cache.md)

@@ -819,7 +819,12 @@ class MigrationTest(unittest.TestCase):
         verify = lambda: run(self.new, "scripts/agentctl.py", "migration", "--verify")  # noqa: E731
         self.assertEqual(verify().returncode, 1)
         toml = self.new / ".agents" / "project.toml"
-        toml.write_text(toml.read_text(encoding="utf-8").replace("uv run python -m unittest", f"{PY_CMD} -m unittest"), encoding="utf-8")
+        # Offline like every test (UV_OFFLINE=1, SPEC-010 R17): test, lint and typecheck run with this interpreter's
+        # tools, so a CI runner whose uv cache lacks mypy does not need the network (ISSUE-028)
+        text = toml.read_text(encoding="utf-8").replace("uv run python -m unittest", f"{PY_CMD} -m unittest")
+        text = text.replace("uv run ruff", f"{PY_CMD} -m ruff").replace('"uv run mypy"', f'"{PY_CMD} -m mypy"')
+        toml.write_text(text, encoding="utf-8")
+        self.assertNotIn("uv run", "".join(ln for ln in text.splitlines() if ln.startswith(("test ", "lint ", "typecheck "))))
         pkg = self.new / "src" / "shop_v2"
         run(self.new, "git", "mv", "legacy/utils.py", "src/shop_v2/services/pricing.py")
         (pkg / "services" / "pricing.py").write_text(

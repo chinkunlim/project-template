@@ -217,6 +217,7 @@ project_template/
 │   │   ├── 025-ci-status-unreadable-reported-as-failure.md
 │   │   ├── 026-new-issue-read-as-resolved.md
 │   │   ├── 027-generated-fix-to-dirty-file-missed.md
+│   │   ├── 028-tests-need-uv-cache.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
