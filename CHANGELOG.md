@@ -6,6 +6,14 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-22
+
+### Added
+- feat(agent): check more rules with ruff, show folder rules at the right moment, auto-fix generated files in check, add spec done and resolved-needs-test, measure and slim MCP context, classify network errors, report release progress (SPEC-010, ISSUE-026, ISSUE-027, TASK-019) (`TASK-019`, by `@claude-code`)
+
+### Fixed
+- fix(ci): retry unreadable CI status until the timeout and report it as unknown, not as a failure (ISSUE-025) (by `@claude-code`)
+
 ## [3.11.0] - 2026-12-22
 
 ### Added
