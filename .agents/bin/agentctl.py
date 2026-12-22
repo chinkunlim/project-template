@@ -10,6 +10,7 @@ Sub-commands:
     status    Handoff board, last handoff (goal / next step), recent summaries, uncommitted changes.
     pause     Leaving mid-task ("去上課"): note it on the board + WIP commit, e.g. pause "class break"
     task      Task cards: create / claim / handoff / done / list   (agent_task.py)
+    quick     Small change, short flow: claim a feature card and print the four TDD steps, e.g. quick "Fix date display"
     commit    Attributed local commit + CHANGELOG fragment          (auto_commit.py)
     closeout  End-of-session: tests, session log, handoff, commit   (session-closeout skill)
     check     code-review-guard + layers + lint + type check + DB check + dependency check + tree (--evals: output quality)
@@ -487,6 +488,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_script(SCRIPTS / "state_cmd.py", [command, *rest])
     if command in FORWARDED:
         return run_script(FORWARDED[command][0], rest)
+    if command == "quick":  # ROADMAP R-11: the short flow for small changes
+        return run_script(SCRIPTS / "agent_task.py", ["quick", *rest])
     if command == "check":
         return cmd_check(rest)
     if command in ("docs", "help"):  # SPEC-003 R8.6, R8.13, R8.14, R8.26

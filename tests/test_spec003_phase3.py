@@ -309,6 +309,18 @@ class ScaleChangeTest(TempCase):
 class WorkScopeTest(TempCase):
     """R0.7: S25, S26, S27."""
 
+    def test_quick_creates_a_feature_card_with_the_short_flow(self) -> None:
+        """R-11: `agentctl quick` claims a feature card and prints the four steps; no SPEC or plan is created."""
+        repo = project("system", self.tmp)
+        res = agentctl(repo, "quick", "Fix date display", "--agent", "claude-code", "--paths", "src/scaleproj/services")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        card = json.loads(next((repo / ".agents" / "tasks").glob("TASK-001-*.json")).read_text(encoding="utf-8"))
+        self.assertEqual((card["scope"], card["status"], card["paths"]), ("feature", "in_progress", ["src/scaleproj/services"]))
+        for step in ("RED", "GREEN", "test --changed", "commit"):
+            self.assertIn(step, res.stdout)
+        self.assertEqual(sorted(p.name for p in (repo / "docs" / "specs").glob("0*.md")), [])
+        self.assertEqual(sorted(p.name for p in (repo / "docs" / "plans").glob("0*.md")), [])
+
     def test_s25_small_change_in_one_module_passes(self) -> None:
         """S25: a feature card that only changes one services module passes the scope check.
 
