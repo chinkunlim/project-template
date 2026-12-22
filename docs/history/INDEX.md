@@ -6,3 +6,4 @@
 |---|---|---|---|
 | 2026-12-22 17:10 | `claude-code` | [Summary — 2026-12-22 09:10 UTC — `claude-code`](2026-12-22-1710-claude-code.md) | closeout |
 | 2026-12-22 17:10 | `claude-code` | [自動保存（PreCompact） — `claude-code` 2026-12-22T09:10:36Z](2026-12-22-claude-code-2d15a6c5.md) | PreCompact |
+| 2026-12-22 17:46 | `claude-code` | [自動保存（SessionEnd） — `claude-code` 2026-12-22T09:46:14Z](2026-12-22-claude-code-8143f6f9.md) | SessionEnd |
