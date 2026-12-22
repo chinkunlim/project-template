@@ -44,6 +44,7 @@ ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AG
 logger = logging.getLogger(__name__)
 sys.path.insert(0, str(FW / "lib"))
 
+import records_io  # noqa: E402  (atomic writes + records lock, SPEC-011)
 import work_scope  # noqa: E402
 from project_config import load_config, md_cell, resolve_agent_identity  # noqa: E402
 
@@ -165,8 +166,7 @@ def save_task(path: Path, task: dict) -> None:
         path: Destination file.
         task: Task data.
     """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    records_io.atomic_write(path, json.dumps(task, ensure_ascii=False, indent=2) + "\n")  # never half a card (SPEC-011 R7)
 
 
 CHECKLIST_TEMPLATE = """# {task_id} 實機驗收清單 — {title}
@@ -323,7 +323,7 @@ def _archive_overflow(entries: list[str], archive_file: Path) -> list[str]:
         return entries
     overflow = entries[MAX_TIMELINE_ENTRIES:]
     previous = archive_file.read_text(encoding="utf-8") if archive_file.exists() else "# 歷史交接歸檔 (Handoff Archive)\n\n"
-    archive_file.write_text(previous.rstrip() + "\n\n" + "\n\n".join(overflow) + "\n", encoding="utf-8")
+    records_io.atomic_write(archive_file, previous.rstrip() + "\n\n" + "\n\n".join(overflow) + "\n")
     return entries[:MAX_TIMELINE_ENTRIES]
 
 
@@ -336,17 +336,18 @@ def update_handoff_file(event_title: str, agent: str, bullets: list[str], root: 
         bullets: Markdown bullet lines (without the leading `- `).
         root: Project root directory.
     """
-    handoff_file = root / ".agents" / "handoff" / "LATEST.md"
-    handoff_file.parent.mkdir(parents=True, exist_ok=True)
-    new_entry = "\n".join([f"### [{_now_iso()}] {event_title} (by `{agent}`)", *[f"- {b}" for b in bullets]])
-    entries = _archive_overflow([new_entry, *_read_timeline(handoff_file)], handoff_file.with_name("ARCHIVE.md"))
-    doc = (
-        "# 🤝 Agent 狀態看板與交接紀錄 (`LATEST.md`)\n\n"
-        f"{BOARD_INTRO}\n\n"
-        f"{render_live_dashboard(root, last_actor=agent)}\n\n"
-        f"{TIMELINE_HEADER}\n\n" + "\n\n".join(entries) + "\n"
-    )
-    handoff_file.write_text(doc, encoding="utf-8")
+    with records_io.records_lock(root):  # read-modify-write of the shared board (SPEC-011 R7)
+        handoff_file = root / ".agents" / "handoff" / "LATEST.md"
+        handoff_file.parent.mkdir(parents=True, exist_ok=True)
+        new_entry = "\n".join([f"### [{_now_iso()}] {event_title} (by `{agent}`)", *[f"- {b}" for b in bullets]])
+        entries = _archive_overflow([new_entry, *_read_timeline(handoff_file)], handoff_file.with_name("ARCHIVE.md"))
+        doc = (
+            "# 🤝 Agent 狀態看板與交接紀錄 (`LATEST.md`)\n\n"
+            f"{BOARD_INTRO}\n\n"
+            f"{render_live_dashboard(root, last_actor=agent)}\n\n"
+            f"{TIMELINE_HEADER}\n\n" + "\n\n".join(entries) + "\n"
+        )
+        records_io.atomic_write(handoff_file, doc)
 
 
 def refresh_board(agent: str, root: Path = ROOT) -> bool:
@@ -362,21 +363,22 @@ def refresh_board(agent: str, root: Path = ROOT) -> bool:
     Returns:
         True when the file changed.
     """
-    handoff_file = root / ".agents" / "handoff" / "LATEST.md"
-    if not handoff_file.exists():
-        return False
-    old = handoff_file.read_text(encoding="utf-8")
-    doc = (
-        "# 🤝 Agent 狀態看板與交接紀錄 (`LATEST.md`)\n\n"
-        f"{BOARD_INTRO}\n\n"
-        f"{render_live_dashboard(root, last_actor=agent)}\n\n"
-        f"{TIMELINE_HEADER}\n\n" + "\n\n".join(_read_timeline(handoff_file)) + "\n"
-    )
-    if doc == old:
-        return False
-    handoff_file.write_text(doc, encoding="utf-8")
-    logger.info("handoff board refreshed agent=%s", agent)
-    return True
+    with records_io.records_lock(root):  # read-modify-write of the shared board (SPEC-011 R7)
+        handoff_file = root / ".agents" / "handoff" / "LATEST.md"
+        if not handoff_file.exists():
+            return False
+        old = handoff_file.read_text(encoding="utf-8")
+        doc = (
+            "# 🤝 Agent 狀態看板與交接紀錄 (`LATEST.md`)\n\n"
+            f"{BOARD_INTRO}\n\n"
+            f"{render_live_dashboard(root, last_actor=agent)}\n\n"
+            f"{TIMELINE_HEADER}\n\n" + "\n\n".join(_read_timeline(handoff_file)) + "\n"
+        )
+        if doc == old:
+            return False
+        records_io.atomic_write(handoff_file, doc)
+        logger.info("handoff board refreshed agent=%s", agent)
+        return True
 
 
 def _load_task_or_fail(task_id: str) -> tuple[Path, dict] | None:
@@ -421,25 +423,26 @@ def cmd_create(title: str, paths: list[str], agent: str, checklist: bool = False
     Returns:
         Process exit code (0 on success).
     """
-    task_id = next_task_id()
     resolved = resolve_agent_identity(agent, root=ROOT)[0] if agent else ""
-    task = {
-        "id": task_id,
-        "title": title,
-        "status": "in_progress" if resolved else "open",
-        "agent": resolved,
-        "handed_off_from": "",
-        "handed_off_to": "",
-        "paths": paths,
-        "done_items": "",
-        "todo_items": "",
-        "blockers": "",
-        "created_at": _now_iso(),
-        **work_scope.card_fields(ROOT, load_config(ROOT), *scope),
-    }
-    _record(task, "created_and_claimed" if resolved else "created", agent=resolved or "system")
-    path = tasks_dir() / f"{task_id}-{_slugify(title)}.json"
-    save_task(path, task)
+    with records_io.records_lock(ROOT):  # number and card are taken together: no two agents get one id (R8)
+        task_id = next_task_id()
+        task = {
+            "id": task_id,
+            "title": title,
+            "status": "in_progress" if resolved else "open",
+            "agent": resolved,
+            "handed_off_from": "",
+            "handed_off_to": "",
+            "paths": paths,
+            "done_items": "",
+            "todo_items": "",
+            "blockers": "",
+            "created_at": _now_iso(),
+            **work_scope.card_fields(ROOT, load_config(ROOT), *scope),
+        }
+        _record(task, "created_and_claimed" if resolved else "created", agent=resolved or "system")
+        path = tasks_dir() / f"{task_id}-{_slugify(title)}.json"
+        save_task(path, task)
     if checklist:
         chk = write_task_checklist(task, root=ROOT)
         print(f"📋 已建立實機驗收清單 ({chk.relative_to(ROOT)})")

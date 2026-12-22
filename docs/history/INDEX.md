@@ -1,0 +1,7 @@
+# 對話歷史 (History)
+
+每場對話一份摘要（目標、做了什麼、未完成的檔案、下一步），由 hook 或收尾自動寫入；逐字稿只在本機 `.agents/conversations/`（SPEC-011）。
+
+| 時間 | Agent | 摘要 | 來源 |
+|---|---|---|---|
+| 2026-12-22 15:22 | `claude-code` | [自動保存（manual） — `claude-code` 2026-12-22T07:22:59Z](2026-12-22-claude-code-2d15a6c5.md) | manual |

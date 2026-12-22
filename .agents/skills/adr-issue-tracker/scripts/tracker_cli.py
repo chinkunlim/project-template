@@ -313,7 +313,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.supersedes and kind == "adr" and not next((root / KINDS["adr"]["folder"]).glob(f"{args.supersedes[4:]}-*.md"), None):
         print(f"❌ 找不到 {args.supersedes}，沒有建立新的 ADR")
         return 1
-    target = create_record(root, kind, args)
+    sys.path.insert(0, str(framework_lib(root)))
+    try:
+        import records_io  # number, file and index row in one lock (SPEC-011 R8)
+    except ImportError:  # a framework older than SPEC-011
+        records_io = None
+    if records_io is None:
+        target = create_record(root, kind, args)
+    else:
+        with records_io.records_lock(root):
+            target = create_record(root, kind, args)
     record_id = f"{KINDS[kind]['prefix']}-{target.name[:3]}"
     print(f"✅ 已建立 {target.relative_to(root)}（請補完 TODO）")
     if args.roadmap:

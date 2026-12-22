@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_runner  # noqa: E402
 import test_select  # noqa: E402
+from project_config import load_config  # noqa: E402
 
 logger = logging.getLogger(__name__)
 FAILED_RE = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([\w.]+)\)", re.M)
@@ -86,6 +87,18 @@ def run_tests(changed: bool) -> dict:
             "reason": selection.reason, "failed": failed, "seconds": seconds, "output": output}
 
 
+def project_python() -> list[str]:
+    """The interpreter the project's tests need: `uv run python` when the test command uses uv (SPEC-011 R16).
+
+    `python3` that started agentctl is often the system one, without the project's dependencies.
+
+    Returns:
+        Command prefix.
+    """
+    command = str(load_config(ROOT)["commands"].get("test", ""))
+    return ["uv", "run", "python"] if command.startswith("uv run") else [sys.executable]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
@@ -99,7 +112,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--changed", action="store_true", help="只跑和尚未 commit 的修改相關的測試")
     parser.add_argument("--json", action="store_true", help="輸出 JSON")
     parser.add_argument("--verbose", action="store_true", help="成功時也印完整輸出")
+    parser.add_argument("--parallel", nargs="?", type=int, const=0, default=None, metavar="N",
+                        help="每個測試類別一個程序平行執行（N 預設 CPU 數；SPEC-011）")
     args = parser.parse_args(argv)
+    if args.parallel is not None:
+        jobs = ["--jobs", str(args.parallel)] if args.parallel else []
+        return subprocess.run([*project_python(), str(FW / "bin" / "parallel_tests.py"), *jobs], cwd=ROOT, check=False).returncode
     result = run_tests(args.changed)
     if args.json:
         print(json.dumps({k: v for k, v in result.items() if k != "output"}, ensure_ascii=False))

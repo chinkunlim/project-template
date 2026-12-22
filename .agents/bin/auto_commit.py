@@ -343,6 +343,28 @@ def update_changelog(plan: CommitPlan, snapshot: FileSnapshot) -> list[str]:
     return [p.relative_to(ROOT).as_posix() for p in written]
 
 
+def foreign_files_block(agent: str, changes: list[tuple[str, str]]) -> bool:
+    """Stop when uncommitted files belong to another agent's in-progress task card (SPEC-011 R6).
+
+    Args:
+        agent: The agent committing.
+        changes: `(status, path)` pairs about to be committed.
+
+    Returns:
+        True (and prints the files) when the commit must stop.
+    """
+    import collab  # noqa: E402  (.agents/lib is on sys.path)
+
+    conflicts = collab.foreign_in_progress_files(ROOT, agent, [path for _, path in changes])
+    if not conflicts:
+        return False
+    print("❌ 這些未提交的檔案屬於其他 Agent 進行中的任務，沒有 commit（避免提交別人做到一半的修改）：", file=sys.stderr)
+    for task_id, owner, rel in conflicts[:10]:
+        print(f"   • {task_id} (@{owner}) ➔ {rel}", file=sys.stderr)
+    print("💡 只提交自己的檔案：agentctl commit --paths <檔案…>（或 --task TASK-NNN）；確認已接手才加 --force-all。", file=sys.stderr)
+    return True
+
+
 def build_commit_message(plan: CommitPlan) -> str:
     """Compose the full commit message with body bullets and trailers.
 
@@ -656,6 +678,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--task", default="", help="綁定任務編號 (如 TASK-001)，只提交該任務 paths 內的檔案")
     parser.add_argument("--reason", default="", help="寫進訊息的 Reason: 行（刪除測試檔時必填）")
     parser.add_argument("--refs", nargs="+", default=[], help="寫進訊息的 Refs: 行，如 ISSUE-012 ADR-008")
+    parser.add_argument("--force-all", action="store_true",
+                        help="確認已接手後，連其他 Agent 進行中任務的檔案也一起提交（預設會擋下，SPEC-011）")
     parser.add_argument("--dry-run", action="store_true", help="只預覽，不修改任何檔案")
     parser.add_argument("--closeout", action="store_true", help="輸出結束對話收尾報告")
     parser.add_argument("--push", action="store_true", help="Commit 後推送至遠端（只有使用者明確同意時才可使用）")
@@ -711,6 +735,8 @@ def main(argv: list[str] | None = None) -> int:
         return _handle_no_changes(args, config, threshold)
 
     plan = build_plan(args, config, changes)
+    if not prefixes and not args.force_all and foreign_files_block(plan.agent, changes):
+        return 1
     if not agent_mode():
         print("=" * 64)
         print(f"🤖 執行 Agent : {plan.agent}" + (f" ({plan.model})" if plan.model else ""))

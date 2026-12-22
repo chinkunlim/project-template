@@ -17,7 +17,6 @@ import argparse
 import html
 from pathlib import Path
 import re
-import sys
 
 
 def render_web_index_html(title: str) -> str:

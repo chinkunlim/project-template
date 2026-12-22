@@ -17,7 +17,6 @@ from datetime import date
 import logging
 from pathlib import Path
 import re
-import sys
 
 ROOT = Path(__file__).resolve().parents[4]  # .agents/skills/multi-role-plan/scripts/<script> -> project root
 ASSET = Path(__file__).resolve().parent.parent / "assets" / "_PLAN_TEMPLATE.md"

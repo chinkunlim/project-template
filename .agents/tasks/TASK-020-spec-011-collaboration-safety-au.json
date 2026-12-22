@@ -1,0 +1,44 @@
+{
+  "id": "TASK-020",
+  "title": "SPEC-011: collaboration safety, automatic records and handover, framework quality gates, faster tests",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "SPEC-011 implemented; every scenario has a test",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-22 07:01 UTC",
+  "scope": "module",
+  "scope_reason": "project.toml gains the framework lint command, the missing multi-role-plan skill and the parallel test command; no layer, install or release-step change",
+  "scale_at_create": "system",
+  "base_commit": "e7ac56b96efce112c6ebf8d004d0458790094ae7",
+  "updated_at": "2026-12-22 07:32 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-22 07:01 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-22 07:02 UTC",
+      "action": "scope_changed",
+      "scope": "module -> module",
+      "reason": "project.toml only gains the framework lint command and the missing multi-role-plan skill; no layer, install or release-step change"
+    },
+    {
+      "timestamp": "2026-12-22 07:22 UTC",
+      "action": "scope_changed",
+      "scope": "module -> module",
+      "reason": "project.toml gains the framework lint command, the missing multi-role-plan skill and the parallel test command; no layer, install or release-step change"
+    },
+    {
+      "timestamp": "2026-12-22 07:32 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-011 implemented; every scenario has a test"
+    }
+  ],
+  "summary": "SPEC-011 implemented; every scenario has a test"
+}

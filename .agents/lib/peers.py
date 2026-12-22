@@ -13,7 +13,6 @@ import logging
 import os
 from pathlib import Path
 import re
-from typing import Any
 
 logger = logging.getLogger(__name__)
 

@@ -7,7 +7,7 @@
 
 - **開工先執行**：`python3 scripts/agentctl.py status --brief`
 - **本專案分層（上 ➔ 下，下層不可 import 上層）**：`entrypoints ➔ services ➔ packs ➔ adapters ➔ config`
-- **測試指令**：`uv run python -m unittest discover -s tests -t . -b`
+- **測試指令**：`uv run python .agents/bin/parallel_tests.py`
 
 
 ## 1. 開工

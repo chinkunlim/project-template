@@ -54,6 +54,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guard_security  # noqa: E402  (credential / config / except checks, SPEC-003 R2)
+import guard_web  # noqa: E402  (FastAPI factory, MCP confirm, committed migrations, SPEC-011 R17)
 
 FALLBACK_SECRET_PATTERNS = [
     (r"AIza[0-9A-Za-z_-]{20,}", "Google / Gemini API Key"),
@@ -443,6 +444,7 @@ def audit_python_file(text: str, rel: str, layer: str | None, config: dict) -> l
     extra += [] if is_test_file(rel) else guard_security.except_issues(tree)
     write_layers = set(config["quality"].get("atomic_write_layers", ["services"]))
     extra += [] if is_test_file(rel) else guard_security.direct_write_issues(tree, layer, write_layers)
+    extra += [] if is_test_file(rel) else guard_web.module_app_issues(tree) + guard_web.mcp_confirm_issues(tree, rel)
     issues += [_issue(sev, rel, line, msg) for sev, line, msg in extra]
     has_functions = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
     if layer and has_functions and logger_required(rel, layer, config) and not python_has_module_logger(tree):
@@ -1077,6 +1079,7 @@ def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool =
     if not staged_only:  # a project-wide count: pre-commit sees only staged files, `check` and CI count everything
         issues += debt_issues(root, config, pc_mod)
     issues += removed_comment_issues(root, staged_only=staged_only)
+    issues += [_issue(sev, msg.split("`")[1], line, msg) for sev, line, msg in guard_web.edited_migration_issues(root)]
     if allow_legacy_moves:
         issues = defer_legacy_moves(issues, staged_legacy_moves(root))
     blocking = bool(config["quality"].get("block_on_critical", True)) and any(i["severity"] == "CRITICAL" for i in issues)

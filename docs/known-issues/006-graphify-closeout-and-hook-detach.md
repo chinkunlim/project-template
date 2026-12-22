@@ -1,6 +1,6 @@
 # ISSUE-006：session-closeout 未同步更新 Graphify，且 post-commit 背景子行程在 AI Agent 終端結束時被中斷
 
-- **狀態**：🟡 已規避 / 已修正待驗收 (Mitigated) <!-- 🔴 未解決 (open) | 🟡 已規避 (mitigated) | 🟢 已根治 (resolved) -->
+- **狀態**：🟢 已根治 (Resolved) <!-- 🔴 未解決 (open) | 🟡 已規避 (mitigated) | 🟢 已根治 (resolved) -->
 - **發現日期**：2026-11-24
 - **Agent**：`antigravity`
 - **任務**：`01 project_template master linkage`
@@ -29,3 +29,9 @@
 - [`tests/test_tier1_tier2.py`](../../tests/test_tier1_tier2.py)：
   - `Tier1FrameworkFixesTest.test_graphify_hooks_exist_safe_when_missing_and_clear_stale_locks`（驗證缺工具警示、`~/.local/bin/graphify` 離線備援查找與過期 `.hook.lock` 清理）。
   - `Tier1FrameworkFixesTest.test_closeout_refreshes_graphify_synchronously`（驗證 `agentctl closeout` 會同步執行 `build_graph.py` 與 `graphify update .`）。
+
+- 2026-12-22 驗收（SPEC-011 R19）：上面兩個測試在 v3.12.1 的完整測試與 CI 都通過，收尾同步更新圖譜的行為由測試保證，改為已根治。
+
+## 相關文件
+
+- [SPEC-011](../specs/011-collaboration-and-records.md)

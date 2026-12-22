@@ -39,6 +39,7 @@ Sub-commands:
     roadmap   ROADMAP requirements: add / set           (state_cmd.py)
     probe     Template only: scaffold a throwaway project and list its files (probe_cmd.py)
     framework Where the framework is, run one of its scripts: path / exec (framework_cmd.py, SPEC-009)
+    records   Duplicate record numbers after parallel work: check / renumber <file> (records_cmd.py, SPEC-011)
 
 Framework scripts live in `.agents/bin/`; the project's `scripts/` folder only holds this
 command's thin launcher (`scripts/agentctl.py`) plus the project's own scripts.
@@ -87,6 +88,7 @@ FORWARDED = {
     "resource": (SCRIPTS / "resource_new.py", "產生資源：HTTP＋MCP＋網頁＋服務＋測試一次建立（resource new <名稱>）"),
     "plan": (SKILLS / "multi-role-plan" / "scripts" / "new_plan.py", "多角色計畫 docs/plans/NNN-*.md（--scope module|system）"),
     "ci": (SCRIPTS / "ci_status.py", "目前 commit 的 GitHub Actions 結果（--wait 等到結束；只讀）"),
+    "records": (SCRIPTS / "records_cmd.py", "重複的紀錄編號：check / renumber <檔案>（平行工作合併後，SPEC-011）"),
     "framework": (SCRIPTS / "framework_cmd.py", "框架的位置與執行框架腳本：path / exec <腳本>（SPEC-009）"),
     "probe": (SCRIPTS / "probe_cmd.py", "母版專用：產生暫時的專案並列出檔案（--with api,db,web；--keep 保留）"),
     "scale": (SCRIPTS / "scale_cmd.py", "專案規模：show / set <feature|module|system>（升級補範本，降級須 --reason）"),
@@ -297,12 +299,43 @@ def status_data() -> dict:
             "head": head_commit(), "uncommitted": changed, "tasks": tasks, "next_step": last_next_step() or ""}
 
 
+def unfinished_lines(changed: int) -> list[str]:
+    """Uncommitted files grouped by task card, and the last session's snapshot when it never closed out.
+
+    Args:
+        changed: Number of uncommitted files.
+
+    Returns:
+        At most 5 lines.
+    """
+    sys.path.insert(0, str(FW / "lib"))
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import collab
+        import handover
+    except ImportError:  # a framework older than SPEC-011
+        return []
+    lines = []
+    snap = handover.read_wip(ROOT)
+    if snap and snap.get("files"):
+        lines.append(f"⚠️ 上一次對話沒有收尾：`{snap.get('agent')}`（{snap.get('event')}，{snap.get('saved_at')}）；"
+                     "摘要在 docs/history/，接手前先確認那些檔案")
+    if changed:
+        status = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=ROOT, capture_output=True, text=True).stdout
+        paths = [ln[3:].split(" -> ")[-1].strip('"') for ln in status.splitlines() if ln.strip()]
+        for key, files in list(collab.group_by_task(ROOT, paths).items())[:4]:
+            lines.append(f"  - {key if key != '-' else '沒有任務卡'}：{len(files)} 個（{', '.join(files[:3])}{' …' if len(files) > 3 else ''}）")
+    return lines
+
+
 def print_brief() -> None:
     """Print at most 20 lines: version, git, active tasks, last next step (SPEC-003 R8.23)."""
     data = status_data()
     branch, changed, tasks = data["branch"], data["uncommitted"], data["tasks"]
     print(f"# {ROOT.name} — status (framework v{data['framework_version']})")
     print(f"分支 `{branch or '-'}`（最新 `{data['head'][:60]}`），未提交 {changed} 個檔案")
+    for line in unfinished_lines(changed):  # SPEC-011 R12: whose files, and an unclosed last session
+        print(line)
     print(f"進行中／待處理任務 {len(tasks)} 張" + ("：" if tasks else ""))
     for task in tasks[:8]:
         print(f"- {task.get('id')} `{task.get('status')}` {task.get('title', '')[:80]}")

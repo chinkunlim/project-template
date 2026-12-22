@@ -99,6 +99,13 @@ python3 scripts/agentctl.py closeout --agent <你> --model <模型> \
 
 換電腦接手時看不到這些本機檔案，所以 `closeout` 會把目標、錯誤根因、下一步各一行寫進 `LATEST.md`（在 git）；值得長期保存的內容一律寫 ADR 或 known-issue。
 
+**不靠記得收工的自動紀錄（SPEC-011）**：
+
+- Claude Code 壓縮對話前（`PreCompact`）與結束時（`SessionEnd`），hook 自動執行 `agentctl conversations autosave`：保存逐字稿（遮蔽秘密）、WIP 快照（未提交檔案依任務卡分組，放在 git 資料夾，不進版本），並把摘要寫進 `docs/history/`（進 git，換電腦也看得到）。Antigravity 沒有這類 hook：開工時 `status --brief` 會顯示「上一次對話沒有收尾」。
+- 同一個資料夾有其他 Agent 進行中的任務卡時，`agentctl commit` 不會提交那些檔案；用 `--paths` 只提交自己的，確認接手才加 `--force-all`。
+- 平行工作（不同分支或 worktree）合併後：`agentctl records check` 找重複編號，`records renumber <較新的檔案>` 改成空號。
+- 專案結束或交給別人：`agentctl conversations bundle [--encrypt]` 在 `DATA_DIR/handover/` 產生交接包（摘要索引、時間軸、ADR／ISSUE／SPEC 索引、逐字稿）。
+
 ## 6. 文件命名規則
 
 | 檔名 | 用途 |
@@ -108,13 +115,14 @@ python3 scripts/agentctl.py closeout --agent <你> --model <模型> \
 | `_TEMPLATE.md` | 新增紀錄時照著寫的範本（`tracker_cli.py` 會自動套用 ADR / ISSUE 的範本） |
 | `NNN-<slug>.md` | ADR、known-issue、spec 的實際紀錄 |
 | `YYYY-MM-DD-HHMM-<agent>-{transcript,summary}.md` | 對話紀錄（只在 `.agents/conversations/`，不進 git） |
+| `docs/history/<日期>-<agent>-<session>.md` | 對話摘要（自動寫入，進 git；`INDEX.md` 是總表） |
 
 ## 7. 溯源三條線
 
 | 想知道 | 看哪裡 |
 |---|---|
 | 某個 commit 是誰、哪個模型、哪個任務做的 | Git trailers：`git log --format=%B` / `agentctl audit` |
-| 某次對話做了什麼、為什麼、踩了什麼坑 | 本機 `.agents/conversations/`（摘要＋逐字稿）；跨電腦看 `LATEST.md` 時間軸 |
+| 某次對話做了什麼、為什麼、踩了什麼坑 | `docs/history/INDEX.md`（摘要，進 git）；細節看本機 `.agents/conversations/`（逐字稿）或交接包 |
 | 任務從建立到完成的經手過程 | `.agents/tasks/TASK-NNN-*.json` 的 `history` |
 
 ## 8. 和 AI 對話的方法（參考，不是強制規則；來源：回饋 A5）

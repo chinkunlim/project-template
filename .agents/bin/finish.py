@@ -321,6 +321,7 @@ def reminders(config: dict) -> list[str]:
     records = len(list(conv.glob("*.md"))) if conv.exists() else 0
     lines = [f"未推送 commit：{count} 個（要推送請先確認，再 ALLOW_PUSH=1 git push）"]
     lines.append("備份資料資料夾 DATA_DIR（不在 git 裡）")
+    lines.append("專案結束或交給別人前：agentctl conversations bundle（摘要、時間軸、索引、逐字稿打包到 DATA_DIR/handover/）")
     parked = parked_tasks()
     if parked:
         lines.append(f"暫停或等使用者驗收的任務：{', '.join(parked)}")

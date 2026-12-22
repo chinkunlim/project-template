@@ -34,7 +34,8 @@ FILE_SUFFIXES = ("md", "py", "js", "ts", "tsx", "json", "toml", "txt", "html", "
 SAFE_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "example.edu", "test", "localhost", "invalid",
                       "users.noreply.github.com", "anthropic.com")
 SAFE_EMAIL_USERS = ("noreply", "no-reply", "user", "name", "you", "your-name", "someone", "test")
-TW_PHONE_RE = re.compile(r"(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)")
+# Not inside a longer letters-and-digits run: a SHA-256 in framework.lock can contain "09" + 8 digits (ISSUE-029)
+TW_PHONE_RE = re.compile(r"(?<![0-9A-Za-z])09\d{2}[- ]?\d{3}[- ]?\d{3}(?![0-9A-Za-z])")
 TW_ID_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z])([12]\d{8})(?![A-Za-z0-9])")
 TW_ID_LETTERS = "ABCDEFGHJKLMNPQRSTUVXYWZIO"
 
@@ -74,7 +75,7 @@ def tw_id_valid(text: str) -> bool:
     code = TW_ID_LETTERS.index(text[0]) + 10
     digits = [code // 10, code % 10, *map(int, text[1:])]
     weights = [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1]
-    return sum(d * w for d, w in zip(digits, weights)) % 10 == 0
+    return sum(d * w for d, w in zip(digits, weights, strict=False)) % 10 == 0
 
 
 def _email_is_safe(user: str, domain: str) -> bool:

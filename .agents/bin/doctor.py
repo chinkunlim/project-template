@@ -379,7 +379,7 @@ def check_host_hygiene() -> list[tuple[str, str]]:
     uv_cache = home / ".cache" / "uv"
     if uv_cache.exists():
         root_owned = tool_output("find", str(uv_cache), "-maxdepth", "3", "-user", "root", "-print", "-quit")
-        results.append(("WARN", f"~/.cache/uv 有 root 擁有的檔案（曾用 sudo uvx？）：sudo chown -R \"$(id -un)\" ~/.cache/uv") if root_owned else ("OK", "~/.cache/uv 權限正常"))
+        results.append(("WARN", "~/.cache/uv 有 root 擁有的檔案（曾用 sudo uvx？）：sudo chown -R \"$(id -un)\" ~/.cache/uv") if root_owned else ("OK", "~/.cache/uv 權限正常"))
     if shutil.which("gh"):
         logged_in = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, check=False).returncode == 0
         results.append(("OK", "gh 已登入") if logged_in else ("WARN", "gh 未登入：gh auth login（push / PR 需要）"))

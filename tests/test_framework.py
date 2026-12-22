@@ -1228,10 +1228,32 @@ class TemplateLayoutTest(unittest.TestCase):
     def test_template_passes_its_own_check(self) -> None:
         """`agentctl check` passes in the template itself (comments, layers, secrets, tree).
 
+        It runs in a temporary worktree holding the current changes, so `check`'s automatic fixes never
+        touch the real working tree (SPEC-011 R18) and parallel test classes do not see it change.
+
         @spec SPEC-002 S5
+        @spec SPEC-011 S15
         """
-        res = run(TEMPLATE_ROOT, "scripts/agentctl.py", "check")
+        before = run(TEMPLATE_ROOT, "git", "status", "--porcelain").stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            worktree = Path(tmp) / "wt"
+            run(TEMPLATE_ROOT, "git", "worktree", "add", "--detach", "-q", str(worktree), "HEAD")
+            try:
+                diff = subprocess.run(["git", "diff", "HEAD", "--binary"], cwd=TEMPLATE_ROOT, capture_output=True, check=True).stdout
+                if diff:
+                    subprocess.run(["git", "apply", "--whitespace=nowarn"], cwd=worktree, input=diff, capture_output=True, check=True)
+                for rel in run(TEMPLATE_ROOT, "git", "ls-files", "--others", "--exclude-standard").stdout.splitlines():
+                    (worktree / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(TEMPLATE_ROOT / rel, worktree / rel)
+                if (TEMPLATE_ROOT / ".venv").is_dir():  # lint and typecheck use the template's tools without reinstalling
+                    (worktree / ".venv").symlink_to(TEMPLATE_ROOT / ".venv")
+                res = run(worktree, "scripts/agentctl.py", "check", env={"UV_NO_SYNC": "1"})
+                self.assertNotIn("略過 lint", res.stdout, "lint must really run")
+            finally:
+                run(TEMPLATE_ROOT, "git", "worktree", "remove", "--force", str(worktree))
+                run(TEMPLATE_ROOT, "git", "worktree", "prune")
         self.assertEqual(res.returncode, 0, res.stdout[-3000:] + res.stderr[-2000:])
+        self.assertEqual(run(TEMPLATE_ROOT, "git", "status", "--porcelain").stdout, before, "the real working tree is unchanged")
 
 class TemplateServiceTest(unittest.TestCase):
     """services/template_service.py: the actions behind the page, the API and the MCP server."""

@@ -147,7 +147,7 @@ def to_external(source: str, yes: bool) -> int:
         return 0
     try:
         cached = launcher().ensure_framework(ROOT, source=source)
-    except Exception as exc:  # LaunchError lives in the launcher module
+    except (RuntimeError, OSError) as exc:  # LaunchError (a RuntimeError) lives in the launcher module
         print(f"❌ 取不到框架 v{version}：{exc}；專案沒有任何改變。", file=sys.stderr)
         return 3
     subprocess.run(["git", "rm", "-r", "-q", "--ignore-unmatch", "--", ".agents/bin", ".agents/lib"], cwd=ROOT, check=False)

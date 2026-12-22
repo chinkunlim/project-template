@@ -42,6 +42,7 @@ from pathlib import Path
 FW = Path(__file__).resolve().parents[1]  # the framework's .agents folder: the project's own, or a shared copy (SPEC-009)
 ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AGENTCTL_PROJECT_ROOT") or FW.parent).resolve()  # SPEC-009 R1.1
 sys.path.insert(0, str(FW / "lib"))
+import records_io  # noqa: E402  (atomic writes + records lock, SPEC-011)
 import state_flow  # noqa: E402  (same folder: multi-step flows, SPEC-010)
 
 logger = logging.getLogger(__name__)
@@ -244,14 +245,15 @@ def spec_new(title: str, slug: str) -> str:
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         raise StateError("--slug 只能是小寫英文、數字與 -（例：login-api）")
     folder = ROOT / KINDS["spec"].folder
-    numbers = [int(p.name[:3]) for p in folder.glob("[0-9][0-9][0-9]-*.md")]
-    number = f"{max(numbers, default=0) + 1:03d}"
     template = (folder / "_TEMPLATE.md").read_text(encoding="utf-8")
-    text = template.replace("SPEC-NNN：<功能名稱>", f"SPEC-{number}：{title}").replace("YYYY-MM-DD", date.today().isoformat())
-    path = folder / f"{number}-{slug}.md"
-    path.write_text(text, encoding="utf-8")
     index = folder / KINDS["spec"].index
-    index.write_text(index.read_text(encoding="utf-8").rstrip("\n") + f"\n| [`{path.name}`]({path.name}) | Draft | {title} |\n", encoding="utf-8")
+    with records_io.records_lock(ROOT):  # number, file and index row together (SPEC-011 R8)
+        numbers = [int(p.name[:3]) for p in folder.glob("[0-9][0-9][0-9]-*.md")]
+        number = f"{max(numbers, default=0) + 1:03d}"
+        text = template.replace("SPEC-NNN：<功能名稱>", f"SPEC-{number}：{title}").replace("YYYY-MM-DD", date.today().isoformat())
+        path = folder / f"{number}-{slug}.md"
+        records_io.atomic_write(path, text)
+        records_io.atomic_write(index, index.read_text(encoding="utf-8").rstrip("\n") + f"\n| [`{path.name}`]({path.name}) | Draft | {title} |\n")
     import path_rules  # noqa: E402  (same .agents/lib already on sys.path)
 
     return f"✅ 已建立 {path.relative_to(ROOT).as_posix()} 並加入 SPECS.md（Draft）\n{path_rules.JUDGMENT_REMINDER}"

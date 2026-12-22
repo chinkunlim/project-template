@@ -5,7 +5,7 @@
 ## 規則：FastAPI
 
 - **RULE-WEB-001**：新專案的 HTTP 伺服器一律用 FastAPI（`--with api`）；`[project_rules] forbidden_imports` 預設禁止 `flask`，只有維護模式的舊專案可保留。[檢查：review_guard:project_rule]
-- **RULE-WEB-002**：路由放 `src/<pkg>/entrypoints/http/`，由 `create_app(config, ...)` 工廠組合 `APIRouter`；禁止在模組頂層建立 `app = FastAPI()`。[人工]
+- **RULE-WEB-002**：路由放 `src/<pkg>/entrypoints/http/`，由 `create_app(config, ...)` 工廠組合 `APIRouter`；禁止在模組頂層建立 `app = FastAPI()`。[檢查：review_guard:webapp]
 - **RULE-WEB-003**：請求先由 pydantic 模型（`entrypoints/schemas.py`）驗證，轉成 domain 物件才交給 services；services 不碰 request／response。[人工]
 - **RULE-WEB-004**：路由只做「驗證 → 呼叫 service → 轉成輸出」；超過 5 條路由時依領域拆成 `entrypoints/http/<domain>.py`。[人工]
 - **RULE-WEB-005**：設定與資料庫 session factory 經 `create_app(...)` 參數或 `Depends` 注入；測試用 `TestClient(create_app(test_config, ...))`，不啟動真的伺服器。[人工]
@@ -21,7 +21,7 @@
 - **RULE-WEB-020**：功能只寫在 `services`，由 HTTP 路由、MCP 工具（`entrypoints/mcp_server.py`）、網頁三個入口呼叫；新增功能時三個入口一起接。[人工]
 - **RULE-WEB-021**：OpenAPI 三重記錄：路由函式名稱即 operationId、docstring 寫用途與參數、每個路由宣告 `response_model` 與 `tags`、欄位有 `Field(description=...)`；網頁導覽列放 `/docs` 連結；`README.md` 與 `ARCHITECTURE.md` 登記 `/docs`。[人工]
 - **RULE-WEB-022**：MCP 同時提供 Streamable HTTP（`app.mount("/mcp", ...)`）與 stdio（`uv run <name>-mcp`）；`.mcp.json`（Claude Code）與 `.agents/mcp_config.json`（Antigravity）讓工具打開專案就找得到。[人工]
-- **RULE-WEB-023**：唯讀 MCP 工具可直接呼叫；寫入、刪除、提交、部署的工具要有 `confirm: bool = False`，沒有確認就拒絕並說明會做什麼。[人工]
+- **RULE-WEB-023**：唯讀 MCP 工具可直接呼叫；寫入、刪除、提交、部署的工具要有 `confirm: bool = False`，沒有確認就拒絕並說明會做什麼。[檢查：review_guard:mcp_confirm]
 - **RULE-WEB-024**：stdio 模式的 MCP 禁止 `print` 到 stdout（那是 JSON-RPC 通道），log 一律走 logger（stderr 與 `DATA_DIR/logs/`）。[人工]
 
 ## 規則：資料庫（SQLAlchemy 2.0 + Alembic + SQLite）
@@ -30,7 +30,7 @@
 - **RULE-WEB-031**：`DATABASE_URL` 只在 config 層讀取（留空 = `<DATA_DIR>/db/app.db`）；換 PostgreSQL 只改 `.env`。[人工]
 - **RULE-WEB-032**：交易一律用 `session_scope()`（成功 commit、錯誤 rollback）；交易中不呼叫外部 API、不做長時間運算。[人工]
 - **RULE-WEB-033**：改 `models.py` 後執行 `uv run alembic revision --autogenerate -m "..."` 並補上說明；`[commands] dbcheck`（`alembic upgrade head && alembic check`）在模型與遷移不一致時失敗。[人工]
-- **RULE-WEB-034**：不手動改資料庫結構，也不修改已 commit 的遷移檔；要改就新增 revision。[人工]
+- **RULE-WEB-034**：不手動改資料庫結構，也不修改已 commit 的遷移檔；要改就新增 revision。[檢查：review_guard:migration]
 - **RULE-WEB-035**：資料庫測試用記憶體資料庫（`create_db_engine("sqlite://")` + `Base.metadata.create_all`），不讀寫 `DATA_DIR` 的真實資料庫。[人工]
 - **RULE-WEB-036**：SQLite 連線一律開 WAL、`busy_timeout`、外鍵；時間欄位用 `UTCDateTime`（只收帶時區的值）；網頁與工具送出會改資料的請求時帶 `Idempotency-Key`。[人工]
 - **RULE-WEB-037**：備份用 `data_cli backup`（SQLite 線上備份 API，並立刻做還原演練）；還原用 `data_cli restore`（先演練再用備份 API 寫回）；備份與異地副本不可放 iCloud 等雲端同步資料夾，異地副本一律加密。[人工]

@@ -370,7 +370,7 @@ def tokens(text: str) -> set[str]:
         Token set.
     """
     cjk = re.findall(r"[\u4e00-\u9fff]", text)
-    return set(re.findall(r"[A-Za-z_]{3,}", text.lower())) | {a + b for a, b in zip(cjk, cjk[1:])}
+    return set(re.findall(r"[A-Za-z_]{3,}", text.lower())) | {a + b for a, b in zip(cjk, cjk[1:], strict=False)}
 
 
 def semantic_report(root: Path, rules: list[Rule]) -> Path | None:

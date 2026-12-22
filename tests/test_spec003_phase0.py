@@ -170,7 +170,12 @@ class TestCommandTest(unittest.TestCase):
         """R1.3: stack default, template config, scanner and tdd runner use `-t . -b`."""
         self.assertEqual(UV_TEST, "uv run python -m unittest discover -s tests -t . -b")
         toml = (TEMPLATE_ROOT / ".agents" / "project.toml").read_text(encoding="utf-8")
-        self.assertIn(f'test = "{UV_TEST}"', toml)
+        # The template runs its own suite class by class in parallel (SPEC-011 R16); each class still loads
+        # as `tests.<module>` and buffers output, the two things R1.3 is about
+        self.assertIn('test = "uv run python .agents/bin/parallel_tests.py"', toml)
+        runner = (TEMPLATE_ROOT / ".agents" / "bin" / "parallel_tests.py").read_text(encoding="utf-8")
+        self.assertIn('"-m", "unittest", "-b"', runner)
+        self.assertIn('default="tests"', runner)
         for rel in (".agents/bin/scan_compliance.py",
                     ".agents/skills/tdd-bugfix/scripts/tdd_runner.py"):
             text = (TEMPLATE_ROOT / rel).read_text(encoding="utf-8")

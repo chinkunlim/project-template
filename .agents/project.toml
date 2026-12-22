@@ -56,9 +56,9 @@ untyped_functions = 0
 
 [commands]
 # Python always runs through uv (project .venv, uv-managed Python) — never a global pip
-test = "uv run python -m unittest discover -s tests -t . -b"
+test = "uv run python .agents/bin/parallel_tests.py"  # one process per test class: ~1.5 min instead of ~7 (SPEC-011 R16)
 # The template keeps its own layout (many text templates), so it is linted but not auto-formatted
-lint = "uv run ruff check ."
+lint = "uv run ruff check . && uv run ruff check --isolated --target-version py311 --select E9,F,B,BLE001,S110,S112,E722 .agents/bin .agents/lib .agents/skills"  # framework code too (SPEC-011 R5)
 # Fast subset for `agentctl check --tests --quick` (empty = tests related to changed files)
 test_quick = ""
 # End-to-end tests; when set, CI runs them as a parallel job (SPEC-003 R3.4)
@@ -91,7 +91,7 @@ visual = false
 
 [skills]
 # Installed skills; `agentctl update` keeps exactly these up to date
-enabled = ["adr-issue-tracker", "api-adapter-scaffold", "code-review-guard", "frontend-design", "legacy-migration", "session-closeout", "tdd-bugfix"]
+enabled = ["adr-issue-tracker", "api-adapter-scaffold", "code-review-guard", "frontend-design", "legacy-migration", "multi-role-plan", "session-closeout", "tdd-bugfix"]
 
 [agents]
 require_agent_attribution = true

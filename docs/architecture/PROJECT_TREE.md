@@ -25,9 +25,12 @@ project_template/
 │   │   ├── feature_inventory.py
 │   │   ├── finish.py
 │   │   ├── framework_cmd.py
+│   │   ├── handover.py
+│   │   ├── parallel_tests.py
 │   │   ├── probe_cmd.py
 │   │   ├── push_scan.py
 │   │   ├── readme_facts.py
+│   │   ├── records_cmd.py
 │   │   ├── release_tag.py
 │   │   ├── resource_new.py
 │   │   ├── runs_cmd.py
@@ -64,6 +67,7 @@ project_template/
 │   │   ├── adr_links.py
 │   │   ├── agent_env.py
 │   │   ├── changelog_fragments.py
+│   │   ├── collab.py
 │   │   ├── debt.py
 │   │   ├── dod.py
 │   │   ├── framework_install.py
@@ -74,6 +78,7 @@ project_template/
 │   │   ├── path_rules.py
 │   │   ├── peers.py
 │   │   ├── project_config.py
+│   │   ├── records_io.py
 │   │   ├── release_tools.py
 │   │   ├── roadmap.py
 │   │   ├── rule_registry.py
@@ -96,6 +101,7 @@ project_template/
 │   │   │   │   └── checks_and_fixes.md
 │   │   │   ├── scripts/
 │   │   │   │   ├── guard_security.py
+│   │   │   │   ├── guard_web.py
 │   │   │   │   └── review_guard.py
 │   │   │   └── SKILL.md
 │   │   ├── frontend-design/                # [Skill] Web App 響應式架構、無障礙檢查與視覺品味 (Anti-Slop) 審查
@@ -155,7 +161,8 @@ project_template/
 │   │   ├── TASK-016-spec-007-rules-enforced-by-tools.json
 │   │   ├── TASK-017-spec-008-changelog-fragments-and.json
 │   │   ├── TASK-018-spec-009-run-the-framework-from-.json
-│   │   └── TASK-019-spec-010-more-rules-checked-by-t.json
+│   │   ├── TASK-019-spec-010-more-rules-checked-by-t.json
+│   │   └── TASK-020-spec-011-collaboration-safety-au.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -182,6 +189,7 @@ project_template/
 │   │   ├── 009-hub-docs-page-relaxed-csp.md
 │   │   ├── 010-changelog-fragments.md
 │   │   ├── 011-framework-as-uv-tool.md
+│   │   ├── 012-evaluate-copier-for-template-updates.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -189,6 +197,9 @@ project_template/
 │   │   ├── FEATURES.md
 │   │   ├── GLOSSARY.md
 │   │   └── PROJECT_TREE.md                 # 完整檔案結構樹 (自動產生)
+│   ├── history/
+│   │   ├── 2026-12-22-claude-code-2d15a6c5.md
+│   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
 │   │   ├── 002-unquoted-python-path.md
@@ -218,6 +229,7 @@ project_template/
 │   │   ├── 026-new-issue-read-as-resolved.md
 │   │   ├── 027-generated-fix-to-dirty-file-missed.md
 │   │   ├── 028-tests-need-uv-cache.md
+│   │   ├── 029-hash-read-as-phone-number.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -227,6 +239,7 @@ project_template/
 │   │   ├── 004-spec-007-rules-by-tools-and-noun-verb-cl.md
 │   │   ├── 005-spec-009-framework-outside-the-project.md
 │   │   ├── 006-spec-010-rules-at-the-right-moment.md
+│   │   ├── 007-spec-011-collaboration-and-records.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -239,6 +252,7 @@ project_template/
 │   │   ├── 008-changelog-fragments.md
 │   │   ├── 009-framework-outside-project.md
 │   │   ├── 010-rules-at-the-right-moment.md
+│   │   ├── 011-collaboration-and-records.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -414,6 +428,7 @@ project_template/
 │   ├── test_spec008.py
 │   ├── test_spec009.py
 │   ├── test_spec010.py
+│   ├── test_spec011.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig
@@ -425,7 +440,7 @@ project_template/
 ├── .mcp.json                               # [AI 工具] Claude Code 的專案 MCP 設定（uv run <名稱>-mcp）
 ├── .python-version                         # [Python 版本釘選] 供 uv / pyenv / mise 自動讀取
 ├── AGENTS.md                               # [AI 協作憲法・唯一規則來源] 所有 AI Agent 共用的開發原則與 Skills 路由
-├── Brewfile                                # [系統工具清單] 專案需要的 brew 套件 (brew bundle)
+├── Brewfile                                # [系統工具清單] brew bundle --file Brewfile 安裝；agentctl doctor 檢查
 ├── CHANGELOG.md                            # [版本歷史] agentctl finish --tag 合併片段並發布版本
 ├── CLAUDE.md                               # [Agent 轉接檔] Claude Code 入口，匯入 AGENTS.md (自動產生)
 ├── GEMINI.md                               # [Agent 轉接檔] Gemini CLI 入口，指向 AGENTS.md (自動產生)

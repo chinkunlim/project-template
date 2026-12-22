@@ -201,7 +201,7 @@ def switch_to_develop() -> int:
     text = re.sub(r"^forbidden_imports = .*$", lambda _m: f'forbidden_imports = ["{FLASK_RULE}"]', project_toml_text(), flags=re.M)
     toml.write_text(text, encoding="utf-8")
     title = "遷移批次（開發模式）：Flask → FastAPI 改寫（路由、請求驗證、模板 / 靜態檔）"
-    subprocess.run([sys.executable, ".agents/bin/agent_task.py", "create", title, "--paths", "src"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/agentctl.py", "task", "create", title, "--paths", "src"], cwd=ROOT, check=True)  # works in external mode too
     section = (
         "\n## 7. 開發模式：Flask → FastAPI\n\n"
         "此專案已改為開發模式：`import flask` 會被 code-review-guard 擋下，`--verify` 要求 `pyproject.toml` 沒有 flask。\n"

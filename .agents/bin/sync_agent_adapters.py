@@ -46,6 +46,9 @@ GENERATED_NOTE = "> ⚠️ 由 `python3 scripts/agentctl.py sync` 自動產生�
 RETIRED_ENTRY_FILES = (".github/copilot-instructions.md", ".cursor/rules/00-project-constitution.mdc",
                        ".windsurf/rules/00-project-constitution.md")
 BRIEF_COMMAND = 'python3 "$CLAUDE_PROJECT_DIR/scripts/agentctl.py" status --brief'
+# Automatic records before a compaction and at the end of a session (SPEC-011 R10): never blocks the agent
+AUTOSAVE_HOOKS = {event: f'python3 "$CLAUDE_PROJECT_DIR/scripts/agentctl.py" conversations autosave --event {event}'
+                  for event in ("PreCompact", "SessionEnd")}
 
 
 
@@ -343,7 +346,8 @@ def write_nested_rules(root: Path, config: dict) -> list[str]:
 
 
 def write_session_hook(root: Path) -> list[str]:
-    """Add a project-level SessionStart hook that injects `agentctl status --brief` (SPEC-003 R8.23).
+    """Add the project-level hooks: SessionStart injects `status --brief` (SPEC-003 R8.23); PreCompact and
+    SessionEnd save the conversation and a work-in-progress snapshot (SPEC-011 R10).
 
     Only `.claude/settings.json` inside the project is touched; the user's global settings never are.
 
@@ -362,16 +366,37 @@ def write_session_hook(root: Path) -> list[str]:
     starts = hooks.get("SessionStart", [])
     # Compare the command itself: json.dumps escapes its quotes, so a text search never matched (ISSUE-010)
     ours = [s for s in starts if any(h.get("command") == BRIEF_COMMAND for h in s.get("hooks", []) if isinstance(h, dict))]
-    if len(ours) == 1:
+    if len(ours) == 1 and not _add_autosave_hooks(hooks):
         return []
     # Keep the user's own hooks and exactly one of ours
     if len(ours) > 1:  # SPEC-004 R2.3: say what was cleaned
         print(f"🧹 清掉 {len(ours) - 1} 份重複的 SessionStart hook（保留一份框架的與你自己加的 hook）")
     hooks["SessionStart"] = [s for s in starts if s not in ours] + [ours[0] if ours else
                              {"matcher": "startup", "hooks": [{"type": "command", "command": BRIEF_COMMAND}]}]
+    _add_autosave_hooks(hooks)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return [".claude/settings.json"]
+
+
+def _add_autosave_hooks(hooks: dict) -> bool:
+    """Add one PreCompact and one SessionEnd hook running `conversations autosave` (SPEC-011 R10).
+
+    The user's own hooks for these events are kept; ours is added once.
+
+    Args:
+        hooks: The `hooks` table of `.claude/settings.json` (changed in place).
+
+    Returns:
+        True when a hook was added.
+    """
+    added = False
+    for event, command in AUTOSAVE_HOOKS.items():
+        entries = hooks.setdefault(event, [])
+        if not any(h.get("command") == command for e in entries for h in e.get("hooks", []) if isinstance(h, dict)):
+            entries.append({"hooks": [{"type": "command", "command": command}]})
+            added = True
+    return added
 
 
 def prune_retired(root: Path, apply: bool) -> list[str]:

@@ -23,3 +23,4 @@
 | [ADR-009](009-hub-docs-page-relaxed-csp.md) | 總控台的 `/docs` 只在這一條路徑放寬 CSP | Accepted | 2026-12-22 | `src/project_template/entrypoints/web_ui.py`、`docs/specs/006-hub-strict-csp.md` |
 | [ADR-010](010-changelog-fragments.md) | CHANGELOG 改用每個變更一個片段檔 | Accepted | 2026-12-22 | `.agents/bin/auto_commit.py`、`.agents/bin/finish.py`、`.agents/lib/changelog_fragments.py` |
 | [ADR-011](011-framework-as-uv-tool.md) | 框架放在專案外的每版共用快取，不再複製進每個專案 | Accepted | 2026-12-22 | `scripts/agentctl.py`、`.agents/bin/`、`.agents/lib/framework_store.py`、`.agents/hooks/` |
+| [ADR-012](012-evaluate-copier-for-template-updates.md) | 評估改用 copier 做範本更新（草稿） | Proposed | 2026-12-22 | TODO |

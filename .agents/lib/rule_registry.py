@@ -58,6 +58,9 @@ CHECKS: dict[str, tuple[str, str]] = {
     "sync:mcp": ("RULE-COLLAB-015", "把 MCP 伺服器寫進 .agents/mcp_config.json，再執行 `agentctl sync`"),
     "doctor:peers": ("RULE-COLLAB-016", "把 .env 的 DATA_DIR／CREDENTIALS_DIR 或 [web] port 改成本專案自己的"),
     "spec_trace:scenarios": ("RULE-TEST-023", "在測試加 `@spec SPEC-NNN Sx`，或在規格該場景標 [Superseded by ADR-NNN]"),
+    "review_guard:webapp": ("RULE-WEB-002", "把 FastAPI() 移進 create_app(config, ...)"),
+    "review_guard:mcp_confirm": ("RULE-WEB-023", "寫入類 MCP 工具加 `confirm: bool = False`，沒確認只回預覽"),
+    "review_guard:migration": ("RULE-WEB-034", "還原對舊遷移檔的修改，改成新增一個 alembic revision"),
     "ruff:except": ("RULE-CODE-032", "捕捉具體的例外，記 WARNING／ERROR 後上拋或回傳明確失敗，不要 except: pass"),
     "ruff:print": ("RULE-CODE-004", "改用模組 logger；只有 entrypoints 可以 print"),
     "ruff:private": ("RULE-CODE-028", "改呼叫公開介面，或把需要的函式改成公開並寫說明"),
@@ -79,6 +82,7 @@ PREFIX_TO_CHECK: dict[str, str] = {
     "[Nesting]": "review_guard:nesting", "[Surgical]": "review_guard:surgical",
     "[Project Rule]": "review_guard:project_rule", "[Credential]": "review_guard:credentials",
     "[Config]": "review_guard:config", "[Except]": "review_guard:except", "[Debt]": "review_guard:debt", "[AtomicWrite]": "review_guard:atomic_write", "語法錯誤": "review_guard:syntax",
+    "[WebApp]": "review_guard:webapp", "[McpConfirm]": "review_guard:mcp_confirm", "[Migration]": "review_guard:migration",
 }
 
 

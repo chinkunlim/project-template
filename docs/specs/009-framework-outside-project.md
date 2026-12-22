@@ -117,3 +117,4 @@
 ## 相關文件
 
 - [ISSUE-021](../known-issues/021-external-mode-first-commit-blocked.md)
+- [ADR-012](../adr/012-evaluate-copier-for-template-updates.md)

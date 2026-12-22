@@ -115,8 +115,8 @@ def check_framework_status(root: Path) -> dict[str, Any]:
         try:
             data = json.loads(lock_file.read_text(encoding="utf-8"))
             current_ver = data.get("framework_version", "unknown")
-        except Exception:
-            pass
+        except (OSError, ValueError) as exc:  # SPEC-011 R4: say why the version is unknown
+            logger.warning("framework.lock unreadable: %s", exc)
     elif (_fw(root) / "lib" / "project_config.py").exists():
         match = re.search(r'FRAMEWORK_VERSION\s*=\s*"([^"]+)"', (_fw(root) / "lib" / "project_config.py").read_text(encoding="utf-8"))
         if match:
@@ -586,7 +586,7 @@ def format_report(root: Path, checks: list[dict[str, Any]], score: int, grade: s
     """
     lines: list[str] = [
         "=" * 64,
-        f"🔍 專案架構合規與母版同步全面掃描報告",
+        "🔍 專案架構合規與母版同步全面掃描報告",
         f"📂 專案目錄: {root.name}",
         f"🎯 綜合評分: {score} / 100 ➔ {grade}",
         "=" * 64,
