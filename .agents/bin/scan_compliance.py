@@ -402,28 +402,28 @@ def version_consistency_issues(root: Path) -> list[str]:
     return problems
 
 
-def board_freshness_issues(root: Path) -> list[str]:
-    """Report commits made after the last commit that updated the handoff board (SPEC-003 R1.9).
+def unattributed_commit_issues(root: Path) -> list[str]:
+    """Report commits since the latest tag that were not made with `agentctl commit` (SPEC-008 R7).
 
-    `agentctl commit` writes the board in the same commit, so the board's own "latest commit" line
-    always names the previous commit; what matters is whether later commits skipped the board.
+    The handoff board no longer changes on every commit, so the old "commits skipped the board"
+    check (SPEC-003 R1.9) is replaced by its purpose: every commit carries an `Agent:` trailer.
 
     Args:
         root: Project root directory.
 
     Returns:
-        One hint when commits were made without updating the board, else nothing.
+        One hint listing up to five such commits, else nothing.
     """
-    rel = ".agents/handoff/LATEST.md"
-    if not (root / rel).exists():
+    if not _git_out(root, "rev-parse", "--verify", "-q", "HEAD"):
         return []
-    last = _git_out(root, "log", "-1", "--format=%H", "--", rel)
-    if not last:
+    tag = _git_out(root, "describe", "--tags", "--abbrev=0")
+    span = [f"{tag}..HEAD"] if tag else ["-n", "50", "HEAD"]
+    log = _git_out(root, "log", "--no-merges", "--format=%h%x1f%B%x1e", *span)
+    missing = [entry.split("\x1f", 1)[0].strip() for entry in log.split("\x1e")
+               if "\x1f" in entry and not re.search(r"^Agent:\s*\S", entry.split("\x1f", 1)[1], re.M)]
+    if not missing:
         return []
-    skipped = _git_out(root, "rev-list", "--abbrev-commit", f"{last}..HEAD").split()
-    if not skipped:
-        return []
-    return [f"有 {len(skipped)} 個 commit 沒有更新交接看板（{', '.join(skipped[:5])}）；請改用 `agentctl commit` 提交，並執行 `agentctl status` 確認狀態。"]
+    return [f"有 {len(missing)} 個 commit 沒有用 `agentctl commit` 提交（缺 Agent: 署名：{', '.join(missing[:5])}）；之後請改用 `agentctl commit`。"]
 
 
 def task_board_issues(root: Path) -> list[str]:
@@ -485,7 +485,7 @@ def check_records(root: Path) -> dict[str, Any]:
     """
     task_findings = task_board_issues(root)
     hardcoded = hardcoded_version_issues(root)
-    findings = version_consistency_issues(root) + board_freshness_issues(root) + task_findings + hardcoded
+    findings = version_consistency_issues(root) + unattributed_commit_issues(root) + task_findings + hardcoded
     status = "FAIL" if task_findings or hardcoded else "WARN" if findings else "PASS"
     return {"category": "紀錄與版本一致性 (Records & Versions)", "status": status, "findings": findings}
 

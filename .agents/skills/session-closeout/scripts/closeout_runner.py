@@ -289,9 +289,10 @@ def report_markdown(root: Path, lib, notes: dict[str, str] | None = None) -> lis
                 print("   ⚠️ [文件防呆] 本次涉及架構變更或重要決策，但 docs/adr/ 本次未新增/更新 ADR 紀錄！")
                 print("      可執行：python3 .agents/skills/adr-issue-tracker/scripts/tracker_cli.py --add-adr <slug> --title \"...\"")
 
-        if code and "CHANGELOG.md" not in updated:
-            warnings.append("⚠️ [文件防呆] 本次修改了程式碼，但 CHANGELOG.md 未在本次更新！")
-            print("   ⚠️ [文件防呆] 本次修改了程式碼，但 CHANGELOG.md 本次未更新（請確認是否需在 [Unreleased] 記錄）。")
+        logged = "CHANGELOG.md" in updated or any(p.startswith("changelog.d/") for p in changed)  # SPEC-008 fragments
+        if code and not logged:
+            warnings.append("⚠️ [文件防呆] 本次修改了程式碼，但沒有 CHANGELOG 片段（changelog.d/）！")
+            print("   ⚠️ [文件防呆] 本次修改了程式碼，但沒有新的 CHANGELOG 片段（請改用 `agentctl commit`，它會寫進 changelog.d/）。")
 
     return warnings
 

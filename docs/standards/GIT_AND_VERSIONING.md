@@ -7,7 +7,7 @@
 - **RULE-GIT-001**：commit 訊息一律英文（Conventional Commits），標題不加日期；文件內容可以用中文。[檢查：auto_commit:english]
 - **RULE-GIT-002**：未經使用者明確同意不得 `git push`；使用者說「收工」代表同意推送（`closeout`），說先不要推送時加 `--no-push`。[檢查：pre-push:consent]
 - **RULE-GIT-003**：不用 `--no-verify` 繞過 hook；新電腦先執行 `agentctl doctor --fix` 啟用 `.agents/hooks`。[人工]
-- **RULE-GIT-004**：版本號只在 `agentctl finish --tag` 時升級；平常的 commit 只寫進 CHANGELOG 的 Unreleased。[檢查：scan:records]
+- **RULE-GIT-004**：版本號只在 `agentctl finish --tag` 時升級；平常的 commit 只在 `changelog.d/` 新增一個片段檔（SPEC-008）。[檢查：scan:records]
 - **RULE-GIT-005**：未推送的 commit 累積到 `[git] push_reminder_threshold` 或收工時，主動詢問使用者是否推送。[人工]
 
 ---
@@ -21,7 +21,7 @@
    `auto_commit.py` 會自動：
    - 產生 Conventional Commit 標題（或使用 `-m`），加上 `[agent:<name>]`。
    - 寫入 Git trailers：`Agent:`、`Model:`、`Task:`、`Version:`、`Co-Authored-By:` → 之後可用 `git log --grep="Agent: claude-code"` 或 `agentctl audit` 追蹤。
-   - 在 `CHANGELOG.md` 的 `## [Unreleased]` 加一行（依類型分到 Added / Fixed / Documentation…；只改測試、只改交接看板/任務卡、或 `--bump none` 時不寫）。**不升版**。
+   - 在 `changelog.d/` 新增一個片段檔（`### 分類` 加一行摘要，依類型分到 Added / Fixed / Documentation…；只改測試、只改交接看板/任務卡、或 `--bump none` 時不寫）。不改共用的 `CHANGELOG.md`，平行工作不會衝突。**不升版**。
    - 只暫存它列出的檔案，掃描**已暫存內容**中的秘密（含新檔案），失敗時還原它改過的檔案。
 2. **commit 訊息一律英文**（Conventional Commits，例如 `feat(services): add pricing module`），不要在標題加日期（git 本身有日期）。文件內容可以用中文。
 3. **未經使用者明確同意，不得 `git push`。** `.agents/hooks/pre-push` 會擋下一般的 push；使用者同意後，`agentctl commit --push` 會自動帶 `ALLOW_PUSH=1`，手動推送則用 `ALLOW_PUSH=1 git push`。
@@ -32,7 +32,7 @@
 
 ## 2. 版本：平常累積，發布時才升版
 
-- **平常**：每次 commit 只把一行說明加到 `CHANGELOG.md` 的 `## [Unreleased]`，版本號不變，避免版本號因頻繁 commit 而膨脹。
+- **平常**：每次 commit 只新增一個片段檔到 `changelog.d/`，版本號不變，避免版本號因頻繁 commit 而膨脹。
 - **發布**（交付、里程碑，或使用者說要出版本）。升版幅度預設 auto：有 Added 就 minor，否則 patch；要大改版時加 `--bump major`。
   ```bash
   python3 scripts/agentctl.py release preflight
@@ -40,7 +40,7 @@
   python3 scripts/agentctl.py release ship
   ```
   `preflight` 幾秒內列出所有快速檢查的問題（不跑測試、不升版）；`prepare` 等同 `finish --tag`；`ship` 預覽 prepare → push → publish，使用者同意推送與發布後加 `--yes`。
-  `prepare` 先跑快速檢查，有 ❌ 就不跑測試；同一份程式碼已通過完整測試時沿用結果（`--no-cache` 強制重跑）。全部通過後才會：把 Unreleased 改成 `## [X.Y.Z] - 日期`、更新版本檔（`pyproject.toml` / `package.json` / `VERSION`）、做一個 `chore(release)` commit、建立本機 tag `vX.Y.Z`（不推送）。
+  `prepare` 先跑快速檢查，有 ❌ 就不跑測試；同一份程式碼已通過完整測試時沿用結果（`--no-cache` 強制重跑）。全部通過後才會：把 Unreleased 與 `changelog.d/` 的片段合併成 `## [X.Y.Z] - 日期`（片段檔在發版 commit 中刪除）、更新版本檔（`pyproject.toml` / `package.json` / `VERSION`）、做一個 `chore(release)` commit、建立本機 tag `vX.Y.Z`（不推送）。
 
 ## 3. 主動提醒推送
 
@@ -59,7 +59,7 @@ python3 scripts/agentctl.py closeout --agent <name> --model <model> \
   --goal "本次目標" --decisions "做了什麼、為什麼" --issues "錯誤與根因" --next "下一步" --note "一句話交接"
 ```
 
-0. **執行前先全面更新所有 Markdown 文件**：README、CHANGELOG 的 Unreleased、ARCHITECTURE、specs、ADR / known-issues、PROJECT_RULES、TEMPLATE_FEEDBACK 與各說明檔，依這次實際的修改更新（清單見 `.agents/skills/session-closeout/SKILL.md` §1）。
+0. **執行前先全面更新所有 Markdown 文件**：README、ARCHITECTURE、specs、ADR / known-issues、PROJECT_RULES、TEMPLATE_FEEDBACK 與各說明檔，依這次實際的修改更新（清單見 `.agents/skills/session-closeout/SKILL.md` §1）。
 1. 跑測試與 `code-review-guard`，失敗就停止並修復。
 2. 更新入口檔與目錄樹，並列出這次沒有修改的文件供複查。
 3. 在 `.agents/conversations/` 寫入這次對話的**逐字稿＋摘要**兩個檔案（去除個資、只存本機、不進 git）；摘要沒提供的欄位會留 TODO，**Agent 必須補完**。

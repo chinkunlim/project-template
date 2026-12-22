@@ -42,3 +42,7 @@ SPEC-003 階段 1 要加入依資料夾載入規則、開工 hook、skill 自動
   - `AGENTS.md` 開頭的支援工具說明
   - `docs/standards/MULTI_AGENT_COLLABORATION.md`
 - **注意**：在 R8.27 實作完成前，`AGENTS.md` 開頭仍寫著六種工具；以本 ADR 為準。
+
+## 相關文件
+
+- [SPEC-009](../specs/009-framework-outside-project.md)

@@ -5,7 +5,7 @@
 | 文件 | 檢查什麼 |
 |---|---|
 | `README.md`（以及 `web/WEB.md`、`gas/GAS.md`、`mobile/MOBILE.md`、`API.md` 等說明檔） | 安裝步驟、指令、功能清單、資料夾說明、範例是否和現在的程式一致 |
-| `CHANGELOG.md` | `## [Unreleased]` 是否涵蓋這次所有使用者看得到的修改（`agentctl commit` 只會加一行標題） |
+| `changelog.d/` | 片段是否涵蓋這次所有使用者看得到的修改（`agentctl commit` 每次只寫一行標題；要補充就新增片段，不要改 `CHANGELOG.md`） |
 | `docs/architecture/ARCHITECTURE.md` | 元件、資料流、分層、外部服務有沒有變 |
 | `docs/specs/` | 需求或 API 規格有沒有改；新功能要有規格 |
 | `docs/adr/`、`docs/known-issues/` | 這次的架構取捨、錯誤根因是否都已記錄（用 `adr-issue-tracker`），總表是否更新 |

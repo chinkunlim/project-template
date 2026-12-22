@@ -1,0 +1,44 @@
+{
+  "id": "TASK-017",
+  "title": "SPEC-008: changelog fragments and a handoff board without per-commit churn (ADR-010)",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [],
+  "done_items": "Commits write changelog.d fragments, finish --tag merges them, the board keeps only the task table, unattributed commits are reported; 14 SPEC-008 tests",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-22 01:39 UTC",
+  "scope": "module",
+  "scope_reason": "release commands and steps stay the same; finish --tag only reads fragments as extra CHANGELOG input; project.toml gets a comment line only",
+  "scale_at_create": "system",
+  "base_commit": "baa660bd96e93364878a12700d8213dcc93b6c75",
+  "updated_at": "2026-12-22 02:01 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-22 01:39 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-22 01:59 UTC",
+      "action": "scope_changed",
+      "scope": "module -> module",
+      "reason": "project.toml only gets a comment line about CHANGELOG fragments; no layer, install or release flow change"
+    },
+    {
+      "timestamp": "2026-12-22 02:00 UTC",
+      "action": "scope_changed",
+      "scope": "module -> module",
+      "reason": "release commands and steps stay the same; finish --tag only reads fragments as extra CHANGELOG input; project.toml gets a comment line only"
+    },
+    {
+      "timestamp": "2026-12-22 02:01 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "Commits write changelog.d fragments, finish --tag merges them, the board keeps only the task table, unattributed commits are reported; 14 SPEC-008 tests"
+    }
+  ],
+  "summary": "Commits write changelog.d fragments, finish --tag merges them, the board keeps only the task table, unattributed commits are reported; 14 SPEC-008 tests"
+}

@@ -109,3 +109,7 @@ agentctl probe --with api,db,web [--keep]
 - 寫入本機文件狀態的指令直接寫入，不要求 `--yes`：檔案在 git 裡可還原，多一次確認只增加來回；對外動作維持預設預覽＋`--yes`。
 - R1.2 只對母版與新專案預設開啟，避免既有專案更新後突然不通過。
 - 「check」不做成新專案的 MCP 工具：母版 MCP 已有 `run_project_command`（R3.6 只補唯讀項目）。
+
+## 相關文件
+
+- [ISSUE-020](../known-issues/020-surgical-counts-deleted-functions.md)

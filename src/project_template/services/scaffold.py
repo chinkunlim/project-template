@@ -49,6 +49,7 @@ from project_template.packs.language_packs import generate_stack_files
 from project_template.packs.project_docs import (
     build_agents_md,
     build_changelog_md,
+    build_changelog_readme,
     build_handoff_md,
     build_readme_md,
 )
@@ -153,6 +154,7 @@ def write_project_documents(target_dir: Path, project_name: str, settings: dict[
         "AGENTS.md": build_agents_md(project_name, extras["description"], langs),
         "README.md": build_readme_md(project_name, extras["description"], settings),
         "CHANGELOG.md": build_changelog_md(project_name, FRAMEWORK_VERSION),
+        "changelog.d/_TEMPLATE.md": build_changelog_readme(),
         ".gitignore": build_gitignore(langs),
         ".env.example": build_env_example(project_name, langs, extras.get("data_dir", ""), http_port=http_port),
         ".github/workflows/ci.yml": build_ci_workflow(settings),

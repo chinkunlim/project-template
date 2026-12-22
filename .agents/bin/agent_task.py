@@ -230,32 +230,6 @@ def write_task_checklist(task: dict, root: Path = ROOT, force: bool = False) -> 
     return dest
 
 
-def _git_info(root: Path = ROOT) -> tuple[str, str]:
-    """Read the current branch and latest commit for the board header.
-
-    Args:
-        root: Repository root directory.
-
-    Returns:
-        Tuple of branch name and `<short-sha> <subject>`.
-    """
-    def run(args: list[str]) -> str:
-        """Run one git command and return its trimmed output.
-
-        Args:
-            args: Arguments after `git`.
-
-        Returns:
-            Standard output, or an empty string on failure.
-        """
-        res = subprocess.run(["git", *args], cwd=root, text=True, capture_output=True, check=False)
-        return res.stdout.strip() if res.returncode == 0 else ""
-
-    branch = run(["rev-parse", "--abbrev-ref", "HEAD"]) or "main"
-    head = run(["log", "-1", "--pretty=format:%h %s"]) or "(尚無 Commit)"
-    return branch, head
-
-
 def _task_row(task: dict) -> str:
     """Render one task card as a Markdown table row for the live board.
 
@@ -289,21 +263,18 @@ def render_live_dashboard(root: Path = ROOT, last_actor: str = "") -> str:
 
     Args:
         root: Project root directory.
-        last_actor: Agent that triggered this update.
+        last_actor: Agent that triggered this update (kept for callers; no longer written, SPEC-008 R6).
 
     Returns:
-        Markdown wrapped in the LIVE_STATE markers.
+        Markdown wrapped in the LIVE_STATE markers: only the task table, which changes on task
+        commands, not on every commit.
     """
-    branch, head_commit = _git_info(root)
     active = [t for t in load_all_tasks(root) if t.get("status") in ACTIVE_STATUSES]
     lines = [
         LIVE_START,
         "## 📊 即時狀態看板 (Live Snapshot)",
         "",
-        f"- **最後更新時間**: `{_now_iso()}`",
-        f"- **最近操作 Agent**: `{md_cell(last_actor or '-')}`",
-        f"- **目前 Git 分支**: `{branch}`",
-        f"- **最新 Git Commit**: `{md_cell(head_commit)}`",
+        "> 分支與最新 commit 不寫在這裡（每次 commit 都會變，平行工作會衝突；SPEC-008 R6），請執行 `agentctl status`。",
         "",
         "### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)",
         "",

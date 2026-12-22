@@ -316,6 +316,21 @@ All notable changes to **{project_name}** are documented here
 """
 
 
+def build_changelog_readme() -> str:
+    """Render `changelog.d/_TEMPLATE.md`: what the fragment folder is for and the format (SPEC-008 R8).
+
+    Returns:
+        Markdown text; the same text `.agents/lib/changelog_fragments.py` writes when the folder is missing.
+    """
+    return (
+        "# changelog.d 片段範本\n\n"
+        "每個變更一個片段檔，由 `agentctl commit` 自動建立；`agentctl finish --tag` 發版時合併進\n"
+        "`CHANGELOG.md` 並刪除（SPEC-008、ADR-010）。平行工作的 session 各寫各的檔案，不會衝突。\n\n"
+        "格式：第一行 `### Added|Changed|Fixed|...`，第二行 `- 摘要`。請勿手動合併。\n\n"
+        "```markdown\n### Added\n- feat(scope): what changed (by `@agent`)\n```\n"
+    )
+
+
 def build_handoff_md(framework_version: str) -> str:
     """Render the initial `.agents/handoff/LATEST.md`.
 
@@ -333,8 +348,7 @@ def build_handoff_md(framework_version: str) -> str:
 <!-- LIVE_STATE_START -->
 ## 📊 即時狀態看板 (Live Snapshot)
 
-- **最後更新時間**: `{now}`
-- **最近操作 Agent**: `init_project`
+> 分支與最新 commit 不寫在這裡（每次 commit 都會變，平行工作會衝突；SPEC-008 R6），請執行 `agentctl status`。
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 

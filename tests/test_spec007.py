@@ -372,13 +372,13 @@ class Stage3Test(unittest.TestCase):
         self.assertIn("hub_csp_probe.js", run(TEMPLATE_ROOT, "scripts/agentctl.py", "help", "CSP").stdout)
 
     def test_architecture_drafts_are_proposed(self) -> None:
-        """S18: ADR-010 and ADR-011 exist as Proposed and are listed in DECISIONS.md.
+        """S18: ADR-010 and ADR-011 exist and are listed in DECISIONS.md (the user has since accepted both).
 
         @spec SPEC-007 S18
         """
         index = (TEMPLATE_ROOT / "docs" / "adr" / "DECISIONS.md").read_text(encoding="utf-8")
         for adr in ("ADR-010", "ADR-011"):
-            self.assertRegex(index, rf"\[{adr}\][^\n]*\| Proposed \|")
+            self.assertRegex(index, rf"\[{adr}\][^\n]*\| (Proposed|Accepted) \|")
 
 if __name__ == "__main__":
     unittest.main()

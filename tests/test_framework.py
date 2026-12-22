@@ -426,7 +426,7 @@ class WorkflowTest(unittest.TestCase):
             self.assertIn(expected, body)
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertNotIn("## [0.2.0]", changelog, "commits do not bump the version")
-        unreleased = changelog.split("## [Unreleased]", 1)[1].split("## [0.1.0]", 1)[0]
+        unreleased = "".join(f.read_text(encoding="utf-8") for f in (self.root / "changelog.d").glob("2*.md"))  # SPEC-008 fragments
         self.assertIn("### Added", unreleased)
         self.assertIn("by `@claude-code`", unreleased)
         self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")
@@ -509,7 +509,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertFalse((self.root / ".cursor").exists())
 
     def test_commit_keeps_the_handoff_board_current(self) -> None:
-        """Commits with no task command in between still update the board (no "skipped the board" hint)."""
+        """Commits keep the board consistent without a timeline entry per commit and stay attributed (SPEC-008 R6, R7)."""
         sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
         import scan_compliance
 
@@ -519,7 +519,7 @@ class WorkflowTest(unittest.TestCase):
             self.write_documented_module(f"src/collab/services/{name}.py")
             res = run(self.root, "scripts/agentctl.py", "commit", "--agent", "claude-code", "-m", f"feat(services): add {name}")
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertEqual(scan_compliance.board_freshness_issues(self.root), [])
+        self.assertEqual(scan_compliance.unattributed_commit_issues(self.root), [])
         self.assertEqual(board_file.read_text(encoding="utf-8").count("### ["), entries_before, "no timeline entry per commit")
 
     def test_release_turns_unreleased_into_version_and_tag(self) -> None:
@@ -535,7 +535,7 @@ class WorkflowTest(unittest.TestCase):
         sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
         import scan_compliance
 
-        self.assertEqual(scan_compliance.board_freshness_issues(self.root), [], "the release commit updates the board")
+        self.assertEqual(scan_compliance.unattributed_commit_issues(self.root), [], "the release commit is attributed")
         self.assertEqual(run(self.root, "git", "tag", "--list").stdout.strip(), "v0.2.0")
         self.assertIn("chore(release): v0.2.0", run(self.root, "git", "log", "-1", "--pretty=%s").stdout)
         self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")

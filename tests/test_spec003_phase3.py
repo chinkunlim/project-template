@@ -255,7 +255,8 @@ class ScaleChangeTest(TempCase):
         for rel in ("SECURITY.md", "docs/architecture/GLOSSARY.md", "update.sh"):
             self.assertTrue((repo / rel).exists(), rel)
         self.assertIn("最後一次由 system 級檢查", (repo / "docs" / "architecture" / "GLOSSARY.md").read_text(encoding="utf-8"))
-        self.assertIn("改為個人使用", (repo / "CHANGELOG.md").read_text(encoding="utf-8"))
+        logged = "".join(f.read_text(encoding="utf-8") for f in (repo / "changelog.d").glob("*.md"))
+        self.assertIn("改為個人使用", logged, "recorded as a CHANGELOG fragment (SPEC-008 R2)")
         self.assertEqual(run(repo, ".agents/bin/security_check.py").returncode, 0)
 
     def test_s22_system_to_feature_with_release_tag(self) -> None:

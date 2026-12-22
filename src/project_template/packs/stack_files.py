@@ -109,8 +109,8 @@ enabled = {skills}
 require_agent_attribution = true
 
 [git]
-# Commits add one line under CHANGELOG `## [Unreleased]` (no version bump);
-# `agentctl finish --tag` turns Unreleased into a version, bumps and tags.
+# Commits add one fragment in changelog.d/ (no version bump, no shared file);
+# `agentctl finish --tag` merges them into a version, bumps and tags.
 push_reminder_threshold = 5
 
 [release]

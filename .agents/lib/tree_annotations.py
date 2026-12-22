@@ -14,7 +14,8 @@ ANNOTATIONS: dict[str, str] = {
     "CLAUDE.md": "[Agent 轉接檔] Claude Code 入口，匯入 AGENTS.md (自動產生)",
     "GEMINI.md": "[Agent 轉接檔] Gemini CLI 入口，指向 AGENTS.md (自動產生)",
     "CONTRIBUTING.md": "[開發規範] 日常開發循環、Local Git、多 Agent 流程與 DoD",
-    "CHANGELOG.md": "[版本歷史] commit 寫入 Unreleased；agentctl finish --tag 發布版本",
+    "CHANGELOG.md": "[版本歷史] agentctl finish --tag 合併片段並發布版本",
+    "changelog.d": "[變更片段] 每個 commit 一個檔案，發版時合併進 CHANGELOG（SPEC-008）",
     # --- Dependency & runtime pinning ---
     "pyproject.toml": "[PEP 621 單一真相來源] Python 中繼資料、依賴分組、pytest 與 ruff 設定",
     "uv.lock": "[跨平台鎖定檔] 鎖定 macOS/Linux/Windows 傳遞依賴與雜湊 (uv sync)",

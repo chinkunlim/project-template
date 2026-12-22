@@ -740,8 +740,15 @@ def _comment_text(rel: str, line: str) -> str:
     return text if prefixes and text.startswith(prefixes) else ""
 
 
+DEF_RE = re.compile(r"^\s*(?:async\s+def|def|class)\s+\w+")
+
+
 def _diff_comment_lines(diff: str) -> tuple[list[str], list[str]]:
     """Split a unified diff into removed and added comment lines.
+
+    Not deletions (ISSUE-020): a Python function or class deleted as a whole takes its docstring
+    and comments with it (dead code), and a comment replaced by another comment in the same hunk
+    was reworded to match changed behaviour (the removed text is reported as added too).
 
     Args:
         diff: Output of `git diff --unified=0`.
@@ -751,15 +758,41 @@ def _diff_comment_lines(diff: str) -> tuple[list[str], list[str]]:
     """
     removed: list[str] = []
     added: list[str] = []
+    hunk_removed: list[str] = []
+    hunk_added: list[str] = []
+
+    def flush() -> None:
+        """Close one hunk: a removed comment answered by an added one in the same hunk was reworded (ISSUE-020)."""
+        paired = min(len(hunk_removed), len(hunk_added))
+        removed.extend(hunk_removed)
+        added.extend(hunk_removed[:paired] + hunk_added[paired:])
+        hunk_removed.clear()
+        hunk_added.clear()
+
     current = ""
+    block = -1  # indent of a Python def/class removed as a whole; its docstring goes with it (ISSUE-020)
     for ln in diff.splitlines():
-        if ln.startswith(("--- ", "+++ ")):
-            current = ln[6:] if ln[4:6] in ("a/", "b/") else current
+        if ln.startswith(("--- ", "+++ ", "@@")):
+            flush()
+            if not ln.startswith("@@"):
+                current = ln[6:] if ln[4:6] in ("a/", "b/") else current
             continue
-        bucket = removed if ln.startswith("-") else added if ln.startswith("+") else None
+        if not ln.startswith("-"):
+            block = -1
+        elif current.endswith(".py"):
+            body = ln[1:]
+            indent = len(body) - len(body.lstrip())
+            if DEF_RE.match(body):
+                block = indent
+                continue
+            if block >= 0 and (not body.strip() or indent > block):
+                continue
+            block = -1
+        bucket = hunk_removed if ln.startswith("-") else hunk_added if ln.startswith("+") else None
         comment = _comment_text(current, ln[1:]) if bucket is not None else ""
         if comment:
             bucket.append(comment)
+    flush()
     return removed, added
 
 

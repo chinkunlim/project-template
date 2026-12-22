@@ -1,6 +1,6 @@
-# ADR-011：框架改成 uv tool 安裝的指令，不再複製進每個專案（草稿）
+# ADR-011：框架放在專案外的每版共用快取，不再複製進每個專案
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-22
 - **Agent**：`claude-code`
 - **任務**：`TASK-016`
@@ -19,12 +19,17 @@
 
 ## 3. 決策與理由
 
-草稿：框架打包成可用 uv tool install 安裝的指令（agentctl），專案只保留 .agents/project.toml、任務卡、交接與 hooks 的薄啟動器；版本由 framework.lock 鎖定。等使用者決定。
+選 B 的目標（框架不放進專案、版本由 `framework.lock` 鎖定），發佈方式在 2026-12-22 依使用者決定修訂為「啟動檔＋每個版本一份共用快取」，不用 `uv tool install`：
+
+- `uv tool install` 一台電腦只有一個版本，鎖在不同版本的專案會互相衝突。
+- 專案的 `scripts/agentctl.py` 依 `framework.lock` 的版本，從 `[framework] source`（母版 repo 的本機路徑或 GitHub，公開）取出那個 tag 的框架檔案到 `~/.cache/agentctl/<版本>/`；第一次之後離線可用，多個版本並存。框架只用標準函式庫，不需要虛擬環境。這是 Gradle Wrapper、pre-commit 處理同一個問題的做法。
+- 新專案預設仍是 `vendored`（複製進專案）；`external` 模式在母版與一個真實專案驗證後，再決定是否改預設。
 
 ## 4. 影響與代價
 
-要改安裝、更新、CI 與 hooks；沒有網路或沒有 uv 的電腦要有備援；既有專案需要遷移步驟。
+要改啟動檔、hooks、更新流程與 CI；框架腳本改用 `AGENTCTL_PROJECT_ROOT` 決定專案位置。第一次取得某個版本需要能讀到母版 repo；讀不到時清楚說明，或切回 `vendored`。規格見 SPEC-009。
 
 ## 相關文件
 
 - [SPEC-007](../specs/007-rules-by-tools-and-noun-verb-cli.md)
+- [SPEC-009](../specs/009-framework-outside-project.md)

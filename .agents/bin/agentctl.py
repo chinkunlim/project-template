@@ -10,7 +10,7 @@ Sub-commands:
     status    Handoff board, last handoff (goal / next step), recent summaries, uncommitted changes.
     pause     Leaving mid-task ("去上課"): note it on the board + WIP commit, e.g. pause "class break"
     task      Task cards: create / claim / handoff / done / list   (agent_task.py)
-    commit    Attributed local commit + CHANGELOG Unreleased        (auto_commit.py)
+    commit    Attributed local commit + CHANGELOG fragment          (auto_commit.py)
     closeout  End-of-session: tests, session log, handoff, commit   (session-closeout skill)
     check     code-review-guard + layers + lint + type check + DB check + dependency check + tree (--evals: output quality)
     sync      Regenerate agent entry files, skills index and the directory tree
@@ -19,7 +19,7 @@ Sub-commands:
     graph     Dependency graph + layer violations (GRAPH_REPORT.md, on demand) (build_graph.py)
     audit     Agent audit report (AGENT_AUDIT_REPORT.md, on demand)  (audit_trail.py)
     conversations  Local transcript + summary records: list / prune  (conversations.py)
-    finish    Completion check; --tag releases Unreleased → vX.Y.Z   (finish.py)
+    finish    Completion check; --tag releases pending → vX.Y.Z      (finish.py)
     doctor    Verify / repair this computer's setup                 (doctor.py)
     test      Run tests; --changed runs only those related to the changes (test_cmd.py)
     runs      Progress, heartbeat and stuck runs of long jobs (runs_cmd.py)
@@ -64,11 +64,11 @@ LOCAL_COMMANDS = {"status", "sync", "check", "pause", "docs", "context", "help"}
 
 FORWARDED = {
     "task": (SCRIPTS / "agent_task.py", "任務卡：create / claim / handoff / done / defer / wait-user / list"),
-    "commit": (SCRIPTS / "auto_commit.py", "署名 + CHANGELOG Unreleased + 秘密掃描的本機 commit"),
+    "commit": (SCRIPTS / "auto_commit.py", "署名 + CHANGELOG 片段（changelog.d/）+ 秘密掃描的本機 commit"),
     "closeout": (SKILLS / "session-closeout" / "scripts" / "closeout_runner.py", "結束對話收尾"),
     "audit": (SCRIPTS / "audit_trail.py", "更新 / 查詢 Agent 溯源報告"),
     "conversations": (SCRIPTS / "conversations.py", "本機對話紀錄：list / prune --before <日期>"),
-    "finish": (SCRIPTS / "finish.py", "專案完成驗收（--tag：Unreleased → 新版本、升版、本機 tag）"),
+    "finish": (SCRIPTS / "finish.py", "專案完成驗收（--tag：Unreleased 與片段 → 新版本、升版、本機 tag）"),
     "doctor": (SCRIPTS / "doctor.py", "檢查並修復這台電腦的環境 (--fix)"),
     "runs": (SCRIPTS / "runs_cmd.py", "長工作的進度、心跳與可能卡住的執行（DATA_DIR/runs/runs.db；--json、--tail）"),
     "test": (SCRIPTS / "test_cmd.py", "執行測試；--changed 只跑和修改相關的測試（graphify → import），--json"),
@@ -163,12 +163,22 @@ def print_recent_sessions(limit: int = 3) -> None:
         print("- (這台電腦尚無；其他電腦的進度請看上方交接看板)")
 
 
+def head_commit() -> str:
+    """Read the latest commit when asked, instead of storing it on the board (SPEC-008 R6).
+
+    Returns:
+        `<short-sha> <subject>`, or `-` without commits.
+    """
+    res = subprocess.run(["git", "log", "-1", "--pretty=format:%h %s"], cwd=ROOT, capture_output=True, text=True)
+    return res.stdout.strip()[:100] or "-"
+
+
 def print_git_summary() -> None:
-    """Print the current branch and the number of uncommitted files."""
+    """Print the current branch, the latest commit and the number of uncommitted files."""
     branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
     changed = len([ln for ln in status.splitlines() if ln.strip()])
-    print(f"\n### 🌿 Git：分支 `{branch or '-'}`，未提交檔案 {changed} 個")
+    print(f"\n### 🌿 Git：分支 `{branch or '-'}`，最新 `{head_commit()}`，未提交檔案 {changed} 個")
 
 
 def framework_version() -> str:
@@ -274,13 +284,13 @@ def status_data() -> dict:
     """The facts behind `status --brief`, for people and for `status --json` (SPEC-004 R3.2).
 
     Returns:
-        `{"project", "framework_version", "branch", "uncommitted", "tasks", "next_step"}`.
+        `{"project", "framework_version", "branch", "head", "uncommitted", "tasks", "next_step"}`.
     """
     branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     changed = len([ln for ln in subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if ln.strip()])
     tasks = [{"id": t.get("id"), "status": t.get("status"), "title": t.get("title", "")} for t in active_tasks()]
     return {"project": ROOT.name, "framework_version": framework_version(), "branch": branch or "-",
-            "uncommitted": changed, "tasks": tasks, "next_step": last_next_step() or ""}
+            "head": head_commit(), "uncommitted": changed, "tasks": tasks, "next_step": last_next_step() or ""}
 
 
 def print_brief() -> None:
@@ -288,7 +298,7 @@ def print_brief() -> None:
     data = status_data()
     branch, changed, tasks = data["branch"], data["uncommitted"], data["tasks"]
     print(f"# {ROOT.name} — status (framework v{data['framework_version']})")
-    print(f"分支 `{branch or '-'}`，未提交 {changed} 個檔案")
+    print(f"分支 `{branch or '-'}`（最新 `{data['head'][:60]}`），未提交 {changed} 個檔案")
     print(f"進行中／待處理任務 {len(tasks)} 張" + ("：" if tasks else ""))
     for task in tasks[:8]:
         print(f"- {task.get('id')} `{task.get('status')}` {task.get('title', '')[:80]}")

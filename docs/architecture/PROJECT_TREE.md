@@ -60,6 +60,7 @@ project_template/
 │   │   │   └── update.sh
 │   │   ├── adr_links.py
 │   │   ├── agent_env.py
+│   │   ├── changelog_fragments.py
 │   │   ├── debt.py
 │   │   ├── dod.py
 │   │   ├── framework_install.py
@@ -146,7 +147,9 @@ project_template/
 │   │   ├── TASK-013-r-08-scan-staged-changes-with-gi.json
 │   │   ├── TASK-014-r-03-strict-csp-for-the-template.json
 │   │   ├── TASK-015-agent-efficiency-fail-fast-in-fi.json
-│   │   └── TASK-016-spec-007-rules-enforced-by-tools.json
+│   │   ├── TASK-016-spec-007-rules-enforced-by-tools.json
+│   │   ├── TASK-017-spec-008-changelog-fragments-and.json
+│   │   └── TASK-018-spec-009-run-the-framework-from-.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -158,6 +161,8 @@ project_template/
 │   ├── extensions.json
 │   ├── launch.json
 │   └── settings.json
+├── changelog.d/                            # [變更片段] 每個 commit 一個檔案，發版時合併進 CHANGELOG（SPEC-008）
+│   └── _TEMPLATE.md
 ├── docs/                                   # 【工程知識庫】架構、規格、決策、已知問題、維運、規範
 │   ├── adr/                                # [架構決策庫] 一決定一檔案
 │   │   ├── 001-template-uses-project-layout.md
@@ -198,6 +203,7 @@ project_template/
 │   │   ├── 017-roadmap-rows-in-wrong-table.md
 │   │   ├── 018-commit-and-push-secret-scans-differ.md
 │   │   ├── 019-release-latest-label-on-older-version.md
+│   │   ├── 020-surgical-counts-deleted-functions.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -205,6 +211,7 @@ project_template/
 │   │   ├── 002-spec-005-shared-io-and-run-status.md
 │   │   ├── 003-spec-006-strict-csp-for-the-template-hub.md
 │   │   ├── 004-spec-007-rules-by-tools-and-noun-verb-cl.md
+│   │   ├── 005-spec-009-framework-outside-the-project.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -214,6 +221,8 @@ project_template/
 │   │   ├── 005-shared-io-and-run-status.md
 │   │   ├── 006-hub-strict-csp.md
 │   │   ├── 007-rules-by-tools-and-noun-verb-cli.md
+│   │   ├── 008-changelog-fragments.md
+│   │   ├── 009-framework-outside-project.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -384,6 +393,7 @@ project_template/
 │   ├── test_spec005.py
 │   ├── test_spec006.py
 │   ├── test_spec007.py
+│   ├── test_spec008.py
 │   ├── test_tier1_tier2.py
 │   └── test_web_launcher.py
 ├── .editorconfig
@@ -396,7 +406,7 @@ project_template/
 ├── .python-version                         # [Python 版本釘選] 供 uv / pyenv / mise 自動讀取
 ├── AGENTS.md                               # [AI 協作憲法・唯一規則來源] 所有 AI Agent 共用的開發原則與 Skills 路由
 ├── Brewfile                                # [系統工具清單] 專案需要的 brew 套件 (brew bundle)
-├── CHANGELOG.md                            # [版本歷史] commit 寫入 Unreleased；agentctl finish --tag 發布版本
+├── CHANGELOG.md                            # [版本歷史] agentctl finish --tag 合併片段並發布版本
 ├── CLAUDE.md                               # [Agent 轉接檔] Claude Code 入口，匯入 AGENTS.md (自動產生)
 ├── GEMINI.md                               # [Agent 轉接檔] Gemini CLI 入口，指向 AGENTS.md (自動產生)
 ├── opencode.json                           # [AI 工具] OpenCode 的專案設定（MCP）

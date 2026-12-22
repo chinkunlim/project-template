@@ -297,24 +297,21 @@ class VersionAndBoardTest(unittest.TestCase):
             self.assertTrue(any("1.2.0" in p for p in problems), problems)
 
     def test_stale_board_is_reported(self) -> None:
-        """R1.9: commits made after the last board update are reported; a board update clears it."""
+        """R1.9 → SPEC-008 R7: commits without an Agent trailer since the latest tag are reported; a tag clears them."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             run(root, "git", "init", "-q")
-            board = root / ".agents" / "handoff" / "LATEST.md"
-            board.parent.mkdir(parents=True)
-            board.write_text("- **最新 Git Commit**: `0000000 base`\n", encoding="utf-8")
-            run(root, "git", "add", "-A")
-            run(root, "git", "commit", "-qm", "with board", "--no-verify")
-            self.assertEqual(scan_compliance.board_freshness_issues(root), [])
             (root / "a.txt").write_text("a\n", encoding="utf-8")
-            run(root, "git", "add", "a.txt")
-            run(root, "git", "commit", "-qm", "plain git commit", "--no-verify")
-            self.assertTrue(scan_compliance.board_freshness_issues(root))
-            board.write_text("- **最新 Git Commit**: `1111111 plain git commit`\n", encoding="utf-8")
             run(root, "git", "add", "-A")
-            run(root, "git", "commit", "-qm", "board refreshed", "--no-verify")
-            self.assertEqual(scan_compliance.board_freshness_issues(root), [])
+            run(root, "git", "commit", "-qm", "feat: attributed\n\nAgent: claude-code", "--no-verify")
+            self.assertEqual(scan_compliance.unattributed_commit_issues(root), [])
+            (root / "b.txt").write_text("b\n", encoding="utf-8")
+            run(root, "git", "add", "b.txt")
+            run(root, "git", "commit", "-qm", "plain git commit", "--no-verify")
+            self.assertTrue(scan_compliance.unattributed_commit_issues(root))
+            run(root, "git", "tag", "-a", "v0.2.0", "-m", "Release v0.2.0")
+            self.assertEqual(scan_compliance.unattributed_commit_issues(root), [], "only commits after the latest tag count")
+
 
 if __name__ == "__main__":
     unittest.main()

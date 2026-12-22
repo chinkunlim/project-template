@@ -204,3 +204,15 @@
 ### [2026-12-21 17:32 UTC] 建立任務 `TASK-015`: Agent efficiency: fail fast in finish, concise output, route-aware inventory, push --wait-ci, slimmer PROJECT_RULES (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `.agents/bin/finish.py, .agents/bin/feature_inventory.py, .agents/bin/auto_commit.py, docs/standards/PROJECT_RULES.md`
+
+### [2026-12-21 17:39 UTC] 完成任務 `TASK-015` — Agent efficiency: fail fast in finish, concise output, route-aware inventory, push --wait-ci, slimmer PROJECT_RULES (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
+
+### [2026-12-21 17:51 UTC] 建立任務 `TASK-016`: SPEC-007: rules enforced by tools, noun-verb CLI, fewer reruns and shorter output (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `-`
+
+### [2026-12-21 18:35 UTC] 完成任務 `TASK-016` — SPEC-007: rules enforced by tools, noun-verb CLI, fewer reruns and shorter output (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)

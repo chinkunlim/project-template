@@ -186,7 +186,7 @@ my_app/
    - Git trailers（`Agent:` `Model:` `Task:` `Version:`）記錄每個 commit 是誰做的。
    - 說「收工」時，Agent 先**全面更新所有 Markdown 文件**，再由 `agentctl closeout` 跑測試、commit 並**推送到 GitHub**（`--no-push` 只留在本機）；同時在 `.agents/conversations/` 產生**逐字稿＋摘要**兩個檔案（去除個資、只存本機、不進 git，專案結束可刪除）；交接看板 `LATEST.md`（在 git）保留目標、錯誤根因、下一步各一行。
    - 任務卡 `history` 記錄經手過程；需要時 `agentctl audit` 彙整成報告。
-   - 版本：commit 只在 `CHANGELOG.md` 的 `## [Unreleased]` 加一行；要發布時 `agentctl finish --tag` 才升版、打本機 tag。
+   - 版本：commit 只在 `changelog.d/` 新增一個片段檔（平行工作不衝突）；要發布時 `agentctl finish --tag` 才升版、打本機 tag。
 3. **完整註解**：每個檔案開頭說明、每個函數說明與每個參數（Python `Args:`、JS `@param`、Go `//`、Rust `///`）。`code-review-guard` 與 pre-commit hook 會擋下缺漏；範本程式本身就照規範寫。
 4. **換電腦也能用、不污染主機**：
    - Python 一律用 uv：`.python-version`（3.11）+ uv 自己下載的直譯器 + `uv.lock` + 專案內 `.venv/`；不用全域 pip。
@@ -280,7 +280,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->321<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
+母版目前有 <!-- fact:tests -->335<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時執行 `python3 .agents/bin/readme_facts.py --fix`）。
 
 ```bash
 python3 tests/test_framework.py -v

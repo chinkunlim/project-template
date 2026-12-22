@@ -9,7 +9,7 @@ What one run does:
     1. Refreshes the directory tree (`update_tree.py`).
     2. Collects changed files (optionally limited by `--task` or `--paths`).
     3. Infers a Conventional Commit subject (`feat(services): ...`) unless `-m` is given.
-    4. Adds one line under `## [Unreleased]` in `CHANGELOG.md` (skipped for `--bump none`,
+    4. Adds one fragment file under `changelog.d/` (SPEC-008; skipped for `--bump none`,
        test-only commits and commits that only touch the handoff board / task cards). The version number is NOT bumped here: releasing is a
        separate, deliberate step (`agentctl finish --tag`).
     5. Stages exactly the collected files, scans the staged diff for secrets, and commits
@@ -38,17 +38,17 @@ sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
 from project_config import (  # noqa: E402
     SECRET_PATTERNS,
-    add_unreleased_entry,
     detect_layer,
     git_changed_files,
     load_config,
     read_version,
     resolve_agent_identity,
 )
+from changelog_fragments import FRAGMENT_DIR, TEMPLATE, write_fragment  # noqa: E402
 
 CHANGELOG_FILE = ROOT / "CHANGELOG.md"
 GENERATED_FILES = ("AGENTS.md", "docs/architecture/PROJECT_TREE.md")
-ALWAYS_IN_SCOPE = (".agents/handoff/", ".agents/tasks/", "CHANGELOG.md", *GENERATED_FILES)
+ALWAYS_IN_SCOPE = (".agents/handoff/", ".agents/tasks/", "CHANGELOG.md", f"{FRAGMENT_DIR}/", *GENERATED_FILES)
 SECTION_MAP = {"feat": "Added", "fix": "Fixed", "docs": "Documentation", "refactor": "Changed", "test": "Testing", "chore": "Chore"}
 DEPENDENCY_FILES = ("pyproject.toml", "uv.lock", "requirements.txt", "package.json", "package-lock.json", ".python-version", "Cargo.toml", "go.mod")
 
@@ -85,6 +85,14 @@ class FileSnapshot:
         """
         if path not in self._saved:
             self._saved[path] = path.read_bytes() if path.exists() else None
+
+    def created(self, path: Path) -> None:
+        """Record a file this commit just created, so a rollback deletes it.
+
+        Args:
+            path: The new file.
+        """
+        self._saved.setdefault(path, None)
 
     def restore(self) -> None:
         """Put every recorded file back to its original content (deleting new files)."""
@@ -224,6 +232,18 @@ def _classify(paths: list[str], config: dict) -> tuple[list[str], set[str]]:
     return list(dict.fromkeys(scopes)), kinds
 
 
+def _bookkeeping(path: str) -> bool:
+    """Tell whether a path is release bookkeeping rather than a real change.
+
+    Args:
+        path: Repository-relative path.
+
+    Returns:
+        True for the CHANGELOG, its fragments and generated files.
+    """
+    return path in ("CHANGELOG.md", *GENERATED_FILES) or path.startswith(f"{FRAGMENT_DIR}/")
+
+
 def infer_commit_metadata(changes: list[tuple[str, str]], diff_text: str, config: dict) -> tuple[str, str, str, list[str], str]:
     """Infer a Conventional Commit type, scope, subject, body bullets and version bump.
 
@@ -237,7 +257,7 @@ def infer_commit_metadata(changes: list[tuple[str, str]], diff_text: str, config
     """
     paths = [p for _, p in changes]
     added = [p for st, p in changes if "A" in st or "?" in st]
-    meaningful = [p for p in paths if p not in ("CHANGELOG.md", *GENERATED_FILES) and not p.startswith(".agents/")]
+    meaningful = [p for p in paths if not _bookkeeping(p) and not p.startswith(".agents/")]
     scopes, kinds = _classify(meaningful or paths, config)
     scope = scopes[0] if len(scopes) == 1 else ("/".join(scopes[:2]) if scopes else "project")
     refs = sorted(set(re.findall(r"\b(?:ADR|ISSUE|TASK)-\d{3}\b", diff_text + " " + " ".join(paths))))
@@ -261,7 +281,7 @@ def infer_commit_metadata(changes: list[tuple[str, str]], diff_text: str, config
     summary = f"{commit_type}({scope}): {action}" + (f" ({', '.join(refs)})" if refs else "")
     bullets = []
     for st, p in changes[:10]:
-        if p in ("CHANGELOG.md", *GENERATED_FILES):
+        if _bookkeeping(p):
             continue
         label = "add" if ("A" in st or "?" in st) else ("delete" if "D" in st else "update")
         bullets.append(f"{label} `{p}`")
@@ -294,24 +314,31 @@ def refresh_handoff_board(agent: str, snapshot: FileSnapshot) -> list[str]:
 
 
 def update_changelog(plan: CommitPlan, snapshot: FileSnapshot) -> list[str]:
-    """Add this commit as one line under `## [Unreleased]` in `CHANGELOG.md`.
+    """Record this commit as a new fragment in `changelog.d/` (SPEC-008 R1, ADR-010).
+
+    The shared `CHANGELOG.md` is not touched, so parallel sessions never conflict on it;
+    `finish --tag` merges the fragments at release.
 
     Args:
         plan: The commit plan (uses `bump`, `commit_type`, `summary`, `task`, `agent`).
-        snapshot: Records the original changelog for rollback.
+        snapshot: Records the new files so a failed commit deletes them.
 
     Returns:
-        `["CHANGELOG.md"]` when the file was updated, otherwise an empty list.
+        Paths of the new files (the fragment, plus the folder `_TEMPLATE.md` the first time).
     """
     if plan.bump == "none" or not CHANGELOG_FILE.exists():
         return []
-    snapshot.save(CHANGELOG_FILE)
+    template = ROOT / FRAGMENT_DIR / TEMPLATE
+    new_template = not template.exists()
     meta = ([f"`{plan.task}`"] if plan.task else []) + [f"by `@{plan.agent}`"]
     subject = re.sub(r"\s*\[agent:[^\]]+\]", "", plan.summary)
-    line = f"{subject} ({', '.join(meta)})"
-    section = SECTION_MAP.get(plan.commit_type, "Changed")
-    CHANGELOG_FILE.write_text(add_unreleased_entry(CHANGELOG_FILE.read_text(encoding="utf-8"), section, line), encoding="utf-8")
-    return ["CHANGELOG.md"]
+    fragment = write_fragment(ROOT, SECTION_MAP.get(plan.commit_type, "Changed"), f"{subject} ({', '.join(meta)})")
+    snapshot.created(fragment)
+    written = [fragment]
+    if new_template:
+        snapshot.created(template)
+        written.append(template)
+    return [p.relative_to(ROOT).as_posix() for p in written]
 
 
 def build_commit_message(plan: CommitPlan) -> str:
@@ -604,7 +631,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--agent", default="", help="AI Agent 名稱 (如 claude-code / cursor)")
     parser.add_argument("--model", default="", help="AI 模型名稱 (如 claude-opus-5-5)")
     parser.add_argument("--bump", choices=["auto", "patch", "minor", "major", "none"], default="auto",
-                        help="none = 不寫 CHANGELOG（交接、純文件）；版本號只在 finish --tag 時升級")
+                        help="none = 不寫 CHANGELOG 片段（交接、純文件）；版本號只在 finish --tag 時升級")
     parser.add_argument("--paths", nargs="+", default=[], help="只提交這些路徑")
     parser.add_argument("--task", default="", help="綁定任務編號 (如 TASK-001)，只提交該任務 paths 內的檔案")
     parser.add_argument("--reason", default="", help="寫進訊息的 Reason: 行（刪除測試檔時必填）")
@@ -667,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
     if not agent_mode():
         print("=" * 64)
         print(f"🤖 執行 Agent : {plan.agent}" + (f" ({plan.model})" if plan.model else ""))
-        print(f"📦 目前版本  : v{plan.version}（CHANGELOG: {'略過' if plan.bump == 'none' else 'Unreleased'}）")
+        print(f"📦 目前版本  : v{plan.version}（CHANGELOG: {'略過' if plan.bump == 'none' else 'changelog.d 片段'}）")
         print(f"📝 Commit 標題: {plan.summary}")
         print(f"📂 提交檔案  : {len(changes)} 個")
         print("=" * 64)

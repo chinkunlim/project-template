@@ -9,7 +9,7 @@ Purpose:
         (category 核心) per gap, removes out-of-date notes, records a new baseline;
       - lowering (needs `--reason`): deletes nothing, marks documents no tool maintains any more,
         lists in-progress task cards (they keep the scale they were created at), and records the
-        reason in `.agents/scale-history.json`, CHANGELOG Unreleased and the handoff board.
+        reason in `.agents/scale-history.json`, a CHANGELOG fragment (`changelog.d/`) and the handoff board.
     `system → feature` is applied as `system → module` then `module → feature`. Setting the
     current scale again fills in its missing template files the same way as a raise.
 
@@ -34,7 +34,8 @@ sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
 import roadmap  # noqa: E402
 import scale as sc  # noqa: E402
-from project_config import add_unreleased_entry, load_config, resolve_agent_identity  # noqa: E402
+from changelog_fragments import write_fragment  # noqa: E402
+from project_config import load_config, resolve_agent_identity  # noqa: E402
 
 logger = logging.getLogger(__name__)
 ACTIVE = ("open", "in_progress", "handed_off", "waiting_user")
@@ -154,7 +155,7 @@ def apply_change(root: Path, config: dict, current: str, target: str, reason: st
     changelog = root / "CHANGELOG.md"
     if changelog.is_file():
         line = f"補齊 {target} 級範本檔" if target == current else f"專案規模 {current} → {target}" + (f"：{reason}" if reason else "")
-        changelog.write_text(add_unreleased_entry(changelog.read_text(encoding="utf-8"), "Changed", line), encoding="utf-8")
+        write_fragment(root, "Changed", line)  # SPEC-008 R2: never the shared CHANGELOG.md
     note_handoff(root, current, target, reason, agent)
 
 

@@ -1,6 +1,6 @@
-# ADR-010：CHANGELOG 改用每個變更一個片段檔（草稿）
+# ADR-010：CHANGELOG 改用每個變更一個片段檔
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-22
 - **Agent**：`claude-code`
 - **任務**：`TASK-016`
@@ -19,7 +19,7 @@
 
 ## 3. 決策與理由
 
-草稿：每個變更寫一個 changelog.d/<id>.md 片段，finish --tag 時合併進 CHANGELOG.md；交接看板的即時區改成讀取時產生。等使用者決定。
+選 B（2026-12-22 使用者決定）：每個變更寫一個 `changelog.d/<時間>-<亂數>.md` 片段，`finish --tag` 時合併進 `CHANGELOG.md` 並刪除；交接看板的即時區不再寫分支與最新 commit，改由 `agentctl status` 讀取時產生。規格見 SPEC-008。
 
 ## 4. 影響與代價
 
@@ -28,3 +28,4 @@
 ## 相關文件
 
 - [SPEC-007](../specs/007-rules-by-tools-and-noun-verb-cli.md)
+- [SPEC-008](../specs/008-changelog-fragments.md)

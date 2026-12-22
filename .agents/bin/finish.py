@@ -12,12 +12,12 @@ Checks:
        never block; `waiting_user` cards (waiting for the user's own test) block minor and major
        releases and a plain completion check, but not a patch release (SPEC-003 R1.1).
     4. README.md and docs/architecture/ARCHITECTURE.md were written for this project.
-    5. CHANGELOG.md has entries beyond the initial scaffold.
+    5. CHANGELOG.md or `changelog.d/` fragments have entries beyond the initial scaffold.
     6. The working tree is clean (everything committed).
     7. The completion definition for the project scale (`.agents/lib/dod.py`, SPEC-003 R3.2):
        auto-checked items must pass; manual items are printed as a checklist for the user.
     With `--tag` (only when every check passes) it also releases: the `## [Unreleased]`
-    entries become `## [X.Y.Z] - date` (minor when something was Added, otherwise patch;
+    entries and the `changelog.d/` fragments (deleted in the release commit) become `## [X.Y.Z] - date` (minor when something was Added, otherwise patch;
     override with `--bump`), the version files are bumped, a `chore(release)` commit is made
     and an annotated tag `vX.Y.Z` is created locally (never pushed).
     Reminders (not failures): unpushed commits, DATA_DIR backup, local conversation records
@@ -41,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]  # .agents/bin/<script> -> project root
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
+import changelog_fragments as fragments  # noqa: E402
 import dod  # noqa: E402
 import release_tools  # noqa: E402
 from project_config import (  # noqa: E402
@@ -50,7 +51,6 @@ from project_config import (  # noqa: E402
     release_bump,
     release_unreleased,
     resolve_agent_identity,
-    unreleased_entries,
     write_version,
 )
 
@@ -208,7 +208,7 @@ def run_checks(config: dict, level: str | None = None, clean: bool = False, verb
         *_release_checks(config, clean),
         (not tasks, "任務卡都已完成" + (f"：未完成 {', '.join(tasks)}" if tasks else "")),
         (not untouched, "README / ARCHITECTURE 已改寫" + (f"：尚未改寫 {', '.join(untouched)}" if untouched else "")),
-        (bool(unreleased_entries(changelog)) or changelog.count("## [") > 2, "CHANGELOG.md 有實際的變更紀錄"),
+        (bool(fragments.pending_entries(ROOT, changelog)) or changelog.count("## [") > 2, "CHANGELOG.md 有實際的變更紀錄"),
         (audit_passed, audit_msg),
         (not dirty, "所有變更都已 commit"),
     ]
@@ -295,8 +295,12 @@ def release(config: dict, bump: str) -> str:
     """
     changelog_file = ROOT / "CHANGELOG.md"
     text = changelog_file.read_text(encoding="utf-8") if changelog_file.exists() else "# Changelog\n"
-    level = release_bump(unreleased_entries(text)) if bump == "auto" else bump
+    level = release_bump(fragments.pending_entries(ROOT, text)) if bump == "auto" else bump
     version = bump_semver(read_version(ROOT, config), level)
+    try:
+        text, merged = fragments.merge_into(ROOT, text)  # SPEC-008 R3
+    except fragments.FragmentError as exc:
+        raise release_tools.ReleaseError(f"{exc}\n沒有發版；修正片段後再執行。") from exc
     changelog_file.write_text(release_unreleased(text, version, date.today().isoformat()), encoding="utf-8")
     written = [p.relative_to(ROOT).as_posix() for p in write_version(ROOT, config, version)]
     if (ROOT / "uv.lock").exists():  # the lock records the project version; CI runs `uv sync --locked`
@@ -312,11 +316,13 @@ def release(config: dict, bump: str) -> str:
     trailers.append(f"Co-Authored-By: {agent} <agent+{safe_agent}@local>")
     message = f"chore(release): v{version} [agent:{agent}]\n\n" + "\n".join(trailers)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import agent_task  # noqa: E402  (the release commit carries a current handoff board, like `agentctl commit`)
+    import agent_task  # noqa: E402  (keeps the board's task table in step; it no longer changes per commit)
 
     if agent_task.refresh_board(agent, root=ROOT):
         written.append(".agents/handoff/LATEST.md")
-    sh(["git", "add", "--", "CHANGELOG.md", *written])
+    for path in merged:  # only now that the version check passed (SPEC-008 R3)
+        path.unlink()
+    sh(["git", "add", "-A", "--", "CHANGELOG.md", *written, *(p.relative_to(ROOT).as_posix() for p in merged)])
     sh(["git", "commit", "-q", "-m", message])
     sh(["git", "tag", "-a", f"v{version}", "-m", f"Release v{version}"])
     return f"v{version}"
@@ -378,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.tag:
         changelog = ROOT / "CHANGELOG.md"
         text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-        level = release_bump(unreleased_entries(text)) if args.bump == "auto" else args.bump
+        level = release_bump(fragments.pending_entries(ROOT, text)) if args.bump == "auto" else args.bump
     verbose = args.verbose and not args.json
     results = run_checks(config, level, clean=args.tag, verbose=verbose)
     vuln_unknown = ""
