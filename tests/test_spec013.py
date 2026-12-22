@@ -208,6 +208,7 @@ class SplitFailuresTest(unittest.TestCase):
         self.assertEqual(own, ["graph：逆向依賴：a -> b", "imports：未宣告的依賴：- yaml"], "a line ending with a colon takes the next one")
         self.assertEqual(other, ["docs lint：AGENTS.md 超過 4000 字"])
         self.assertEqual(update_all.split_failures("not json")[1][0].split("：")[0], "check")
+        self.assertEqual(update_all.roadmap_title("3.14.2", ["lint：a | b"]), "更新到 v3.14.2 後 agentctl check 未通過（專案自己的程式）：lint：a \\| b")
 
 
     def test_reason_skips_banners_and_prefers_the_worst(self) -> None:

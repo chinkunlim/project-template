@@ -19,7 +19,7 @@
 | R-10 | 改進 | 框架訊息集中管理（中文／英文），方便給其他團隊使用 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：只有要給其他團隊或非中文使用者時才做；框架訊息集中到 .agents/lib/messages.py 並加語系設定，工程量大，排最後 |
 | R-11 | 改進 | feature 級的最短流程：小工具不需要 SPEC 與計畫時的一頁指引與指令 | 待辦 | SPEC-011 R21 | 做法（2026-12-22）：feature 級；一頁指引加 agentctl quick "標題"（建 feature 任務卡＋TDD 清單，不需 SPEC 與計畫），小而常用，建議 R-12、R-13 之後最先做 |
 | R-12 | 維運 | v3.6 → v3.13 升級轉移：update 時自動處理退役的規範檔（ARCHITECTURE_RULES 等三份）、AGENTS.md 改成新格式並重建 rules.lock；專案自己的分層違規另列清單，不讓更新失敗（試套用 5 個專案都被 check 擋下，已還原） | 完成 | 2026-12-22 對話整理 | SPEC-013、ADR-013、TASK-023：退役框架檔沒改過的刪除、改過的封存；舊格式 AGENTS.md 封存後換新格式；rules.lock 是框架檔不需重建；update_all 只有專案程式的檢查失敗時照樣 commit 並寫進專案 ROADMAP |
-| R-13 | 維運 | R-12 完成後，用 update_all 更新各專案到最新版；notebooklm-batch-studio 有 7 個雙方都改過的框架檔要人工合併 | 待辦 | 2026-12-22 對話整理 | |
+| R-13 | 維運 | R-12 完成後，用 update_all 更新各專案到最新版；notebooklm-batch-studio 有 7 個雙方都改過的框架檔要人工合併 | 進行中 | 2026-12-22 對話整理 | 2026-12-22：v3.14.1 已更新並 commit：chhskel_teacher、literature-parser、ndhu-course-rush、wk13（專案自己的檢查問題各列在其 ROADMAP R-01）。未更新：notebooklm-batch-studio（5 個框架檔有專案自己加的功能：task defer／wait-user、自訂 skill，要人工合併）；gemini-notebook-study-studio、junior-project-hub、video-studio 有未 commit 的修改（複本試跑：video 可直接 commit；junior 的 ISSUE-003 標已根治但沒寫測試名稱；gemini 同 notebooklm 的衝突） |
 | R-14 | 改進 | external 模式試用：Gemini Notebook Study Studio（先由專案 commit 目前 59 個未提交檔案，並完成 R-12） | 待辦 | 2026-12-22 對話整理 | |
 | R-15 | 改進 | 修正判斷更準：spec done 與 closeout 列出「實作中修掉的 bug」要求各寫 ISSUE；一個 commit 修多個 bug 時提示拆開 | 待辦 | 2026-12-22 對話整理 | |
 | R-16 | 改進 | 繼續把人工規則改成工具檢查（目前 176 條）：優先資料庫交易（RULE-WEB-032）、路徑穿越（RULE-WEB-010）、log 秘密（RULE-CODE-006） | 待辦 | 2026-12-22 對話整理 | |

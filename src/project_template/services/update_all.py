@@ -379,6 +379,19 @@ def gate_reason(lines: list[str]) -> str:
     return reason + (f"（共 {len(flagged)} 項）" if len(flagged) > 1 else "")
 
 
+def roadmap_title(target: str, findings: list[str]) -> str:
+    """The ROADMAP item text for the project's own failed checks, safe inside a Markdown table row.
+
+    Args:
+        target: Framework version the project was updated to.
+        findings: `split_failures()` items for the project's own code.
+
+    Returns:
+        One line; `|` is escaped so it cannot split the table cell (Refs: ISSUE-039).
+    """
+    return f"更新到 v{target} 後 agentctl check 未通過（專案自己的程式）：{'；'.join(findings)}".replace("|", "\\|")
+
+
 def record_findings(project: Path, target: str, findings: list[str]) -> str:
     """Add one ROADMAP item listing the project's own failed checks (creates ROADMAP.md from the framework template).
 
@@ -395,7 +408,7 @@ def record_findings(project: Path, target: str, findings: list[str]) -> str:
     if not roadmap.is_file() and template.is_file():
         roadmap.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(roadmap, template.read_text(encoding="utf-8").replace("{name}", project.name))
-    title = f"更新到 v{target} 後 agentctl check 未通過（專案自己的程式）：{'；'.join(findings)}"
+    title = roadmap_title(target, findings)
     res = agentctl(project, "roadmap", "add", "維運", title, "--source", f"update_all v{target}")
     found = re.search(r"R-\d+", res.stdout)
     return found.group(0) if found else "?"
