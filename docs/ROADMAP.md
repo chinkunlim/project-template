@@ -21,7 +21,7 @@
 | R-12 | 維運 | v3.6 → v3.13 升級轉移：update 時自動處理退役的規範檔（ARCHITECTURE_RULES 等三份）、AGENTS.md 改成新格式並重建 rules.lock；專案自己的分層違規另列清單，不讓更新失敗（試套用 5 個專案都被 check 擋下，已還原） | 完成 | 2026-12-22 對話整理 | SPEC-013、ADR-013、TASK-023：退役框架檔沒改過的刪除、改過的封存；舊格式 AGENTS.md 封存後換新格式；rules.lock 是框架檔不需重建；update_all 只有專案程式的檢查失敗時照樣 commit 並寫進專案 ROADMAP |
 | R-13 | 維運 | R-12 完成後，用 update_all 更新各專案到最新版；notebooklm-batch-studio 有 7 個雙方都改過的框架檔要人工合併 | 進行中 | 2026-12-22 對話整理 | 2026-12-23：chhskel_teacher、literature-parser、ndhu-course-rush、wk13 已更新到 v3.14.3（各自 ROADMAP R-02 列專案程式待修）；後三個已推送，chhskel_teacher 沒有遠端只在本機。未更新的四個由使用者到各專案跟進：notebooklm-batch-studio（5 個框架檔要人工合併）；gemini-notebook-study-studio、junior-project-hub、video-studio 有未 commit 的修改。 |
 | R-14 | 改進 | external 模式試用：Gemini Notebook Study Studio（先由專案 commit 目前 59 個未提交檔案，並完成 R-12） | 待辦 | 2026-12-22 對話整理 | |
-| R-15 | 改進 | 修正判斷更準：spec done 與 closeout 列出「實作中修掉的 bug」要求各寫 ISSUE；一個 commit 修多個 bug 時提示拆開 | 待辦 | 2026-12-22 對話整理 | |
+| R-15 | 改進 | 修正判斷更準：spec done 與 closeout 列出「實作中修掉的 bug」要求各寫 ISSUE；一個 commit 修多個 bug 時提示拆開 | 完成 | 2026-12-22 對話整理 | 2026-12-23：spec done 與收尾列出上次發版以來沒有 ISSUE 的修正並要求補寫；fix commit 提到兩個以上 ISSUE 時提示拆開 |
 | R-16 | 改進 | 繼續把人工規則改成工具檢查（目前 176 條）：優先資料庫交易（RULE-WEB-032）、路徑穿越（RULE-WEB-010）、log 秘密（RULE-CODE-006） | 待辦 | 2026-12-22 對話整理 | |
 | R-17 | 改進 | 框架程式逐步型別檢查：先對 .agents/lib 開 mypy（非 strict），再逐檔提高 | 待辦 | 2026-12-22 對話整理 | |
 | R-18 | 改進 | Windows 支援：records_io 的檔案鎖改用 msvcrt.locking | 完成 | 2026-12-22 對話整理 | 2026-12-23：records_lock 在 Windows 用 msvcrt.locking 鎖第一個位元組，拿不到就繼續等（之前在 Windows 不上鎖）；以假的 msvcrt 測試，未在真的 Windows 上跑過 |

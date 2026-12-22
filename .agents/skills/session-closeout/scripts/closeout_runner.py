@@ -338,12 +338,34 @@ def report_markdown(root: Path, lib, notes: dict[str, str] | None = None, since:
                 print("   ⚠️ [文件防呆] 本次涉及架構變更或重要決策，但 docs/adr/ 本次未新增/更新 ADR 紀錄！")
                 print("      可執行：python3 scripts/agentctl.py adr new <slug> --title \"...\"")
 
+        for line in unrecorded_fixes(root):  # R-15: fixes made during the session that still have no ISSUE
+            print(f"   {line}")
+            if line.startswith("⚠️"):
+                warnings.append(line)
         logged = "CHANGELOG.md" in updated or any(p.startswith("changelog.d/") for p in changed)  # SPEC-008 fragments
         if code and not logged:
             warnings.append("⚠️ [文件防呆] 本次修改了程式碼，但沒有 CHANGELOG 片段（changelog.d/）！")
             print("   ⚠️ [文件防呆] 本次修改了程式碼，但沒有新的 CHANGELOG 片段（請改用 `agentctl commit`，它會寫進 changelog.d/）。")
 
     return warnings
+
+
+def unrecorded_fixes(root: Path) -> list[str]:
+    """Fixes since the latest tag that still have no ISSUE, from the framework's `state_flow` (ROADMAP R-15).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        Lines to print (empty when none, or when the framework scripts are missing).
+    """
+    scripts_dir = framework_bin(root)
+    if not (scripts_dir / "state_flow.py").exists():
+        return []
+    sys.path.insert(0, str(scripts_dir))
+    import state_flow  # type: ignore
+
+    return state_flow.unrecorded_lines(root)
 
 
 def push_to_remote(root: Path) -> int:

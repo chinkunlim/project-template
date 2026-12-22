@@ -665,8 +665,11 @@ def reminder_lines(plan: CommitPlan, paths: list[str]) -> list[str]:
     import adr_links  # noqa: E402
     import path_rules  # noqa: E402
 
+    import record_gate  # noqa: E402
+
     lines = adr_links.hint_lines(ROOT, paths) + path_rules.hint_lines(ROOT, load_config(ROOT), paths)  # SPEC-010 R7
-    return lines  # the fix → ISSUE reminder became a check (SPEC-012, record_gate_block)
+    split = record_gate.split_hint(plan.commit_type, "\n".join([plan.summary, *plan.trailers]))  # R-15
+    return lines + ([split] if split else [])  # the fix → ISSUE reminder became a check (SPEC-012, record_gate_block)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

@@ -169,6 +169,27 @@ class CommitGateTest(unittest.TestCase):
         issue.write_text(f"# ISSUE-009：sneaky\n\n修正 commit：{sha}\n", encoding="utf-8")
         self.assertEqual(record_gate.unrecorded_since_tag(self.root), [])
 
+    def test_spec_done_lists_fixes_without_an_issue(self) -> None:
+        """R-15: a fix committed around the gate during the work is listed by spec done, which asks for an ISSUE."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
+        import state_flow
+
+        run(self.root, "git", "tag", "v0.1.1")
+        self.module.write_text(MODULE.format(top=7200), encoding="utf-8")
+        run(self.root, "git", "commit", "-qam", "fix(services): sneaky\n\nAgent: test-harness", "--no-verify")
+        lines = state_flow.unrecorded_lines(self.root)
+        self.assertTrue(any("sneaky" in ln for ln in lines), lines)
+        self.assertTrue(any("issue new" in ln for ln in lines), lines)
+
+    def test_one_fix_commit_for_several_issues_is_told_to_split(self) -> None:
+        """R-15: a fix naming two ISSUEs gets a hint to split it; one ISSUE gets none."""
+        self.assertIn("拆", record_gate.split_hint("fix", "fix(a): two bugs (ISSUE-001, ISSUE-002)"))
+        self.assertEqual(record_gate.split_hint("fix", "fix(a): one bug (ISSUE-001)\n\nRefs: ISSUE-001"), "")
+        self.assertEqual(record_gate.split_hint("docs", "docs: ISSUE-001 and ISSUE-002"), "")
+        self.module.write_text(MODULE.format(top=7200), encoding="utf-8")
+        res = self.commit("-m", "fix(services): two bugs (ISSUE-001, ISSUE-002)")
+        self.assertIn("拆", res.stdout + res.stderr)
+
 
 class BackfillTest(unittest.TestCase):
     """R7 and the regression test SPEC-011 never had."""
