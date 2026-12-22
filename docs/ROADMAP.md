@@ -26,7 +26,7 @@
 | R-17 | 改進 | 框架程式逐步型別檢查：先對 .agents/lib 開 mypy（非 strict），再逐檔提高 | 待辦 | 2026-12-22 對話整理 | |
 | R-18 | 改進 | Windows 支援：records_io 的檔案鎖改用 msvcrt.locking | 完成 | 2026-12-22 對話整理 | 2026-12-23：records_lock 在 Windows 用 msvcrt.locking 鎖第一個位元組，拿不到就繼續等（之前在 Windows 不上鎖）；以假的 msvcrt 測試，未在真的 Windows 上跑過 |
 | R-19 | 改進 | 平行測試預設程序數改成 CPU 數減 2，並可用 [testing] parallel_jobs 設定 | 完成 | 2026-12-22 對話整理 | 2026-12-23：test --parallel 預設 CPU 數減 2（至少 1），[testing] parallel_jobs 可設定，--parallel N 優先 |
-| R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 待辦 | 2026-12-22 對話整理 | |
+| R-20 | 改進 | hook 自動摘要補上目標與下一步：讀任務卡的筆記與最後的 task note，沒有收尾也能寫出有內容的摘要 | 完成 | 2026-12-22 對話整理 | 2026-12-23：自動摘要加上目標（進行中任務卡、ROADMAP 進行中）、今天的 commit、下一步（任務卡待辦，否則最後的 task note）；沒填 paths 的任務卡筆記之前不會出現，一併修正 |
 | R-21 | 維運 | 收尾的兩個問題：「本次沒有更新 ISSUE／ADR」的警告只看未推送的 commit（已推送的紀錄被誤判）；提示的指令還是 tracker_cli.py，改成 agentctl issue new／adr new | 完成 | 2026-12-22 收尾 | 2026-12-23：ISSUE-043；收尾從對話檔取本次開始時間，已推送的 commit 也算；提示改成 agentctl issue new／adr new |
 
 ## 待辦（#NN）

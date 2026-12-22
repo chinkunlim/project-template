@@ -229,6 +229,21 @@ class RecordsTest(ProjectCase):
         self.autosave()
         self.assertEqual(len(sorted((self.root / ".agents" / "conversations").glob("*abc12345*"))), 2)
 
+    def test_autosave_summary_has_goal_and_next_step(self) -> None:
+        """R-20: without a closeout the summary still names the goal (task card, ROADMAP), today's commits and the next step."""
+        self.agentctl("task", "create", "Cache greetings", "--agent", "claude-code", "--scope", "feature")
+        card = next((self.root / ".agents" / "tasks").glob("TASK-001-*.json"))
+        data = json.loads(card.read_text(encoding="utf-8"))
+        data["todo_items"] = "add the TTL test"
+        card.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        self.agentctl("task", "note", "TASK-001", "cache hit works")
+        roadmap = self.root / "docs" / "ROADMAP.md"
+        roadmap.write_text("| 編號 | 類別 | 項目 | 狀態 | 來源 | 備註 |\n|---|---|---|---|---|---|\n| R-01 | 核心 | Faster greetings | 進行中 | x | |\n", encoding="utf-8")
+        self.autosave()
+        summary = next(p for p in (self.root / "docs" / "history").glob("*.md") if p.name != "INDEX.md").read_text(encoding="utf-8")
+        for text in ("## 目標", "TASK-001：Cache greetings", "R-01：Faster greetings", "## 今天的 commit", "## 下一步", "add the TTL test", "cache hit works"):
+            self.assertIn(text, summary)
+
     def test_status_reports_unclosed_session(self) -> None:
         """@spec SPEC-011 S9: status --brief says the last session did not close out and groups the files."""
         (self.root / "src" / "proj" / "services" / "draft.py").write_text(MODULE, encoding="utf-8")
