@@ -250,6 +250,7 @@ project_template/
 │   │   ├── 037-absolute-links-pass-only-locally.md
 │   │   ├── 038-migrated-agents-md-links-missing-integrations.md
 │   │   ├── 039-roadmap-item-shows-banner-not-finding.md
+│   │   ├── 040-spec013-test-literal-matches-release-version.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
