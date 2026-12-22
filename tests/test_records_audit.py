@@ -42,6 +42,13 @@ class RecordsAuditTest(unittest.TestCase):
         self.assertIn("test_missing", records_audit.regression_problem(self.root, ISSUE.format(body="`test_missing`")))
         self.assertIn("沒有寫測試名稱", records_audit.regression_problem(self.root, ISSUE.format(body="加入了一個測試案例")))
 
+    def test_js_test_files_count(self) -> None:
+        """ISSUE-045: an existing JS/TS test file (`test/x.test.mjs`) names the regression test; a missing one is reported."""
+        (self.root / "test").mkdir()
+        (self.root / "test" / "pdf.test.mjs").write_text("test('extractDriveFileId keeps the id', () => {});\n", encoding="utf-8")
+        self.assertEqual(records_audit.regression_problem(self.root, ISSUE.format(body="- `test/pdf.test.mjs`：`extractDriveFileId`")), "")
+        self.assertIn("test/gone.test.ts", records_audit.regression_problem(self.root, ISSUE.format(body="`test/gone.test.ts`")))
+
     def test_adr_code_paths_must_exist(self) -> None:
         """An ADR row whose 相關程式 names a missing file (or TODO) is reported; paths outside the repo are skipped."""
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)

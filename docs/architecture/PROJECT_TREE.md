@@ -264,6 +264,7 @@ project_template/
 │   │   ├── 042-commit-tree-misses-new-changelog-dir.md
 │   │   ├── 043-closeout-misses-pushed-records.md
 │   │   ├── 044-framework-script-counted-as-test.md
+│   │   ├── 045-js-regression-tests-not-recognized.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
