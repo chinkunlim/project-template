@@ -6,6 +6,14 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-22
+
+### Added
+- feat(update): upgrade old projects without failing on retired files, old AGENTS.md or project findings (R-12) (by `@claude-code`)
+
+### Documentation
+- docs(docs): update docs documentation (ADR-009, ADR-012, ISSUE-018, ISSUE-020, TASK-013, TASK-014, TASK-021, TASK-022) (by `@claude-code`)
+
 ## [3.13.1] - 2026-12-22
 
 ### Fixed
