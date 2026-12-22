@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.4] - 2026-12-22
+
+### Fixed
+- fix(update): reuse the open post-update ROADMAP item instead of adding a duplicate on every update (ISSUE-041) (by `@claude-code`)
+
 ## [3.14.3] - 2026-12-22
 
 ### Fixed
