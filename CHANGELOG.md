@@ -6,6 +6,14 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.14.5] - 2026-12-23
+
+### Fixed
+- fix(commit): refresh the tree again when the commit creates changelog.d, so the committed tree lists it (ISSUE-042) (by `@claude-code`)
+
+### Documentation
+- docs(roadmap): note that four projects are on v3.14.3 in R-13 (by `@claude-code`)
+
 ## [3.14.4] - 2026-12-22
 
 ### Fixed
