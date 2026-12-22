@@ -205,6 +205,20 @@ class CommitFragmentTest(unittest.TestCase):
         self.assertIn("changelog.d/", tree)
         self.assertEqual(run(self.root, "git", "status", "--porcelain").stdout.strip(), "")
 
+    def test_ignored_handoff_board_does_not_stop_the_commit(self) -> None:
+        """ISSUE-047: a project that git-ignores .agents/handoff/ still commits; the board stays untracked."""
+        run(self.root, "git", "rm", "-rq", "--cached", ".agents/handoff")
+        with (self.root / ".gitignore").open("a", encoding="utf-8") as handle:
+            handle.write("\n.agents/handoff/\n")
+        run(self.root, "git", "commit", "-qam", "chore(test): ignore the handoff board\n\nAgent: test-harness")
+        run(self.root, "scripts/agentctl.py", "task", "create", "Cache", "--agent", "claude-code")
+        run(self.root, "git", "add", "-A")
+        run(self.root, "git", "commit", "-qm", "chore(test): a task card\n\nAgent: test-harness", "--no-verify")
+        (self.root / ".agents" / "handoff" / "LATEST.md").write_text("# old board\n", encoding="utf-8")  # the commit rewrites it
+        self.commit("src/proj/services/cache.py")
+        tracked = run(self.root, "git", "ls-files", ".agents/handoff").stdout.strip()
+        self.assertEqual(tracked, "")
+
     def test_bookkeeping_commit_writes_no_fragment(self) -> None:
         """@spec SPEC-008 S2: a commit that only touches task cards writes no fragment."""
         res = run(self.root, "scripts/agentctl.py", "task", "create", "Try it", "--agent", "claude-code")

@@ -266,6 +266,7 @@ project_template/
 │   │   ├── 044-framework-script-counted-as-test.md
 │   │   ├── 045-js-regression-tests-not-recognized.md
 │   │   ├── 046-transaction-check-flags-unit-of-work.md
+│   │   ├── 047-commit-fails-on-ignored-handoff-board.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
