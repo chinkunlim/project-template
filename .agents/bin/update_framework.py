@@ -44,6 +44,7 @@ sys.path.insert(0, str(FW / "lib"))
 # The template's own layout matches a project's; these files exist only in the template.
 TEMPLATE_MARKERS = (Path("scripts") / "init_project.py", Path(".agents") / "lib" / "framework_install.py")
 
+from messages import t  # noqa: E402
 import action_pins  # noqa: E402  (refresh GitHub action pins in workflows, TASK-030)
 from project_config import load_config  # noqa: E402
 
@@ -111,7 +112,7 @@ def print_plan(plan: dict[str, list[str]]) -> None:
     for key, label in labels.items():
         for rel in plan[key]:
             print(f"  {label}: {rel}")
-    print(f"  ✅ 相同：{len(plan['same'])} 個檔案")
+    print(t('update.same', ROOT, same_count=len(plan['same'])))
 
 
 def apply_plan(plan: dict[str, list[str]], mapping: dict[str, Path], installer) -> list[str]:
@@ -459,10 +460,10 @@ def main(argv: list[str] | None = None) -> int:
         ROOT = Path(args.project).expanduser().resolve()
     template_dir = Path(args.template_dir).expanduser().resolve()
     if not all((template_dir / marker).exists() for marker in TEMPLATE_MARKERS):
-        print(f"❌ 不是有效的母版資料夾（需 3.2 以上）：{template_dir}", file=sys.stderr)
+        print(t('update.bad_template', ROOT, template_dir=template_dir), file=sys.stderr)
         return 1
     if ROOT == template_dir:
-        print("❌ 母版不能更新自己：框架檔案在母版就是最新版本。", file=sys.stderr)
+        print(t('update.template_itself', ROOT), file=sys.stderr)
         return 1
     installer, version = load_template_modules(template_dir)
     config = load_config(ROOT)
@@ -487,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
     print_plan(plan)
     drift = installer.detect_framework_drift(ROOT, template_dir)
     if drift:
-        print("⚠️ 偵測到專案自有設定與母版規則漂移（需手動對齊）：")
+        print(t('update.drift', ROOT))
         for item in drift:
             print(f"  ⚠️ {item}")
     old_version = str(lock.get("framework_version", "old"))
@@ -499,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
             print(message)
         toml = ROOT / ".agents" / "project.toml"
         if toml.is_file() and not re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
-            print('📐 會寫入 [project] scale = "system" 並記錄基準（更新前就缺的檔案只列為建議）')
+            print(t('update.scale', ROOT))
         return 0
     current = apply_plan(plan, mapping, installer)
     merged, still = merge_conflicts(plan["conflict"], mapping, template_dir, str(lock.get("template_commit", "")))
@@ -541,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
         for line in res.stdout.splitlines():  # cleanups of leftovers from older versions (SPEC-004 R2.3)
             if line.startswith("🧹"):
                 print(line)
-    print(f"✅ 已更新 {len(plan['update']) + len(plan['add'])} 個檔案、自動合併 {len(merged)} 個；{len(still)} 個衝突請手動合併 (*.template)。")
+    print(t('update.done', ROOT, updated=len(plan['update']) + len(plan['add']), merged_count=len(merged), still_count=len(still)))
     return 0
 
 
