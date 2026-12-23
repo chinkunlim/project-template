@@ -78,6 +78,10 @@ class UpdateAllSyncTest(unittest.TestCase):
         settings.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         gemini = self.project / "GEMINI.md"
         gemini.write_text("stale\n", encoding="utf-8")
+        agents = self.project / "AGENTS.md"  # ISSUE-053: a project from before RULE-CORE-017, with its own wording kept
+        text = "\n".join(line for line in agents.read_text(encoding="utf-8").splitlines() if "**RULE-CORE-017**" not in line) + "\n"
+        text = text.replace("**RULE-CORE-002**：", "**RULE-CORE-002**：（本專案的寫法）")
+        agents.write_text(text, encoding="utf-8")
         self.commit_project("chore: stale agent files")
         self.improve_template()
         res = run(self.tpl, "scripts/update_all.py", str(self.tmp / "projects"), "--apply", "--yes")
@@ -85,6 +89,10 @@ class UpdateAllSyncTest(unittest.TestCase):
         deny = json.loads(settings.read_text(encoding="utf-8")).get("permissions", {}).get("deny", [])
         self.assertIn("Bash(sh)", deny, res.stdout)
         self.assertIn("RULE-CORE-017", gemini.read_text(encoding="utf-8"))
+        agents_text = agents.read_text(encoding="utf-8")
+        self.assertEqual(agents_text.count("**RULE-CORE-017**"), 1)
+        self.assertIn("**RULE-CORE-002**：（本專案的寫法）", agents_text, "the project's own wording is kept")
+        self.assertLess(agents_text.index("**RULE-CORE-016**"), agents_text.index("**RULE-CORE-017**"))
         self.assertEqual(run(self.project, "git", "status", "--porcelain").stdout.strip(), "", "everything committed")
         self.assertEqual(run(self.tpl, "git", "status", "--porcelain").stdout.strip(), "", "the template is not touched")
 
@@ -99,6 +107,27 @@ class UpdateAllSyncTest(unittest.TestCase):
         self.assertIn("已更新並 commit", res.stdout, res.stdout + res.stderr)
         self.assertIn("chore(framework): update to v", run(self.project, "git", "log", "-1", "--pretty=%s").stdout)
         self.assertIn("# template improvement", (self.project / ".agents" / "bin" / "doctor.py").read_text(encoding="utf-8"))
+
+
+class AddCoreRulesTest(unittest.TestCase):
+    """ISSUE-053: new core rules are added to an AGENTS.md that is already in the new format."""
+
+    def test_missing_rules_are_added_after_the_last_core_rule(self) -> None:
+        """Only missing ids are inserted, after the project's last RULE-CORE line; existing lines stay as they are."""
+        sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "lib"))
+        import agents_md
+
+        new = agents_md.build_agents_md("demo", "a demo")
+        old = "\n".join(line for line in new.splitlines() if "**RULE-CORE-017**" not in line and "**RULE-CORE-016**" not in line)
+        old = old.replace("**RULE-CORE-001**：", "**RULE-CORE-001**：（自訂）") + "\n## 9. 專案自己的段落\n"
+        text, added = agents_md.add_missing_core_rules(old, new)
+        self.assertEqual(added, ["RULE-CORE-016", "RULE-CORE-017"])
+        self.assertIn("**RULE-CORE-001**：（自訂）", text)
+        self.assertLess(text.index("**RULE-CORE-015**"), text.index("**RULE-CORE-016**"))
+        self.assertLess(text.index("**RULE-CORE-016**"), text.index("**RULE-CORE-017**"))
+        self.assertTrue(text.endswith("## 9. 專案自己的段落\n"))
+        self.assertEqual(agents_md.add_missing_core_rules(text, new), (text, []))
+        self.assertEqual(agents_md.add_missing_core_rules("# no rules\n", new), ("# no rules\n", []))
 
 
 if __name__ == "__main__":

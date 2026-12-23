@@ -26,3 +26,8 @@ update_all 執行的是**母版**的 `.agents/bin/update_framework.py --from <�
 ## 4. 防回歸
 
 `tests/test_update_all_sync.py::test_update_regenerates_the_projects_agent_files`：專案拿掉 deny、`GEMINI.md` 改成舊內容後跑 update_all → deny 與 RULE-CORE-017 回來、專案全部提交、母版沒有被改動。
+
+## 相關文件
+
+- [ISSUE-053](053-new-core-rules-never-reach-projects.md)
+- [SPEC-019](../specs/019-prompt-injection-defenses.md)

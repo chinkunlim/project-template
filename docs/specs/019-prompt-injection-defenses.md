@@ -44,7 +44,7 @@
   - 萬用字元用 Claude Code 的 `*` 寫法（可出現在任何位置），不用只能放在結尾的 `:*`。
   - 清單放在 `.agents/lib/agent_permissions.py` 的 `FRAMEWORK_DENY`。
 - **R4**：`agentctl doctor`（或 `scan`）檢查專案 `.claude/settings.json` 是否包含全部框架 deny 項目；缺少時列出缺哪幾項，並提示執行 `python3 scripts/agentctl.py sync`。
-- **R5**：`update_framework`／`update_all` 更新專案時，AGENTS.md 依 ADR-013 的遷移帶入 RULE-CORE-017；更新後執行 `sync`，補上 deny 清單。
+- **R5**：`update_framework`／`update_all` 更新專案時，AGENTS.md 依 ADR-013 的遷移帶入 RULE-CORE-017；更新後執行 `sync`，補上 deny 清單。（2026-12-23 更正：ADR-013 只遷移舊格式，新格式的專案帶不到新規則，見 [ISSUE-053](../known-issues/053-new-core-rules-never-reach-projects.md)；update_all 的 sync 原本跑在母版上，見 [ISSUE-051](../known-issues/051-update-syncs-the-template-not-the-project.md)。兩者在 v3.21.2／之後的版本修正。）
 
 ### B. code-review-guard 檢查（第 1 項）
 

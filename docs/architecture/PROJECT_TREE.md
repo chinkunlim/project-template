@@ -285,6 +285,7 @@ project_template/
 │   │   ├── 050-pipe-deny-rules-never-match.md
 │   │   ├── 051-update-syncs-the-template-not-the-project.md
 │   │   ├── 052-update-all-commit-blocked-by-task-files.md
+│   │   ├── 053-new-core-rules-never-reach-projects.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
