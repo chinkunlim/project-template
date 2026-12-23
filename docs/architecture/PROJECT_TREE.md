@@ -271,6 +271,7 @@ project_template/
 │   │   ├── 045-js-regression-tests-not-recognized.md
 │   │   ├── 046-transaction-check-flags-unit-of-work.md
 │   │   ├── 047-commit-fails-on-ignored-handoff-board.md
+│   │   ├── 048-update-all-counts-auto-merged-conflicts.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

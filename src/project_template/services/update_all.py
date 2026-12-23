@@ -320,8 +320,9 @@ def _apply(plan: ProjectPlan, commit: bool) -> str:
     if res.returncode != 0:
         return "❌ update 失敗（在母版執行 `python3 .agents/bin/update_framework.py --from . --project <專案>` 看輸出）"
     agentctl(project, "doctor", "--fix")  # re-activates hooks after layout changes (v3.0 -> v3.1 moved them to .agents/hooks)
-    if plan.files["conflict"]:
-        return f"⚠️ 已更新，{len(plan.files['conflict'])} 個衝突待合併（*.template），未 commit"
+    left = [rel for rel in plan.files["conflict"] if (project / f"{rel}.template").is_file()]  # the rest merged (ADR-012, ISSUE-048)
+    if left:
+        return f"⚠️ 已更新，{len(left)} 個衝突待合併（*.template：{', '.join(left[:5])}），未 commit"
     own: list[str] = []
     if agentctl(project, "check").returncode != 0:  # the plain run also refreshes generated files first
         own, other = split_failures(agentctl(project, "check", "--json").stdout)

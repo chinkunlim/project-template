@@ -235,11 +235,12 @@ def completed(code: int = 0, out: str = "") -> subprocess.CompletedProcess[str]:
 class ApplyTest(unittest.TestCase):
     """R5, R6: what `update_all --apply` does with the check result."""
 
-    def run_apply(self, check_json: dict | str) -> tuple[str, list[tuple[str, ...]], Path]:
+    def run_apply(self, check_json: dict | str, conflicts: tuple[list[str], list[str]] = ([], [])) -> tuple[str, list[tuple[str, ...]], Path]:
         """Apply an update to a fake project whose plain check fails and whose JSON check returns `check_json`.
 
         Args:
             check_json: Parsed check result, or raw text.
+            conflicts: Files the preview listed as conflicts, and those still left as `<file>.template` after the update.
 
         Returns:
             Status, the agentctl calls made, and the project root (inside a temporary folder that is removed afterwards).
@@ -262,6 +263,10 @@ class ApplyTest(unittest.TestCase):
             return completed()
 
         plan = update_all.ProjectPlan(root, "3.6.0", "3.13.2")
+        plan.files["conflict"] = list(conflicts[0])
+        for rel in conflicts[1]:
+            (root / f"{rel}.template").parent.mkdir(parents=True, exist_ok=True)
+            (root / f"{rel}.template").write_text("template copy\n", encoding="utf-8")
         with mock.patch.object(update_all, "update_framework", return_value=completed()), \
                 mock.patch.object(update_all, "agentctl", side_effect=fake_agentctl):
             status = update_all.apply(plan, commit=True)
@@ -287,6 +292,18 @@ class ApplyTest(unittest.TestCase):
         self.assertFalse(any(c[:1] == ("commit",) for c in calls))
         status, calls, _root = self.run_apply("Traceback (most recent call last)")
         self.assertIn("check", status)
+        self.assertFalse(any(c[:1] == ("commit",) for c in calls))
+
+
+    def test_auto_merged_conflicts_are_committed(self) -> None:
+        """ISSUE-048: conflicts the update merged by itself (no *.template left) do not block the commit."""
+        ok = {"passed": False, "gates": [gate("graph", False)]}
+        status, calls, _root = self.run_apply(ok, (["a.json", ".graphifyignore"], []))
+        self.assertTrue(status.startswith("✅"), status)
+        self.assertTrue(any(c[:1] == ("commit",) for c in calls))
+        status, calls, _root = self.run_apply(ok, (["a.json", ".graphifyignore"], [".graphifyignore"]))
+        self.assertIn("1 個衝突待合併", status)
+        self.assertIn(".graphifyignore", status)
         self.assertFalse(any(c[:1] == ("commit",) for c in calls))
 
 

@@ -30,3 +30,4 @@
 - [SPEC-011](../specs/011-collaboration-and-records.md)
 - [ADR-013](013-update-removes-retired-files-and-migrates-agents-md.md)
 - [SPEC-013](../specs/013-upgrade-old-projects.md)
+- [ISSUE-048](../known-issues/048-update-all-counts-auto-merged-conflicts.md)
