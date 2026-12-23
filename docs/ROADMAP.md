@@ -30,7 +30,8 @@
 | R-21 | 維運 | 收尾的兩個問題：「本次沒有更新 ISSUE／ADR」的警告只看未推送的 commit（已推送的紀錄被誤判）；提示的指令還是 tracker_cli.py，改成 agentctl issue new／adr new | 完成 | 2026-12-22 收尾 | 2026-12-23：ISSUE-043；收尾從對話檔取本次開始時間，已推送的 commit 也算；提示改成 agentctl issue new／adr new |
 | R-22 | 改進 | 下一批人工規則改成工具檢查（剩 174 條）：先挑容易用 AST 判斷、常被忘記的規則 | 完成 | R-16 完成後 2026-12-23 | 2026-12-23：RULE-CODE-071（[Timeout] HTTP 呼叫要有 timeout）、RULE-TEST-001（[OfflineTest] 單元測試不連網，連自己 127.0.0.1 伺服器的除外）、RULE-CODE-003（[Raises]，SystemExit／NotImplementedError 除外）改由 code-review-guard 檢查；RULE-CODE-002 登記到 mypy --strict；母版補了 8 個 Raises；人工規則剩 170 條 |
 | R-23 | 改進 | 母版總控台也用 SSE 顯示 update_all 等長工作的進度（SPEC-014 的專案端穩定後） | 完成 | R-07 完成後 2026-12-23 | 2026-12-23：SPEC-016；總控台 GET /api/job/events（SSE），jobs.js 用 EventSource、失敗退回輪詢；瀏覽器實測 git fetch 7 個專案逐行出現、沒有輪詢、主控台 0 錯誤 |
-| R-24 | 改進 | 再下一批人工規則改成工具檢查（剩 170 條）：先挑能從程式結構判斷、常被忘記的規則 | 待辦 | R-22 完成後 2026-12-23 | |
+| R-24 | 改進 | 再下一批人工規則改成工具檢查（剩 170 條）：先挑能從程式結構判斷、常被忘記的規則 | 完成 | R-22 完成後 2026-12-23 | 2026-12-23：guard_design.py 新增 4 項檢查：RULE-CODE-027 繼承超過 2 層 [Inherit]、RULE-WEB-024 MCP 工具寫 stdout [McpStdout]、RULE-CODE-030 持有鎖時呼叫網路 [LockNetwork]、RULE-WEB-030 adapters/db 以外 import ORM 模型 [OrmImport]；母版與新產生的 api+db+web 專案都沒有誤判。人工規則剩 168 條。 |
+| R-25 | 改進 | 再下一批人工規則改成工具檢查（剩 168 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 待辦 | agentctl 2026-12-23 | |
 
 ## 待辦（#NN）
 

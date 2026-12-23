@@ -216,8 +216,8 @@
   },
   "RULE-CODE-027": {
     "file": "docs/standards/coding/principles.md",
-    "manual": true,
-    "len": 35
+    "manual": false,
+    "len": 60
   },
   "RULE-CODE-028": {
     "file": "docs/standards/coding/principles.md",
@@ -231,8 +231,8 @@
   },
   "RULE-CODE-030": {
     "file": "docs/standards/coding/principles.md",
-    "manual": true,
-    "len": 59
+    "manual": false,
+    "len": 85
   },
   "RULE-CODE-031": {
     "file": "docs/standards/coding/principles.md",
@@ -1101,13 +1101,13 @@
   },
   "RULE-WEB-024": {
     "file": "docs/standards/web/fastapi_mcp.md",
-    "manual": true,
-    "len": 97
+    "manual": false,
+    "len": 121
   },
   "RULE-WEB-030": {
     "file": "docs/standards/web/fastapi_mcp.md",
-    "manual": true,
-    "len": 98
+    "manual": false,
+    "len": 122
   },
   "RULE-WEB-031": {
     "file": "docs/standards/web/fastapi_mcp.md",

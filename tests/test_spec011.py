@@ -24,6 +24,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "bin"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard" / "scripts"))
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "session-closeout" / "scripts"))
 
+import guard_design  # noqa: E402
 import guard_rules  # noqa: E402
 import guard_security  # noqa: E402
 import guard_web  # noqa: E402
@@ -398,6 +399,28 @@ class EfficiencyTest(unittest.TestCase):
         self.assertEqual(len(found), 2, found)
         self.assertTrue(any("parse" in m and "ValueError" in m for m in found))
         self.assertTrue(any("inner" in m for m in found))
+
+    def test_design_checks(self) -> None:
+        """R-24: RULE-CODE-027, RULE-WEB-024, RULE-CODE-030 and RULE-WEB-030 are found by code-review-guard instead of by hand."""
+        classes = ast.parse("class A(Exception):\n    pass\n\nclass B(A):\n    pass\n\nclass C(B):\n    pass\n\n"
+                            "class D(ABC):\n    pass\n\nclass E(D):\n    pass\n")
+        found = [m for _, _, m in guard_design.inheritance_issues(classes)]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("C", found[0])
+        mcp = ast.parse("import sys\n\n@server.tool()\ndef tool():\n    print('hi')\n    print('ok', file=sys.stderr)\n    sys.stdout.write('x')\n\n"
+                        "def main():\n    if '--measure' in sys.argv:\n        print(42)\n")
+        self.assertEqual(len(guard_design.mcp_stdout_issues(mcp, "src/app/entrypoints/mcp_server.py")), 2)
+        self.assertEqual(guard_design.mcp_stdout_issues(mcp, "src/app/entrypoints/cli.py"), [])
+        locks = ast.parse("def save(url):\n    with self._lock:\n        requests.get(url, timeout=5)\n"
+                          "    with file_lock(path):\n        data = read(path)\n    with open(path) as fh:\n        httpx.get(url, timeout=5)\n")
+        found = [m for _, _, m in guard_design.lock_network_issues(locks)]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("requests.get", found[0])
+        orm = ast.parse("from app.adapters.db.models import Course\nfrom app.adapters.db.repository import CourseRepo\n")
+        self.assertEqual(len(guard_design.orm_import_issues(orm, "src/app/services/courses.py")), 1)
+        self.assertEqual(guard_design.orm_import_issues(orm, "src/app/adapters/db/repository.py"), [])
+        self.assertEqual(guard_design.orm_import_issues(orm, "src/app/entrypoints/composition.py"), [])
+        self.assertEqual(guard_design.orm_import_issues(orm, "alembic/env.py"), [])
 
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""
