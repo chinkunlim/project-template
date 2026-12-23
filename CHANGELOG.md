@@ -6,6 +6,12 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.21.2] - 2026-12-23
+
+### Fixed
+- fix(update-all): commit the update even when an open task card covers framework files, since only clean projects are updated (ISSUE-052) (by `@claude-code`)
+- fix(update): run the project's own agentctl sync after an update so update_all regenerates the project's entry files and deny list, not the template's (ISSUE-051) (by `@claude-code`)
+
 ## [3.21.1] - 2026-12-23
 
 ### Fixed
