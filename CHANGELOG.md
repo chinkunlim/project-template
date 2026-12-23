@@ -6,6 +6,15 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.21.0] - 2026-12-23
+
+### Added
+- feat(security): add prompt injection defenses: RULE-CORE-017, a framework deny list in .claude/settings.json, and UntrustedHtml/UnsafeExec/PromptMix review checks (SPEC-019) (TASK-031) (`TASK-031`, by `@claude-code`)
+- feat(security): add the deny list module, doctor report, messages, rule lock and the escaping fixes the new checks found (SPEC-019) (by `@claude-code`)
+
+### Documentation
+- docs(docs): update docs documentation (ADR-011, ADR-013, ADR-014, ISSUE-048, ISSUE-049, TASK-029, TASK-030) (by `@claude-code`)
+
 ## [3.20.1] - 2026-12-23
 
 ### Fixed
