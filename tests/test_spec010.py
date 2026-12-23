@@ -166,8 +166,9 @@ class RightMomentTest(ProjectCase):
         res = run(self.root, "scripts/agentctl.py", "commit", "--agent", "claude-code", "-m", "feat(entrypoints): add limits")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("📏 改到的檔案適用這些人工規則", res.stdout)
-        self.assertIn("RULE-WEB-003", res.stdout)
+        self.assertIn("RULE-WEB-004", res.stdout)
         self.assertNotIn("RULE-WEB-002", res.stdout, "tool-checked rules are not repeated (SPEC-011 R17)")
+        self.assertNotIn("RULE-WEB-003", res.stdout, "R-25: checked by code-review-guard now")
         rules = [ln for ln in res.stdout.splitlines() if re.match(r"^   RULE-", ln)]
         self.assertLessEqual(len(rules), path_rules.MAX_LINES)
 
