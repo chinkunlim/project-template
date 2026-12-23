@@ -6,6 +6,12 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-23
+
+### Added
+- feat(messages): every framework message now comes from the zh-TW/en catalog; no hard-coded Chinese print is left (R-10 done) (by `@claude-code`)
+- feat(review): check localhost URLs, web pages loading assets from a CDN and third-party folders missing from .graphifyignore (R-26) (by `@claude-code`)
+
 ## [3.19.0] - 2026-12-23
 
 ### Added
