@@ -94,3 +94,7 @@
 - **D4**：`/docs`（Swagger UI）在嚴格 CSP 下無法顯示，但 README、`agentctl hub` 與 `web_ui` 的啟動訊息、總控台頁面上的「📖 OpenAPI 文件」連結都在介紹它。建議**只對 `/docs` 這一條路徑放寬 CSP**（允許 FastAPI 使用的 CDN 與它的內嵌初始化腳本），其他路徑維持嚴格；`/docs` 頁面不顯示使用者資料，放寬的影響有限。寫成 ADR。替代做法：
   - 關閉 `/docs`、只留 `/openapi.json`：最嚴格，但要改 4 處說明，使用者少了互動文件；
   - 把 Swagger UI 的檔案放進母版自己提供：不必放寬，但要多維護一份第三方檔案和它的更新。
+
+## 相關文件
+
+- [SPEC-019](019-prompt-injection-defenses.md)

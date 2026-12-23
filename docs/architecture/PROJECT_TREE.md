@@ -182,7 +182,8 @@ project_template/
 │   │   ├── TASK-027-hub-shows-long-job-progress-over.json
 │   │   ├── TASK-028-framework-messages-in-one-catalo.json
 │   │   ├── TASK-029-new-projects-use-the-external-fr.json
-│   │   └── TASK-030-framework-update-refreshes-the-g.json
+│   │   ├── TASK-030-framework-update-refreshes-the-g.json
+│   │   └── TASK-031-prompt-injection-defenses-agent-.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -314,6 +315,7 @@ project_template/
 │   │   ├── 016-hub-job-events.md
 │   │   ├── 017-framework-messages.md
 │   │   ├── 018-external-mode-by-default.md
+│   │   ├── 019-prompt-injection-defenses.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

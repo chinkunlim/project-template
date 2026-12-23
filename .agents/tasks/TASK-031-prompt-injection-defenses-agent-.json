@@ -1,0 +1,30 @@
+{
+  "id": "TASK-031",
+  "title": "Prompt injection defenses: agent-side guardrails and review-guard checks",
+  "status": "in_progress",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    "AGENTS.md",
+    ".agents/bin/sync_agent_adapters.py",
+    ".agents/skills/code-review-guard",
+    "docs/standards/security/prompt_injection.md"
+  ],
+  "done_items": "",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-23 09:41 UTC",
+  "scope": "module",
+  "scope_reason": "adds a core rule, changes the generated .claude/settings.json and adds code-review-guard checks used by every project",
+  "scale_at_create": "system",
+  "base_commit": "ca4d200c74c4562b8e2180547f1cb78f352a839a",
+  "updated_at": "2026-12-23 09:41 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-23 09:41 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    }
+  ]
+}
