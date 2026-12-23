@@ -333,7 +333,9 @@ def _apply(plan: ProjectPlan, commit: bool) -> str:
         return f"✅ 已更新（未 commit）{found}"
     found += f"（ROADMAP {record_findings(project, plan.target, own)}）" if own else ""
     message = f"chore(framework): update to v{plan.target}"
-    res = agentctl(project, "commit", "--agent", "update_all", "--bump", "none", "-m", message)
+    # The project was clean before the update (dirty ones are skipped), so every change is the update's own;
+    # an open task card covering framework files must not block it (ISSUE-052).
+    res = agentctl(project, "commit", "--agent", "update_all", "--bump", "none", "--force-all", "-m", message)
     return f"✅ 已更新並 commit{found}" if res.returncode == 0 else "⚠️ 已更新，但 commit 失敗（看 pre-commit 訊息）"
 
 
