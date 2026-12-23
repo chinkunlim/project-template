@@ -93,8 +93,10 @@ class DenyListTest(SettingsCase):
         deny = self.read()["permissions"]["deny"]
         self.assertEqual(deny, agent_permissions.framework_deny("demo"))
         self.assertIn("Read(~/.config/demo/**)", deny)
-        self.assertIn("Read(./.env)", deny)
-        self.assertNotIn("Read(./.env.example)", deny)
+        self.assertIn("Read(.env)", deny)
+        self.assertIn("Bash(sh)", deny)
+        self.assertFalse(any(".env.example" in d for d in deny))
+        self.assertFalse(any("|" in d for d in deny), "Claude Code splits pipes before matching (ISSUE-050)")
         self.write({"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "echo hi"}]}]}})
         self.sync()
         data = self.read()
@@ -103,15 +105,15 @@ class DenyListTest(SettingsCase):
 
     def test_user_settings_are_kept(self) -> None:
         """@spec SPEC-019 S3: the user's items stay in place, nothing is duplicated, a second run changes nothing."""
-        self.write({"model": "opus", "permissions": {"allow": ["Bash(uv run:*)"], "deny": ["Bash(rm -rf /)", "Read(./.env)"]}})
+        self.write({"model": "opus", "permissions": {"allow": ["Bash(uv run:*)"], "deny": ["Bash(rm -rf /)", "Read(.env)"]}})
         self.sync()
         first = self.settings.read_text(encoding="utf-8")
         data = json.loads(first)
         self.assertEqual(data["model"], "opus")
         self.assertEqual(data["permissions"]["allow"], ["Bash(uv run:*)"])
         deny = data["permissions"]["deny"]
-        self.assertEqual(deny[:2], ["Bash(rm -rf /)", "Read(./.env)"])
-        self.assertEqual(deny.count("Read(./.env)"), 1)
+        self.assertEqual(deny[:2], ["Bash(rm -rf /)", "Read(.env)"])
+        self.assertEqual(deny.count("Read(.env)"), 1)
         self.assertTrue(set(agent_permissions.framework_deny("demo")) <= set(deny))
         self.assertEqual(self.sync(), "")
         self.assertEqual(self.settings.read_text(encoding="utf-8"), first)
@@ -134,12 +136,30 @@ class DenyListTest(SettingsCase):
 
     def test_overridden_allow_is_reported(self) -> None:
         """@spec SPEC-019 S12: an allow item the new deny overrides is kept and reported."""
-        self.write({"permissions": {"allow": ["Read(./.env)"]}})
+        self.write({"permissions": {"allow": ["Read(.env)"]}})
         out = self.sync()
         data = self.read()
-        self.assertEqual(data["permissions"]["allow"], ["Read(./.env)"])
-        self.assertIn("Read(./.env)", data["permissions"]["deny"])
-        self.assertIn("Read(./.env)", out)
+        self.assertEqual(data["permissions"]["allow"], ["Read(.env)"])
+        self.assertIn("Read(.env)", data["permissions"]["deny"])
+        self.assertIn("Read(.env)", out)
+
+    def test_retired_items_are_replaced(self) -> None:
+        """ISSUE-050: pipe patterns never match (pipes are split first); sync swaps them for Bash(sh)/Bash(bash).
+
+        Items the framework added before and retired since are removed; the user's own items stay.
+        """
+        old = ["Bash(rm -rf /)", "Read(./.env)", "Read(./.env.local)", "Bash(curl * | sh)", "Bash(curl * | bash)",
+               "Bash(wget * | sh)", "Bash(wget * | bash)", "Bash(sudo *)"]
+        self.write({"permissions": {"deny": old}})
+        out = self.sync()
+        deny = self.read()["permissions"]["deny"]
+        self.assertEqual(deny[0], "Bash(rm -rf /)")
+        for gone in agent_permissions.RETIRED_DENY:
+            self.assertNotIn(gone, deny)
+        for item in ("Bash(sh)", "Bash(bash)", "Read(.env)", "Read(.env.local)", "Bash(sudo *)"):
+            self.assertEqual(deny.count(item), 1, item)
+        self.assertIn("Bash(curl * | sh)", out)
+        self.assertEqual(agent_permissions.missing_deny(self.read(), "demo"), [])
 
 
 def findings(issues: list[tuple[str, int, str]], tag: str) -> list[int]:

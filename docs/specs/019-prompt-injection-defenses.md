@@ -36,8 +36,8 @@
   - 檔案原本不存在或沒有 `permissions` 時建立。
   - 只動專案層的檔案，不碰使用者層的 `~/.claude/settings.json`（沿用現有原則）。
 - **R3**：框架 deny 清單放在一個常數（或 `.agents/lib` 的資料檔），初版內容：
-  - 讀取憑證與秘密：`Read(./.env)`、`Read(./.env.local)`、`Read(~/.ssh/**)`、`Read(~/.aws/**)`、`Read(~/.config/<專案名>/**)`（`<專案名>` 由 `sync` 依 `[project] name` 代入，對應 RULE-CORE-005 的憑證位置）。
-  - 下載後直接執行：`Bash(curl * | sh)`、`Bash(curl * | bash)`、`Bash(wget * | sh)`、`Bash(wget * | bash)`。
+  - 讀取憑證與秘密：`Read(.env)`、`Read(.env.local)`（不加 `./`，任何深度都比對）、`Read(~/.ssh/**)`、`Read(~/.aws/**)`、`Read(~/.config/<專案名>/**)`（`<專案名>` 由 `sync` 依 `[project] name` 代入，對應 RULE-CORE-005 的憑證位置）。
+  - 下載後直接執行：~~`Bash(curl * \| sh)` 等四條~~ [Superseded by ISSUE-050：Claude Code 先拆開管線再比對，含 `|` 的規則永遠比對不到] → `Bash(sh)`、`Bash(bash)`（精確比對從 stdin 讀指令的 shell）。
   - 違反 RULE-CORE-008 的安裝：`Bash(sudo *)`、`Bash(pip install *)`、`Bash(npm *)`、`Bash(npx *)`。
   - 不可逆的推送：`Bash(git push --force*)`、`Bash(git push -f*)`。
   - `.env.example` 不在清單內，助手仍可讀寫範例設定。
@@ -152,7 +152,7 @@
 
 - 無。使用者 2026-12-23 決定（原本的三個問題）：
   1. **PreToolUse hook**：初版不加，只做 deny 清單；字串比對擋不住的寫法（`curl x|sh`、`bash -c "$(curl …)"`）由 RULE-CORE-017 的人工判斷負責，之後需要再另開規格。
-  2. **讀 `.env`**：擋讀取（R3 的 `Read(./.env)`、`Read(./.env.local)`）；`.env.example` 不擋。
+  2. **讀 `.env`**：擋讀取（R3 的 `Read(.env)`、`Read(.env.local)`）；`.env.example` 不擋。
   3. **既有的 allow 項目**：照樣補上 deny；`sync` 發現專案的 `permissions.allow` 有項目會被新的 deny 蓋過時（例如 `Read(./.env)`），印一行提醒，列出哪些 allow 會失效（見 R11、S12）。
 
 ### 決定後補上的需求與場景

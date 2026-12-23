@@ -21,13 +21,13 @@
 
 選 **B**（使用者 2026-12-23 決定）。deny 清單由 Claude Code 自己強制，成本是零；擋不住的變形寫法由 RULE-CORE-017 要求助手停下來問使用者。另外決定：
 
-- 擋讀取 `.env`、`.env.local`（秘密不進對話），`.env.example` 不擋。
+- 擋讀取 `.env`、`.env.local`（秘密不進對話；規則寫 `Read(.env)`，任何深度都比對），`.env.example` 不擋。
 - 使用者已有的 allow 項目若被新的 deny 蓋過，照樣補上 deny，`sync` 印一行提醒，不刪使用者的 allow。
 - 清單放在 `.agents/lib/agent_permissions.py` 的 `FRAMEWORK_DENY`，`doctor` 回報缺項。
 
 ## 4. 影響與代價
 
-- 新專案與 `update_all` 更新後的專案，`agentctl sync` 會在 `.claude/settings.json` 補上 15 項 deny；助手要看 `.env` 時會被擋，需要使用者自己看或改用指令。
-- deny 清單不是完整防線，文件與規則本文都不能宣稱它是。
+- 新專案與 `update_all` 更新後的專案，`agentctl sync` 會在 `.claude/settings.json` 補上框架 deny（v3.21.0 為 15 項，ISSUE-050 後為 13 項）；助手要看 `.env` 時會被擋，需要使用者自己看或改用指令。
+- deny 清單不是完整防線，文件與規則本文都不能宣稱它是。2026-12-23 的 R-28 實測發現管線規則比對不到（[ISSUE-050](../known-issues/050-pipe-deny-rules-never-match.md)），已改成 `Bash(sh)`、`Bash(bash)`；`sh -c "$(curl …)"`、完整路徑的 `/usr/bin/curl` 仍擋不住。
 - Antigravity 沒有對應的權限設定格式，只靠 RULE-CORE-017。
 - 之後若誤報少、繞過的案例多，再另開規格評估方案 C。

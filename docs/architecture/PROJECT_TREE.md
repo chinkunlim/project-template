@@ -282,6 +282,7 @@ project_template/
 │   │   ├── 047-commit-fails-on-ignored-handoff-board.md
 │   │   ├── 048-update-all-counts-auto-merged-conflicts.md
 │   │   ├── 049-graph-stale-warning-after-docs-commit.md
+│   │   ├── 050-pipe-deny-rules-never-match.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
