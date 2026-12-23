@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.20.1] - 2026-12-23
+
+### Fixed
+- fix(status): compare the graphify graph with the latest commit that changed code, so docs-only commits no longer report it stale (ISSUE-049) (by `@claude-code`)
+
 ## [3.20.0] - 2026-12-23
 
 ### Added
