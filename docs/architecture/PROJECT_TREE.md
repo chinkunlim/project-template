@@ -276,6 +276,7 @@ project_template/
 │   │   ├── 046-transaction-check-flags-unit-of-work.md
 │   │   ├── 047-commit-fails-on-ignored-handoff-board.md
 │   │   ├── 048-update-all-counts-auto-merged-conflicts.md
+│   │   ├── 049-graph-stale-warning-after-docs-commit.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -475,6 +476,7 @@ project_template/
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
+│   ├── test_graph_staleness.py
 │   ├── test_master_linkage.py
 │   ├── test_records_audit.py
 │   ├── test_release_fixes.py
