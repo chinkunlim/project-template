@@ -232,11 +232,11 @@ def _job(name: str, steps: list[str]) -> list[str]:
 # Actions pinned to a full commit SHA (a moved tag cannot change what runs); comment = release tag.
 # Update: `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>^{}'`.
 ACTION_PINS = {
-    "actions/checkout": ("11d5960a326750d5838078e36cf38b85af677262", "v4.4.0"),
-    "astral-sh/setup-uv": ("d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86", "v5.4.2"),
-    "pnpm/action-setup": ("fc06bc1257f339d1d5d8b3a19a8cae5388b55320", "v4.4.0"),
-    "actions/setup-node": ("49933ea5288caeca8642d1e84afbd3f7d6820020", "v4.4.0"),
-    "actions/setup-go": ("40f1582b2485089dde7abd97c1529aa768e1baff", "v5.6.0"),
+    "actions/checkout": ("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"),
+    "astral-sh/setup-uv": ("36300bab3f61b84e19f32b6bd26b7897f3c7e951", "v10.4.2"),
+    "pnpm/action-setup": ("73e46992e05b19abd31f2f3c20e0e7370d762115", "v6.1.1"),
+    "actions/setup-node": ("8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", "v7.2.0"),
+    "actions/setup-go": ("d8cbb8045d7f43706b9177cceb36c1f91a6644d5", "v7.1.0"),
     "dtolnay/rust-toolchain": ("e3de266d830a87de7ef0d2a8fd0427848d6e58f1", "stable"),
 }
 
@@ -249,7 +249,7 @@ def uses(action: str, note: str = "") -> str:
         note: Extra comment appended after the tag.
 
     Returns:
-        YAML line such as `      - uses: actions/checkout@<sha>  # v4.4.0`.
+        YAML line such as `      - uses: actions/checkout@<sha>  # v7.0.1`.
     """
     sha, tag = ACTION_PINS[action]
     return f"      - uses: {action}@{sha}  # {tag}" + (f"; {note}" if note else "")

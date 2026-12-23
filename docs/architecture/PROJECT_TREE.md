@@ -176,7 +176,8 @@ project_template/
 │   │   ├── TASK-025-run-progress-over-sse-for-projec.json
 │   │   ├── TASK-026-browser-adapter-for-sites-that-n.json
 │   │   ├── TASK-027-hub-shows-long-job-progress-over.json
-│   │   └── TASK-028-framework-messages-in-one-catalo.json
+│   │   ├── TASK-028-framework-messages-in-one-catalo.json
+│   │   └── TASK-029-new-projects-use-the-external-fr.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -205,6 +206,7 @@ project_template/
 │   │   ├── 011-framework-as-uv-tool.md
 │   │   ├── 012-evaluate-copier-for-template-updates.md
 │   │   ├── 013-update-removes-retired-files-and-migrates-agents-md.md
+│   │   ├── 014-external-mode-by-default.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -218,6 +220,7 @@ project_template/
 │   │   ├── 2026-12-22-claude-code-616e1eb5.md
 │   │   ├── 2026-12-22-claude-code-8143f6f9.md
 │   │   ├── 2026-12-22-claude-code-ad1451d0.md
+│   │   ├── 2026-12-23-claude-code-ba9d965c.md
 │   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
@@ -282,6 +285,7 @@ project_template/
 │   │   ├── 010-api-adapter-scaffold.md
 │   │   ├── 011-sse.md
 │   │   ├── 012-plan.md
+│   │   ├── 013-spec-018-external-mode-by-default.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -301,6 +305,7 @@ project_template/
 │   │   ├── 015-browser-login-adapter.md
 │   │   ├── 016-hub-job-events.md
 │   │   ├── 017-framework-messages.md
+│   │   ├── 018-external-mode-by-default.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -487,6 +492,7 @@ project_template/
 │   ├── test_spec015.py
 │   ├── test_spec016.py
 │   ├── test_spec017.py
+│   ├── test_spec018.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py
