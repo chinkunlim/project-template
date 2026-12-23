@@ -13,10 +13,44 @@
 """
 from __future__ import annotations
 
+import sys
+import os
 import argparse
 import html
 from pathlib import Path
 import re
+
+
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
+
+
+def tr(key: str, **values: object) -> str:
+    """A framework message in the project's language (SPEC-017, ROADMAP R-10).
+
+    Args:
+        key: Message key in `.agents/lib/messages.py`.
+        **values: Values for the message's fields.
+
+    Returns:
+        The message text (run from the project root, so its language setting applies).
+    """
+    lib = str(framework_lib(Path.cwd()))
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+    import messages  # type: ignore
+
+    return str(messages.t(key, Path.cwd(), **values))
 
 
 def render_web_index_html(title: str) -> str:
@@ -383,9 +417,9 @@ def main() -> int:
         folder = Path(args.gallery)
         count = len([p for p in folder.glob("*.html") if p.name != GALLERY_NAME])
         if not 3 <= count <= 5:
-            print(f"⚠️ {folder} 有 {count} 版原型；建議 3～5 版讓使用者比較")
+            print(tr('frontend.too_many', folder=folder, count=count))
         (folder / GALLERY_NAME).write_text(render_gallery(folder), encoding="utf-8")
-        print(f"✅ 已產生 {folder / GALLERY_NAME}（{count} 版）：打開給使用者選")
+        print(tr('frontend.prototypes', folder=folder / GALLERY_NAME, count=count))
         return 0
 
     if args.scaffold:
@@ -394,16 +428,16 @@ def main() -> int:
         (out_dir / "index.html").write_text(render_web_index_html(args.title), encoding="utf-8")
         (out_dir / "styles.css").write_text(render_web_styles_css(), encoding="utf-8")
         (out_dir / "app.js").write_text(render_web_app_js(), encoding="utf-8")
-        print(f"✅ 已產生 Web App 前端骨架於：{out_dir} (index.html, styles.css, app.js)")
+        print(tr('frontend.scaffolded', out_dir=out_dir))
         return 0
 
     check_target = Path(args.check or "src")
     if not check_target.exists():
-        print(f"ℹ️ 目標路徑 {check_target} 尚無前端檔案。")
+        print(tr('frontend.no_files', check_target=check_target))
         return 0
     issues = check_web_guidelines(check_target)
     if not issues:
-        print("✅ 前端工程與無障礙檢查通過 (Vercel Web Design Guidelines)！")
+        print(tr('frontend.check_ok'))
         return 0
     for issue in issues:
         print(f"  ⚠️ {issue}")

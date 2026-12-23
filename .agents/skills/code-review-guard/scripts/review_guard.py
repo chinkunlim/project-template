@@ -105,6 +105,24 @@ LOGGER_FIX = {
 }
 
 
+def tr(key: str, **values: object) -> str:
+    """A framework message in the project's language (SPEC-017, ROADMAP R-10).
+
+    Args:
+        key: Message key in `.agents/lib/messages.py`.
+        **values: Values for the message's fields.
+
+    Returns:
+        The message text (run from the project root, so its language setting applies).
+    """
+    lib = str(framework_lib(Path.cwd()))
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+    import messages  # type: ignore
+
+    return str(messages.t(key, Path.cwd(), **values))
+
+
 def framework_lib(root: Path) -> Path:
     """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
 
@@ -1132,7 +1150,7 @@ def print_report(issues: list[dict], quiet: bool) -> None:
     if not quiet:
         print("=" * 64 + "\n🛡️  Code Review Guard\n" + "=" * 64)
         if not issues:
-            print("✅ 沒有發現問題（註解、分層、秘密、函式大小皆符合設定）。")
+            print(tr('review.clean'))
     for item in shown:
         icon = "🚨" if item["severity"] == "CRITICAL" else "⚠️"
         rule = f" [{item['rule']}] 修正：{item['fix']}" if item.get("rule") else ""

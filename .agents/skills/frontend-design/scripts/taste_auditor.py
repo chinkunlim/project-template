@@ -16,6 +16,8 @@ Taste Skill — Anti-Slop 前端設計基因產生器與 UI 品味審查工具 (
 """
 from __future__ import annotations
 
+import sys
+import os
 import argparse
 import json
 from pathlib import Path
@@ -121,6 +123,38 @@ BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 HEX_RE = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 GRID_RULE = "[Spacing] 間距不在 8pt 網格上（8 的倍數，細部可用 4px）：一致的間距讓畫面有節奏、視線好走（R5.9 設計師清單）。"
 CONTRAST_RULE = "[Contrast] 文字和背景對比不到 4.5:1（WCAG AA）：小字、弱視或強光下看不清，請加深文字或調整背景。"
+
+
+def framework_lib(root: Path) -> Path:
+    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
+
+    Args:
+        root: Project root directory.
+
+    Returns:
+        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
+    """
+    own = root / ".agents" / "lib"
+    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
+    return own if own.is_dir() or not shared else Path(shared) / "lib"
+
+
+def tr(key: str, **values: object) -> str:
+    """A framework message in the project's language (SPEC-017, ROADMAP R-10).
+
+    Args:
+        key: Message key in `.agents/lib/messages.py`.
+        **values: Values for the message's fields.
+
+    Returns:
+        The message text (run from the project root, so its language setting applies).
+    """
+    lib = str(framework_lib(Path.cwd()))
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+    import messages  # type: ignore
+
+    return str(messages.t(key, Path.cwd(), **values))
 
 
 def off_grid(value: str) -> list[int]:
@@ -347,7 +381,7 @@ def main() -> int:
             out_path = Path(args.out)
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(css + "\n", encoding="utf-8")
-            print(f"✅ 已將 '{args.preset}' 設計 Token 寫入：{out_path}")
+            print(tr('taste.tokens_written', preset=args.preset, out_path=out_path))
         else:
             print(css)
         return 0
@@ -359,14 +393,14 @@ def main() -> int:
         return 0
 
     print("=" * 64)
-    print(f"🎨 【Taste Skill — Anti-Slop UI 品味審查報告】 目標: {audit_target}")
+    print(tr('taste.report', audit_target=audit_target))
     print(f"🏆 UI Taste Score: {score} / 100")
     print("=" * 64)
     if not findings:
-        print("✅ 未偵測到 AI Slop 樣板特徵（通過字體、色彩、陰影與動態曲線檢查）！")
+        print(tr('taste.clean'))
     else:
         for item in findings[:15]:
-            print(f"  ⚠️ {item['file']}:L{item['line']} (-{item['penalty']}分) ➔ {item['message']}")
+            print(tr('taste.finding', file=item['file'], line=item['line'], penalty=item['penalty'], message=item['message']))
     return 0 if score >= 70 else 1
 
 
