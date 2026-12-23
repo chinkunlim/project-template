@@ -26,3 +26,4 @@
 | [ADR-012](012-evaluate-copier-for-template-updates.md) | 框架更新時，專案改過的檔案用三方合併（不改用 copier） | Accepted | 2026-12-22 | `.agents/bin/update_framework.py`（衝突檔的處理） |
 | [ADR-013](013-update-removes-retired-files-and-migrates-agents-md.md) | 框架更新會移除退役檔、把舊格式 AGENTS.md 換成新格式 | Accepted | 2026-12-22 | `.agents/bin/update_framework.py`（`retire_files`、`migrate_agents_md`）、`.agents/lib/agents_md.py`、`src/project_template/services/update_all.py` |
 | [ADR-014](014-external-mode-by-default.md) | 新專案預設使用 external 框架模式 | Accepted | 2026-12-23 | `src/project_template/services/scaffold.py`（`use_external_framework`、`seed_framework_cache`）、`entrypoints/init_cli.py`（`--framework`）、`.agents/bin/framework_cmd.py`（`framework_references`） |
+| [ADR-015](015-agent-deny-list-without-hook.md) | AI 助手的防注入防線用 deny 清單，不加 PreToolUse hook | Accepted | 2026-12-23 | `.agents/lib/agent_permissions.py`、`.agents/bin/sync_agent_adapters.py`（`write_permissions`）、`.agents/bin/doctor.py` |

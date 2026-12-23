@@ -117,7 +117,7 @@ class Run:
         fields["heartbeat_at"] = self.clock()
         names = ", ".join(f"{k} = ?" for k in fields)
         with connect(self.db) as conn:
-            conn.execute(f"UPDATE runs SET {names} WHERE run_id = ?", (*fields.values(), self.run_id))  # noqa: S608 (fixed names)
+            conn.execute(f"UPDATE runs SET {names} WHERE run_id = ?", (*fields.values(), self.run_id))  # noqa: S608  # guard: allow[UnsafeExec] 欄位名稱是程式內固定的，值用 ? 參數
 
     def step(self, phase: str, n: int | None = None, message: str = "") -> None:
         """Record the current step.

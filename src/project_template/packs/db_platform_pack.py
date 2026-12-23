@@ -45,7 +45,7 @@ def apply_sqlite_pragmas(engine: Engine) -> None:
         """
         cursor = dbapi_connection.cursor()
         for pragma in ("journal_mode=WAL", "busy_timeout=5000", "foreign_keys=ON", "synchronous=NORMAL"):
-            cursor.execute(f"PRAGMA {{pragma}}")
+            cursor.execute(f"PRAGMA {{pragma}}")  # guard: allow[UnsafeExec] PRAGMA 不能參數化，值固定
         cursor.close()
 '''
 

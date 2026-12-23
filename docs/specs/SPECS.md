@@ -28,4 +28,4 @@
 | [`016-hub-job-events.md`](016-hub-job-events.md) | Implemented | 總控台用 SSE 顯示長工作進度 |
 | [`017-framework-messages.md`](017-framework-messages.md) | Implemented | 框架訊息集中管理（中文／英文）第一階段 |
 | [`018-external-mode-by-default.md`](018-external-mode-by-default.md) | Implemented | 新專案預設使用 external 框架模式 |
-| [`019-prompt-injection-defenses.md`](019-prompt-injection-defenses.md) | Draft | 防範提示注入：AI 助手防線與程式檢查 |
+| [`019-prompt-injection-defenses.md`](019-prompt-injection-defenses.md) | Implemented | 防範提示注入：AI 助手防線與程式檢查 |

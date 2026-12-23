@@ -68,9 +68,9 @@ export async function openBrowser(inputId, start) {
  * @returns {void}
  */
 export function drawChoices() {
-  $("c-stack").innerHTML = state.info.stacks.map((s) => `<option value="${s}">${esc(STACKS[s] || s)}</option>`).join("");
-  $("m-stack").innerHTML = `<option value="">自動偵測</option>` + $("c-stack").innerHTML;
-  $("c-addons").innerHTML = state.info.addons.map((a) => `<label class="check" data-addon="${a}"><input type="checkbox" value="${a}">${esc(ADDONS[a] || a)}</label>`).join("");
+  $("c-stack").innerHTML = state.info.stacks.map((s) => `<option value="${esc(s)}">${esc(STACKS[s] || s)}</option>`).join("");
+  $("m-stack").innerHTML = `<option value="">自動偵測</option>` + $("c-stack").innerHTML;  // guard: allow[UntrustedHtml] 複製上一行已跳脫的選項
+  $("c-addons").innerHTML = state.info.addons.map((a) => `<label class="check" data-addon="${esc(a)}"><input type="checkbox" value="${esc(a)}">${esc(ADDONS[a] || a)}</label>`).join("");
   const optional = state.info.skills.filter((s) => s.tier === "optional");
   $("c-skills").innerHTML = optional.map((s) => `<label class="check"><input type="checkbox" value="${esc(s.name)}"><span><code>${esc(s.name)}</code><br><span class="hint">${esc(s.trigger)}</span></span></label>`).join("") || "<span class='hint'>（沒有選用的 skills）</span>";
   updateAddons();

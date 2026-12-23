@@ -18,7 +18,7 @@ export function populateFeedbackProjects(rows) {
   const prev = sel.value;
   const live = rows.filter((r) => r.exists).map((r) => `<option value="${esc(r.name)}">${esc(r.name)}</option>`);
   live.push('<option value="master">01 project_template（母版）</option>');
-  sel.innerHTML = live.join("");
+  sel.innerHTML = live.join("");  // guard: allow[UntrustedHtml] live 的每一項都在上面用 esc() 組好
   if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
 }
 
@@ -57,7 +57,7 @@ export function drawLauncher(rows) {
     $("w-cards").innerHTML = "<span class='hint'>目前追蹤專案中未偵測到 FastAPI 網頁服務。</span>";
     return;
   }
-  $("w-cards").innerHTML = services.map((s) => {
+  $("w-cards").innerHTML = services.map((s) => {  // guard: allow[UntrustedHtml] 卡片裡的 ${} 都經過 esc()，stateLabel／chipCls 是固定文字
     const stateLabel = s.running ? (s.managed ? `運行中 (PID ${esc(s.pid)})` : "運行中（外部）") : "未啟動";
     const chipCls = s.running ? "ok" : "";
     const mainBtn = s.running
@@ -188,7 +188,7 @@ const PROJECT_ACTIONS = [["status", "狀態"], ["scan", "掃描"], ["doctor", "d
 function drawProjectSummary(rows) {
   const live = rows.filter((r) => r.exists);
   const updates = live.filter((r) => (state.updates[r.path] || "").startsWith("可更新")).length;
-  $("p-summary").innerHTML = [
+  $("p-summary").innerHTML = [  // guard: allow[UntrustedHtml] 只有固定文字與計數
     `<span class="chip">${live.length} 個專案</span>`,
     `<span class="chip ${live.some((r) => r.dirty) ? "warn" : "ok"}">${live.filter((r) => r.dirty).length} 個有未 commit 修改</span>`,
     `<span class="chip ${live.some((r) => r.ahead) ? "warn" : "ok"}">${live.filter((r) => r.ahead).length} 個未推送</span>`,
@@ -297,8 +297,8 @@ export function rememberUpdates(rows) {
  */
 export function drawUpdate(rows) {
   if (!rows || !rows.length) { $("u-table").innerHTML = "<tr><td class='hint'>沒有找到專案。</td></tr>"; $("u-apply-row").hidden = true; return; }
-  $("u-table").innerHTML = "<tr><th>專案</th><th>版本</th><th>更新</th><th>新增</th><th>衝突</th><th>母版已移除</th><th>狀態</th></tr>" + rows.map((r) => `
-    <tr><td>${esc(r.name)}</td><td>v${esc(r.current)} → v${esc(r.target)}</td><td>${r.update}</td><td>${r.add}</td><td>${r.conflict}</td>
+  $("u-table").innerHTML = "<tr><th>專案</th><th>版本</th><th>更新</th><th>新增</th><th>衝突</th><th>母版已移除</th><th>狀態</th></tr>" + rows.map((r) =>  // guard: allow[UntrustedHtml] 文字欄位都經過 esc()，其餘是計數
+    `    <tr><td>${esc(r.name)}</td><td>v${esc(r.current)} → v${esc(r.target)}</td><td>${r.update}</td><td>${r.add}</td><td>${r.conflict}</td>
     <td>${r.removed}${r.removed_files.length ? `<br><span class="hint">${r.removed_files.map(esc).join("<br>")}</span>` : ""}</td><td>${esc(r.status)}</td></tr>`).join("");
   $("u-apply-row").hidden = !rows.some((r) => r.status.startsWith("可更新"));
 }

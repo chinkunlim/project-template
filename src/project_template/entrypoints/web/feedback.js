@@ -16,7 +16,7 @@ export async function loadFeedback() {
     const data = await api("GET", `/api/feedback?root=${encodeURIComponent($("f-root").value)}&all=${$("f-all").checked ? 1 : 0}`);
     state.feedbackItems = data.items || [];
     say("f-msg", `掃描 ${data.scanned} 個專案，共 ${state.feedbackItems.length} 條。可直接在右側按鈕切換狀態。`);
-    $("f-table").innerHTML = state.feedbackItems.length
+    $("f-table").innerHTML = state.feedbackItems.length  // guard: allow[UntrustedHtml] 文字欄位都經過 esc()，idx 是索引
       ? "<tr><th>日期</th><th>專案</th><th>建議</th><th>來源</th><th>狀態</th><th>操作</th></tr>" + state.feedbackItems.map((i, idx) => `
         <tr><td>${esc(i.date)}</td><td>${esc(i.project)}<br><span class="hint">v${esc(i.version)}</span></td><td>${esc(i.text)}<br><span class="hint">${esc(i.file)}</span></td>
         <td>${esc(i.source)}</td><td><span class="chip ${i.status.startsWith("已採用") ? "ok" : (i.status.startsWith("待決定") ? "warn" : "")}">${esc(i.status)}</span></td>

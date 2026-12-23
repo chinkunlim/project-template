@@ -1,8 +1,8 @@
 # SPEC-019：防範提示注入：AI 助手防線與程式檢查
 
-- **狀態**：Draft <!-- Draft | Approved | Implemented | Deprecated -->
+- **狀態**：Implemented <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-23
-- **相關任務 / ADR**：TASK-031 / （實作時若決定 deny 清單的範圍或 hook 做法，另寫 ADR）
+- **相關任務 / ADR**：TASK-031 / [ADR-015](../adr/015-agent-deny-list-without-hook.md)
 - **工作規模**：module（理由：新增核心規則、改變 `sync` 產生的 `.claude/settings.json`、新增每個專案都會跑的 code-review-guard 檢查；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）
 
 ## 1. 目標
@@ -37,10 +37,12 @@
   - 只動專案層的檔案，不碰使用者層的 `~/.claude/settings.json`（沿用現有原則）。
 - **R3**：框架 deny 清單放在一個常數（或 `.agents/lib` 的資料檔），初版內容：
   - 讀取憑證與秘密：`Read(./.env)`、`Read(./.env.local)`、`Read(~/.ssh/**)`、`Read(~/.aws/**)`、`Read(~/.config/<專案名>/**)`（`<專案名>` 由 `sync` 依 `[project] name` 代入，對應 RULE-CORE-005 的憑證位置）。
-  - 下載後直接執行：`Bash(curl:* | sh)`、`Bash(curl:* | bash)`、`Bash(wget:* | sh)`、`Bash(wget:* | bash)`。
-  - 違反 RULE-CORE-008 的安裝：`Bash(sudo:*)`、`Bash(pip install:*)`、`Bash(npm:*)`、`Bash(npx:*)`。
-  - 不可逆的推送：`Bash(git push --force:*)`、`Bash(git push -f:*)`。
+  - 下載後直接執行：`Bash(curl * | sh)`、`Bash(curl * | bash)`、`Bash(wget * | sh)`、`Bash(wget * | bash)`。
+  - 違反 RULE-CORE-008 的安裝：`Bash(sudo *)`、`Bash(pip install *)`、`Bash(npm *)`、`Bash(npx *)`。
+  - 不可逆的推送：`Bash(git push --force*)`、`Bash(git push -f*)`。
   - `.env.example` 不在清單內，助手仍可讀寫範例設定。
+  - 萬用字元用 Claude Code 的 `*` 寫法（可出現在任何位置），不用只能放在結尾的 `:*`。
+  - 清單放在 `.agents/lib/agent_permissions.py` 的 `FRAMEWORK_DENY`。
 - **R4**：`agentctl doctor`（或 `scan`）檢查專案 `.claude/settings.json` 是否包含全部框架 deny 項目；缺少時列出缺哪幾項，並提示執行 `python3 scripts/agentctl.py sync`。
 - **R5**：`update_framework`／`update_all` 更新專案時，AGENTS.md 依 ADR-013 的遷移帶入 RULE-CORE-017；更新後執行 `sync`，補上 deny 清單。
 
@@ -80,7 +82,7 @@
 ## 4. 介面 / API
 
 - `python3 scripts/agentctl.py sync`：輸出多一行，例如 `.claude/settings.json：補上 3 項 deny`；沒有變更時不輸出。
-- `python3 scripts/agentctl.py doctor`：缺少時輸出 `⚠️ .claude/settings.json 缺少框架 deny 項目：Read(./.env)、Bash(sudo:*)；執行 python3 scripts/agentctl.py sync`。
+- `python3 scripts/agentctl.py doctor`：缺少時輸出 `⚠️ .claude/settings.json 缺少框架 deny 項目：Read(./.env)、Bash(sudo *)；執行 python3 scripts/agentctl.py sync`。
 - code-review-guard 新訊息格式（沿用既有的 `(嚴重度, 行號, 訊息)`）：
   - `[UntrustedHtml] 不可信內容寫進 innerHTML；文字用 textContent，HTML 用 safe.js 的 escHtml／renderUntrusted（RULE-SEC-040）`
   - `[UnsafeExec] subprocess 帶 shell=True 且指令是動態字串；改用參數串列、不要 shell（RULE-SEC-042）`
@@ -91,7 +93,7 @@
 {
   "permissions": {
     "allow": ["Bash(uv run:*)"],
-    "deny": ["Bash(rm -rf /)", "Read(./.env)", "Read(./.env.local)", "Bash(sudo:*)"]
+    "deny": ["Bash(rm -rf /)", "Read(./.env)", "Read(./.env.local)", "Bash(sudo *)"]
   },
   "hooks": { "SessionStart": ["…"] }
 }
@@ -114,9 +116,9 @@
   - **When** 執行 `agentctl sync` 兩次
   - **Then** 使用者項目原樣保留、順序不變，`Read(./.env)` 不重複；第二次執行檔案沒有變化
 - **S4（doctor 回報缺項）**：
-  - **Given** `.claude/settings.json` 少了 `Bash(sudo:*)`
+  - **Given** `.claude/settings.json` 少了 `Bash(sudo *)`
   - **When** 執行 `agentctl doctor`
-  - **Then** 輸出列出 `Bash(sudo:*)` 並提示 `agentctl sync`；全部齊全時不輸出這項警告
+  - **Then** 輸出列出 `Bash(sudo *)` 並提示 `agentctl sync`；全部齊全時不輸出這項警告
 - **S5（UntrustedHtml 抓到動態內容）**：
   - **Given** JS 檔有 `el.innerHTML = reply;`、`el.insertAdjacentHTML("beforeend", \`<p>${t}</p>\`)`
   - **When** 執行 code-review-guard
@@ -148,6 +150,15 @@
 
 ## 6. 未決問題
 
-1. **要不要加 PreToolUse hook**：deny 清單用字串比對，`curl x|sh`（不加空白）或 `bash -c "$(curl …)"` 這類寫法擋不住。可以另外加一個 PreToolUse hook（`agentctl guard bash`），解析指令後再判斷，比較可靠，但每次執行指令都會多跑一個 Python 程序。初版先只做 deny 清單？
-2. **讀 `.env` 要不要擋**：擋掉可以避免秘密進到對話，但助手有時需要確認 `.env` 有沒有某個鍵。另一種做法是只擋讀取，加鍵改用 `agentctl` 指令（例如 `agentctl env set KEY`，值由使用者自己輸入）。初版先擋讀取？
-3. **既有專案若已有「允許讀 .env」的 allow 項目**：Claude Code 的 deny 優先於 allow，所以補上 deny 後原本的 allow 會失效。要先在 `sync` 輸出提醒，還是直接補上？
+- 無。使用者 2026-12-23 決定（原本的三個問題）：
+  1. **PreToolUse hook**：初版不加，只做 deny 清單；字串比對擋不住的寫法（`curl x|sh`、`bash -c "$(curl …)"`）由 RULE-CORE-017 的人工判斷負責，之後需要再另開規格。
+  2. **讀 `.env`**：擋讀取（R3 的 `Read(./.env)`、`Read(./.env.local)`）；`.env.example` 不擋。
+  3. **既有的 allow 項目**：照樣補上 deny；`sync` 發現專案的 `permissions.allow` 有項目會被新的 deny 蓋過時（例如 `Read(./.env)`），印一行提醒，列出哪些 allow 會失效（見 R11、S12）。
+
+### 決定後補上的需求與場景
+
+- **R11**：`sync` 補 deny 時，若 `permissions.allow` 有與框架 deny 項目完全相同的項目，印出 `⚠️ .claude/settings.json 的 allow 項目 <項目> 會被框架 deny 蓋過（deny 優先）`；不刪除那個 allow 項目。
+- **S12（allow 被蓋過時提醒）**：
+  - **Given** `.claude/settings.json` 的 `allow` 有 `Read(./.env)`
+  - **When** 執行 `agentctl sync`
+  - **Then** 補上 `Read(./.env)` 到 deny，allow 項目保留，輸出提醒那一項會失效
