@@ -46,6 +46,15 @@
 | **C5** | **脆弱外部依賴與瀏覽器自動化維護模式** | 無公開 API、仰賴 Playwright / Chrome CDP 操作第三方網頁的專案 | `note-studio`：`src/note_studio/adapters/gemini/README_FOR_AGENTS.md`、`selectors.py`、`scripts/probe_gemini_dom.py` | Adapter 目錄附 `README_FOR_AGENTS.md` 維護契約、選取器支援 `$DATA_DIR/<adapter>-override/` 熱覆寫、附純唯讀探查腳本與失敗 DOM 快照、平行任務使用獨立暫存 profile 並以回覆數 Baseline 防讀舊回合 |
 | **C6** | **可攜式純設定 Profile 匯出入與使用者層級 `DATA_DIR` 遷移** | 需在多台電腦間分享設定或讓使用者在 UI 自訂切換資料磁碟的專案 | `note-studio`：`services/profile_service.py`、`services/data_migrator.py`（ADR-010） | 分離純設定與密鑰／業務資料之 JSON/ZIP Profile，並支援經 `~/.config/<project>/` 動態覆寫 `DATA_DIR` 搭配無損遷移服務 |
 
+
+> **2026-12-23 決定（使用者要求處理 C2–C6）**：
+> - **C2** 部分採用 → [RULE-DATA-010](standards/coding/data_guard.md)（staging → promote、定稿不被重跑覆寫）；封存不刪除已有 RULE-DATA-008、RULE-CODE-055。
+> - **C3** 不另外採用：心跳、看門狗、stalled 已有 RULE-CODE-070、RULE-CODE-072，單一排程器有 RULE-WEB-038，進度推送有 SPEC-016；暫停續傳屬各專案的流程。
+> - **C4** 採用 → [RULE-AI-003](standards/LOCAL_AI_ENVIRONMENT.md)（prompt 單一來源、輸出契約驗證）；防靜默降級已在 RULE-CODE-095。
+> - **C5** 採用 → [RULE-CODE-097](standards/coding/browser_automation.md)（README_FOR_AGENTS、選擇器覆寫、DOM 快照、唯讀探查、獨立 profile）；登入瀏覽器的骨架已有 SPEC-015。
+> - **C6** 不採用：資料匯出入已有 db 套件的 transfer；從 `~/.config` 改 DATA_DIR 會和 RULE-CORE-006（DATA_DIR 在 `.env`）衝突，留給需要的專案自己做。
+> - 來源專案 note-studio 已終止、整合到其他專案，不再回寫它的 TEMPLATE_FEEDBACK.md。
+
 ---
 
 ## 後續評估與合併流程

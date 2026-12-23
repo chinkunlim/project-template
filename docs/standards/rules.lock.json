@@ -9,6 +9,11 @@
     "manual": true,
     "len": 41
   },
+  "RULE-AI-003": {
+    "file": "docs/standards/LOCAL_AI_ENVIRONMENT.md",
+    "manual": true,
+    "len": 140
+  },
   "RULE-ARCH-001": {
     "file": "docs/standards/architecture/layers.md",
     "manual": true,
@@ -449,6 +454,11 @@
     "manual": true,
     "len": 42
   },
+  "RULE-CODE-097": {
+    "file": "docs/standards/coding/browser_automation.md",
+    "manual": true,
+    "len": 200
+  },
   "RULE-COLLAB-001": {
     "file": "docs/standards/MULTI_AGENT_COLLABORATION.md",
     "manual": false,
@@ -653,6 +663,11 @@
     "file": "docs/standards/coding/data_guard.md",
     "manual": true,
     "len": 177
+  },
+  "RULE-DATA-010": {
+    "file": "docs/standards/coding/data_guard.md",
+    "manual": true,
+    "len": 103
   },
   "RULE-DOCS-001": {
     "file": "docs/standards/STANDARDS.md",
