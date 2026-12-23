@@ -9,13 +9,15 @@
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
-| 任務 | 狀態 | 目前/上一位 Agent | 建議接手 | 相關範圍 | 已完成 | 待辦與卡點 |
-|---|---|---|---|---|---|---|
-| **TASK-031**<br/>Prompt injection defenses: agent-side guardrails and review-guard checks | 🟢 `in_progress` | `claude-code` | `-` | `AGENTS.md`, `.agents/bin/sync_agent_adapters.py`, `.agents/skills/code-review-guard`, `docs/standards/security/prompt_injection.md` | - | - |
+> 目前無進行中或待接手任務。可執行 `python3 scripts/agentctl.py task create "任務名稱" --agent <name>` 建立任務。
 
 <!-- LIVE_STATE_END -->
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
+
+### [2026-12-23 10:11 UTC] 完成任務 `TASK-031` — Prompt injection defenses: agent-side guardrails and review-guard checks (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-019 implemented; every scenario has a test
 
 ### [2026-12-23 09:41 UTC] 建立任務 `TASK-031`: Prompt injection defenses: agent-side guardrails and review-guard checks (by `claude-code`)
 - **狀態**: `in_progress`
@@ -28,7 +30,3 @@
 - **下一步**: 母版 ROADMAP 只剩 R-13（每次發版後用 update_all 更新各專案）。各專案 CI 紅燈是專案自己的程式：video R-01、junior R-02（含 Google Fonts 走 CDN）、wk13 R-04、gemini R-16（使用者在 gemini 的對話處理，已給 prompt）。可選
 - **交接備註**: 母版 v3.20.1 已推送、CI 通過、Release Latest；ROADMAP 只剩 R-13
 - **本機對話紀錄**: `.agents/conversations/2026-12-23-1359-claude-code-summary.md`（只在這台電腦）
-
-### [2026-12-23 03:59 UTC] 完成任務 `TASK-030` — Framework update refreshes the GitHub action pins in project workflows (by `claude-code`)
-- **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: (無)

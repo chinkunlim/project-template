@@ -67,6 +67,7 @@ project_template/
 │   │   ├── action_pins.py
 │   │   ├── adr_links.py
 │   │   ├── agent_env.py
+│   │   ├── agent_permissions.py
 │   │   ├── agents_md.py
 │   │   ├── changelog_fragments.py
 │   │   ├── collab.py
@@ -107,6 +108,7 @@ project_template/
 │   │   │   │   └── checks_and_fixes.md
 │   │   │   ├── scripts/
 │   │   │   │   ├── guard_design.py
+│   │   │   │   ├── guard_injection.py
 │   │   │   │   ├── guard_project.py
 │   │   │   │   ├── guard_rules.py
 │   │   │   │   ├── guard_security.py
@@ -213,6 +215,7 @@ project_template/
 │   │   ├── 012-evaluate-copier-for-template-updates.md
 │   │   ├── 013-update-removes-retired-files-and-migrates-agents-md.md
 │   │   ├── 014-external-mode-by-default.md
+│   │   ├── 015-agent-deny-list-without-hook.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -295,6 +298,7 @@ project_template/
 │   │   ├── 011-sse.md
 │   │   ├── 012-plan.md
 │   │   ├── 013-spec-018-external-mode-by-default.md
+│   │   ├── 014-spec-019-prompt-injection-defenses.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -505,6 +509,7 @@ project_template/
 │   ├── test_spec016.py
 │   ├── test_spec017.py
 │   ├── test_spec018.py
+│   ├── test_spec019.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py
