@@ -6,6 +6,20 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-23
+
+### Added
+- feat(init): new projects use the external framework mode by default and fall back to vendored when the framework cannot be fetched (SPEC-018) (TASK-029) (`TASK-029`, by `@claude-code`)
+- feat(messages): move the framework, release and task card messages into the zh-TW/en catalog (R-10 batch 4) (by `@claude-code`)
+- feat(review): check inheritance depth, MCP tools writing stdout, network calls under a lock and ORM imports outside adapters/db (R-24) (by `@claude-code`)
+
+### Changed
+- ci: pin GitHub actions to their Node 24 releases (checkout v7, setup-uv v10, pnpm v6, setup-node v7, setup-go v7) (by `@claude-code`)
+
+### Documentation
+- docs(roadmap): record the R-14 external mode trial on gemini-notebook-study-studio (by `@claude-code`)
+- docs(standards): adopt staging and promote for final outputs, prompt files with output contracts, and browser adapter maintenance notes (FEEDBACK_BACKLOG C2, C4, C5); record why C3 and C6 are not adopted (by `@claude-code`)
+
 ## [3.17.4] - 2026-12-23
 
 ### Fixed
