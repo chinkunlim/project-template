@@ -6,6 +6,16 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-23
+
+### Added
+- feat(messages): move the docs, finish, doctor, skill and update messages into the zh-TW/en catalog (R-10 batch 5) (by `@claude-code`)
+- feat(messages): move the spec trace, setup, resource, conversation and adapter sync messages into the zh-TW/en catalog (R-10 batch 6) (by `@claude-code`)
+- feat(review): check web framework imports in services, plain StaticFiles, mutable domain dataclasses and long if/elif dispatch chains (R-25) (by `@claude-code`)
+
+### Fixed
+- fix(update): count only conflicts still left as *.template, so an update whose conflicts merged by themselves is committed (ISSUE-048) (by `@claude-code`)
+
 ## [3.18.0] - 2026-12-23
 
 ### Added
