@@ -312,3 +312,7 @@
 ### [2026-12-22 18:09 UTC] 完成任務 `TASK-027` — Hub shows long job progress over SSE (R-23) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: SPEC-016 implemented; every scenario has a test
+
+### [2026-12-22 18:09 UTC] 建立任務 `TASK-028`: Framework messages in one catalog with zh-TW and en (R-10 phase 1) (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `.agents/lib, .agents/bin`

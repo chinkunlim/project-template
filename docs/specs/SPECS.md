@@ -27,3 +27,4 @@
 | [`015-browser-login-adapter.md`](015-browser-login-adapter.md) | Implemented | api-adapter-scaffold 加上需要登入的網站 |
 | [`016-hub-job-events.md`](016-hub-job-events.md) | Implemented | 總控台用 SSE 顯示長工作進度 |
 | [`017-framework-messages.md`](017-framework-messages.md) | Implemented | 框架訊息集中管理（中文／英文）第一階段 |
+| [`018-external-mode-by-default.md`](018-external-mode-by-default.md) | Implemented | 新專案預設使用 external 框架模式 |

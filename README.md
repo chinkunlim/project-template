@@ -205,7 +205,7 @@ my_app/
 8. **可擴充、可升級**：Skills 分 core / stack / optional（`.agents/skills/catalog.json`）；`agentctl update --from <母版>` 依 `framework.lock` 只更新未被專案修改的檔案；專案改過的檔案用三方合併（ADR-012），兩邊改到同一行才另存 `*.template`。
    - **規則交給工具、在對的時機出現（SPEC-010）**：新專案的 ruff 多檢查吞掉例外、時區、print、私有成員與注入；動到 `services`、`adapters`、`entrypoints`、`adapters/db`、`web` 時，巢狀 `CLAUDE.md`、`commit` 與 `check --changed` 列出那個資料夾的人工規則；`check` 自動更新產生的檔案；`spec done`、`issue new --symptom … --test …` 一個指令完成。
    - **協作安全與自動紀錄（SPEC-011）**：`commit` 不會提交其他 Agent 進行中任務的檔案；任務卡與看板原子寫入加鎖；Claude Code 的 hook 自動保存對話、WIP 快照與 `docs/history/` 摘要；`conversations bundle` 產生交接包；`records check|renumber` 處理平行工作的撞號；母版測試平行執行（約 1.5 分鐘）。
-   - **框架放在專案外（選用）**：`agentctl framework mode external --yes` 把 `.agents/bin`、`.agents/lib`（約 1.6 萬行）移出專案，改用 `~/.cache/agentctl/<版本>/`（依 `framework.lock` 的版本從 `[framework] source` 取一次，之後離線可用，多版本並存）；Agent 搜尋與圖譜只看到專案自己的程式。`framework mode vendored --yes` 切回。新專案預設仍是 vendored（SPEC-009、ADR-011）。
+   - **框架放在專案外（新專案預設）**：新專案的 `.agents/bin`、`.agents/lib`（約 2 萬行）不放進專案，改用 `~/.cache/agentctl/<版本>/`（依 `framework.lock` 的版本從 `[framework] source` 取一次，之後離線可用，多版本並存）；Agent 搜尋與圖譜只看到專案自己的程式。建立時取不到框架（離線、版本還沒推送）會先用 vendored 並提示。`init_project.py --framework vendored` 建立時就複製進專案；既有專案用 `agentctl framework mode external|vendored --yes` 切換（SPEC-009、SPEC-018、ADR-011、ADR-014）。
    - **從 v3.0 升級**：v3.1 把框架腳本從 `scripts/` 搬到 `.agents/bin/`、hooks 搬到 `.agents/hooks/`。`update` 會移除沒改過的舊 `scripts/*.py`（改過的封存到 `.agents/retired/`，ADR-013）；接著執行 `python3 scripts/agentctl.py doctor --fix` 切換 hooks（`scripts/update_all.py --apply` 會自動做這一步）。
    - **從 v3.6 升級（SPEC-013）**：母版刪掉的框架檔（例如 v3.13 拆掉的三份大規範檔），沒改過的直接移除、改過的封存到 `.agents/retired/`；`AGENTS.md` 還是舊格式（沒有 `RULE-CORE` 編號）時，舊檔封存為 `.agents/retired/AGENTS.v<舊版本>.md` 並改用新格式，訊息會列出要搬到 `PROJECT_RULES.md` 的章節。`update_all --apply` 更新後若只有專案自己的程式檢查沒過（分層、imports、lint 等），照樣 commit，並把待修項目寫進該專案的 ROADMAP。
    - **從 v3.1 升級到 v3.2**：v3.2 的母版本身改成新專案的結構（框架檔案在 `.agents/`、`docs/standards/`，母版程式在 `src/project_template/`，指令在 `scripts/`）。v3.1 專案裡的 `agentctl update` 不認得新結構，**第一次請在母版執行 `python3 scripts/update_all.py`**（它用母版自己的更新程式處理每個專案）；更新後專案內的 `agentctl update --from` 也能用。
@@ -284,7 +284,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->458<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
+母版目前有 <!-- fact:tests -->464<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->236<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
 
 ```bash
 python3 tests/test_framework.py -v

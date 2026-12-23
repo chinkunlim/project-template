@@ -1112,7 +1112,7 @@ class UvIntegrationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "uvapp"
             env = {k: v for k, v in os.environ.items() if k != "TEMPLATE_SKIP_UV_LOCK"}
-            res = subprocess.run([sys.executable, str(TEMPLATE_ROOT / "scripts" / "init_project.py"), "--target", str(target), "--with", "web", "gas", "api", "db", "ollama", "evals"],
+            res = subprocess.run([sys.executable, str(TEMPLATE_ROOT / "scripts" / "init_project.py"), "--target", str(target), "--framework", "vendored", "--with", "web", "gas", "api", "db", "ollama", "evals"],
                                  capture_output=True, text=True, env=env)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             self.assertTrue((target / "uv.lock").exists())
@@ -1180,7 +1180,8 @@ class UpdateAllTest(unittest.TestCase):
             run(tpl, "git", "add", "-A")
             run(tpl, "git", "commit", "-qm", "template", env=git_env)
             for name in ("alpha", "beta", "gamma"):
-                res = run(tpl, "scripts/init_project.py", "--target", str(base / "projects" / name), "--stack", "generic")
+                res = run(tpl, "scripts/init_project.py", "--target", str(base / "projects" / name), "--stack", "generic",
+                          "--framework", "vendored")
                 self.assertEqual(res.returncode, 0, res.stderr)
             doctor = tpl / ".agents" / "bin" / "doctor.py"
             doctor.write_text(doctor.read_text(encoding="utf-8") + "\n# template improvement\n", encoding="utf-8")
@@ -1373,7 +1374,8 @@ class TrackedProjectsTest(unittest.TestCase):
         run(tpl, "git", "add", "-A")
         run(tpl, "git", "commit", "-qm", "template")
         for target in (base / "projects" / "inside", base / "elsewhere" / "outside"):
-            res = run(tpl, "scripts/init_project.py", "--target", str(target), "--stack", "generic", env={"TEMPLATE_NO_REGISTRY": "1"})
+            res = run(tpl, "scripts/init_project.py", "--target", str(target), "--stack", "generic", "--framework", "vendored",
+                      env={"TEMPLATE_NO_REGISTRY": "1"})
             self.assertEqual(res.returncode, 0, res.stderr)
         outside = base / "elsewhere" / "outside"
         self.assertNotIn("outside", {p["name"] for p in ts.list_projects(base / "projects")}, "not registered yet")
@@ -1569,7 +1571,7 @@ class TemplateLoggingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / "data"
             target = Path(tmp) / "projects" / "logged_app"
-            res = run(TEMPLATE_ROOT, "scripts/init_project.py", "--target", str(target), "--stack", "generic", "--no-git",
+            res = run(TEMPLATE_ROOT, "scripts/init_project.py", "--target", str(target), "--stack", "generic", "--no-git", "--framework", "vendored",
                       env={"TEMPLATE_DATA_DIR": str(data), "LOG_TO_FILE": "true", "LOG_LEVEL": "INFO"})
             self.assertEqual(res.returncode, 0, res.stderr)
             log = (data / "logs" / "app.log").read_text(encoding="utf-8")
@@ -1587,7 +1589,7 @@ class TemplateLoggingTest(unittest.TestCase):
             target = Path(tmp) / "busy"
             target.mkdir()
             (target / "keep.txt").write_text("x", encoding="utf-8")
-            res = run(TEMPLATE_ROOT, "scripts/init_project.py", "--target", str(target), "--stack", "generic", "--no-git",
+            res = run(TEMPLATE_ROOT, "scripts/init_project.py", "--target", str(target), "--stack", "generic", "--no-git", "--framework", "vendored",
                       env={"TEMPLATE_DATA_DIR": str(data), "LOG_TO_FILE": "true"})
             self.assertEqual(res.returncode, 1)
             self.assertEqual(res.stderr.count("not empty"), 1, res.stderr)

@@ -9,3 +9,4 @@
 | 2026-12-22 17:46 | `claude-code` | [自動保存（SessionEnd） — `claude-code` 2026-12-22T09:46:14Z](2026-12-22-claude-code-8143f6f9.md) | SessionEnd |
 | 2026-12-22 23:47 | `claude-code` | [自動保存（SessionEnd） — `claude-code` 2026-12-22T15:47:24Z](2026-12-22-claude-code-ad1451d0.md) | SessionEnd |
 | 2026-12-22 23:48 | `claude-code` | [自動保存（SessionEnd） — `claude-code` 2026-12-22T15:48:58Z](2026-12-22-claude-code-616e1eb5.md) | SessionEnd |
+| 2026-12-23 03:59 | `claude-code` | [自動保存（PreCompact） — `claude-code` 2026-12-22T19:59:26Z](2026-12-23-claude-code-ba9d965c.md) | PreCompact |

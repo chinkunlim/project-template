@@ -46,7 +46,7 @@ from project_template.config.framework import (
     template_source,
     write_lock,
 )
-from project_template.config.settings import TEMPLATE_ROOT, env_flag, env_value
+from project_template.config.settings import TEMPLATE_ROOT, env_flag, env_value, env_without
 from project_template.packs.docs_templates import docs_skeleton
 from project_template.packs.language_packs import generate_stack_files
 from project_template.packs.project_docs import (
@@ -93,6 +93,8 @@ class ScaffoldOptions:
         data_dir: Explicit data folder; None defaults to `../../projects-data/<name>`.
         http_port: Explicit HTTP port for `--with api`; auto-allocated when None.
         scale: Project scale `feature` / `module` / `system` (ADR-006); decides the files it gets.
+        framework_mode: `vendored` (framework copied in) or `external` (shared cache, SPEC-018);
+            `init_project.py` defaults to `external`, direct callers keep `vendored`.
     """
 
     stack: str = "python"
@@ -106,6 +108,7 @@ class ScaffoldOptions:
     data_dir: Path | None = None
     http_port: int | None = None
     scale: str = "system"
+    framework_mode: str = "vendored"
 
 
 def _write_file(path: Path, content: str) -> None:
@@ -239,6 +242,91 @@ def init_git(target_dir: Path, initial_commit: bool) -> None:
         logger.warning(f"⚠️ 初始 commit 未完成（請檢查 git user.name / user.email）：{res.stderr.strip()[:200]}")
 
 
+def framework_cache_root() -> Path:
+    """Folder holding one framework copy per version, the same place `scripts/agentctl.py` looks.
+
+    Returns:
+        `AGENTCTL_CACHE`, or `~/.cache/agentctl` (SPEC-009 R2.2).
+    """
+    return Path(env_value("AGENTCTL_CACHE") or Path.home() / ".cache" / "agentctl")
+
+
+def template_matches_tag(template_root: Path, version: str) -> bool:
+    """Whether the template's `.agents/bin` and `.agents/lib` equal tag `v<version>` (no changes, no extra files).
+
+    Args:
+        template_root: The template repository.
+        version: Framework version.
+
+    Returns:
+        True only when git reports no difference and no untracked files there (False also when the tag is missing).
+    """
+    parts = [".agents/bin", ".agents/lib"]
+    same = subprocess.run(
+        ["git", "diff", "--quiet", f"v{version}", "--", *parts], cwd=template_root, capture_output=True, check=False
+    )
+    extra = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", *parts],
+        cwd=template_root, capture_output=True, text=True, check=False,
+    )
+    return same.returncode == 0 and extra.returncode == 0 and not extra.stdout.strip()
+
+
+def seed_framework_cache(template_root: Path, version: str, cache: Path) -> bool:
+    """Copy the template's own framework into the shared cache when it equals tag `v<version>` (SPEC-018 R4).
+
+    Args:
+        template_root: The template repository.
+        version: Framework version the new project locks.
+        cache: Cache root (`<cache>/<version>` is filled).
+
+    Returns:
+        True when the cache now holds that version; False when the template's framework differs
+        from the tag (changed or untracked files, or no such tag), so it must be fetched instead.
+    """
+    dest = cache / version
+    if (dest / "bin" / "agentctl.py").is_file():
+        return True
+    if not template_matches_tag(template_root, version):
+        logger.info("framework cache not seeded: template differs from v%s", version)
+        return False
+    stage = cache / f".{version}-seed-{os.getpid()}"
+    shutil.rmtree(stage, ignore_errors=True)
+    for part in ("bin", "lib"):
+        shutil.copytree(template_root / ".agents" / part, stage / part, ignore=shutil.ignore_patterns("__pycache__"))
+    try:
+        stage.rename(dest)
+    except OSError as exc:  # another process filled it first
+        logger.info("framework cache already filled by another process: %s", exc)
+        shutil.rmtree(stage, ignore_errors=True)
+    logger.info("framework cache seeded version=%s", version)
+    return (dest / "bin" / "agentctl.py").is_file()
+
+
+def use_external_framework(target_dir: Path) -> bool:
+    """Move a freshly scaffolded project to the external framework mode, or keep it vendored (SPEC-018 R3-R5).
+
+    Args:
+        target_dir: Project root, before its first commit.
+
+    Returns:
+        True when the project is now external; False when the framework could not be found (it stays vendored).
+    """
+    seed_framework_cache(TEMPLATE_ROOT, FRAMEWORK_VERSION, framework_cache_root())
+    env = env_without("AGENTCTL_PROJECT_ROOT", "AGENTCTL_FRAMEWORK_DIR")
+    res = subprocess.run(
+        [sys.executable, "scripts/agentctl.py", "framework", "mode", "external", "--yes"],
+        cwd=target_dir, env=env, capture_output=True, text=True, check=False,
+    )
+    if res.returncode == 0:
+        logger.info("new project uses the external framework mode target=%s", target_dir)
+        return True
+    reason = (res.stderr.strip().splitlines() or ["未知原因"])[-1][:200]
+    hint = "之後可執行 python3 scripts/agentctl.py framework mode external --yes"
+    logger.warning(f"⚠️ 取不到框架 v{FRAMEWORK_VERSION}（{reason}），這個專案先用 vendored；{hint}")
+    return False
+
+
 def _write_private_dotenv(target_dir: Path, data_value: str) -> None:
     """Write untracked `.env` when `DATA_DIR` points to an external drive.
 
@@ -336,9 +424,22 @@ def _finalize_scaffold(
     record_debt_ceilings(target_dir, settings["source_roots"])
     lock_python_dependencies(target_dir)
     run_generators(target_dir)
+    _place_framework_and_commit(target_dir, opts, pre_existing)
+    return skills
+
+
+def _place_framework_and_commit(target_dir: Path, opts: ScaffoldOptions, pre_existing: bool) -> None:
+    """Switch to the external framework when asked (before the first commit), then set up git.
+
+    Args:
+        target_dir: Project root.
+        opts: Scaffold options (`framework_mode`, `init_git_repo`).
+        pre_existing: The folder existed before, so no first commit is made.
+    """
+    if opts.framework_mode == "external":
+        use_external_framework(target_dir)
     if opts.init_git_repo:
         init_git(target_dir, initial_commit=not pre_existing)
-    return skills
 
 
 def scaffold_project(

@@ -70,15 +70,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="資料資料夾（預設 ../../projects-data/<名稱>）；同一顆硬碟會存成相對路徑，外接硬碟只寫進 .env",
     )
     parser.add_argument("--http-port", type=int, default=None, help="FastAPI 本機埠號（--with api 時未指定會自動選不衝突埠號）")
+    add_layout_options(parser)
+    args = parser.parse_args(argv)
+    if not args.list_skills and not args.target:
+        parser.error("--target is required")
+    return args
+
+
+def add_layout_options(parser: argparse.ArgumentParser) -> None:
+    """Add the options deciding where the framework goes, overwriting, and the project scale.
+
+    Args:
+        parser: The `init_project.py` parser.
+    """
+    parser.add_argument(
+        "--framework", default="external", choices=["external", "vendored"],
+        help="框架放哪裡：external＝專案外的共用快取（預設，SPEC-018）；vendored＝複製進專案",
+    )
     parser.add_argument("--force", action="store_true", help="允許寫入非空資料夾（可能覆蓋同名檔案）")
     parser.add_argument(
         "--scale", choices=SCALE_CHOICES, default="system",
         help="專案規模：feature（一個功能）、module（一個模組）、system（完整系統，預設）；之後可用 agentctl scale set 調整",
     )
-    args = parser.parse_args(argv)
-    if not args.list_skills and not args.target:
-        parser.error("--target is required")
-    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -117,6 +130,8 @@ def _main(argv: list[str] | None) -> int:
     logger.info("created %s stack=%s addons=%s skills=%s", target_dir, args.stack, args.addons, skills)
     extras = f" + {', '.join(args.addons)}" if args.addons else ""
     print(f"✅ 已建立 '{project_name}' (stack={args.stack}{extras}, skills={', '.join(skills)})：{target_dir}")
+    external = not (target_dir / ".agents" / "bin").is_dir()
+    print("   框架：external（放在專案外的共用快取，SPEC-018）" if external else "   框架：vendored（複製在專案的 .agents/bin、.agents/lib）")
     register_project(target_dir, "init")
     print_next_steps(args.scale)
     return 0
@@ -143,6 +158,7 @@ def options_from(args: argparse.Namespace) -> ScaffoldOptions:
         data_dir=Path(args.data_dir) if args.data_dir else None,
         http_port=args.http_port,
         scale=args.scale,
+        framework_mode=args.framework,
     )
 
 

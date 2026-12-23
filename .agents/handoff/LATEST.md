@@ -9,13 +9,15 @@
 
 ### 🎯 進行中 / 待接手任務 (Active & Handed-Off Tasks)
 
-| 任務 | 狀態 | 目前/上一位 Agent | 建議接手 | 相關範圍 | 已完成 | 待辦與卡點 |
-|---|---|---|---|---|---|---|
-| **TASK-029**<br/>New projects use the external framework mode by default (R-09) | 🟢 `in_progress` | `claude-code` | `-` | - | - | - |
+> 目前無進行中或待接手任務。可執行 `python3 scripts/agentctl.py task create "任務名稱" --agent <name>` 建立任務。
 
 <!-- LIVE_STATE_END -->
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
+
+### [2026-12-23 02:55 UTC] 完成任務 `TASK-029` — New projects use the external framework mode by default (R-09) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-018 implemented; every scenario has a test
 
 ### [2026-12-23 02:41 UTC] 建立任務 `TASK-029`: New projects use the external framework mode by default (R-09) (by `claude-code`)
 - **狀態**: `in_progress`
@@ -24,7 +26,3 @@
 ### [2026-12-22 18:14 UTC] 完成任務 `TASK-028` — Framework messages in one catalog with zh-TW and en (R-10 phase 1) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: SPEC-017 implemented; every scenario has a test
-
-### [2026-12-22 18:09 UTC] 建立任務 `TASK-028`: Framework messages in one catalog with zh-TW and en (R-10 phase 1) (by `claude-code`)
-- **狀態**: `in_progress`
-- **相關範圍**: `.agents/lib, .agents/bin`

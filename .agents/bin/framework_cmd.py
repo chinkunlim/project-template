@@ -20,6 +20,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,6 +35,8 @@ import framework_install as installer  # noqa: E402
 
 logger = logging.getLogger(__name__)
 PARTS = ("bin", "lib")
+FRAMEWORK_REF_RE = re.compile(r"""\.agents/(?:bin|lib)\b|\.agents["']\s*[/,]\s*["'](?:bin|lib)["']""")  # SPEC-018 R6
+SKIP_PREFIXES = (".agents/", "docs/", "scripts/agentctl.py")
 
 
 def script_path(name: str) -> Path | None:
@@ -120,6 +123,30 @@ def local_changes(lock_files: dict[str, str]) -> list[str]:
     return changed
 
 
+def framework_references(root: Path) -> list[str]:
+    """Project files that reach straight into `.agents/bin` or `.agents/lib`, which external mode removes (SPEC-018 R6).
+
+    Args:
+        root: Project root (a git repository).
+
+    Returns:
+        `path:line` entries, at most 20, outside `.agents/`, `docs/`, Markdown and the launcher.
+    """
+    res = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=root, capture_output=True, text=True, check=False)
+    found: list[str] = []
+    for rel in res.stdout.splitlines():
+        if rel.startswith(SKIP_PREFIXES) or rel.endswith(".md") or not (root / rel).is_file():
+            continue
+        try:
+            lines = (root / rel).read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        found += [f"{rel}:{no}" for no, line in enumerate(lines, 1) if FRAMEWORK_REF_RE.search(line)]
+        if len(found) >= 20:
+            break
+    return found[:20]
+
+
 def to_external(source: str, yes: bool) -> int:
     """Remove the framework copy from the project and use the shared cache (SPEC-009 R2.3).
 
@@ -142,6 +169,11 @@ def to_external(source: str, yes: bool) -> int:
     print("  從 git 移除 .agents/bin、.agents/lib；之後由 scripts/agentctl.py 使用 ~/.cache/agentctl/<版本>/")
     if local_source:
         print("  ⚠️ source 是本機路徑：CI（GitHub Actions）讀不到，CI 會失敗；要用 CI 請改成 GitHub 網址")
+    refs = framework_references(ROOT)
+    if refs:
+        logger.warning("project files reference the framework folder count=%d", len(refs))
+        print("  ⚠️ 這些地方直接指向 .agents/bin 或 .agents/lib，切換後會找不到；請改用 `agentctl framework path` 取得框架位置：")
+        print("\n".join(f"     - {ref}" for ref in refs))
     if blocked:
         print(f"❌ 這些框架檔案和安裝紀錄不同（本機修改或專案自己加的），切換會遺失，已停止：{', '.join(blocked[:10])}", file=sys.stderr)
         return 1

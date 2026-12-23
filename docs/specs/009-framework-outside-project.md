@@ -35,7 +35,7 @@
 - **R2.3**：`agentctl framework mode external|vendored`：預設只預覽，`--yes` 才執行。切到 `external`：先確定快取可用，再確認 `.agents/bin`、`.agents/lib` 和 `framework.lock` 記錄的雜湊相同（有本機修改的檔案列出並停下），然後從 git 移除這兩個資料夾、寫入 `[framework]`；`source` 是本機路徑時提醒 CI 讀不到。切回 `vendored`：從快取複製回來。母版本身拒絕切換。
 - **R2.4**：`agentctl update` 在 `external` 模式不寫 `.agents/bin`、`.agents/lib`，只更新版本鎖、hooks、skills 與規範文件；新版本的快取在下次執行時自動取得。
 - **R2.5**：新專案的 CI 不直接呼叫 `.agents/bin/…`，一律經 `scripts/agentctl.py`；`external` 模式下由啟動檔從 `source`（GitHub）取得鎖定版本。
-- **R2.6**：新專案預設仍是 `vendored`（2026-12-22 使用者決定），等 `external` 在母版與一個真實專案驗證後再決定是否改預設。
+- **R2.6**：新專案預設仍是 `vendored`（2026-12-22 使用者決定），等 `external` 在母版與一個真實專案驗證後再決定是否改預設。[Superseded by ADR-014]：2026-12-23 起新專案預設 external（SPEC-018）。
 
 ### 不做 (Out of scope)
 

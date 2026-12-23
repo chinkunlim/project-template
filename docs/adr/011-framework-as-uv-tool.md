@@ -34,3 +34,5 @@
 - [SPEC-007](../specs/007-rules-by-tools-and-noun-verb-cli.md)
 - [SPEC-009](../specs/009-framework-outside-project.md)
 - [SPEC-010](../specs/010-rules-at-the-right-moment.md)
+- [ADR-014](014-external-mode-by-default.md)
+- [SPEC-018](../specs/018-external-mode-by-default.md)

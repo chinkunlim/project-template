@@ -35,6 +35,18 @@ if str(FRAMEWORK_LIB) not in sys.path:
     sys.path.insert(0, str(FRAMEWORK_LIB))
 
 
+def env_without(*names: str) -> dict[str, str]:
+    """Copy of the environment for a child process, without some variables.
+
+    Args:
+        names: Variable names to leave out.
+
+    Returns:
+        The remaining variables.
+    """
+    return {k: v for k, v in os.environ.items() if k not in names}
+
+
 def env_value(name: str, default: str = "") -> str:
     """Read one environment variable.
 
