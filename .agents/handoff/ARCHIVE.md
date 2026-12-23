@@ -324,3 +324,7 @@
 ### [2026-12-23 02:41 UTC] 建立任務 `TASK-029`: New projects use the external framework mode by default (R-09) (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
+
+### [2026-12-23 02:55 UTC] 完成任務 `TASK-029` — New projects use the external framework mode by default (R-09) (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: SPEC-018 implemented; every scenario has a test

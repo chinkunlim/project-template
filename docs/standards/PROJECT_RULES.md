@@ -32,3 +32,9 @@
 
 - 開關母版或子專案網頁：`python3 scripts/agentctl.py help 網頁` 列出對應的單一指令（`scripts/hub.py start|stop|launch|stop-project|stop-all|autostart`），直接執行，不必翻找檔案。
 - 各專案的埠號、啟動指令與目前狀態：`python3 scripts/hub.py status`（即時讀取 `.local/projects.json` 與各專案的 `[web]` 設定；日誌與 PID 在 `<DATA_DIR>/hub/`）。
+
+## 使用者習慣（收工時記錄）
+
+> 收工時由 `agentctl closeout --habit project:...` 寫入；只適用本專案。
+- 使用者說「如果需要推送就推送」時，更新各專案後直接推送；chhskel_teacher 只留本機、literature-parser 暫停、notebooklm-batch-studio／literature-fetch／note-studio 已終止，不再更新（出處：對話 2026-12-23 / .agents/conversations/2026-12-23-1359-claude-code-summary.md）
+- gemini-notebook-study-studio 由使用者在該專案的對話處理；母版更新它時只用 --paths 提交框架檔，不碰進行中的任務卡（出處：對話 2026-12-23 / .agents/conversations/2026-12-23-1359-claude-code-summary.md）
