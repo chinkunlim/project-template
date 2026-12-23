@@ -32,6 +32,7 @@ ROOT = FW.parent if (FW / "project.toml").is_file() else Path(os.environ.get("AG
 sys.path.insert(0, str(FW / "lib"))
 
 import framework_install as installer  # noqa: E402
+from messages import t  # noqa: E402
 
 logger = logging.getLogger(__name__)
 PARTS = ("bin", "lib")
@@ -76,11 +77,11 @@ def cmd_exec(argv: list[str]) -> int:
         The script's exit code; 2 when the script does not exist.
     """
     if not argv:
-        print("❌ 用法：agentctl framework exec <腳本名稱> [參數…]", file=sys.stderr)
+        print(t("framework.exec_usage", ROOT), file=sys.stderr)
         return 2
     script = script_path(argv[0])
     if script is None:
-        print(f"❌ 框架裡沒有 {argv[0]}（在 {FW / 'bin'} 與 {FW / 'lib'} 找過）", file=sys.stderr)
+        print(t("framework.no_script", ROOT, name=argv[0], bin=FW / "bin", lib=FW / "lib"), file=sys.stderr)
         return 2
     logger.info("framework exec script=%s", script.name)
     return subprocess.run([sys.executable, str(script), *argv[1:]], cwd=ROOT, env=child_env(), check=False).returncode
@@ -159,31 +160,31 @@ def to_external(source: str, yes: bool) -> int:
     """
     source = source or installer.framework_table(ROOT).get("source", "")
     if not source:
-        print("❌ 沒有 source：加上 --source <母版 repo 的網址或路徑>", file=sys.stderr)
+        print(t("framework.no_source", ROOT), file=sys.stderr)
         return 2
     lock = installer.read_lock(ROOT)
     blocked = local_changes(lock.get("files", {}))
     version = lock.get("framework_version", "?")
     local_source = not source.startswith(("https://", "git@", "ssh://", "git://"))
-    print(f"🔀 vendored → external：框架 v{version}，來源 {source}")
-    print("  從 git 移除 .agents/bin、.agents/lib；之後由 scripts/agentctl.py 使用 ~/.cache/agentctl/<版本>/")
+    print(t("framework.to_external", ROOT, version=version, source=source))
+    print(t("framework.to_external_detail", ROOT))
     if local_source:
-        print("  ⚠️ source 是本機路徑：CI（GitHub Actions）讀不到，CI 會失敗；要用 CI 請改成 GitHub 網址")
+        print(t("framework.local_source", ROOT))
     refs = framework_references(ROOT)
     if refs:
         logger.warning("project files reference the framework folder count=%d", len(refs))
-        print("  ⚠️ 這些地方直接指向 .agents/bin 或 .agents/lib，切換後會找不到；請改用 `agentctl framework path` 取得框架位置：")
+        print(t("framework.direct_refs", ROOT))
         print("\n".join(f"     - {ref}" for ref in refs))
     if blocked:
-        print(f"❌ 這些框架檔案和安裝紀錄不同（本機修改或專案自己加的），切換會遺失，已停止：{', '.join(blocked[:10])}", file=sys.stderr)
+        print(t("framework.local_changes", ROOT, files=", ".join(blocked[:10])), file=sys.stderr)
         return 1
     if not yes:
-        print("\n確認後執行：agentctl framework mode external" + (f' --source "{source}"' if source else "") + " --yes")
+        print(t("framework.confirm_external", ROOT, source=f' --source "{source}"' if source else ""))
         return 0
     try:
         cached = launcher().ensure_framework(ROOT, source=source)
     except (RuntimeError, OSError) as exc:  # LaunchError (a RuntimeError) lives in the launcher module
-        print(f"❌ 取不到框架 v{version}：{exc}；專案沒有任何改變。", file=sys.stderr)
+        print(t("framework.fetch_failed", ROOT, version=version, error=exc), file=sys.stderr)
         return 3
     subprocess.run(["git", "rm", "-r", "-q", "--ignore-unmatch", "--", ".agents/bin", ".agents/lib"], cwd=ROOT, check=False)
     for part in PARTS:
@@ -191,7 +192,7 @@ def to_external(source: str, yes: bool) -> int:
     installer.set_framework_table(ROOT, mode="external", source=source)
     prune_lock(drop=True)
     logger.info("framework mode external version=%s cache=%s", version, cached)
-    print(f"✅ 已切到 external（框架 v{version} 在 {cached}）。請 `agentctl commit` 提交這次改動。")
+    print(t("framework.external_done", ROOT, version=version, path=cached))
     return 0
 
 
@@ -204,15 +205,15 @@ def to_vendored(yes: bool) -> int:
     Returns:
         0 on success or preview.
     """
-    print(f"🔀 external → vendored：把 {FW / 'bin'}、{FW / 'lib'} 複製回專案的 .agents/")
+    print(t("framework.to_vendored", ROOT, bin=FW / "bin", lib=FW / "lib"))
     if not yes:
-        print("\n確認後執行：agentctl framework mode vendored --yes")
+        print(t("framework.confirm_vendored", ROOT))
         return 0
     for part in PARTS:
         shutil.copytree(FW / part, ROOT / ".agents" / part, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
     installer.set_framework_table(ROOT, mode="vendored")
     prune_lock(drop=False)
-    print("✅ 已切回 vendored。請 `agentctl commit` 提交這次改動。")
+    print(t("framework.vendored_done", ROOT))
     return 0
 
 
@@ -248,11 +249,11 @@ def cmd_mode(target: str, source: str, yes: bool) -> int:
         Process exit code (2 for the template itself).
     """
     if (ROOT / "src" / "project_template").is_dir():
-        print("❌ 母版就是框架的來源，不能切換模式。", file=sys.stderr)
+        print(t("framework.template_refuses", ROOT), file=sys.stderr)
         return 2
     has_copy = (ROOT / ".agents" / "bin").is_dir()
     if target == "external" and not has_copy or target == "vendored" and has_copy:
-        print(f"ℹ️ 已經是 {target}。")
+        print(t("framework.already", ROOT, mode=target))
         return 0
     return to_external(source, yes) if target == "external" else to_vendored(yes)
 
