@@ -33,6 +33,9 @@
 | R-24 | 改進 | 再下一批人工規則改成工具檢查（剩 170 條）：先挑能從程式結構判斷、常被忘記的規則 | 完成 | R-22 完成後 2026-12-23 | 2026-12-23：guard_design.py 新增 4 項檢查：RULE-CODE-027 繼承超過 2 層 [Inherit]、RULE-WEB-024 MCP 工具寫 stdout [McpStdout]、RULE-CODE-030 持有鎖時呼叫網路 [LockNetwork]、RULE-WEB-030 adapters/db 以外 import ORM 模型 [OrmImport]；母版與新產生的 api+db+web 專案都沒有誤判。人工規則剩 168 條。 |
 | R-25 | 改進 | 再下一批人工規則改成工具檢查（剩 168 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 完成 | agentctl 2026-12-23 | 2026-12-23：guard_structure.py 新增 4 項檢查：RULE-WEB-003 services／domain import fastapi、starlette [WebInServices]、RULE-WEB-009 直接用 StaticFiles [StaticCache]、RULE-CODE-026 domain 的 dataclass 沒有 frozen [Frozen]、RULE-CODE-021 依同一變數分派超過 5 段的 if/elif [ElifChain]；母版與新產生的完整專案（api db web gas ollama evals）都沒有誤判。人工規則剩 167 條。 |
 | R-26 | 改進 | 再下一批人工規則改成工具檢查（剩 167 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 完成 | agentctl 2026-12-23 | 2026-12-23：新增 3 項檢查：RULE-ENV-033 網址寫 localhost [Localhost]（guard_structure；來源白名單與多行的程式範本不算）、RULE-UI-004 網頁從 CDN 載入字型或 JS [CdnAsset]、RULE-ARCH-013 .graphifyignore 沒排除 vendor/、node_modules/、site-packages/、.venv/ [GraphIgnore]（guard_project，整個專案檢查一次）。母版與新產生的完整專案沒有誤判；現有專案只有 junior-project-hub 的 Google Fonts 會被列出。人工規則剩 164 條，多數要靠判斷（流程、取捨、文字內容），之後只在找到能完整判斷的規則時再加。 |
+| R-27 | 資安 | 防提示注入的測試資料集：一組夾帶惡意指令的測試文件（上傳檔、網頁、工具回傳值），新專案的 AI 功能用它驗證不會被誘導去呼叫寫入工具或外洩資料；另開規格（SPEC-019 不做） | 待辦 | SPEC-019 後續 2026-12-23 | |
+| R-28 | 資安 | 實際驗證框架 deny 清單：在真的 Claude Code session 試 Read(./.env)、Bash(curl * \| sh)、Bash(npm *) 等 15 項是否真的擋下，記錄擋不住的寫法（例如 curl x\|sh、bash -c "$(curl …)"），需要時調整 agent_permissions.FRAMEWORK_DENY | 待辦 | SPEC-019 後續 2026-12-23 | |
+| R-29 | 資安 | 評估 PreToolUse hook（agentctl guard bash）解析指令、補 deny 清單擋不住的寫法；ADR-015 決定初版不做，等上一項驗證或實際遇到繞過再決定 | 待辦 | SPEC-019 後續 2026-12-23 | |
 
 ## 待辦（#NN）
 
