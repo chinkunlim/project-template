@@ -44,6 +44,7 @@ sys.path.insert(0, str(FW / "lib"))
 # The template's own layout matches a project's; these files exist only in the template.
 TEMPLATE_MARKERS = (Path("scripts") / "init_project.py", Path(".agents") / "lib" / "framework_install.py")
 
+import action_pins  # noqa: E402  (refresh GitHub action pins in workflows, TASK-030)
 from project_config import load_config  # noqa: E402
 
 
@@ -493,7 +494,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         for message in (retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=True)
                         + retire_files(ROOT, lock.get("files", {}), plan["removed"], installer.sha256_of, dry_run=True)
-                        + migrate_agents_md(ROOT, template_dir, old_version, dry_run=True)):
+                        + migrate_agents_md(ROOT, template_dir, old_version, dry_run=True)
+                        + action_pins.refresh(ROOT, template_dir, dry_run=True)):
             print(message)
         toml = ROOT / ".agents" / "project.toml"
         if toml.is_file() and not re.search(r"(?m)^scale\s*=", toml.read_text(encoding="utf-8")):
@@ -505,7 +507,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"🔀 自動合併 {len(merged)} 個專案改過的框架檔：{', '.join(merged[:8])}" + ("；其餘留 *.template 請手動合併" if still else ""))
     for message in (retire_skills(ROOT, lock.get("files", {}), retired, installer.sha256_of, dry_run=False)
                     + retire_files(ROOT, lock.get("files", {}), plan["removed"], installer.sha256_of, dry_run=False)
-                    + migrate_agents_md(ROOT, template_dir, old_version, dry_run=False)):  # before `sync` regenerates CLAUDE.md
+                    + migrate_agents_md(ROOT, template_dir, old_version, dry_run=False)  # before `sync` regenerates CLAUDE.md
+                    + action_pins.refresh(ROOT, template_dir, dry_run=False)):
         print(message)
     kept = {rel: h for rel, h in lock.get("files", {}).items() if rel in still}
     # a merged file still differs from the template: record the template's hash so the next update merges again

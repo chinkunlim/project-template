@@ -64,6 +64,7 @@ project_template/
 │   │   │   ├── ROADMAP.md
 │   │   │   ├── SECURITY.md
 │   │   │   └── update.sh
+│   │   ├── action_pins.py
 │   │   ├── adr_links.py
 │   │   ├── agent_env.py
 │   │   ├── agents_md.py
@@ -178,7 +179,8 @@ project_template/
 │   │   ├── TASK-026-browser-adapter-for-sites-that-n.json
 │   │   ├── TASK-027-hub-shows-long-job-progress-over.json
 │   │   ├── TASK-028-framework-messages-in-one-catalo.json
-│   │   └── TASK-029-new-projects-use-the-external-fr.json
+│   │   ├── TASK-029-new-projects-use-the-external-fr.json
+│   │   └── TASK-030-framework-update-refreshes-the-g.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -467,6 +469,7 @@ project_template/
 │   │   └── hub_csp_probe.js
 │   ├── __init__.py
 │   ├── mypy_framework.ini
+│   ├── test_action_pins.py
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py

@@ -15,14 +15,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
-### [2026-12-23 02:55 UTC] 完成任務 `TASK-029` — New projects use the external framework mode by default (R-09) (by `claude-code`)
+### [2026-12-23 03:59 UTC] 完成任務 `TASK-030` — Framework update refreshes the GitHub action pins in project workflows (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: SPEC-018 implemented; every scenario has a test
+- **完成摘要**: (無)
 
-### [2026-12-23 02:41 UTC] 建立任務 `TASK-029`: New projects use the external framework mode by default (R-09) (by `claude-code`)
+### [2026-12-23 03:58 UTC] 建立任務 `TASK-030`: Framework update refreshes the GitHub action pins in project workflows (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `-`
 
-### [2026-12-22 18:14 UTC] 完成任務 `TASK-028` — Framework messages in one catalog with zh-TW and en (R-10 phase 1) (by `claude-code`)
+### [2026-12-23 02:55 UTC] 完成任務 `TASK-029` — New projects use the external framework mode by default (R-09) (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: SPEC-017 implemented; every scenario has a test
+- **完成摘要**: SPEC-018 implemented; every scenario has a test
