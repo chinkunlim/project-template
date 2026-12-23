@@ -283,6 +283,8 @@ project_template/
 │   │   ├── 048-update-all-counts-auto-merged-conflicts.md
 │   │   ├── 049-graph-stale-warning-after-docs-commit.md
 │   │   ├── 050-pipe-deny-rules-never-match.md
+│   │   ├── 051-update-syncs-the-template-not-the-project.md
+│   │   ├── 052-update-all-commit-blocked-by-task-files.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -512,6 +514,7 @@ project_template/
 │   ├── test_spec018.py
 │   ├── test_spec019.py
 │   ├── test_tier1_tier2.py
+│   ├── test_update_all_sync.py
 │   ├── test_update_merge.py
 │   └── test_web_launcher.py
 ├── .editorconfig
