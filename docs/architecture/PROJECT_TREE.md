@@ -109,6 +109,7 @@ project_template/
 │   │   │   │   ├── guard_design.py
 │   │   │   │   ├── guard_rules.py
 │   │   │   │   ├── guard_security.py
+│   │   │   │   ├── guard_structure.py
 │   │   │   │   ├── guard_web.py
 │   │   │   │   └── review_guard.py
 │   │   │   └── SKILL.md

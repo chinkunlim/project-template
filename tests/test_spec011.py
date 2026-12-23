@@ -27,6 +27,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "session-closeout"
 import guard_design  # noqa: E402
 import guard_rules  # noqa: E402
 import guard_security  # noqa: E402
+import guard_structure  # noqa: E402
 import guard_web  # noqa: E402
 
 from project_template.services.scaffold import scaffold_project  # noqa: E402
@@ -421,6 +422,30 @@ class EfficiencyTest(unittest.TestCase):
         self.assertEqual(guard_design.orm_import_issues(orm, "src/app/adapters/db/repository.py"), [])
         self.assertEqual(guard_design.orm_import_issues(orm, "src/app/entrypoints/composition.py"), [])
         self.assertEqual(guard_design.orm_import_issues(orm, "alembic/env.py"), [])
+
+    def test_structure_checks(self) -> None:
+        """R-25: RULE-WEB-003, RULE-WEB-009, RULE-CODE-026 and RULE-CODE-021 are found by code-review-guard instead of by hand."""
+        web = ast.parse("from fastapi import Request\nimport starlette.responses\nfrom app.domain import Course\n")
+        self.assertEqual(len(guard_structure.web_in_services_issues(web, "services")), 2)
+        self.assertEqual(guard_structure.web_in_services_issues(web, "entrypoints"), [])
+        static = ast.parse("app.mount('/s', StaticFiles(directory=d))\napp.mount('/w', NoCacheStaticFiles(directory=d))\n"
+                           "class NoCacheStaticFiles(StaticFiles):\n    pass\n")
+        found = [m for _, _, m in guard_structure.static_cache_issues(static)]
+        self.assertEqual(len(found), 1, found)
+        dto = ast.parse("@dataclass\nclass A:\n    x: int\n\n@dataclass(frozen=True)\nclass B:\n    x: int\n\n"
+                        "@dataclasses.dataclass(slots=True)\nclass C:\n    x: int\n")
+        found = [m for _, _, m in guard_structure.mutable_dto_issues(dto, "domain")]
+        self.assertEqual(len(found), 2, found)
+        self.assertEqual(guard_structure.mutable_dto_issues(dto, "services"), [])
+        branches = "".join(f"    elif kind == 'k{i}':\n        return {i}\n" for i in range(1, 5))
+        chain = ast.parse("def pick(kind):\n    if kind == 'k0':\n        return 0\n" + branches)
+        self.assertEqual(guard_structure.elif_chain_issues(chain), [])
+        longer = ast.parse("def pick(kind):\n    if kind == 'k0':\n        return 0\n" + branches + "    elif kind in ('k6', 'k7'):\n        return 6\n")
+        found = [m for _, _, m in guard_structure.elif_chain_issues(longer)]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("kind", found[0])
+        mixed = ast.parse("def f(a, b):\n    if a == 1:\n        pass\n" + "".join(f"    elif b == {i}:\n        pass\n" for i in range(6)))
+        self.assertEqual(guard_structure.elif_chain_issues(mixed), [], "different variables are not one dispatch")
 
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""
