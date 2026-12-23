@@ -25,6 +25,7 @@ sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "code-review-guard
 sys.path.insert(0, str(TEMPLATE_ROOT / ".agents" / "skills" / "session-closeout" / "scripts"))
 
 import guard_design  # noqa: E402
+import guard_project  # noqa: E402
 import guard_rules  # noqa: E402
 import guard_security  # noqa: E402
 import guard_structure  # noqa: E402
@@ -446,6 +447,36 @@ class EfficiencyTest(unittest.TestCase):
         self.assertIn("kind", found[0])
         mixed = ast.parse("def f(a, b):\n    if a == 1:\n        pass\n" + "".join(f"    elif b == {i}:\n        pass\n" for i in range(6)))
         self.assertEqual(guard_structure.elif_chain_issues(mixed), [], "different variables are not one dispatch")
+
+    def test_project_checks(self) -> None:
+        """R-26: RULE-ENV-033, RULE-UI-004 and RULE-ARCH-013 are found by code-review-guard instead of by hand."""
+        urls = ast.parse("BASE = 'http://localhost:8000'\nOK = 'http://127.0.0.1:8000'\n"
+                         "ORIGINS = ['http://127.0.0.1:*', 'http://localhost:*']\nHOSTS = {f'http://localhost:{port}', 'x'}\n")
+        found = [m for _, _, m in guard_structure.localhost_issues(urls, "src/app/config/settings.py")]
+        self.assertEqual(len(found), 1, found)
+        self.assertEqual(guard_structure.localhost_issues(urls, "tests/test_api.py"), [])
+        fstring = ast.parse("URL = f'http://localhost:{port}/api'\n")
+        self.assertEqual(len(guard_structure.localhost_issues(fstring, "src/app/config/settings.py")), 1, "one f-string, one finding")
+        code_text = ast.parse("APP_PY = \"\"\"\nallowed = ['http://127.0.0.1:*', 'http://localhost:*']\n\"\"\"\n")
+        self.assertEqual(guard_structure.localhost_issues(code_text, "src/app/packs/templates.py"), [], "code kept as text is not a URL setting")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "web" / "vendor").mkdir(parents=True)
+            (root / "web" / "index.html").write_text(
+                '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="vendor/a.css">\n'
+                '<script src="https://cdn.example.com/lib.js"></script>\n<a href="https://example.com">doc</a>\n', encoding="utf-8")
+            (root / "web" / "vendor" / "x.html").write_text('<script src="https://cdn.example.com/x.js"></script>\n', encoding="utf-8")
+            found = [m for _, _, m in guard_project.cdn_asset_issues(root)]
+            self.assertEqual(len(found), 2, found)
+            self.assertTrue(all("web/index.html" in m for m in found))
+            self.assertEqual(len(guard_project.graphify_ignore_issues(root)), 1, "no .graphifyignore at all")
+            (root / ".graphifyignore").write_text("node_modules/\n.venv/\n", encoding="utf-8")
+            found = [m for _, _, m in guard_project.graphify_ignore_issues(root)]
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("vendor/", found[0])
+            self.assertIn("site-packages/", found[0])
+            (root / ".graphifyignore").write_text("web/vendor/\nnode_modules/\n.venv/\nsite-packages/\n", encoding="utf-8")
+            self.assertEqual(guard_project.graphify_ignore_issues(root), [])
 
     def test_web_checks(self) -> None:
         """@spec SPEC-011 S14: module-level FastAPI, write tools without confirm and edited migrations are reported."""

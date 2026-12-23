@@ -47,15 +47,16 @@ import ast
 import fnmatch
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import guard_security  # noqa: E402  (credential / config / except checks, SPEC-003 R2)
 import guard_design  # noqa: E402
+import guard_project  # noqa: E402
 import guard_rules  # noqa: E402
+import guard_security  # noqa: E402  (credential / config / except checks, SPEC-003 R2)
 import guard_structure  # noqa: E402
 import guard_web  # noqa: E402  (FastAPI factory, MCP confirm, committed migrations, SPEC-011 R17)
 
@@ -274,18 +275,20 @@ def guard_design_issues(tree: ast.Module, rel: str) -> list[tuple[str, int, str]
             + guard_design.lock_network_issues(tree) + guard_design.orm_import_issues(tree, rel))
 
 
-def guard_structure_issues(tree: ast.Module, layer: str | None) -> list[tuple[str, int, str]]:
+def guard_structure_issues(tree: ast.Module, layer: str | None, rel: str = "") -> list[tuple[str, int, str]]:
     """Run the R-25 structure checks (web in services, static cache, frozen domain data, elif chains) on one module.
 
     Args:
         tree: Parsed module.
         layer: Architectural layer of the file (None when outside layers).
+        rel: Repo-relative file path (tests may write localhost URLs).
 
     Returns:
         `(severity, line, message)` findings.
     """
     return (guard_structure.web_in_services_issues(tree, layer) + guard_structure.static_cache_issues(tree)
-            + guard_structure.mutable_dto_issues(tree, layer) + guard_structure.elif_chain_issues(tree))
+            + guard_structure.mutable_dto_issues(tree, layer) + guard_structure.elif_chain_issues(tree)
+            + guard_structure.localhost_issues(tree, rel))
 
 
 def check_fn_metrics(rel: str, name: str, lineno: int, sizes: tuple[int, int, int], quality: dict) -> list[dict]:
@@ -497,7 +500,7 @@ def audit_python_file(text: str, rel: str, layer: str | None, config: dict) -> l
     extra += [] if is_test_file(rel) else guard_web.transaction_issues(tree) + guard_web.path_traversal_issues(tree) + guard_security.log_secret_issues(tree)  # R-16
     extra += guard_rules.network_in_test_issues(tree, rel) if is_test_file(rel) else guard_rules.timeout_issues(tree) + guard_rules.raises_doc_issues(tree)  # R-22
     extra += [] if is_test_file(rel) else guard_design_issues(tree, rel)  # R-24
-    extra += [] if is_test_file(rel) else guard_structure_issues(tree, layer)  # R-25
+    extra += [] if is_test_file(rel) else guard_structure_issues(tree, layer, rel)  # R-25, R-26
     issues += [_issue(sev, rel, line, msg) for sev, line, msg in extra]
     has_functions = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
     if layer and has_functions and logger_required(rel, layer, config) and not python_has_module_logger(tree):
@@ -1133,6 +1136,9 @@ def run_review(root: Path, allow_legacy_moves: bool = False, staged_only: bool =
         issues += debt_issues(root, config, pc_mod)
     issues += removed_comment_issues(root, staged_only=staged_only)
     issues += [_issue(sev, msg.split("`")[1], line, msg) for sev, line, msg in guard_web.edited_migration_issues(root)]
+    if not staged_only:  # R-26: project-wide files (web pages, .graphifyignore)
+        found = guard_project.cdn_asset_issues(root) + guard_project.graphify_ignore_issues(root)
+        issues += [_issue(sev, msg.split("`")[1], line, msg) for sev, line, msg in found]
     if allow_legacy_moves:
         issues = defer_legacy_moves(issues, staged_legacy_moves(root))
     blocking = bool(config["quality"].get("block_on_critical", True)) and any(i["severity"] == "CRITICAL" for i in issues)

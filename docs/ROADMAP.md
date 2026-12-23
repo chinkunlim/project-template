@@ -32,7 +32,7 @@
 | R-23 | 改進 | 母版總控台也用 SSE 顯示 update_all 等長工作的進度（SPEC-014 的專案端穩定後） | 完成 | R-07 完成後 2026-12-23 | 2026-12-23：SPEC-016；總控台 GET /api/job/events（SSE），jobs.js 用 EventSource、失敗退回輪詢；瀏覽器實測 git fetch 7 個專案逐行出現、沒有輪詢、主控台 0 錯誤 |
 | R-24 | 改進 | 再下一批人工規則改成工具檢查（剩 170 條）：先挑能從程式結構判斷、常被忘記的規則 | 完成 | R-22 完成後 2026-12-23 | 2026-12-23：guard_design.py 新增 4 項檢查：RULE-CODE-027 繼承超過 2 層 [Inherit]、RULE-WEB-024 MCP 工具寫 stdout [McpStdout]、RULE-CODE-030 持有鎖時呼叫網路 [LockNetwork]、RULE-WEB-030 adapters/db 以外 import ORM 模型 [OrmImport]；母版與新產生的 api+db+web 專案都沒有誤判。人工規則剩 168 條。 |
 | R-25 | 改進 | 再下一批人工規則改成工具檢查（剩 168 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 完成 | agentctl 2026-12-23 | 2026-12-23：guard_structure.py 新增 4 項檢查：RULE-WEB-003 services／domain import fastapi、starlette [WebInServices]、RULE-WEB-009 直接用 StaticFiles [StaticCache]、RULE-CODE-026 domain 的 dataclass 沒有 frozen [Frozen]、RULE-CODE-021 依同一變數分派超過 5 段的 if/elif [ElifChain]；母版與新產生的完整專案（api db web gas ollama evals）都沒有誤判。人工規則剩 167 條。 |
-| R-26 | 改進 | 再下一批人工規則改成工具檢查（剩 167 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 待辦 | agentctl 2026-12-23 | |
+| R-26 | 改進 | 再下一批人工規則改成工具檢查（剩 167 條）：多數需要判斷，先挑能從程式結構或設定檔判斷的 | 完成 | agentctl 2026-12-23 | 2026-12-23：新增 3 項檢查：RULE-ENV-033 網址寫 localhost [Localhost]（guard_structure；來源白名單與多行的程式範本不算）、RULE-UI-004 網頁從 CDN 載入字型或 JS [CdnAsset]、RULE-ARCH-013 .graphifyignore 沒排除 vendor/、node_modules/、site-packages/、.venv/ [GraphIgnore]（guard_project，整個專案檢查一次）。母版與新產生的完整專案沒有誤判；現有專案只有 junior-project-hub 的 Google Fonts 會被列出。人工規則剩 164 條，多數要靠判斷（流程、取捨、文字內容），之後只在找到能完整判斷的規則時再加。 |
 
 ## 待辦（#NN）
 
