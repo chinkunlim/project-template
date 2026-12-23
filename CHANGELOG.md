@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.21.1] - 2026-12-23
+
+### Fixed
+- fix(security): replace deny patterns containing pipes, which Claude Code never matches, with Bash(sh)/Bash(bash) and match .env at any depth (ISSUE-050) (by `@claude-code`)
+
 ## [3.21.0] - 2026-12-23
 
 ### Added
