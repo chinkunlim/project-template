@@ -230,6 +230,7 @@ project_template/
 │   │   ├── 2026-12-22-claude-code-8143f6f9.md
 │   │   ├── 2026-12-22-claude-code-ad1451d0.md
 │   │   ├── 2026-12-23-1359-claude-code.md
+│   │   ├── 2026-12-23-claude-code-88513b97.md
 │   │   ├── 2026-12-23-claude-code-ba9d965c.md
 │   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
