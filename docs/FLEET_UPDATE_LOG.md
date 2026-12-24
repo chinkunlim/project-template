@@ -12,3 +12,4 @@
 | 2026-12-24 | v3.22.0 | SPEC-021 Bash 守門 hook、SPEC-020 測試資料集、ISSUE-054 | 同上五個 | 前四個已推送 | 專案內實測 `git -C . push --force` 被擋、`git status` 放行 |
 | 2026-12-24 | v3.23.0 | ISSUE-055～058 | 同上五個 | 前四個經使用者同意推送 | 專案內實測 `git push --no-verify` 被擋 |
 | 2026-12-24 | v3.24.0 | ISSUE-059～061、update_all `--only`／lifecycle | video、junior、ndhu、wk13、chhskel、gemini | 待使用者同意 | gemini 由 update_all 先提交對話自動存檔再更新，從 v3.21.1 追上 |
+| 2026-12-24 | v3.25.0 | 第三次深度檢查：ADR-017～023、SPEC-022、ISSUE-062～063 | video、junior、ndhu、wk13、chhskel、gemini | 待使用者同意（含 v3.24.0 的更新 commit） | 各專案都有 MCP confirm hook、推送改為確認框、docs/history 移出 git；secrets check 顯示 ndhu、gemini、wk13 的 `.env` 有秘密（只列名稱） |
