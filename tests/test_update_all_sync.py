@@ -165,6 +165,25 @@ class FleetControlTest(ProjectCase):
         self.assertNotIn("`alpha`", run(self.tpl, "scripts/update_all.py", root, "--only", "beta").stdout)
 
 
+class RevertTest(ProjectCase):
+    """`update_all --revert` undoes the newest framework update with a new commit."""
+
+    def test_preview_then_revert(self) -> None:
+        """The preview names the update; --apply reverts it and restores the old framework file."""
+        doctor = self.project / ".agents" / "bin" / "doctor.py"
+        before = doctor.read_text(encoding="utf-8")
+        self.improve_template()
+        root = str(self.tmp / "projects")
+        run(self.tpl, "scripts/update_all.py", root, "--apply", "--yes")
+        self.assertIn("# template improvement", doctor.read_text(encoding="utf-8"))
+        preview = run(self.tpl, "scripts/update_all.py", root, "--revert")
+        self.assertIn("chore(framework): update to v", preview.stdout, preview.stdout + preview.stderr)
+        done = run(self.tpl, "scripts/update_all.py", root, "--revert", "--apply")
+        self.assertIn("已還原", done.stdout, done.stdout + done.stderr)
+        self.assertEqual(doctor.read_text(encoding="utf-8"), before)
+        self.assertTrue(run(self.project, "git", "log", "-1", "--pretty=%s").stdout.startswith("revert(framework):"))
+
+
 class AddCoreRulesTest(unittest.TestCase):
     """ISSUE-053: new core rules are added to an AGENTS.md that is already in the new format."""
 

@@ -24,6 +24,7 @@ from pathlib import Path
 
 from project_template.config.logging_setup import FILE_ONLY, run_command
 from project_template.config.settings import TEMPLATE_ROOT
+from project_template.services import fleet_rollback
 from project_template.services.fleet_select import is_dirty, select_projects
 from project_template.services.update_all import (
     DEFAULT_ROOT,
@@ -83,7 +84,33 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--no-commit", action="store_true", help="更新後不自動 commit")
     parser.add_argument("--only", nargs="+", metavar="專案", help="只處理這些專案（資料夾名稱或路徑）")
     parser.add_argument("--exclude", nargs="+", metavar="專案", help="不處理這些專案（資料夾名稱或路徑）")
+    parser.add_argument("--revert", action="store_true", help="還原各專案最近一次框架更新（預覽；加 --apply 用新 commit 還原，不推送）")
     return parser.parse_args(argv)
+
+
+def _revert(projects: list[Path], apply_it: bool) -> int:
+    """Preview or undo each project's newest framework update (`--revert`).
+
+    Args:
+        projects: Selected project folders.
+        apply_it: Revert (new local commits); False only lists what would be reverted.
+
+    Returns:
+        1 when a revert failed, else 0.
+    """
+    print(f"# 還原框架更新{'' if apply_it else '預覽'}（{len(projects)} 個專案）\n")
+    failed = False
+    for project in projects:
+        found = fleet_rollback.last_update(project)
+        if not apply_it:
+            print(f"{project.name}: {found[1] + '（' + found[0][:8] + '）' if found else '沒有框架更新的 commit'}")
+            continue
+        status = fleet_rollback.revert(project)
+        failed = failed or status.startswith("⚠️")
+        print(f"{project.name}: {status}")
+    if not apply_it:
+        print("\n👉 確認後執行：python3 scripts/update_all.py --revert --apply（可加 --only 專案）")
+    return 1 if failed else 0
 
 
 def _main(argv: list[str] | None) -> int:
@@ -103,6 +130,8 @@ def _main(argv: list[str] | None) -> int:
     roots = [Path(r) for r in args.roots] or [DEFAULT_ROOT]
     found = tracked_projects(roots, args.depth, registered=args.registered or not args.roots)
     projects = select_projects(found, args.only, args.exclude)
+    if args.revert:
+        return _revert(projects, args.apply)
     plans = [preview(p) for p in projects]
     ready = classify(plans)
     logger.info("update_all %d projects, %d ready, apply=%s", len(projects), len(ready), args.apply)

@@ -506,6 +506,7 @@ project_template/
 │       │   ├── __init__.py
 │       │   ├── feedback.py
 │       │   ├── feedback_consolidate.py
+│       │   ├── fleet_rollback.py
 │       │   ├── fleet_select.py
 │       │   ├── hub_manager.py
 │       │   ├── job_events.py
