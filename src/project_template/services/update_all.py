@@ -35,12 +35,11 @@ import json
 import logging
 import os
 import re
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from project_template.adapters import project_registry
+from project_template.adapters import process, project_registry
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.config.settings import TEMPLATE_ROOT, child_env
@@ -91,7 +90,7 @@ class ProjectPlan:
         return bool(self.files["update"] or self.files["add"] or self.files["conflict"]) or self.current != self.target
 
 
-def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+def run(cmd: list[str], cwd: Path) -> process.CompletedProcess[str]:
     """Run a command and capture its output.
 
     Args:
@@ -102,10 +101,10 @@ def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
         The completed process.
     """
     # An inherited DATA_DIR would override each project's own .env (e.g. doctor --fix creating folders)
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, env=child_env())
+    return process.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, env=child_env())
 
 
-def agentctl(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def agentctl(project: Path, *args: str) -> process.CompletedProcess[str]:
     """Run the project's own `scripts/agentctl.py`.
 
     Args:
@@ -118,7 +117,7 @@ def agentctl(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return run([sys.executable, "scripts/agentctl.py", *args], project)
 
 
-def update_framework(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def update_framework(project: Path, *args: str) -> process.CompletedProcess[str]:
     """Run the template's framework updater on one project.
 
     Args:

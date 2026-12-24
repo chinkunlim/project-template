@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import shlex
-import subprocess
 import threading
 import time
 from collections.abc import Callable
@@ -17,13 +16,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters import process
 from project_template.config.logging_setup import set_run_id
 from project_template.config.settings import child_env, job_step_timeout
 
 logger = logging.getLogger(__name__)
 
 
-def _stop(proc: subprocess.Popen[str], flag: threading.Event) -> None:
+def _stop(proc: process.Process[str], flag: threading.Event) -> None:
     """Kill a step that ran past its time limit and remember why.
 
     Args:
@@ -58,7 +58,7 @@ class Job:
     result: object = None
     returncode: int = 0
     cancelled: bool = False
-    proc: subprocess.Popen[str] | None = field(default=None, repr=False, compare=False)
+    proc: process.Process[str] | None = field(default=None, repr=False, compare=False)
 
 
 AfterJob = Callable[[Job], None]
@@ -173,7 +173,7 @@ class JobRunner:
             True when the step was stopped for running too long.
         """
         timed_out = threading.Event()
-        with subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
+        with process.Popen(argv, cwd=cwd, env=env, stdout=process.PIPE, stderr=process.STDOUT, text=True) as proc:
             job.proc = proc
             timer = threading.Timer(self.step_timeout, _stop, args=(proc, timed_out))
             timer.daemon = True

@@ -26,12 +26,12 @@ import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters import process
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.framework import (
     FRAMEWORK_VERSION,
@@ -206,7 +206,7 @@ def lock_python_dependencies(target_dir: Path) -> None:
     if not uv:
         logger.warning("⚠️ 找不到 uv：請安裝 uv（https://docs.astral.sh/uv/）後執行 `uv lock`。")
         return
-    res = subprocess.run([uv, "lock"], cwd=target_dir, capture_output=True, text=True, check=False)
+    res = process.run([uv, "lock"], cwd=target_dir, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         logger.warning("⚠️ `uv lock` 未完成（可能離線），之後在專案內執行 `uv lock`：%s", res.stderr.strip()[:200])
 
@@ -218,10 +218,10 @@ def run_generators(target_dir: Path) -> None:
         target_dir: Project root directory.
 
     Raises:
-        subprocess.CalledProcessError: When a generator fails.
+        process.CalledProcessError: When a generator fails.
     """
     for script in ("sync_agent_adapters.py", "update_tree.py"):
-        subprocess.run([sys.executable, str(target_dir / ".agents" / "bin" / script)], cwd=target_dir, check=True, capture_output=True)
+        process.run([sys.executable, str(target_dir / ".agents" / "bin" / script)], cwd=target_dir, check=True, capture_output=True)
 
 
 def init_git(target_dir: Path, initial_commit: bool) -> None:
@@ -232,16 +232,16 @@ def init_git(target_dir: Path, initial_commit: bool) -> None:
         initial_commit: Create the `chore(init)` commit (skipped for pre-existing folders).
     """
     if not (target_dir / ".git").exists():
-        subprocess.run(["git", "init", "-b", "main"], cwd=target_dir, check=False, capture_output=True)
-    subprocess.run(["git", "config", "core.hooksPath", ".agents/hooks"], cwd=target_dir, check=False, capture_output=True)
+        process.run(["git", "init", "-b", "main"], cwd=target_dir, check=False, capture_output=True)
+    process.run(["git", "config", "core.hooksPath", ".agents/hooks"], cwd=target_dir, check=False, capture_output=True)
     if not initial_commit:
         return
-    subprocess.run(["git", "add", "-A"], cwd=target_dir, check=False, capture_output=True)
+    process.run(["git", "add", "-A"], cwd=target_dir, check=False, capture_output=True)
     message = (
         f"chore(init): scaffold project v0.1.0 (framework v{FRAMEWORK_VERSION}) [agent:init_project]\n\n"
         "Agent: init_project\nVersion: v0.1.0\nCo-Authored-By: init_project <agent+init_project@local>"
     )
-    res = subprocess.run(["git", "commit", "-m", message], cwd=target_dir, check=False, capture_output=True, text=True)
+    res = process.run(["git", "commit", "-m", message], cwd=target_dir, check=False, capture_output=True, text=True)
     if res.returncode != 0:
         logger.warning("⚠️ 初始 commit 未完成（請檢查 git user.name / user.email）：%s", res.stderr.strip()[:200])
 
@@ -266,10 +266,10 @@ def template_matches_tag(template_root: Path, version: str) -> bool:
         True only when git reports no difference and no untracked files there (False also when the tag is missing).
     """
     parts = [".agents/bin", ".agents/lib"]
-    same = subprocess.run(
+    same = process.run(
         ["git", "diff", "--quiet", f"v{version}", "--", *parts], cwd=template_root, capture_output=True, check=False
     )
-    extra = subprocess.run(
+    extra = process.run(
         ["git", "ls-files", "--others", "--exclude-standard", "--", *parts],
         cwd=template_root, capture_output=True, text=True, check=False,
     )
@@ -318,7 +318,7 @@ def use_external_framework(target_dir: Path) -> bool:
     """
     seed_framework_cache(TEMPLATE_ROOT, FRAMEWORK_VERSION, framework_cache_root())
     env = env_without("AGENTCTL_PROJECT_ROOT", "AGENTCTL_FRAMEWORK_DIR")
-    res = subprocess.run(
+    res = process.run(
         [sys.executable, "scripts/agentctl.py", "framework", "mode", "external", "--yes"],
         cwd=target_dir, env=env, capture_output=True, text=True, check=False,
     )

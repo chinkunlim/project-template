@@ -9,16 +9,17 @@ Purpose:
 from __future__ import annotations
 
 import logging
-import subprocess
 import sys
 from pathlib import Path
+
+from project_template.adapters import process
 
 logger = logging.getLogger(__name__)
 
 UPDATE_PREFIX = "chore(framework): update to v"
 
 
-def _git(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(project: Path, *args: str) -> process.CompletedProcess[str]:
     """Run git in a project.
 
     Args:
@@ -28,7 +29,7 @@ def _git(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
     Returns:
         The finished process.
     """
-    return subprocess.run(["git", *args], cwd=project, capture_output=True, text=True, check=False)
+    return process.run(["git", *args], cwd=project, capture_output=True, text=True, check=False)
 
 
 def last_update(project: Path) -> tuple[str, str] | None:
@@ -61,7 +62,7 @@ def _commit(project: Path, message: str) -> bool:
     reason = "rollback of a framework update"
     argv = [sys.executable, "scripts/agentctl.py", "commit", "--agent", "update_all", "--bump", "none", "--force-all"]
     argv += ["--no-issue", reason, "--no-adr", reason, "-m", message]
-    return subprocess.run(argv, cwd=project, capture_output=True, text=True, check=False).returncode == 0
+    return process.run(argv, cwd=project, capture_output=True, text=True, check=False).returncode == 0
 
 
 def revert(project: Path) -> str:

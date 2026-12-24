@@ -11,12 +11,12 @@ import hashlib
 import logging
 import re
 import shlex
-import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters import process
 from project_template.config.framework import parse_toml
 from project_template.config.settings import hub_state_dir, resolve_uv, template_dotenv
 from project_template.services import update_all
@@ -348,7 +348,7 @@ def _resolved_argv(spec: WebServiceSpec) -> list[str]:
         spec: Discovered service specification.
 
     Returns:
-        Resolved argv list ready for `subprocess.Popen`.
+        Resolved argv list ready for `process.Popen`.
     """
     argv = list(spec.command)
     if argv and argv[0] == "uv":
@@ -356,11 +356,11 @@ def _resolved_argv(spec: WebServiceSpec) -> list[str]:
     return argv
 
 
-def _wait_for_ready(proc: subprocess.Popen[bytes], port: int, wait_seconds: float) -> bool:
+def _wait_for_ready(proc: process.Process[bytes], port: int, wait_seconds: float) -> bool:
     """Poll `127.0.0.1:<port>` until listening, the process exits, or timeout expires.
 
     Args:
-        proc: Spawned server subprocess.
+        proc: Spawned server process.
         port: Expected TCP port.
         wait_seconds: Maximum wait time in seconds.
 

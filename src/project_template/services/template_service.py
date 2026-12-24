@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import logging
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters import process
 from project_template.config.framework import FRAMEWORK_VERSION, load_catalog, scale_lib
 from project_template.config.settings import TEMPLATE_ROOT
 from project_template.packs.stack_config import (
@@ -283,7 +283,7 @@ def pick_folder(prompt: str, start: str) -> str:
     """
     location = f' default location (POSIX file "{start}")' if start and Path(start).is_dir() else ""
     script = f'POSIX path of (choose folder with prompt "{prompt.replace(chr(34), "")}"{location})'
-    res = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, check=False)
+    res = process.run(["osascript", "-e", script], capture_output=True, text=True, check=False)
     return res.stdout.strip().rstrip("/") if res.returncode == 0 else ""
 
 

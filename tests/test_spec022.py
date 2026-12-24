@@ -108,5 +108,21 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class LayeringTest(unittest.TestCase):
+    """S4: services decide, adapters run commands (RULE-ARCH-001)."""
+
+    def test_services_do_not_call_subprocess(self) -> None:
+        """@spec SPEC-022 S4: no services module imports or calls subprocess directly."""
+        offenders = []
+        for path in sorted((TEMPLATE_ROOT / "src" / "project_template" / "services").glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else []
+                module = node.module if isinstance(node, ast.ImportFrom) else ""
+                if "subprocess" in names or module == "subprocess":
+                    offenders.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(offenders, [])
+
+
 if __name__ == "__main__":
     unittest.main()

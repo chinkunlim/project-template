@@ -12,16 +12,16 @@ import os
 import re
 import signal
 import socket
-import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from project_template.adapters import process
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.settings import launcher_env
 
 logger = logging.getLogger(__name__)
-_MANAGED_PROCS: dict[int, subprocess.Popen[bytes]] = {}
+_MANAGED_PROCS: dict[int, process.Process[bytes]] = {}
 _NEXT_PORT_RE = re.compile(r"下一個可用的埠號[^0-9]*(\d{4,5})")
 
 
@@ -167,17 +167,17 @@ def spawn_logged(
     cwd: Path,
     state_files: tuple[Path, Path],
     banner: str,
-) -> subprocess.Popen[bytes]:
+) -> process.Process[bytes]:
     """Spawn a detached background subprocess, logging output and recording its PID.
 
     Args:
         argv: Executable and argument list.
-        cwd: Working directory for the subprocess.
+        cwd: Working directory for the process.
         state_files: Tuple of `(pid_file, log_file)`.
         banner: Startup banner line recorded in `log_file`.
 
     Returns:
-        Spawned `subprocess.Popen` handle.
+        Spawned `process.Popen` handle.
     """
     pid_file, log_file = state_files
     pid_file.parent.mkdir(parents=True, exist_ok=True)
@@ -185,13 +185,13 @@ def spawn_logged(
     with log_file.open("a", encoding="utf-8") as log_fh:
         log_fh.write(f"\n=== [{stamp}] {banner} ===\n")
         log_fh.flush()
-        proc = subprocess.Popen(
+        proc = process.Popen(
             argv,
             cwd=cwd,
             env=launcher_env(),
-            stdin=subprocess.DEVNULL,
+            stdin=process.DEVNULL,
             stdout=log_fh,
-            stderr=subprocess.STDOUT,
+            stderr=process.STDOUT,
             start_new_session=True,
         )
     atomic_write(pid_file, f"{proc.pid}\n")

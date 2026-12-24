@@ -33,11 +33,11 @@ from __future__ import annotations
 import logging
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from project_template.adapters import process
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.packs.common import slugify_package_name, write_file
@@ -80,13 +80,13 @@ def git(cwd: Path, *args: str, check: bool = True) -> str:
         RuntimeError: When the command fails and `check` is True.
     """
     logger.debug("git %s (cwd=%s)", " ".join(args[:3]), cwd)
-    res = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False)
+    res = process.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         level = logging.ERROR if check else logging.DEBUG
         logger.log(level, "git %s exit=%s: %s", " ".join(args[:3]), res.returncode, res.stderr.strip()[:300], extra=FILE_ONLY)
     if check and res.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed: {res.stderr.strip()}")
-    return res.stdout.strip()
+    return str(res.stdout).strip()
 
 
 def is_repo_root(folder: Path) -> bool:
@@ -272,7 +272,7 @@ def create_batch_tasks(target: Path, batches: list[tuple[str, list[Any]]]) -> li
     for idx, (batch, items) in enumerate(batches, start=1):
         targets = batch_paths(items) if items else ["src"]
         title = f"遷移批次 {idx}：{BATCH_TITLES[batch]}"
-        out = subprocess.run(
+        out = process.run(
             [sys.executable, ".agents/bin/agent_task.py", "create", title, "--paths", *targets, "legacy"],
             cwd=target, capture_output=True, text=True, check=True,
         ).stdout
@@ -398,7 +398,7 @@ def migrate(old: Path, target: Path, options: dict[str, Any]) -> int:
     if mode == "maintain":
         set_forbidden_imports(target, [])
     count = write_plan(target, source)
-    subprocess.run([sys.executable, ".agents/bin/update_tree.py"], cwd=target, capture_output=True, check=False)
+    process.run([sys.executable, ".agents/bin/update_tree.py"], cwd=target, capture_output=True, check=False)
     commit_all(target, f"chore(migrate): apply project template and migration plan ({count} legacy files)")
     logger.info("migrate done %s: stack=%s addons=%s mode=%s legacy_files=%d", target, stack, addons, mode, count)
     return count

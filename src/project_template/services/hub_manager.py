@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 import os
 import plistlib
-import subprocess
 import sys
 import time
 import urllib.error
@@ -19,6 +18,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters import process
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.settings import (
     TEMPLATE_ROOT,
@@ -63,11 +63,11 @@ def _http_ready(port: int) -> bool:
         return False
 
 
-def _wait_hub_ready(proc: subprocess.Popen[bytes], port: int, wait_seconds: float) -> bool:
+def _wait_hub_ready(proc: process.Process[bytes], port: int, wait_seconds: float) -> bool:
     """Wait until `/api/info` responds 200, process exits, or timeout elapses.
 
     Args:
-        proc: Spawned `web_ui.py` subprocess.
+        proc: Spawned `web_ui.py` process.
         port: Expected TCP port.
         wait_seconds: Wait timeout in seconds.
 
@@ -217,8 +217,8 @@ def install_autostart(port: int = DEFAULT_HUB_PORT) -> dict[str, Any]:
     loaded = False
     if sys.platform == "darwin" and not launch_agent_override_active():
         domain = f"gui/{os.getuid()}"
-        subprocess.run(["launchctl", "bootout", domain, str(plist)], capture_output=True, text=True, check=False)
-        res = subprocess.run(["launchctl", "bootstrap", domain, str(plist)], capture_output=True, text=True, check=False)
+        process.run(["launchctl", "bootout", domain, str(plist)], capture_output=True, text=True, check=False)
+        res = process.run(["launchctl", "bootstrap", domain, str(plist)], capture_output=True, text=True, check=False)
         loaded = res.returncode == 0
         if not loaded:
             logger.warning("launchctl bootstrap failed: %s", res.stderr.strip())
@@ -236,7 +236,7 @@ def uninstall_autostart() -> dict[str, Any]:
     plist = launch_agent_plist()
     if sys.platform == "darwin" and not launch_agent_override_active() and plist.is_file():
         domain = f"gui/{os.getuid()}"
-        subprocess.run(["launchctl", "bootout", domain, str(plist)], capture_output=True, text=True, check=False)
+        process.run(["launchctl", "bootout", domain, str(plist)], capture_output=True, text=True, check=False)
     removed = plist.is_file()
     plist.unlink(missing_ok=True)
     logger.info("uninstalled LaunchAgent plist=%s removed=%s", plist, removed)

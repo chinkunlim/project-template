@@ -430,6 +430,7 @@ project_template/
 │       │   │   ├── fileio.py
 │       │   │   └── run_status.py
 │       │   ├── __init__.py
+│       │   ├── process.py
 │       │   └── project_registry.py
 │       ├── config/
 │       │   ├── __init__.py

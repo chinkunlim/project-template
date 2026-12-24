@@ -9,11 +9,12 @@ Purpose:
 from __future__ import annotations
 
 import logging
-import subprocess
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from project_template.adapters import process
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ def dirty_paths(path: Path) -> list[str] | None:
         Repo-relative paths (an untracked folder ends with `/`), or None when the folder is not a git repo.
     """
     argv = ["git", "status", "--porcelain", "--untracked-files=normal"]
-    res = subprocess.run(argv, cwd=path, capture_output=True, text=True, check=False)
+    res = process.run(argv, cwd=path, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         return None
     lines = [line for line in res.stdout.splitlines() if line.strip()]

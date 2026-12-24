@@ -10,13 +10,12 @@ from __future__ import annotations
 import json
 import logging
 import re
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from project_template.adapters import project_registry
+from project_template.adapters import process, project_registry
 from project_template.config.framework import FRAMEWORK_VERSION, parse_toml
 from project_template.config.settings import TEMPLATE_ROOT, resolve_graphify
 from project_template.services import feedback as collect_feedback
@@ -104,8 +103,8 @@ def list_projects(root: Path) -> list[dict[str, Any]]:
     """
     rows = []
     for project in tracked(root):
-        status = subprocess.run(["git", "status", "--porcelain"], cwd=project, capture_output=True, text=True, check=False)
-        last = subprocess.run(["git", "log", "-1", "--format=%h %cs %s"], cwd=project, capture_output=True, text=True, check=False)
+        status = process.run(["git", "status", "--porcelain"], cwd=project, capture_output=True, text=True, check=False)
+        last = process.run(["git", "log", "-1", "--format=%h %cs %s"], cwd=project, capture_output=True, text=True, check=False)
         rows.append({
             "name": project.name,
             "path": str(project),
@@ -126,7 +125,7 @@ def _git(project: Path, *args: str) -> str:
     Returns:
         Trimmed output, or an empty string when git fails.
     """
-    res = subprocess.run(["git", *args], cwd=project, capture_output=True, text=True, check=False)
+    res = process.run(["git", *args], cwd=project, capture_output=True, text=True, check=False)
     return res.stdout.strip() if res.returncode == 0 else ""
 
 

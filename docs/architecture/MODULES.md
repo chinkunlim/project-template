@@ -99,6 +99,7 @@
 | `.agents/skills/multi-role-plan/scripts/new_plan.py` | Create a multi-role plan `docs/plans/NNN-<slug>.md` for a module- or system-scope task (SPEC-003 R4.7). | ⚠️ 沒有紀錄 |
 | `.agents/skills/session-closeout/scripts/closeout_runner.py` | End-of-session closeout: verify, check the docs, record what happened, commit and push. | ADR-004、ISSUE-004、ISSUE-006、ISSUE-033、ISSUE-043 |
 | `.agents/skills/tdd-bugfix/scripts/tdd_runner.py` | TDD helper: create a failing test (RED) with a fixture, then run the project's tests. | ADR-008 |
+| `src/project_template/adapters/process.py` | Running external commands (git, uv, agentctl, project servers) for the services layer (SPEC-022 R3). | ⚠️ 沒有紀錄 |
 | `src/project_template/adapters/project_registry.py` | Registry of the projects created or migrated with this template (template-only, standard library). | ⚠️ 沒有紀錄 |
 | `src/project_template/adapters/storage/fileio.py` | Safe file writes shared by every layer that writes files (SPEC-005 R1, RULE-CODE-035, RULE-SEC-027). | SPEC-005、ISSUE-016 |
 | `src/project_template/adapters/storage/run_status.py` | Progress, heartbeat and stuck detection for long jobs (SPEC-005 R2, RULE-CODE-070, RULE-CODE-072). | SPEC-005 |
@@ -178,4 +179,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 173 個模組，108 個還沒有任何紀錄提到。
+共 174 個模組，109 個還沒有任何紀錄提到。
