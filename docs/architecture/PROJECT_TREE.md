@@ -306,6 +306,10 @@ project_template/
 │   │   ├── 052-update-all-commit-blocked-by-task-files.md
 │   │   ├── 053-new-core-rules-never-reach-projects.md
 │   │   ├── 054-ollama-prompt-no-document-boundary.md
+│   │   ├── 055-mcp-path-tools-run-any-folder.md
+│   │   ├── 056-guard-misses-hook-skips-and-ref-deletes.md
+│   │   ├── 057-commit-task-drops-files-silently.md
+│   │   ├── 058-tests-fail-when-allow-push-set.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

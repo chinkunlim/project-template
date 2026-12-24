@@ -57,3 +57,4 @@ ADR-015 選了「核心規則＋`.claude/settings.json` deny 清單」，把 hoo
 
 - [SPEC-020](../specs/020-prompt-injection-test-corpus.md)
 - [SPEC-021](../specs/021-bash-guard-hook.md)
+- [ISSUE-056](../known-issues/056-guard-misses-hook-skips-and-ref-deletes.md)
