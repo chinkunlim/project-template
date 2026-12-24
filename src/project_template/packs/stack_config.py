@@ -28,16 +28,15 @@ import re
 from pathlib import Path
 from typing import Any
 
+from project_template.packs.ci_files import _ci_setup_steps, build_ci_workflow, build_dependabot
 from project_template.packs.common import slugify_package_name
 from project_template.packs.db_pack import DB_CHECK
 from project_template.packs.evals_pack import EVALS_COMMAND
 from project_template.packs.mobile_pack import MOBILE_TEST, MOBILE_TYPECHECK
 from project_template.packs.stack_files import (
     PROJECT_TOML_TEMPLATE,
-    _ci_setup_steps,
     _toml_list,
     _toml_str,
-    build_ci_workflow,
     build_env_example,
     build_gitignore,
     build_project_toml,
@@ -62,6 +61,7 @@ __all__ = [
     "_toml_list",
     "_toml_str",
     "build_ci_workflow",
+    "build_dependabot",
     "build_env_example",
     "build_gitignore",
     "build_project_toml",

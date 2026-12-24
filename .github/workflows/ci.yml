@@ -33,10 +33,17 @@ jobs:
         run: uv run python scripts/agentctl.py tree --check
       - name: Framework checks (comments, layers, secrets, deps, lint, types)
         run: uv run python scripts/agentctl.py check
+      - name: Secrets in the pushed commits
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then RANGE="$BEFORE..HEAD";
+          elif git rev-parse -q --verify HEAD~1 >/dev/null; then RANGE="HEAD~1..HEAD"; else RANGE="HEAD"; fi
+          uv run python scripts/agentctl.py framework exec push_scan.py --range "$RANGE"
       - name: Dependency vulnerabilities (pip-audit)
-        run: uv run --with pip-audit pip-audit --skip-editable
+        run: uv run --with pip-audit==2.10.1 pip-audit --skip-editable
       - name: Licenses (refuse [security] license_deny in .agents/project.toml)
-        run: uv run --with pip-licenses pip-licenses --partial-match --fail-on "AGPL"
+        run: uv run --with pip-licenses==6.0.2 pip-licenses --partial-match --fail-on "AGPL"
       - name: Agent attribution audit (warning only)
         continue-on-error: true
         run: uv run python scripts/agentctl.py audit --verify
@@ -52,6 +59,6 @@ jobs:
       - name: Install Python dependencies (.venv)
         run: if [ -f uv.lock ]; then uv sync --locked; else uv sync; fi
       - name: Tests (Python under coverage)
-        run: uv run --with coverage coverage run --source=src -m unittest discover -s tests -t . -b
+        run: uv run --with coverage==7.18.0 coverage run --source=src -m unittest discover -s tests -t . -b
       - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)
-        run: uv run --with coverage coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json
+        run: uv run --with coverage==7.18.0 coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json

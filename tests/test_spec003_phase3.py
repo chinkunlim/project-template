@@ -31,8 +31,8 @@ import release_tag  # noqa: E402
 import scale as sc  # noqa: E402
 import work_scope  # noqa: E402
 
+from project_template.packs.ci_files import build_ci_workflow  # noqa: E402
 from project_template.packs.stack_config import project_settings  # noqa: E402
-from project_template.packs.stack_files import build_ci_workflow  # noqa: E402
 from project_template.services.scaffold import scaffold_project  # noqa: E402
 
 logger = logging.getLogger(__name__)

@@ -211,8 +211,9 @@ project_template/
 │   ├── scale-baseline.json
 │   └── scale-history.json
 ├── .github/                                # 【自動化護欄層】CI、PR 範本與 Copilot 入口
-│   └── workflows/                          # CI/CD 自動化檢查工作流程
-│       └── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
+│   ├── workflows/                          # CI/CD 自動化檢查工作流程
+│   │   └── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
+│   └── dependabot.yml
 ├── .vscode/
 │   ├── extensions.json
 │   ├── launch.json
@@ -472,6 +473,7 @@ project_template/
 │       │   ├── api_platform_templates.py
 │       │   ├── api_runs_templates.py
 │       │   ├── api_templates.py
+│       │   ├── ci_files.py
 │       │   ├── common.py
 │       │   ├── context_paths.py
 │       │   ├── db_pack.py

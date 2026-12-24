@@ -11,6 +11,7 @@ Purpose:
       - `scripts/agentctl.py`                 : the single entry point (the rest of `scripts/` is the project's)
       - `.agents/skills/`                     : core + stack-specific skills (optional ones on request)
       - `.github/workflows/ci.yml`            : CI running the same checks and tests on every push / PR
+      - `.github/dependabot.yml`              : weekly update PRs for actions and packages
       - Language starter code                 : python / node / gas / go / rust / generic / mobile (Expo)
       - git repo with a version-controlled pre-commit hook (`core.hooksPath .agents/hooks`)
 
@@ -60,6 +61,7 @@ from project_template.packs.stack_config import (
     ADDON_CHOICES,
     STACK_CHOICES,
     build_ci_workflow,
+    build_dependabot,
     build_env_example,
     build_gitignore,
     build_project_toml,
@@ -163,6 +165,7 @@ def write_project_documents(target_dir: Path, project_name: str, settings: dict[
         ".gitignore": build_gitignore(langs),
         ".env.example": build_env_example(project_name, langs, extras.get("data_dir", ""), http_port=http_port),
         ".github/workflows/ci.yml": build_ci_workflow(settings),
+        ".github/dependabot.yml": build_dependabot(settings),
         **docs_skeleton(),
         **security_files(project_name),
     }

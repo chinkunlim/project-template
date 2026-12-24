@@ -7,10 +7,10 @@ requires-python = ">=3.11"
 # The command-line tools need only the standard library; the web page and the MCP server need these
 # (same pins as `src/project_template/config/runtime.py`, used when there is no .venv).
 dependencies = [
-    "fastapi==0.156.4",
-    "uvicorn==0.54.0",
-    "mcp==2.3.0",
-    "pydantic==2.14.1",
+    "fastapi==0.168.4",
+    "uvicorn==0.58.0",
+    "mcp==2.4.1",
+    "pydantic==2.14.4",
 ]
 
 [project.scripts]
@@ -20,7 +20,10 @@ project-template-hub = "project_template.entrypoints.hub_cli:main"
 project-template-mcp = "project_template.entrypoints.template_mcp:main"
 
 [dependency-groups]
-dev = ["ruff>=0.6.0", "mypy>=1.11"]  # add with `uv add --dev <package>`
+dev = [
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+]  # add with `uv add --dev <package>`
 
 [build-system]
 requires = ["setuptools>=68.0"]

@@ -15,7 +15,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel, Field
 
@@ -113,7 +113,7 @@ class Tools:
         """
         job: dict[str, Any] | str = {}
         for _ in range(seconds):
-            job = self._call("GET", "/api/job")
+            job = cast("dict[str, Any] | str", self._call("GET", "/api/job"))
             if isinstance(job, str) or not job or job.get("state") != "running":
                 return job
             time.sleep(1)
