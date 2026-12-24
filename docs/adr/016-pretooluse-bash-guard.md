@@ -59,3 +59,4 @@ ADR-015 選了「核心規則＋`.claude/settings.json` deny 清單」，把 hoo
 - [SPEC-021](../specs/021-bash-guard-hook.md)
 - [ISSUE-056](../known-issues/056-guard-misses-hook-skips-and-ref-deletes.md)
 - [ISSUE-061](../known-issues/061-check-misses-adr-todo.md)
+- [SPEC-022](../specs/022-structural-hardening.md)

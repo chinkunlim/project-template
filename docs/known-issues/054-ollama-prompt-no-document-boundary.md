@@ -26,3 +26,7 @@
 ## 4. 防回歸
 
 `tests/test_spec020.py`（`OllamaPromptTest`：整組 SPEC-020 測試資料，加上假的 `</document>` 結束標記，都只出現在一個區塊裡）。
+
+## 相關文件
+
+- [SPEC-022](../specs/022-structural-hardening.md)

@@ -68,7 +68,7 @@
 | `.agents/lib/optional_tests.py` | Optional, slower tests switched on in `[testing.optional]` and run by `agentctl check --extra` (SPEC-003 R6.4, S15). | ⚠️ 沒有紀錄 |
 | `.agents/lib/path_rules.py` | Manual rules that apply to the files being changed (SPEC-010 R5–R7). | ⚠️ 沒有紀錄 |
 | `.agents/lib/peers.py` | Resources this project must not share with other registered projects (SPEC-003 R3.6, RULE-COLLAB-016). | ⚠️ 沒有紀錄 |
-| `.agents/lib/project_config.py` | Project configuration loader and shared helpers for every framework script. | SPEC-003、SPEC-004、ADR-007、ISSUE-003、ISSUE-005 |
+| `.agents/lib/project_config.py` | Project configuration loader and shared helpers for every framework script. | SPEC-003、SPEC-004、SPEC-022、ADR-007、ISSUE-003、ISSUE-005 |
 | `.agents/lib/record_gate.py` | A fix needs an ISSUE and a decision needs an ADR, checked at commit and before a release (SPEC-012). | SPEC-012、ISSUE-044 |
 | `.agents/lib/records_audit.py` | Records that claim more than the repository holds (SPEC-011 follow-up, RULE-DOCS-010). | ISSUE-045、ISSUE-061 |
 | `.agents/lib/records_io.py` | Safe writes for the shared records: task cards, the handoff board, indexes (SPEC-011 R7, R8). | SPEC-011 |

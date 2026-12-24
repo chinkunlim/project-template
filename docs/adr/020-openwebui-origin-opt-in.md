@@ -25,3 +25,7 @@ Hub（`web_ui.py`）預設把 `http://127.0.0.1:8080`（Open WebUI）列為可�
 
 - 改 `create_app()` 預設、`--allow-origin` 說明、Open WebUI 設定文件與測試。
 - 正在用 Open WebUI 的人更新後要加參數（Hub 啟動訊息會寫）。
+
+## 相關文件
+
+- [SPEC-022](../specs/022-structural-hardening.md)

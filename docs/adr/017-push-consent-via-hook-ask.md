@@ -28,3 +28,7 @@ Claude Code 的 PreToolUse hook 回 `permissionDecision: "ask"` 時，Claude Cod
 - `bash_guard` 新增 ask 規則；`sync` 多合併一個 MCP 的 PreToolUse hook；SPEC-021 加需求。
 - 互動 session 每次推送多一個確認框；`-p`／自動化流程沒有人能按，推送會停住（這正是目的）。
 - RULE-CORE-010 的說明改成「同意由確認框給」。
+
+## 相關文件
+
+- [SPEC-022](../specs/022-structural-hardening.md)
