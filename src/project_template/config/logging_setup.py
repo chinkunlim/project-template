@@ -25,6 +25,7 @@ from __future__ import annotations
 import contextvars
 import logging
 import os
+import re
 import sys
 import uuid
 from collections.abc import Callable
@@ -81,6 +82,45 @@ def _show_on_console(record: logging.LogRecord) -> bool:
         False for file-only records.
     """
     return getattr(record, "console", True) is not False
+
+
+_SECRET_RE = re.compile(
+    r"AIza[0-9A-Za-z_-]{20,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}"
+    r"|(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}"
+)
+_BEARER_RE = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
+_ASSIGNED_RE = re.compile(r"(?i)\b((?:api[_-]?key|token|secret|password|passwd)\s*[=:]\s*)(\S+)")
+
+
+def redact(text: str) -> str:
+    """Mask credential-looking values in a log message (defence in depth for RULE-CORE-012).
+
+    Args:
+        text: The message.
+
+    Returns:
+        The message with known token formats, bearer tokens and `key=value` secrets replaced by `***`.
+    """
+    return _ASSIGNED_RE.sub(r"\1***", _BEARER_RE.sub(r"\1***", _SECRET_RE.sub("***", text)))
+
+
+class RedactFilter(logging.Filter):
+    """Mask credential-looking values in every record before any handler writes it."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Replace the message with its redacted form.
+
+        Args:
+            record: Log record being emitted.
+
+        Returns:
+            Always True (nothing is filtered out).
+        """
+        message = record.getMessage()
+        cleaned = redact(message)
+        if cleaned != message:
+            record.msg, record.args = cleaned, None
+        return True
 
 
 class RunIdFilter(logging.Filter):
@@ -151,6 +191,7 @@ def setup_logging(level: str = "INFO", log_dir: Path | None = None) -> str:
             handlers.append(file_handler)
     for handler in handlers:
         handler.addFilter(RunIdFilter())
+        handler.addFilter(RedactFilter())
     logging.basicConfig(level=getattr(logging, level.upper(), logging.INFO), handlers=handlers, force=True)
     logging.captureWarnings(True)
     sys.excepthook = _log_uncaught

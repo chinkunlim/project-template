@@ -12,7 +12,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
-import os
 import re
 from pathlib import Path
 
@@ -176,7 +175,7 @@ def hits_file(root: Path) -> Path | None:
 
 
 def data_dir(root: Path) -> Path | None:
-    """Resolve DATA_DIR from the environment or the project's `.env` (framework scripts only).
+    """Resolve DATA_DIR for framework scripts (kept for callers; `fw_log.data_dir` is the one reader).
 
     Args:
         root: Project root directory.
@@ -184,16 +183,9 @@ def data_dir(root: Path) -> Path | None:
     Returns:
         Absolute DATA_DIR, or None when it is not configured.
     """
-    data_dir = os.environ.get("DATA_DIR", "")
-    env_file = root / ".env"
-    if not data_dir and env_file.exists():
-        for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.strip().startswith("DATA_DIR="):
-                data_dir = line.split("=", 1)[1].strip().strip('"').strip("'")
-    if not data_dir:
-        return None
-    path = Path(data_dir).expanduser()
-    return path if path.is_absolute() else root / path
+    import fw_log  # noqa: E402  (same folder)
+
+    return fw_log.data_dir(root)
 
 
 def log_rule_hits(root: Path, rule_ids: list[str], source: str) -> int:

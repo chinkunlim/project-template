@@ -126,7 +126,9 @@ def run_script(script: Path, args: list[str]) -> int:
     if not script.exists():
         print(msg("agentctl.script_missing", script=script.relative_to(ROOT)), file=sys.stderr)
         return 1
-    return subprocess.run([sys.executable, str(script), *args], cwd=ROOT, check=False).returncode
+    launcher = FW / "lib" / "fw_run.py"  # sets up framework logging first (RULE-CORE-012)
+    argv = [sys.executable, str(launcher), str(script), *args] if launcher.is_file() else [sys.executable, str(script), *args]
+    return subprocess.run(argv, cwd=ROOT, check=False).returncode
 
 
 def print_board() -> None:
@@ -493,6 +495,20 @@ def print_help() -> None:
     print("\nUsage: python3 scripts/agentctl.py <sub-command> [options]   (<sub-command> --help for details)")
 
 
+def _setup_logging(command: str) -> None:
+    """Set up framework logging for commands that run inside this process (status, sync, check…).
+
+    Args:
+        command: The sub-command, written on every log line.
+    """
+    sys.path.insert(0, str(FW / "lib"))
+    try:
+        import fw_log  # noqa: E402
+    except ImportError:  # an older framework copy without fw_log: run without a log file
+        return
+    fw_log.setup(ROOT, f"agentctl {command}")
+
+
 def main(argv: list[str] | None = None) -> int:
     """Dispatch to the requested sub-command.
 
@@ -507,6 +523,7 @@ def main(argv: list[str] | None = None) -> int:
         print_help()
         return 0
     command, rest = args[0], args[1:]
+    _setup_logging(command)
     problem = scale_error()
     if problem:
         print(problem, file=sys.stderr)

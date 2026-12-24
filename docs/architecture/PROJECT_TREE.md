@@ -88,6 +88,8 @@ project_template/
 │   │   ├── debt.py
 │   │   ├── dod.py
 │   │   ├── framework_install.py
+│   │   ├── fw_log.py
+│   │   ├── fw_run.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── habits.py
 │   │   ├── injection_corpus.py
@@ -320,6 +322,7 @@ project_template/
 │   │   ├── 059-autosave-blocks-update-all.md
 │   │   ├── 060-help-misses-common-phrases.md
 │   │   ├── 061-check-misses-adr-todo.md
+│   │   ├── 062-framework-no-log-and-inherited-data-dir.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -526,6 +529,7 @@ project_template/
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
+│   ├── test_fw_log.py
 │   ├── test_graph_staleness.py
 │   ├── test_issue055.py
 │   ├── test_issue058.py

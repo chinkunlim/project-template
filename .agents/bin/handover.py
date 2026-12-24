@@ -276,9 +276,9 @@ def data_dir(root: Path) -> Path:
     Returns:
         The absolute data folder.
     """
-    import rule_registry  # noqa: E402  (owns the .env reader for framework scripts)
+    import fw_log  # noqa: E402  (the framework's one DATA_DIR reader)
 
-    found = rule_registry.data_dir(root)
+    found = fw_log.data_dir(root)
     return found if found else (root.parent.parent / "projects-data" / root.name).resolve()
 
 
