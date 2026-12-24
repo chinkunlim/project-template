@@ -97,7 +97,7 @@ def bump_semver(current: str, bump: str) -> str:
 UNRELEASED = "## [Unreleased]"
 
 
-SECTION_ORDER = ("Added", "Changed", "Fixed", "Removed", "Documentation", "Testing", "Chore")
+SECTION_ORDER = ("Security", "Added", "Changed", "Fixed", "Removed", "Documentation", "Testing", "Chore")
 
 
 def _unreleased_span(text: str) -> tuple[int, int]:
