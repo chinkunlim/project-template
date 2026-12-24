@@ -85,6 +85,7 @@ FORWARDED = {
     "graph": (SCRIPTS / "build_graph.py", "依賴圖與分層違規（寫 GRAPH_REPORT.md）"),
     "migration": (SKILLS / "legacy-migration" / "scripts" / "migration_status.py", "舊專案遷移進度與驗收 (--verify)"),
     "scan": (SCRIPTS / "scan_compliance.py", "全面掃描專案架構與母版合規性 (--fix / --json)"),
+    "modules": (SCRIPTS / "module_map.py", "模組地圖：產生 docs/architecture/MODULES.md（每個模組的用途與相關紀錄；--check 比對）"),
     "inventory": (SCRIPTS / "feature_inventory.py", "功能盤點：產生 docs/architecture/FEATURES.md（--check 比對）"),
     "release": (SCRIPTS / "release_tag.py", "用 CHANGELOG 建立 GitHub Release；release push 一次推送分支與 tag 並等 CI（預設預覽，--yes 需使用者同意）"),
     "skill": (SCRIPTS / "skill_cmd.py", "skill 草稿：list / promote <名稱>（先檢查可併入的 skill 與常駐上限；--yes 需使用者同意）"),

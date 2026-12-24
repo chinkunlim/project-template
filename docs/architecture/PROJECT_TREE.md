@@ -27,6 +27,7 @@ project_template/
 │   │   ├── framework_cmd.py
 │   │   ├── guard_bash.py
 │   │   ├── handover.py
+│   │   ├── module_map.py
 │   │   ├── parallel_tests.py
 │   │   ├── probe_cmd.py
 │   │   ├── push_scan.py
@@ -254,6 +255,7 @@ project_template/
 │   │   ├── ARCHITECTURE.md                 # 系統架構總覽 (手動) 與自動報告索引
 │   │   ├── FEATURES.md
 │   │   ├── GLOSSARY.md
+│   │   ├── MODULES.md
 │   │   └── PROJECT_TREE.md                 # 完整檔案結構樹 (自動產生)
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
@@ -546,6 +548,7 @@ project_template/
 │   ├── test_issue061.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
+│   ├── test_module_map.py
 │   ├── test_records_audit.py
 │   ├── test_release_fixes.py
 │   ├── test_spec003_phase0.py
