@@ -6,6 +6,15 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-24
+
+### Changed
+- ci: test a release commit once instead of once per branch and tag; require 72% coverage in the template's own CI (by `@claude-code`)
+
+### Fixed
+- fix(update-all): commit autosave records before updating instead of skipping the project (ISSUE-059); add --only/--exclude and skip projects whose lifecycle is paused or archived (by `@claude-code`)
+- fix(docs): match help phrases one by one and say when nothing matches (ISSUE-060); report untitled index rows and code cells without paths (ISSUE-061) (by `@claude-code`)
+
 ## [3.23.0] - 2026-12-24
 
 ### Fixed
