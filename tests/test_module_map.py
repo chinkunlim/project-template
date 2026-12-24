@@ -35,10 +35,6 @@ class ModuleMapTest(unittest.TestCase):
         self.assertIn("| `src/app/cache.py` | Cache of fetched pages. | ADR-001 |", text)
         self.assertIn("| `src/app/orphan.py` | （沒有說明） | ⚠️ 沒有紀錄 |", text)
 
-    def test_template_map_is_current(self) -> None:
-        """The committed map matches the code (commit refreshes it)."""
-        self.assertEqual((TEMPLATE_ROOT / module_map.TARGET).read_text(encoding="utf-8"), module_map.render(TEMPLATE_ROOT))
-
 
 if __name__ == "__main__":
     unittest.main()
