@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import shlex
@@ -186,6 +187,31 @@ class PhaseTwoTest(ExternalCase):
         second = self.agentctl("status", "--brief")
         self.assertNotIn("取得框架", second.stderr)
 
+    def test_moved_tag_is_refused(self) -> None:
+        """ADR-019: when the tag no longer points at the commit the lock recorded, the fetch is refused."""
+        self.go_external()
+        shutil.rmtree(self.cache)
+        lock = self.root / ".agents" / "framework.lock"
+        data = json.loads(lock.read_text(encoding="utf-8"))
+        data["framework_commit"] = "0" * 40  # what a moved tag looks like from the project's side
+        lock.write_text(json.dumps(data), encoding="utf-8")
+        res = self.agentctl("status", "--brief")
+        self.assertEqual(res.returncode, 3, res.stdout + res.stderr)
+        self.assertIn("tag 可能被移動過", res.stderr)
+        self.assertFalse((self.cache / FRAMEWORK_VERSION).exists())
+
+    def test_recorded_commit_is_accepted(self) -> None:
+        """ADR-019: the lock's framework_commit equal to the tag's commit fetches normally."""
+        self.go_external()
+        shutil.rmtree(self.cache)
+        tag = run(self.source, "git", "rev-list", "-n", "1", f"v{FRAMEWORK_VERSION}").stdout.strip()
+        lock = self.root / ".agents" / "framework.lock"
+        data = json.loads(lock.read_text(encoding="utf-8"))
+        data["framework_commit"] = tag
+        lock.write_text(json.dumps(data), encoding="utf-8")
+        res = self.agentctl("status", "--brief")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
     def test_missing_version_exits_3_cleanly(self) -> None:
         """@spec SPEC-009 S7: a tag that does not exist exits 3, names the fixes and leaves no half folder."""
         self.go_external()
@@ -222,6 +248,10 @@ class PhaseTwoTest(ExternalCase):
         self.set_lock_version("7.7.7")
         toml = self.root / ".agents" / "project.toml"
         toml.write_text(toml.read_text(encoding="utf-8").replace(str(self.source), str(old)), encoding="utf-8")
+        lock = self.root / ".agents" / "framework.lock"  # a new source has its own tag commit (ADR-019)
+        data = json.loads(lock.read_text(encoding="utf-8"))
+        data.pop("framework_commit", None)
+        lock.write_text(json.dumps(data), encoding="utf-8")
         res = self.agentctl("status")
         self.assertEqual(res.returncode, 3, res.stdout + res.stderr)
         self.assertIn("還不支援放在專案外", res.stderr)

@@ -25,3 +25,10 @@ external 模式（SPEC-009）在新電腦上用 `git clone --branch v<版本>` �
 
 - `framework_install.write_lock` 改寫完整 hash；`scripts/agentctl.py` 的 `fetch()` 比對；舊的短 hash 照舊接受（比對前綴）並提示下次更新會補完整 hash。
 - 測試：假 repo 移動 tag 後取用失敗。
+
+## 5. 實作（2026-12-24）
+
+- `framework_install.write_lock` 多記 `framework_commit`：tag `v<版本>` 指向的完整 40 碼 commit（`tag_commit()`；tag 還不存在時留空）。
+- `scripts/agentctl.py` 的 `fetch()` clone 後比對 `git rev-parse HEAD`；不符時以 exit 3 拒絕並說明「tag 可能被移動過」，快取不會留下半個資料夾。
+- 舊的 lock 沒有 `framework_commit`：照常取得並記下這次的 commit（trust on first use），之後每次都比對。
+- `framework mode external --source <新來源>` 會先清掉舊的 `framework_commit`，第一次從新來源取得時重新記錄；手動改 `project.toml` 的 source 則會被比對擋下。
