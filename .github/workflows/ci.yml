@@ -10,6 +10,7 @@ name: CI
 
 on:
   push:
+    branches: ["**"]  # a release pushes the branch and its tag together: test the commit once, not twice
   pull_request:
 
 # Least privilege: the token can only read the repo (SPEC-003 R2.7)
