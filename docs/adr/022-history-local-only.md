@@ -25,3 +25,7 @@
 
 - update_all 的 ISSUE-059 處理（先提交存檔）保留給舊版專案，之後不再觸發。
 - 已推送到 GitHub 的舊摘要仍在 git 歷史裡；要從歷史抹除需要改寫歷史，這次不做。
+
+## 相關文件
+
+- [SPEC-011](../specs/011-collaboration-and-records.md)

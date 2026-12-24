@@ -7,7 +7,7 @@ Purpose:
 
     - `autosave` (Claude Code PreCompact / SessionEnd hook): the transcript, secrets masked, into
       `.agents/conversations/` (one file per session, overwritten), a WIP snapshot in the
-      worktree's git folder, and a short summary in `docs/history/` (tracked by git).
+      worktree's git folder, and a short summary in `docs/history/` (local only, ignored by git: ADR-022).
     - `wip` / `history`: read by `status --brief` and by `closeout`.
     - `bundle`: everything a successor needs, in `DATA_DIR/handover/<project>-<date>/`.
 
@@ -182,7 +182,7 @@ def summary_markdown(snap: dict, title: str) -> str:
 
 
 def write_history(root: Path, name: str, agent: str, summary: str, source: str) -> Path | None:
-    """Write a summary to `docs/history/` (tracked) and keep `INDEX.md` one row per summary (R13).
+    """Write a summary to `docs/history/` (local only, ADR-022) and keep `INDEX.md` one row per summary (R13).
 
     Args:
         root: Project root.

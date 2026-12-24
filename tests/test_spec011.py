@@ -259,9 +259,14 @@ class RecordsTest(ProjectCase):
         self.assertIn("沒有任務卡", brief)
 
     def test_history_summary_is_tracked_and_clean(self) -> None:
-        """@spec SPEC-011 S10: a summary lands in docs/history with an index row; closing out clears the snapshot."""
+        """@spec SPEC-011 S10: a summary lands in docs/history with an index row; closing out clears the snapshot.
+
+        ADR-022: the folder is local only (git ignores it), so the summary never makes the tree dirty.
+        """
         self.autosave()
         history = self.root / "docs" / "history"
+        ignored = subprocess.run(["git", "check-ignore", "-q", str(history / "INDEX.md")], cwd=self.root, check=False)
+        self.assertEqual(ignored.returncode, 0, "docs/history/ is in .gitignore (ADR-022)")
         summaries = [p for p in history.glob("*.md") if p.name != "INDEX.md"]
         self.assertEqual(len(summaries), 1)
         self.assertNotIn(TOKEN, summaries[0].read_text(encoding="utf-8"))

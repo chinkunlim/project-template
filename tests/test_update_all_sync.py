@@ -118,7 +118,13 @@ class FleetControlTest(ProjectCase):
     """ISSUE-059 and fleet control: autosave records, project lifecycle, --only / --exclude."""
 
     def test_autosave_records_do_not_block_the_update(self) -> None:
-        """ISSUE-059: a project whose only uncommitted files are docs/history autosaves is updated, records first."""
+        """ISSUE-059: a project whose only uncommitted files are docs/history autosaves is updated, records first.
+
+        An older project still tracks docs/history (ADR-022 makes new ones ignore it): simulate that layout.
+        """
+        gitignore = self.project / ".gitignore"
+        gitignore.write_text(gitignore.read_text(encoding="utf-8").replace("docs/history/\n", ""), encoding="utf-8")
+        self.commit_project("chore: older layout that tracks docs/history")
         history = self.project / "docs" / "history"
         history.mkdir(parents=True, exist_ok=True)
         (history / "2026-12-23-claude-code-abc.md").write_text("# summary\n", encoding="utf-8")

@@ -155,6 +155,7 @@ GITIGNORE_COMMON = [
     "",
     "# === Local conversation records (transcript + summary; delete when the project ends) ===",
     ".agents/conversations/",
+    "docs/history/",
     "",
     "# === OS & Editor Files ===",
     ".DS_Store", "Thumbs.db", ".idea/", "*.swp", "*.swo",

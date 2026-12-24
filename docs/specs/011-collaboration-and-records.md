@@ -86,7 +86,7 @@
 - **S7（hooks）**：Given 新專案 When `sync` Then `.claude/settings.json` 有 `PreCompact` 與 `SessionEnd`；再 `sync` 不重複。
 - **S8（autosave）**：Given 一份含 token 的 Claude Code 逐字稿與未提交檔案 When `conversations autosave` 收到 hook JSON Then 逐字稿寫進 `.agents/conversations/` 且 token 被遮蔽、`wip.json` 依任務分組、同一 session 再存一次不產生新檔、結束碼 0。
 - **S9（status 顯示）**：Given 有 WIP 快照 When `status --brief` Then 顯示「上一次對話沒有收尾」與 Agent，未提交檔案依任務分組。
-- **S10（history 進 git）**：Given autosave 或 closeout When 完成 Then `docs/history/` 有摘要且 `INDEX.md` 有一列，內容沒有秘密；收尾後 WIP 快照被清掉。
+- **S10（history 摘要）**：［2026-12-24 ADR-022：`docs/history/` 改為只留本機、git 忽略；`sync` 會把舊版已 commit 的摘要移出 git］Given autosave 或 closeout When 完成 Then `docs/history/` 有摘要且 `INDEX.md` 有一列，內容沒有秘密；收尾後 WIP 快照被清掉。
 - **S11（bundle）**：Given 有對話與紀錄的專案 When `conversations bundle` Then `DATA_DIR/handover/<專案>-<日期>/` 有 README、摘要、時間軸、索引與逐字稿；`--encrypt` 產生 `.enc` 且沒有明文逐字稿。
 - **S12（finish 提醒）**：Given 專案 When `finish` Then 提醒裡有 `conversations bundle`。
 - **S13（平行測試）**：Given 兩個測試模組（一個失敗） When `test --parallel 2` Then 兩個都跑、結束碼非 0、列出失敗的測試。

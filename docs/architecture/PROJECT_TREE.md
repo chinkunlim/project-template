@@ -254,16 +254,6 @@ project_template/
 │   │   ├── FEATURES.md
 │   │   ├── GLOSSARY.md
 │   │   └── PROJECT_TREE.md                 # 完整檔案結構樹 (自動產生)
-│   ├── history/
-│   │   ├── 2026-12-22-1710-claude-code.md
-│   │   ├── 2026-12-22-claude-code-2d15a6c5.md
-│   │   ├── 2026-12-22-claude-code-616e1eb5.md
-│   │   ├── 2026-12-22-claude-code-8143f6f9.md
-│   │   ├── 2026-12-22-claude-code-ad1451d0.md
-│   │   ├── 2026-12-23-1359-claude-code.md
-│   │   ├── 2026-12-23-claude-code-88513b97.md
-│   │   ├── 2026-12-23-claude-code-ba9d965c.md
-│   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-preview-desktop-tcc.md
 │   │   ├── 002-unquoted-python-path.md
@@ -534,6 +524,7 @@ project_template/
 │   ├── test_action_pins.py
 │   ├── test_adr018.py
 │   ├── test_adr020.py
+│   ├── test_adr022.py
 │   ├── test_agent_efficiency.py
 │   ├── test_experimental_packs.py
 │   ├── test_feedback_junior_hub.py
