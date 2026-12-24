@@ -178,6 +178,17 @@ def update_feedback_status(
     return feedback_svc.update_suggestion_status(Path(file), text, status)
 
 
+def cancel_job() -> dict[str, Any] | None:
+    """Stop the running job when it hangs or was started by mistake (nothing is undone; the step just stops).
+
+    Returns:
+        The cancelled job, or None when nothing was running.
+    """
+    job = ts.RUNNER.cancel()
+    logger.info("mcp cancel job: %s", job.id if job else None)
+    return ts.job_view(job)
+
+
 HUB_TOOLS = (
     list_web_services,
     start_project_web,
@@ -187,4 +198,5 @@ HUB_TOOLS = (
     refresh_project_graphify,
     add_template_feedback,
     update_feedback_status,
+    cancel_job,
 )

@@ -64,9 +64,10 @@ export function follow() {
 function render(job) {
   $("job").hidden = false;
   $("job-title").textContent = job.title;
-  const label = { running: "執行中…", done: "完成", failed: "失敗" }[job.state];
+  const label = { running: "執行中…", done: "完成", failed: "失敗", cancelled: "已取消" }[job.state];
   $("job-state").textContent = label;
-  $("job-state").className = `chip ${job.state === "done" ? "ok" : job.state === "failed" ? "bad" : "warn"}`;
+  $("job-state").className = `chip ${job.state === "done" ? "ok" : job.state === "running" ? "warn" : "bad"}`;
+  $("job-cancel").hidden = job.state !== "running";
   const log = $("job-log");
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   log.textContent = job.log.join("\n") || "（開始執行…）";
@@ -94,4 +95,15 @@ export async function poll() {
   if (!job) return;
   if (job.state === "running") { render(job); pollTimer = setTimeout(poll, 700); return; }
   finish(job);
+}
+
+/**
+ * Stop the running job (the current step is terminated; no further step starts).
+ * @returns {Promise<void>} Resolves once the request was sent.
+ */
+export async function cancelJob() {
+  try {
+    await api("POST", "/api/job/cancel");
+    logger.info("job cancel requested");
+  } catch (err) { say("job-msg", err.message, true); }
 }

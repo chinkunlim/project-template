@@ -235,3 +235,16 @@ def launcher_env() -> dict[str, str]:
             parts.insert(0, extra)
     env["PATH"] = os.pathsep.join(parts)
     return env
+
+
+def job_step_timeout() -> float:
+    """Longest time in seconds one background job step may run (`TEMPLATE_JOB_STEP_TIMEOUT`, default 1800).
+
+    Returns:
+        The limit; an unreadable value falls back to the default.
+    """
+    try:
+        return float(env_value("TEMPLATE_JOB_STEP_TIMEOUT") or 1800)
+    except ValueError:
+        logger.warning("TEMPLATE_JOB_STEP_TIMEOUT is not a number; using 1800 seconds")
+        return 1800.0

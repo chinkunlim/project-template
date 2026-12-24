@@ -4,7 +4,7 @@
  *   Content-Security-Policy `script-src 'self'` (SPEC-006).
  */
 import { $, api, ask, checked, createLogger, say, showTab, state } from "/core.js";
-import { follow, startJob } from "/jobs.js";
+import { cancelJob, follow, startJob } from "/jobs.js";
 import { drawChoices, pickFolder, previewData, updateAddons } from "/forms.js";
 import { drawUpdate, loadOverview, rememberUpdates } from "/projects.js";
 import { loadFeedback, submitFeedback } from "/feedback.js";
@@ -30,6 +30,7 @@ async function init() {
   wireCreateAndMigrate();
   wireOverview();
   wireUpdate();
+  $("job-cancel").addEventListener("click", cancelJob);
   window.addEventListener("focus", maybeRefresh);
   document.addEventListener("visibilitychange", maybeRefresh);
   setInterval(refreshOverviewTick, 15000);

@@ -261,6 +261,18 @@ def get_job_status() -> dict[str, Any] | None:
     return ts.job_view(ts.RUNNER.current)
 
 
+@router.post("/api/job/cancel")
+def cancel_job() -> dict[str, Any] | None:
+    """Stop the running job (its current step is terminated; no further step starts).
+
+    Returns:
+        The cancelled job, or null when nothing was running.
+    """
+    job = ts.RUNNER.cancel()
+    logger.info("http cancel job: %s", job.id if job else None)
+    return ts.job_view(job)
+
+
 @router.get("/api/job/events", include_in_schema=False)
 def job_events_stream() -> StreamingResponse:
     """Stream the current job as server-sent events until it ends (SPEC-016).

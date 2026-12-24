@@ -512,6 +512,7 @@ project_template/
 │       │   ├── fleet_select.py
 │       │   ├── hub_manager.py
 │       │   ├── job_events.py
+│       │   ├── jobs.py
 │       │   ├── migration.py
 │       │   ├── project_inspector.py
 │       │   ├── scaffold.py
@@ -535,6 +536,7 @@ project_template/
 │   ├── test_issue058.py
 │   ├── test_issue060.py
 │   ├── test_issue061.py
+│   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_records_audit.py
 │   ├── test_release_fixes.py

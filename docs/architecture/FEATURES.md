@@ -37,6 +37,7 @@
 | HTTP | `POST /api/feedback/add` | `src/project_template/entrypoints/linkage_routes.py` | ✅ |
 | HTTP | `POST /api/feedback/status` | `src/project_template/entrypoints/linkage_routes.py` | ✅ |
 | HTTP | `POST /api/fetch` | `src/project_template/entrypoints/web_routes.py` | ✅ |
+| HTTP | `POST /api/job/cancel` | `src/project_template/entrypoints/web_routes.py` | ❌ |
 | HTTP | `POST /api/migrate` | `src/project_template/entrypoints/web_routes.py` | ❌ |
 | HTTP | `POST /api/pick-folder` | `src/project_template/entrypoints/web_routes.py` | ❌ |
 | HTTP | `POST /api/project-command` | `src/project_template/entrypoints/web_routes.py` | ✅ |
@@ -51,4 +52,4 @@
 | HTTP | `POST /api/web/stop` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 | HTTP | `POST /api/web/stop-all` | `src/project_template/entrypoints/web_launcher_routes.py` | ✅ |
 
-共 45 項，13 項在測試中找不到名稱。
+共 46 項，14 項在測試中找不到名稱。
