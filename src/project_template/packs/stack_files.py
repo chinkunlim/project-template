@@ -29,6 +29,8 @@ description = {description}
 stack = {stack}
 addons = {addons}
 languages = {languages}
+# 專案狀態：暫停或結束時改成 "paused"／"archived"，母版的 update_all 就不再更新它
+# lifecycle = "active"
 # Monorepo: list workspace folders, e.g. ["apps/api", "packages/core"]
 workspaces = ["."]
 # "private" | "public": public repos also block emails on push and need SECURITY.md

@@ -44,6 +44,7 @@ from project_template.adapters import project_registry
 from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.config.settings import TEMPLATE_ROOT, child_env
+from project_template.services.fleet_select import ACTIVE_LIFECYCLES, commit_autosaves, is_dirty, lifecycle, only_autosaves
 
 logger = logging.getLogger(__name__)
 UPDATER = TEMPLATE_ROOT / ".agents" / "bin" / "update_framework.py"
@@ -70,6 +71,7 @@ class ProjectPlan:
         target: Framework version of the template.
         files: Plan lists keyed by `update`, `add`, `conflict`, `removed`.
         status: Result text shown in the summary table.
+        autosave: The only uncommitted files are conversation autosaves; they are committed first (ISSUE-059).
     """
 
     path: Path
@@ -77,6 +79,7 @@ class ProjectPlan:
     target: str = "?"
     files: dict[str, list[str]] = field(default_factory=lambda: {k: [] for k in PLAN_LABELS.values()})
     status: str = ""
+    autosave: bool = False
 
     @property
     def has_changes(self) -> bool:
@@ -251,19 +254,6 @@ def find_projects(roots: list[Path], depth: int) -> list[Path]:
     return sorted(found)
 
 
-def is_dirty(path: Path) -> bool:
-    """Tell whether a git working tree has uncommitted changes.
-
-    Args:
-        path: Repository root.
-
-    Returns:
-        True when `git status --porcelain` lists anything (or the folder is not a git repo).
-    """
-    res = run(["git", "status", "--porcelain"], path)
-    return res.returncode != 0 or bool(res.stdout.strip())
-
-
 def preview(project: Path) -> ProjectPlan:
     """Ask the template's updater what it would change in a project (`--dry-run`).
 
@@ -274,6 +264,10 @@ def preview(project: Path) -> ProjectPlan:
         The parsed plan (status says why when the preview failed).
     """
     plan = ProjectPlan(project)
+    state = lifecycle(project)
+    if state not in ACTIVE_LIFECYCLES:
+        plan.status = f"⏭️ 略過：專案 lifecycle = {state}"
+        return plan
     res = update_framework(project, "--dry-run")
     if res.returncode != 0:
         plan.status = f"❌ 無法預覽：{(res.stderr or res.stdout).strip().splitlines()[-1:]}"
@@ -316,6 +310,10 @@ def _apply(plan: ProjectPlan, commit: bool) -> str:
         Status text for the summary table.
     """
     project = plan.path
+    if plan.autosave:  # ISSUE-059: the autosave records get their own commit first
+        problem = commit_autosaves(project, commit, agentctl, is_dirty)
+        if problem:
+            return problem
     res = update_framework(project)
     if res.returncode != 0:
         return "❌ update 失敗（在母版執行 `python3 .agents/bin/update_framework.py --from . --project <專案>` 看輸出）"
@@ -477,6 +475,10 @@ def classify(plans: list[ProjectPlan]) -> list[ProjectPlan]:
             continue
         if not p.has_changes:
             p.status = "已是最新"
+        elif only_autosaves(p.path):  # ISSUE-059: autosave records alone do not count as the user's changes
+            p.autosave = True
+            p.status = "可更新（先提交對話自動存檔）" + ("（有衝突，需手動合併）" if p.files["conflict"] else "")
+            ready.append(p)
         elif is_dirty(p.path):
             p.status = "⏭️ 略過：有未 commit 的修改，先 commit 再更新"
             logger.info("update skipped %s: uncommitted changes", p.path)

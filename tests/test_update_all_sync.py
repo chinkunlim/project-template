@@ -34,8 +34,8 @@ def run(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, check=False)
 
 
-class UpdateAllSyncTest(unittest.TestCase):
-    """update_all on one vendored project made from a copy of the template."""
+class ProjectCase(unittest.TestCase):
+    """One vendored project made from a copy of the template (shared setup, no tests)."""
 
     def setUp(self) -> None:
         """Copy the template into a git repo and create one committed project."""
@@ -69,6 +69,11 @@ class UpdateAllSyncTest(unittest.TestCase):
         doctor = self.tpl / ".agents" / "bin" / "doctor.py"
         doctor.write_text(doctor.read_text(encoding="utf-8") + "\n# template improvement\n", encoding="utf-8")
         run(self.tpl, "git", "commit", "-qam", "improve")
+
+
+
+class UpdateAllSyncTest(ProjectCase):
+    """update_all on one vendored project made from a copy of the template."""
 
     def test_update_regenerates_the_projects_agent_files(self) -> None:
         """ISSUE-051: sync runs in the project (its deny list and GEMINI.md come back), not in the template."""
@@ -107,6 +112,51 @@ class UpdateAllSyncTest(unittest.TestCase):
         self.assertIn("已更新並 commit", res.stdout, res.stdout + res.stderr)
         self.assertIn("chore(framework): update to v", run(self.project, "git", "log", "-1", "--pretty=%s").stdout)
         self.assertIn("# template improvement", (self.project / ".agents" / "bin" / "doctor.py").read_text(encoding="utf-8"))
+
+
+class FleetControlTest(ProjectCase):
+    """ISSUE-059 and fleet control: autosave records, project lifecycle, --only / --exclude."""
+
+    def test_autosave_records_do_not_block_the_update(self) -> None:
+        """ISSUE-059: a project whose only uncommitted files are docs/history autosaves is updated, records first."""
+        history = self.project / "docs" / "history"
+        history.mkdir(parents=True, exist_ok=True)
+        (history / "2026-12-23-claude-code-abc.md").write_text("# summary\n", encoding="utf-8")
+        self.improve_template()
+        res = run(self.tpl, "scripts/update_all.py", str(self.tmp / "projects"), "--apply", "--yes")
+        self.assertIn("已更新並 commit", res.stdout, res.stdout + res.stderr)
+        log = run(self.project, "git", "log", "-2", "--pretty=%s").stdout.splitlines()
+        self.assertTrue(log[0].startswith("chore(framework): update to v"), log)
+        self.assertTrue(log[1].startswith("docs(history):"), log)
+        self.assertEqual(run(self.project, "git", "status", "--porcelain").stdout.strip(), "")
+
+    def test_other_uncommitted_files_still_block(self) -> None:
+        """A real uncommitted change next to the autosaves still skips the project."""
+        (self.project / "docs" / "history").mkdir(parents=True, exist_ok=True)
+        (self.project / "docs" / "history" / "x.md").write_text("x\n", encoding="utf-8")
+        (self.project / "README.md").write_text("edited\n", encoding="utf-8")
+        self.improve_template()
+        res = run(self.tpl, "scripts/update_all.py", str(self.tmp / "projects"), "--apply", "--yes")
+        self.assertIn("略過", res.stdout, res.stdout + res.stderr)
+
+    def test_paused_project_is_skipped(self) -> None:
+        """A project with `[project] lifecycle = "paused"` is listed but never updated."""
+        toml = self.project / ".agents" / "project.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace("[project]\n", '[project]\nlifecycle = "paused"\n', 1),
+                        encoding="utf-8")
+        self.commit_project("chore: pause")
+        self.improve_template()
+        res = run(self.tpl, "scripts/update_all.py", str(self.tmp / "projects"), "--apply", "--yes")
+        self.assertIn("paused", res.stdout, res.stdout + res.stderr)
+        self.assertNotIn("# template improvement", (self.project / ".agents" / "bin" / "doctor.py").read_text(encoding="utf-8"))
+
+    def test_only_and_exclude(self) -> None:
+        """--exclude drops a project by name; --only keeps just the named ones."""
+        self.improve_template()
+        root = str(self.tmp / "projects")
+        self.assertNotIn("`alpha`", run(self.tpl, "scripts/update_all.py", root, "--exclude", "alpha").stdout)
+        self.assertIn("`alpha`", run(self.tpl, "scripts/update_all.py", root, "--only", "alpha").stdout)
+        self.assertNotIn("`alpha`", run(self.tpl, "scripts/update_all.py", root, "--only", "beta").stdout)
 
 
 class AddCoreRulesTest(unittest.TestCase):

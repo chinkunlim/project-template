@@ -13,6 +13,7 @@ Usage:
     python3 scripts/update_all.py                      # preview only (template's folder + registered projects)
     python3 scripts/update_all.py --apply              # asks once, then updates
     python3 scripts/update_all.py ~/work --registered --apply --yes --no-commit
+    python3 scripts/update_all.py --only video-studio wk13 --apply   # 或 --exclude；lifecycle = paused／archived 的專案永遠略過
 """
 from __future__ import annotations
 
@@ -23,11 +24,11 @@ from pathlib import Path
 
 from project_template.config.logging_setup import FILE_ONLY, run_command
 from project_template.config.settings import TEMPLATE_ROOT
+from project_template.services.fleet_select import is_dirty, select_projects
 from project_template.services.update_all import (
     DEFAULT_ROOT,
     apply,
     classify,
-    is_dirty,
     preview,
     render_table,
     tracked_projects,
@@ -80,6 +81,8 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--apply", action="store_true", help="真的更新（預設只預覽）")
     parser.add_argument("--yes", action="store_true", help="不再詢問確認（搭配 --apply）")
     parser.add_argument("--no-commit", action="store_true", help="更新後不自動 commit")
+    parser.add_argument("--only", nargs="+", metavar="專案", help="只處理這些專案（資料夾名稱或路徑）")
+    parser.add_argument("--exclude", nargs="+", metavar="專案", help="不處理這些專案（資料夾名稱或路徑）")
     return parser.parse_args(argv)
 
 
@@ -98,7 +101,8 @@ def _main(argv: list[str] | None) -> int:
         print("❌ 母版有未 commit 的修改：先 commit 母版，專案才能記錄拿到的是哪個版本。", file=sys.stderr)
         return 1
     roots = [Path(r) for r in args.roots] or [DEFAULT_ROOT]
-    projects = tracked_projects(roots, args.depth, registered=args.registered or not args.roots)
+    found = tracked_projects(roots, args.depth, registered=args.registered or not args.roots)
+    projects = select_projects(found, args.only, args.exclude)
     plans = [preview(p) for p in projects]
     ready = classify(plans)
     logger.info("update_all %d projects, %d ready, apply=%s", len(projects), len(ready), args.apply)

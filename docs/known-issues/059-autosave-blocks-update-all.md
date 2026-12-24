@@ -1,6 +1,6 @@
 # ISSUE-059：對話自動存檔留下未提交檔，update_all 永遠略過該專案
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：`-`
@@ -19,8 +19,11 @@ gemini-notebook-study-studio 的 docs/history 在 2026-12-23 19:54 由 SessionEn
 
 ## 3. 修正或規避方式
 
-尚未修正（2026-12-24 第二次深度檢查發現）。
+`src/project_template/services/update_all.py`：
+- `only_autosaves()`：未提交的檔案全在 `docs/history/` 時，`classify()` 不再略過，標成「可更新（先提交對話自動存檔）」。
+- `_apply()` 先用專案自己的 `agentctl commit --paths docs/history/` 單獨提交存檔（`docs(history): …`），確認工作區乾淨後才更新，框架更新仍是獨立的一個 commit；`--no-commit` 時照舊略過。
+- 有其他未提交的檔案時照舊略過（那可能是使用者的工作）。
 
 ## 4. 防回歸
 
-TODO（必填）: 對應的測試檔與測試名稱，並確認還原修正後這個測試會失敗。狀態標「已根治」前必須填好。
+`tests/test_update_all_sync.py` 的 `FleetControlTest`（`test_autosave_records_do_not_block_the_update`、`test_other_uncommitted_files_still_block`）。
