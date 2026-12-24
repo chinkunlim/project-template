@@ -208,7 +208,7 @@ def lock_python_dependencies(target_dir: Path) -> None:
         return
     res = subprocess.run([uv, "lock"], cwd=target_dir, capture_output=True, text=True, check=False)
     if res.returncode != 0:
-        logger.warning(f"⚠️ `uv lock` 未完成（可能離線），之後在專案內執行 `uv lock`：{res.stderr.strip()[:200]}")
+        logger.warning("⚠️ `uv lock` 未完成（可能離線），之後在專案內執行 `uv lock`：%s", res.stderr.strip()[:200])
 
 
 def run_generators(target_dir: Path) -> None:
@@ -243,7 +243,7 @@ def init_git(target_dir: Path, initial_commit: bool) -> None:
     )
     res = subprocess.run(["git", "commit", "-m", message], cwd=target_dir, check=False, capture_output=True, text=True)
     if res.returncode != 0:
-        logger.warning(f"⚠️ 初始 commit 未完成（請檢查 git user.name / user.email）：{res.stderr.strip()[:200]}")
+        logger.warning("⚠️ 初始 commit 未完成（請檢查 git user.name / user.email）：%s", res.stderr.strip()[:200])
 
 
 def framework_cache_root() -> Path:
@@ -327,7 +327,7 @@ def use_external_framework(target_dir: Path) -> bool:
         return True
     reason = (res.stderr.strip().splitlines() or ["未知原因"])[-1][:200]
     hint = "之後可執行 python3 scripts/agentctl.py framework mode external --yes"
-    logger.warning(f"⚠️ 取不到框架 v{FRAMEWORK_VERSION}（{reason}），這個專案先用 vendored；{hint}")
+    logger.warning("⚠️ 取不到框架 v%s（%s），這個專案先用 vendored；%s", FRAMEWORK_VERSION, reason, hint)
     return False
 
 

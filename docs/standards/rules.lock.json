@@ -141,8 +141,8 @@
   },
   "RULE-CODE-005": {
     "file": "docs/standards/coding/comments.md",
-    "manual": true,
-    "len": 102
+    "manual": false,
+    "len": 118
   },
   "RULE-CODE-006": {
     "file": "docs/standards/coding/comments.md",
@@ -241,8 +241,8 @@
   },
   "RULE-CODE-031": {
     "file": "docs/standards/coding/principles.md",
-    "manual": true,
-    "len": 80
+    "manual": false,
+    "len": 96
   },
   "RULE-CODE-032": {
     "file": "docs/standards/coding/principles.md",
@@ -941,8 +941,8 @@
   },
   "RULE-SEC-041": {
     "file": "docs/standards/security/prompt_injection.md",
-    "manual": true,
-    "len": 82
+    "manual": false,
+    "len": 92
   },
   "RULE-SEC-042": {
     "file": "docs/standards/security/prompt_injection.md",

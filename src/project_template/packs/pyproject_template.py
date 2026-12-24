@@ -43,7 +43,7 @@ extend-exclude = ["scripts", ".agents", "gas", "web", "legacy", "data"]
 # BLE001/S110/S112/E722 swallowed errors, DTZ naive datetimes, T20 print outside entrypoints,
 # SLF001 private members of other modules, S1xx-S6xx the security subset.
 select = ["E", "F", "W", "I", "B", "BLE001", "S110", "S112", "E722", "DTZ", "T20", "SLF001",
-          "S105", "S106", "S107", "S301", "S506", "S602", "S608"]
+          "S105", "S106", "S107", "S301", "S506", "S602", "S608", "G004"]
 ignore = ["DTZ011"]  # `date.today()` is fine for local calendar dates; stored times must carry a time zone
 
 [tool.ruff.lint.per-file-ignores]

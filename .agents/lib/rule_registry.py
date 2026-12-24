@@ -85,6 +85,9 @@ CHECKS: dict[str, tuple[str, str]] = {
     "review_guard:graph_ignore": ("RULE-ARCH-013", "在 .graphifyignore 加上 vendor/（或 web/vendor/）、node_modules/、site-packages/、.venv/"),
     "check:typecheck": ("RULE-CODE-002", "補上參數與回傳值的型別註記，執行 [commands] typecheck（mypy --strict）"),
     "ruff:except": ("RULE-CODE-032", "捕捉具體的例外，記 WARNING／ERROR 後上拋或回傳明確失敗，不要 except: pass"),
+    "ruff:log_format": ("RULE-CODE-005", "log 用參數格式：logger.info(\"user=%s\", uid)，不要 f-string（G004）"),
+    "commit:left_out": ("RULE-CODE-031", "範圍外還有改動時，確認是否屬於同一個改動，是的話一起提交（--paths 加上它們）"),
+    "guard:mcp": ("RULE-SEC-041", "執行 python3 scripts/agentctl.py sync 補上 MCP confirm hook；confirm=true 由使用者在確認框按下（ADR-017）"),
     "ruff:print": ("RULE-CODE-004", "改用模組 logger；只有 entrypoints 可以 print"),
     "ruff:private": ("RULE-CODE-028", "改呼叫公開介面，或把需要的函式改成公開並寫說明"),
     "ruff:injection": ("RULE-SEC-024", "SQL 用參數化或 ORM，識別字無法參數化時先跳脫並寫明原因；不要 shell=True"),
@@ -119,7 +122,7 @@ PREFIX_TO_CHECK: dict[str, str] = {
 # ruff codes the new-project config enables -> check names above (SPEC-010 R2)
 RUFF_CODE_TO_CHECK = {"BLE001": "ruff:except", "S110": "ruff:except", "S112": "ruff:except", "E722": "ruff:except",
                       "T201": "ruff:print", "T203": "ruff:print", "SLF001": "ruff:private",
-                      "S608": "ruff:injection", "S602": "ruff:injection"}
+                      "S608": "ruff:injection", "S602": "ruff:injection", "G004": "ruff:log_format"}
 
 
 def ruff_rule_lines(output: str) -> list[str]:

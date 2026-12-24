@@ -47,7 +47,7 @@ extend-exclude = ["scripts", ".agents", "gas", "web", "legacy", "data"]
 [tool.ruff.lint]
 # Same tool-checked rules as new projects (SPEC-010 R1); DTZ011 (`date.today()`) is allowed: local calendar dates
 select = ["E", "F", "W", "I", "B", "BLE001", "S110", "S112", "E722", "DTZ", "T20", "SLF001",
-          "S105", "S106", "S107", "S301", "S506", "S602", "S608"]
+          "S105", "S106", "S107", "S301", "S506", "S602", "S608", "G004"]
 ignore = ["DTZ011"]
 
 [tool.ruff.lint.per-file-ignores]

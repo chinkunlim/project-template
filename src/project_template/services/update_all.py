@@ -224,7 +224,7 @@ def tracked_projects(roots: list[Path], depth: int = 3, registered: bool = True)
     found = set(find_projects(roots, depth))
     if registered:
         found.update(registered_projects())
-    logger.debug(f"🔎 追蹤 {len(found)} 個專案（資料夾 {len(roots)} 個{'＋登記清單' if registered else ''}）")
+    logger.debug("🔎 追蹤 %d 個專案（資料夾 %d 個%s）", len(found), len(roots), "＋登記清單" if registered else "")
     return sorted(found)
 
 
@@ -242,7 +242,7 @@ def find_projects(roots: list[Path], depth: int) -> list[Path]:
     for root in roots:
         base = root.expanduser().resolve()
         if not base.is_dir():
-            logger.warning(f"⚠️ 找不到資料夾：{base}")
+            logger.warning("⚠️ 找不到資料夾：%s", base)
             continue
         for current, dirs, _files in os.walk(base):
             here = Path(current)

@@ -31,7 +31,7 @@ CONFIG_RELATIVE_PATH = Path(".agents") / "project.toml"
 FRAMEWORK_VERSION = "3.24.0"
 # ruff rules new projects enable so the tool, not the agent's memory, enforces them (SPEC-010 R1)
 RUFF_RULES = ("E", "F", "W", "I", "B", "BLE001", "S110", "S112", "E722", "DTZ", "T20", "SLF001",
-              "S105", "S106", "S107", "S301", "S506", "S602", "S608")
+              "S105", "S106", "S107", "S301", "S506", "S602", "S608", "G004")
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "framework": {"version": FRAMEWORK_VERSION},
