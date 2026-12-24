@@ -29,4 +29,5 @@
 | [`017-framework-messages.md`](017-framework-messages.md) | Implemented | 框架訊息集中管理（中文／英文）第一階段 |
 | [`018-external-mode-by-default.md`](018-external-mode-by-default.md) | Implemented | 新專案預設使用 external 框架模式 |
 | [`019-prompt-injection-defenses.md`](019-prompt-injection-defenses.md) | Implemented | 防範提示注入：AI 助手防線與程式檢查 |
-| [`020-prompt-injection-test-corpus.md`](020-prompt-injection-test-corpus.md) | Draft | 防提示注入的測試資料集 |
+| [`020-prompt-injection-test-corpus.md`](020-prompt-injection-test-corpus.md) | Implemented | 防提示注入的測試資料集 |
+| [`021-bash-guard-hook.md`](021-bash-guard-hook.md) | Implemented | Bash 指令守門 hook |
