@@ -526,6 +526,8 @@ project_template/
 │   ├── test_graph_staleness.py
 │   ├── test_issue055.py
 │   ├── test_issue058.py
+│   ├── test_issue060.py
+│   ├── test_issue061.py
 │   ├── test_master_linkage.py
 │   ├── test_records_audit.py
 │   ├── test_release_fixes.py
