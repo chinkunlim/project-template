@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.21.3] - 2026-12-24
+
+### Fixed
+- fix(update): add core rules the template gained to a project's new-format AGENTS.md during an update, keeping the project's own wording (ISSUE-053) (by `@claude-code`)
+
 ## [3.21.2] - 2026-12-23
 
 ### Fixed
