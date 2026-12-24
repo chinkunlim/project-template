@@ -131,7 +131,7 @@
     </div>
     <h2>我建立的專案</h2>
     <p class="hint">母版所在資料夾裡的專案，加上用母版建立、遷移或手動加入的專案（記錄在母版的 .local/projects.json，不進 git）。改進建議與框架更新也包含這些專案。「未推送 / 落後」以上次 git fetch 為準，按「git fetch」更新。</p>
-    <div class="row"><input type="text" id="p-root"><button data-pick="p-root">選擇…</button><button class="primary" id="p-scan">重新整理</button></div>
+    <div class="row"><input type="text" id="p-root" aria-label="專案所在的資料夾"><button data-pick="p-root">選擇…</button><button class="primary" id="p-scan">重新整理</button></div>
     <div class="chips chip-row" id="p-summary"></div>
     <div class="row mb8">
       <button id="p-check-updates">檢查框架更新</button>
@@ -141,7 +141,7 @@
       <button id="p-fetch">git fetch（更新未推送 / 落後）</button>
     </div>
     <div class="row mb8">
-      <input type="text" id="p-add" placeholder="既有專案的資料夾（要有 .agents/framework.lock 和 scripts/agentctl.py）">
+      <input type="text" id="p-add" aria-label="要登記的既有專案資料夾" placeholder="既有專案的資料夾（要有 .agents/framework.lock 和 scripts/agentctl.py）">
       <button data-pick="p-add">選擇…</button><button id="p-add-go">加入既有專案</button>
     </div>
     <div class="table-wrap"><table id="p-table"></table></div>
@@ -150,14 +150,14 @@
 
   <section class="panel" data-panel="feedback" hidden>
     <h2>改進建議（各專案的 docs/TEMPLATE_FEEDBACK.md，可直接新增與更新狀態）</h2>
-    <div class="row"><input type="text" id="f-root"><button data-pick="f-root">選擇…</button>
+    <div class="row"><input type="text" id="f-root" aria-label="專案所在的資料夾"><button data-pick="f-root">選擇…</button>
       <label class="check"><input type="checkbox" id="f-all">也列出已決定的</label><button class="primary" id="f-scan">彙整</button></div>
     <div class="launcher-box mt12">
       <strong class="block mb8">➕ 直接寫入改進建議（免切換專案）</strong>
       <div class="row">
-        <select id="f-project" class="w-project"></select>
-        <input type="text" id="f-text" placeholder="輸入「以後每個專案都要這樣」的建議內容…">
-        <input type="text" id="f-source" value="master-hub" class="w-source" placeholder="來源 / 任務">
+        <select id="f-project" aria-label="建議要給哪個專案" class="w-project"></select>
+        <input type="text" id="f-text" aria-label="建議內容" placeholder="輸入「以後每個專案都要這樣」的建議內容…">
+        <input type="text" id="f-source" aria-label="建議的來源或任務" value="master-hub" class="w-source" placeholder="來源 / 任務">
         <button class="primary" id="f-add">新增建議</button>
       </div>
     </div>
@@ -168,7 +168,7 @@
   <section class="panel" data-panel="update" hidden>
     <h2>更新所有專案的框架</h2>
     <p class="hint">先預覽（不會改任何東西）。更新時：專案改過的檔案不覆蓋（另存 *.template）、有未 commit 修改的專案會略過、母版本身要先 commit；不會推送。</p>
-    <div class="row"><input type="text" id="u-root"><button data-pick="u-root">選擇…</button><button class="primary" id="u-preview">預覽</button></div>
+    <div class="row"><input type="text" id="u-root" aria-label="專案所在的資料夾"><button data-pick="u-root">選擇…</button><button class="primary" id="u-preview">預覽</button></div>
     <div class="table-wrap"><table id="u-table"></table></div>
     <div class="row" id="u-apply-row" hidden>
       <label class="check"><input type="checkbox" id="u-commit" checked>沒有衝突且 check 通過的專案自動本機 commit</label>
@@ -186,7 +186,7 @@
 
 <dialog id="browser">
   <h2>選擇資料夾</h2>
-  <div class="row"><input type="text" id="b-path"><button class="small" id="b-up">上一層</button></div>
+  <div class="row"><input type="text" id="b-path" aria-label="目前瀏覽的資料夾"><button class="small" id="b-up">上一層</button></div>
   <ul id="b-list"></ul>
   <div class="row end"><button id="b-cancel">取消</button><button class="primary" id="b-ok">選這個資料夾</button></div>
 </dialog>

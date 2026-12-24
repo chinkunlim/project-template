@@ -276,13 +276,13 @@ class RecordsTest(ProjectCase):
         """@spec SPEC-011 S11: the handover bundle holds README, history, timeline, indexes and transcripts; --encrypt hides them."""
         self.autosave()
         data = self.tmp / "data"
-        res = self.agentctl("conversations", "bundle", env={"DATA_DIR": str(data)})
+        res = self.agentctl("conversations", "bundle", env={"AGENTCTL_DATA_DIR": str(data)})
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         target = next((data / "handover").iterdir())
         for name in ("README.md", "history", "handoff", "indexes", "transcripts"):
             self.assertTrue((target / name).exists(), name)
         if shutil.which("openssl"):
-            enc = self.agentctl("conversations", "bundle", "--encrypt", env={"DATA_DIR": str(data)}, stdin="s3cret-pass\n")
+            enc = self.agentctl("conversations", "bundle", "--encrypt", env={"AGENTCTL_DATA_DIR": str(data)}, stdin="s3cret-pass\n")
             self.assertEqual(enc.returncode, 0, enc.stdout + enc.stderr)
             self.assertTrue((target / "transcripts.tar.gz.enc").is_file())
             self.assertFalse((target / "transcripts").exists())

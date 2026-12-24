@@ -76,11 +76,12 @@ class _ContextFilter(logging.Filter):
 
 
 def data_dir(root: Path) -> Path | None:
-    """The project's DATA_DIR: `AGENTCTL_DATA_DIR`, then the `DATA_DIR=` line of `.env`, then `.env.example`.
+    """The project's DATA_DIR, in the same order as `doctor`: `AGENTCTL_DATA_DIR`, the project's `.env`, an
+    inherited `DATA_DIR` variable, then `.env.example`.
 
-    An inherited `DATA_DIR` environment variable is ignored on purpose, as the template's own config layer
-    does (`config/settings.py`): Open WebUI exports one, and framework logs must not land in its folder.
-    Only the `DATA_DIR=` line is read; other values in `.env` are never parsed or kept.
+    The project's own `.env` wins over an inherited variable on purpose: Open WebUI exports a global
+    `DATA_DIR`, and framework logs must not land in its folder. Only the `DATA_DIR=` line is read; other
+    values in `.env` are never parsed or kept.
 
     Args:
         root: Project root directory.
@@ -88,20 +89,29 @@ def data_dir(root: Path) -> Path | None:
     Returns:
         The absolute folder (relative values resolve against the project), or None when not configured.
     """
-    value = os.environ.get("AGENTCTL_DATA_DIR", "")
-    for name in (".env", ".env.example"):
-        if value:
-            break
-        env_file = root / name
-        if env_file.is_file():
-            for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
-                if line.strip().startswith("DATA_DIR="):
-                    value = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    break
+    value = (os.environ.get("AGENTCTL_DATA_DIR", "") or _file_value(root / ".env")
+             or os.environ.get("DATA_DIR", "") or _file_value(root / ".env.example"))
     if not value:
         return None
     path = Path(value).expanduser()
     return path if path.is_absolute() else (root / path).resolve()
+
+
+def _file_value(env_file: Path) -> str:
+    """The `DATA_DIR=` value of one env file.
+
+    Args:
+        env_file: `.env` or `.env.example`.
+
+    Returns:
+        The value without quotes, or "" when the file or the line is missing.
+    """
+    if not env_file.is_file():
+        return ""
+    for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip().startswith("DATA_DIR="):
+            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
 
 
 def setup(root: Path, script: str) -> Path | None:
@@ -112,7 +122,8 @@ def setup(root: Path, script: str) -> Path | None:
         script: The script's name, written on every line.
 
     Returns:
-        The log file, or None when DATA_DIR is not configured or not writable (then only stderr is used).
+        The log file, or None when DATA_DIR is not configured, does not exist yet or is not writable (then
+        only stderr is used).
     """
     global _CONFIGURED
     if _CONFIGURED:
@@ -127,7 +138,7 @@ def setup(root: Path, script: str) -> Path | None:
     handlers: list[logging.Handler] = [console]
     target = None
     folder = data_dir(root)
-    if folder is not None:
+    if folder is not None and folder.is_dir():  # never create DATA_DIR itself: `doctor --fix` owns that
         try:
             (folder / "logs").mkdir(parents=True, exist_ok=True)
             target = folder / "logs" / LOG_FILE

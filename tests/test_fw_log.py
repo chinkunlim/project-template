@@ -37,16 +37,18 @@ class RedactTest(unittest.TestCase):
 class DataDirTest(unittest.TestCase):
     """The single DATA_DIR reader."""
 
-    def test_env_file_then_example(self) -> None:
-        """`.env` wins over `.env.example`; relative values resolve against the project; only DATA_DIR is read."""
+    def test_order_matches_doctor(self) -> None:
+        """`.env` beats an inherited DATA_DIR (Open WebUI); the variable beats `.env.example`; relative = project."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / ".env.example").write_text("DATA_DIR=../example-data\n", encoding="utf-8")
             env = dict(os.environ)
             os.environ.pop("AGENTCTL_DATA_DIR", None)
-            os.environ["DATA_DIR"] = "/inherited/from/open-webui"  # ignored, like config/settings.py does
+            os.environ.pop("DATA_DIR", None)
             try:
                 self.assertEqual(fw_log.data_dir(root), (root / "../example-data").resolve())
+                os.environ["DATA_DIR"] = "/inherited/variable"
+                self.assertEqual(fw_log.data_dir(root), Path("/inherited/variable"))
                 (root / ".env").write_text("API_KEY=x\nDATA_DIR=/tmp/real-data\n", encoding="utf-8")
                 self.assertEqual(fw_log.data_dir(root), Path("/tmp/real-data"))
             finally:

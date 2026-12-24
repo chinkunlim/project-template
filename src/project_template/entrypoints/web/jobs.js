@@ -24,7 +24,8 @@ export async function startJob(path, body, msgId, done) {
     await api("POST", path, body);
     afterJob = done || null;
     $("job").hidden = false;
-    $("job").scrollIntoView({ behavior: "smooth", block: "start" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("job").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
     follow();
   } catch (err) { say(msgId, err.message, true); }
 }
