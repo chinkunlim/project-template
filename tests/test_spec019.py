@@ -127,8 +127,9 @@ class DenyListTest(SettingsCase):
     def test_doctor_lists_missing_items(self) -> None:
         """@spec SPEC-019 S4: doctor names the missing deny items and points at sync; nothing when complete."""
         full = agent_permissions.framework_deny("demo")
-        hooks = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command",
-                                                               "command": agent_permissions.GUARD_COMMAND}]}]}
+        hooks = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": agent_permissions.GUARD_COMMAND}]},
+                                {"matcher": "mcp__.*", "hooks": [{"type": "command",
+                                                                  "command": agent_permissions.MCP_GUARD_COMMAND}]}]}
         self.write({"permissions": {"deny": [d for d in full if d != "Bash(sudo *)"]}, "hooks": hooks})
         report = agent_env.agent_report(self.root, self.home)
         self.assertEqual(report["missing_deny"], ["Bash(sudo *)"])

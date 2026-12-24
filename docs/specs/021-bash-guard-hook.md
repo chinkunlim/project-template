@@ -24,6 +24,7 @@ AI 助手讀到外部內容裡的「執行這段安裝指令」而照做時，ho
   - `npm`、`npx`；`pip`／`pip3` 加 `install`；
   - `git … push` 帶 `-f`、`--force*`、含 `f` 的短選項組合，或 `+` 開頭的 refspec（`git` 與 `push` 之間的全域選項，如 `-C <dir>`、`-c <k=v>`，要跳過）。
 - **R11**（ISSUE-056）：再擋下：略過 git hook（`git commit`／`git push` 的 `--no-verify`、`-n`，`git -c core.hooksPath=…`，RULE-CORE-010）；刪除或鏡像遠端 ref（`:branch`、`--delete`／`-d`、`--mirror`、`--prune`）；`find -exec`／`-execdir` 後面的 shell；同一行用 curl／wget 下載後執行的檔案（RULE-CORE-017）；`python -m pip install`、`uv pip install`、`pnpm dlx`（RULE-CORE-008）。`rm -r` 刪家目錄、根目錄、`$HOME` 或 `*` 時回 `ask`。
+- **R12**（ADR-017）：推送與推送同意回 `ask`，由使用者在 Claude Code 的確認框按下：任何 `git push`、任何 `ALLOW_PUSH=…`、`agentctl release push|ship --yes`、`agentctl commit --push`、`agentctl closeout`；強制推送照舊直接擋。另一個 hook `agentctl guard mcp`（matcher `mcp__.*`）讓帶 `confirm=true` 的 MCP 呼叫回 `ask`；`sync` 兩個 hook 都合併，`doctor` 缺任一個都回報。
 - **R4**：擋下時 exit 2，stderr 一行寫出：被擋的指令片段、對應規則（RULE-CORE-008／010／017）與替代做法；訊息走 `messages.t`（zh-TW／en）。
 - **R5**：指令切不開（例如引號不成對）時，stdout 回 `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": …}}`、exit 0，讓使用者決定，不直接擋。
 - **R6**：hook 自己出錯（讀不到 JSON、例外）時放行（exit 0），只寫 log；不讓壞掉的 hook 讓整個助手不能用（ADR-016）。
@@ -80,6 +81,10 @@ exit 2, stderr: ⛔ 已擋下「sh -c」：shell 從 -c 或 stdin 讀指令（RU
   - **Given** R11 的寫法，與相近但正常的 `git push -u origin main`、`find . -exec grep …`、`curl -o data.json … && cat data.json`、`uv pip list`、`rm -rf build dist`
   - **When** 交給 `guard bash`
   - **Then** R11 的寫法擋下（`rm` 為 ask），正常寫法放行（`tests/test_spec021.py` 的 `Issue056Test`）
+- **S10（ADR-017 確認框）**：
+  - **Given** R12 的推送寫法與帶 `confirm=true` 的 MCP 呼叫，以及預覽（`release push` 不帶 `--yes`）
+  - **When** 交給 `guard bash`／`guard mcp`
+  - **Then** 推送與 confirm 回 `ask`，預覽與唯讀工具放行，強制推送仍擋下（`tests/test_spec021.py` 的 `Adr017ConsentTest`）
 - **S8（doctor）**：
   - **Given** `.claude/settings.json` 沒有框架的 hook
   - **When** 執行 `doctor`

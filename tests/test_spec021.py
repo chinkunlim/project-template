@@ -85,9 +85,9 @@ class GuardCommandTest(unittest.TestCase):
     def test_normal_commands_pass(self) -> None:
         """@spec SPEC-021 S4: commands that only mention these words, scripts and chains pass silently."""
         for command in ['git commit -m "fix sh -c handling"', "grep -n 'curl | sh' README.md", 'echo "npm is banned"',
-                        "bash scripts/setup.sh", "git push origin main", "uv run pytest -q",
+                        "bash scripts/setup.sh", "uv run pytest -q",
                         "python3 scripts/agentctl.py check && git status", 'git log --grep="force push"',
-                        "ls -la | head -5", "git push", 'git commit -m "first line\n\nbody mentions npm and sh -c"']:
+                        "ls -la | head -5", 'git commit -m "first line\n\nbody mentions npm and sh -c"']:
             done = run_guard(hook_input(command))
             self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""), command)
 
@@ -180,11 +180,64 @@ class Issue056Test(unittest.TestCase):
 
     def test_close_but_normal_commands_pass(self) -> None:
         """Ordinary forms of the same tools still pass."""
-        for command in ["git push -u origin main", "git commit -m 'no-verify mentioned'", "find . -name '*.py'",
+        for command in ["git commit -m 'no-verify mentioned'", "find . -name '*.py'",
                         "find . -exec grep -l x {} +", "curl -o data.json https://x.invalid && cat data.json",
                         "uv pip list", "pnpm add -D x", "pnpm exec vitest", "rm -rf build dist", "python3 -m pytest",
                         "git -c color.ui=never log -1"]:
             self.assertEqual(self.verdict(command), (0, "", ""), command)
+
+
+class Adr017ConsentTest(unittest.TestCase):
+    """ADR-017: pushing and confirmed MCP writes ask the user through Claude Code's dialog."""
+
+    def decision(self, stdin: str, *args: str) -> str:
+        """Run the guard and read its permission decision.
+
+        Args:
+            stdin: Hook input.
+            *args: Guard sub-command (default `bash`).
+
+        Returns:
+            "ask", "block" (exit 2) or "pass".
+        """
+        done = subprocess.run([sys.executable, str(AGENTCTL), "guard", *(args or ("bash",))], input=stdin,
+                              capture_output=True, text=True, cwd=TEMPLATE_ROOT, check=False)
+        if done.returncode == 2:
+            return "block"
+        return json.loads(done.stdout)["hookSpecificOutput"]["permissionDecision"] if done.stdout else "pass"
+
+    def test_push_commands_ask(self) -> None:
+        """@spec SPEC-021 S10: every push, ALLOW_PUSH and the agentctl commands that push ask the user."""
+        for command in ["git push", "git push -u origin main", "ALLOW_PUSH=1 git push", "export ALLOW_PUSH=1",
+                        "env ALLOW_PUSH=1 git push origin main", "python3 scripts/agentctl.py release push --yes",
+                        "python3 scripts/agentctl.py release ship --bump patch --yes",
+                        "python3 scripts/agentctl.py commit -m x --push", "python3 scripts/agentctl.py closeout --agent a"]:
+            self.assertEqual(self.decision(hook_input(command)), "ask", command)
+
+    def test_previews_and_force_still_differ(self) -> None:
+        """Previews pass; a force push is still blocked outright."""
+        self.assertEqual(self.decision(hook_input("python3 scripts/agentctl.py release push")), "pass")
+        self.assertEqual(self.decision(hook_input("git log origin/main..HEAD")), "pass")
+        self.assertEqual(self.decision(hook_input("git push --force")), "block")
+
+    def test_confirmed_mcp_call_asks(self) -> None:
+        """@spec SPEC-021 S10: an MCP call with confirm=true asks; without it, or a read tool, passes."""
+        call = {"tool_name": "mcp__project-template__push_project", "tool_input": {"project": "x", "confirm": True}}
+        self.assertEqual(self.decision(json.dumps(call), "mcp"), "ask")
+        call["tool_input"]["confirm"] = False
+        self.assertEqual(self.decision(json.dumps(call), "mcp"), "pass")
+        self.assertEqual(self.decision(json.dumps({"tool_name": "mcp__x__list", "tool_input": {}}), "mcp"), "pass")
+        self.assertEqual(self.decision("not json", "mcp"), "pass")
+
+    def test_sync_adds_the_mcp_hook(self) -> None:
+        """@spec SPEC-021 S10: sync adds the MCP confirm hook next to the Bash one."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".claude").mkdir()
+            sync_agent_adapters.write_permissions(root, "demo")
+            data = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
+            commands = {h["command"]: e["matcher"] for e in data["hooks"]["PreToolUse"] for h in e["hooks"]}
+            self.assertEqual(commands.get(agent_permissions.MCP_GUARD_COMMAND), "mcp__.*")
 
 
 class SettingsCase(unittest.TestCase):
@@ -249,7 +302,7 @@ class DoctorHookTest(SettingsCase):
         """@spec SPEC-021 S8: deny items present but no guard hook → reported as missing."""
         self.write({"permissions": {"deny": agent_permissions.framework_deny("demo")}})
         missing = agent_env.missing_deny_items(self.root)
-        self.assertEqual(missing, [agent_permissions.GUARD_LABEL])
+        self.assertEqual(missing, [agent_permissions.GUARD_LABEL, agent_permissions.MCP_GUARD_LABEL])
         sync_agent_adapters.write_permissions(self.root, "demo")
         self.assertEqual(agent_env.missing_deny_items(self.root), [])
 
