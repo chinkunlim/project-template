@@ -28,7 +28,10 @@
 | [ADR-014](014-external-mode-by-default.md) | 新專案預設使用 external 框架模式 | Accepted | 2026-12-23 | `src/project_template/services/scaffold.py`（`use_external_framework`、`seed_framework_cache`）、`entrypoints/init_cli.py`（`--framework`）、`.agents/bin/framework_cmd.py`（`framework_references`） |
 | [ADR-015](015-agent-deny-list-without-hook.md) | AI 助手的防注入防線用 deny 清單，不加 PreToolUse hook | Accepted | 2026-12-23 | `.agents/lib/agent_permissions.py`、`.agents/bin/sync_agent_adapters.py`（`write_permissions`）、`.agents/bin/doctor.py` |
 | [ADR-016](016-pretooluse-bash-guard.md) | 用 PreToolUse hook 解析 Bash 指令，補 deny 清單擋不住的寫法 | Accepted | 2026-12-24 | `.agents/lib/bash_guard.py`、`.agents/bin/guard_bash.py`、`.agents/lib/agent_permissions.py`、`.agents/bin/sync_agent_adapters.py` |
-| [ADR-017](017-push-consent-via-hook-ask.md) | 推送與寫入工具的同意改由 Claude Code 跳出確認 | Proposed | 2026-12-24 | `.agents/lib/bash_guard.py`、`.agents/lib/agent_permissions.py`、`.agents/hooks/pre-push` |
-| [ADR-018](018-secrets-outside-project.md) | 秘密移出專案資料夾，放 ~/.config/<專案>/ | Proposed | 2026-12-24 | `.agents/bin/doctor.py`、`src/project_template/packs/python_config_templates.py` |
-| [ADR-019](019-verify-framework-commit.md) | external 模式取得框架後核對 commit | Proposed | 2026-12-24 | `scripts/agentctl.py`、`.agents/lib/framework_install.py` |
-| [ADR-020](020-openwebui-origin-opt-in.md) | Hub 預設不開放 Open WebUI 的跨來源寫入 | Proposed | 2026-12-24 | `src/project_template/entrypoints/web_ui.py` |
+| [ADR-017](017-push-consent-via-hook-ask.md) | 推送與寫入工具的同意改由 Claude Code 跳出確認 | Accepted | 2026-12-24 | `.agents/lib/bash_guard.py`、`.agents/lib/agent_permissions.py`、`.agents/hooks/pre-push` |
+| [ADR-018](018-secrets-outside-project.md) | 秘密移出專案資料夾，放 ~/.config/<專案>/ | Accepted | 2026-12-24 | `.agents/bin/doctor.py`、`src/project_template/packs/python_config_templates.py` |
+| [ADR-019](019-verify-framework-commit.md) | external 模式取得框架後核對 commit | Accepted | 2026-12-24 | `scripts/agentctl.py`、`.agents/lib/framework_install.py` |
+| [ADR-020](020-openwebui-origin-opt-in.md) | Hub 預設不開放 Open WebUI 的跨來源寫入 | Accepted | 2026-12-24 | `src/project_template/entrypoints/web_ui.py` |
+| [ADR-021](021-experimental-language-packs.md) | go、rust、gas、mobile 附加模組標為實驗性 | Accepted | 2026-12-24 | `src/project_template/packs/stack_config.py` |
+| [ADR-022](022-history-local-only.md) | 對話自動存檔摘要只留本機，不進 git | Accepted | 2026-12-24 | `.agents/bin/sync_agent_adapters.py`、`.gitignore` |
+| [ADR-023](023-release-cadence.md) | 發版節奏：安全修正立即發，其餘每週 | Accepted | 2026-12-24 | `.agents/bin/release_tag.py` |

@@ -1,6 +1,6 @@
 # ADR-018：秘密移出專案資料夾，放 ~/.config/<專案>/
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：2026-12-24 深度檢查
@@ -19,7 +19,7 @@ RULE-CORE-005 讓 API key、token 放在專案根目錄的 `.env`。deny 清單�
 
 ## 3. 決策與理由
 
-建議 **B**（待使用者決定）。`doctor` 發現 `.env` 裡有像秘密的值時提醒搬家，並提供 `agentctl secrets move` 一次搬好（不自動搬，不刪原檔前先備份）。
+選 **B**（使用者 2026-12-24 決定）。`doctor` 發現 `.env` 裡有像秘密的值時提醒搬家，並提供 `agentctl secrets move` 一次搬好（不自動搬，不刪原檔前先備份）。
 
 ## 4. 影響與代價
 

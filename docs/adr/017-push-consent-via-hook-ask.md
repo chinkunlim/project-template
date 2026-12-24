@@ -1,6 +1,6 @@
 # ADR-017：推送與寫入工具的同意改由 Claude Code 跳出確認，不靠 AI 自己設的旗標
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：2026-12-24 深度檢查
@@ -21,7 +21,7 @@ Claude Code 的 PreToolUse hook 回 `permissionDecision: "ask"` 時，Claude Cod
 
 ## 3. 決策與理由
 
-建議 **B**（待使用者決定）。「收工」「發版」照舊代表同意，只是同意變成你在確認框按一次，而不是 AI 自己設環境變數。`ALLOW_PUSH` 留給你在終端機手動推送。
+選 **B**（使用者 2026-12-24 決定）。「收工」「發版」照舊代表同意，只是同意變成你在確認框按一次，而不是 AI 自己設環境變數。`ALLOW_PUSH` 留給你在終端機手動推送。
 
 ## 4. 影響與代價
 

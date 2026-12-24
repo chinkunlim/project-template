@@ -1,6 +1,6 @@
 # ADR-020：Hub 預設不開放 Open WebUI 的跨來源寫入
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：2026-12-24 深度檢查
@@ -19,7 +19,7 @@ Hub（`web_ui.py`）預設把 `http://127.0.0.1:8080`（Open WebUI）列為可�
 
 ## 3. 決策與理由
 
-建議 **B**（待使用者決定）。
+選 **B**（使用者 2026-12-24 決定）。
 
 ## 4. 影響與代價
 

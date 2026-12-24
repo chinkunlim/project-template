@@ -238,6 +238,9 @@ project_template/
 │   │   ├── 018-secrets-outside-project.md
 │   │   ├── 019-verify-framework-commit.md
 │   │   ├── 020-openwebui-origin-opt-in.md
+│   │   ├── 021-experimental-language-packs.md
+│   │   ├── 022-history-local-only.md
+│   │   ├── 023-release-cadence.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]

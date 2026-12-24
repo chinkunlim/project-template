@@ -27,3 +27,7 @@ gemini-notebook-study-studio 的 docs/history 在 2026-12-23 19:54 由 SessionEn
 ## 4. 防回歸
 
 `tests/test_update_all_sync.py` 的 `FleetControlTest`（`test_autosave_records_do_not_block_the_update`、`test_other_uncommitted_files_still_block`）。
+
+## 相關文件
+
+- [ADR-022](../adr/022-history-local-only.md)

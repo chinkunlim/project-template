@@ -1,6 +1,6 @@
 # ADR-019：external 模式取得框架後核對 commit，不只看 tag
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：2026-12-24 深度檢查
@@ -19,7 +19,7 @@ external 模式（SPEC-009）在新電腦上用 `git clone --branch v<版本>` �
 
 ## 3. 決策與理由
 
-建議 **B**（待使用者決定），C 之後再評估。
+選 **B**（使用者 2026-12-24 決定），C 之後再評估。
 
 ## 4. 影響與代價
 

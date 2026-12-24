@@ -31,3 +31,7 @@
 - 新專案的第一個 commit 就沒有 `.agents/bin`、`.agents/lib`；CI 從 GitHub 取得鎖定版本，所以母版每次發版都要推送 tag，否則新專案的 CI 取不到框架。
 - 專案測試不可以直接 import `.agents/bin/…`，要經過 `agentctl framework path`（`framework mode external` 會先檢查並警告）。
 - 修訂 SPEC-009 R2.6；規格見 [SPEC-018](../specs/018-external-mode-by-default.md)。
+
+## 5. 修訂（2026-12-24）
+
+實際狀況：既有的六個進行中專案都是 vendored。使用者決定：**新專案維持預設 external；既有專案維持 vendored，不強制轉換**，需要時在專案內執行 `agentctl framework mode external`。`update_all` 對兩種模式都照常更新。
