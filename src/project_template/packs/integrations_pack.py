@@ -102,7 +102,7 @@ uv run {dist}-server
 - URL：`http://127.0.0.1:{port}/mcp`（Open WebUI 在 Docker 時改 `http://host.docker.internal:{port}/mcp`，並在 `.env` 設 `HTTP_ALLOWED_HOSTS=host.docker.internal`）
 - Auth：None（只在本機）
 
-**方法二：OpenAPI 工具伺服器（一般使用者）** — ⚙ 設定 → Integrations → Tools → ➕，URL 填 `http://127.0.0.1:{port}`。這種方式由**瀏覽器**直接呼叫，所以 `.env` 的 `HTTP_ALLOWED_ORIGINS` 必須包含 Open WebUI 的位址（預設已是 `http://127.0.0.1:8080`）。
+**方法二：OpenAPI 工具伺服器（一般使用者）** — ⚙ 設定 → Integrations → Tools → ➕，URL 填 `http://127.0.0.1:{port}`。這種方式由**瀏覽器**直接呼叫，所以 `.env` 的 `HTTP_ALLOWED_ORIGINS` 必須加上 Open WebUI 的位址 `http://127.0.0.1:8080`（預設是空的：其他網頁不能呼叫，ADR-020）。
 
 對話時在輸入框的 Integrations / Tools 開啟工具。模型要支援工具呼叫，例如 Ollama 的 `qwen2.5`。
 

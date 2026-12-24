@@ -37,5 +37,25 @@ class OriginDefaultTest(unittest.TestCase):
         self.assertNotEqual(status, 403)
 
 
+class NewProjectOriginTest(unittest.TestCase):
+    """ADR-020 §5: new API projects do not allow other web pages by default either."""
+
+    def test_generated_env_example_allows_no_origin(self) -> None:
+        """The api add-on writes an empty HTTP_ALLOWED_ORIGINS and explains how to add Open WebUI."""
+        import os
+        import tempfile
+        from unittest import mock
+
+        from project_template.services.scaffold import scaffold_project
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"TEMPLATE_NO_REGISTRY": "1",
+                                                                                "TEMPLATE_SKIP_UV_LOCK": "1"}):
+            root = Path(tmp) / "api"
+            scaffold_project(root, "api", stack="python", addons=["api"], init_git_repo=False)
+            example = (root / ".env.example").read_text(encoding="utf-8")
+        self.assertIn("\nHTTP_ALLOWED_ORIGINS=\n", example)
+        self.assertIn("HTTP_ALLOWED_ORIGINS=http://127.0.0.1:8080", example)  # only inside the explaining comment
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,7 +23,7 @@ EXTRA_SETTINGS = {
         '\n    http_allowed_hosts: tuple[str, ...] = ()\n    http_allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8080",)' + SETTINGS_FIELDS,
         '\n        http_host=os.environ.get("HTTP_HOST", "127.0.0.1").strip(),\n        http_port=int(os.environ.get("HTTP_PORT", "{http_port}")),'
         '\n        http_allowed_hosts=_csv(os.environ.get("HTTP_ALLOWED_HOSTS", "")),'
-        '\n        http_allowed_origins=_csv(os.environ.get("HTTP_ALLOWED_ORIGINS", "http://127.0.0.1:8080")),' + SETTINGS_LOADS,
+        '\n        http_allowed_origins=_csv(os.environ.get("HTTP_ALLOWED_ORIGINS", "")),' + SETTINGS_LOADS,
     ),
     "ollama": (
         "\n        ollama_model: Local model name, e.g. `qwen2.5`.\n        ollama_timeout_seconds: Timeout for one model call.",

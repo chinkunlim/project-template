@@ -29,3 +29,7 @@ Hub（`web_ui.py`）預設把 `http://127.0.0.1:8080`（Open WebUI）列為可�
 ## 相關文件
 
 - [SPEC-022](../specs/022-structural-hardening.md)
+
+## 5. 擴大範圍（2026-12-24，使用者決定）
+
+用 api 附加模組建立的新專案也一樣：`.env` 的 `HTTP_ALLOWED_ORIGINS` 預設為空，`.env.example` 註解寫明要給 Open WebUI 用時加上 `http://127.0.0.1:8080`。既有專案的 `.env` 不動。

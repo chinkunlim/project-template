@@ -339,8 +339,9 @@ def build_gitignore(languages: list[str]) -> str:
 HTTP_ENV_LINES = [
     "# Other AI tools: Open WebUI in Docker reaches this app as host.docker.internal (comma-separated)",
     "HTTP_ALLOWED_HOSTS=",
-    "# Browser pages allowed to call the API / MCP (Open WebUI tool servers run in the browser)",
-    "HTTP_ALLOWED_ORIGINS=http://127.0.0.1:8080",
+    "# Other web pages allowed to call the API / MCP from a browser: none by default (ADR-020).",
+    "# For Open WebUI tool servers (they run in the browser) set: HTTP_ALLOWED_ORIGINS=http://127.0.0.1:8080",
+    "HTTP_ALLOWED_ORIGINS=",
     *API_ENV_LINES,
 ]
 
