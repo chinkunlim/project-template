@@ -119,3 +119,4 @@
 - [ISSUE-021](../known-issues/021-external-mode-first-commit-blocked.md)
 - [ADR-012](../adr/012-evaluate-copier-for-template-updates.md)
 - [SPEC-007](007-rules-by-tools-and-noun-verb-cli.md)
+- [ADR-019](../adr/019-verify-framework-commit.md)

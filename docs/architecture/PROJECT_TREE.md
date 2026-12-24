@@ -234,6 +234,10 @@ project_template/
 │   │   ├── 014-external-mode-by-default.md
 │   │   ├── 015-agent-deny-list-without-hook.md
 │   │   ├── 016-pretooluse-bash-guard.md
+│   │   ├── 017-push-consent-via-hook-ask.md
+│   │   ├── 018-secrets-outside-project.md
+│   │   ├── 019-verify-framework-commit.md
+│   │   ├── 020-openwebui-origin-opt-in.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]

@@ -88,3 +88,7 @@ exit 2, stderr: ⛔ 已擋下「sh -c」：shell 從 -c 或 stdin 讀指令（RU
 ## 6. 決定
 
 ADR-016 方案 B（使用者 2026-12-24 照建議定案）。
+
+## 相關文件
+
+- [ADR-017](../adr/017-push-consent-via-hook-ask.md)
