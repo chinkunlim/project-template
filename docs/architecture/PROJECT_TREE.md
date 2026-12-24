@@ -565,6 +565,7 @@ project_template/
 │   ├── test_spec019.py
 │   ├── test_spec020.py
 │   ├── test_spec021.py
+│   ├── test_status_words.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_all_sync.py
 │   ├── test_update_merge.py

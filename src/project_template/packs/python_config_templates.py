@@ -237,7 +237,7 @@ def require_setting(name: str) -> str:
     """
     value = os.environ.get(name, "").strip()
     if not value:
-        raise RuntimeError(f"缺少設定 {{name}}：請寫進 ~/.config/{dist}/secrets.env（不要在程式裡給預設值，也不要放專案的 .env）")
+        raise RuntimeError(f"缺少設定 {{name}}：請寫進 ~/.config/{dist}/secrets.env（不放 .env、不給預設值）")
     return value
 
 
