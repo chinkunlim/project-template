@@ -517,6 +517,7 @@ project_template/
 │   ├── test_framework.py
 │   ├── test_graph_staleness.py
 │   ├── test_issue055.py
+│   ├── test_issue058.py
 │   ├── test_master_linkage.py
 │   ├── test_records_audit.py
 │   ├── test_release_fixes.py

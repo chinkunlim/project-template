@@ -1,7 +1,7 @@
 """Template test package with the TEST ISOLATION GUARD (SPEC-003 R2.4), template variant.
 
 Lets `unittest discover -s tests -t .` import tests as `tests.<module>`, and blocks network
-connections to anything except 127.0.0.1 / ::1 / localhost; child processes get `UV_OFFLINE=1`.
+connections to anything except 127.0.0.1 / ::1 / localhost; child processes get `UV_OFFLINE=1` and never inherit `ALLOW_PUSH` (ISSUE-058).
 
 Unlike the guard generated into new projects (`packs/security_pack.PY_TEST_GUARD`), this one does
 NOT export `DATA_DIR`, `APP_SKIP_DOTENV`, `APP_ENV` or `LOG_TO_FILE`: the template's tests run
@@ -79,3 +79,6 @@ socket.socket.connect_ex = _guarded_connect_ex  # type: ignore[method-assign]
 # downloading Python or packages for minutes (ISSUE-024, SPEC-010 R17). Everything the tests need is
 # already in uv's cache; a test that needs the network must say so and mock it.
 os.environ["UV_OFFLINE"] = "1"
+# ISSUE-058: consent a shell granted (`ALLOW_PUSH=1 agentctl release ship`) must not leak into the tests that
+# check pushes are refused without it; each test that needs consent sets it on its own command.
+os.environ.pop("ALLOW_PUSH", None)

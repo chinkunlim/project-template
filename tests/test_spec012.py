@@ -199,6 +199,29 @@ class CommitGateTest(unittest.TestCase):
         self.assertIn("拆", res.stdout + res.stderr)
 
 
+class LeftOutFilesTest(CommitGateTest):
+    """ISSUE-057: a commit limited by --task / --paths lists the changed files it leaves out."""
+
+    def test_left_out_files_are_listed(self) -> None:
+        """Changed files outside --paths are named, so an incomplete commit is noticed at once."""
+        self.module.write_text(MODULE.format(top=7200), encoding="utf-8")
+        extra = self.root / "src" / "proj" / "services" / "extra.py"
+        extra.write_text(MODULE.format(top=60), encoding="utf-8")
+        res = self.commit("-m", "feat(services): raise the TTL limit", "--no-adr", "test", "--paths",
+                          "src/proj/services/cache.py")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("src/proj/services/extra.py", res.stdout + res.stderr)
+        self.assertIn("ISSUE-057", res.stdout + res.stderr)
+        self.assertIn("extra.py", run(self.root, "git", "status", "--porcelain").stdout)
+
+    def test_nothing_listed_when_all_changes_fit(self) -> None:
+        """No warning when every changed file is inside the paths."""
+        self.module.write_text(MODULE.format(top=7200), encoding="utf-8")
+        res = self.commit("-m", "feat(services): raise the TTL limit", "--no-adr", "test", "--paths", "src")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertNotIn("ISSUE-057", res.stdout + res.stderr)
+
+
 class BackfillTest(unittest.TestCase):
     """R7 and the regression test SPEC-011 never had."""
 

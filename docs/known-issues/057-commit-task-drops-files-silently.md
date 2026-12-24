@@ -1,6 +1,6 @@
 # ISSUE-057：commit --task 只提交任務卡 paths，其他改動默默被留下
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：`-`
@@ -17,8 +17,8 @@
 
 ## 3. 修正或規避方式
 
-尚未修正（2026-12-24 深度檢查發現，待使用者決定修正方式）。
+`.agents/bin/auto_commit.py` 新增 `print_left_out()`：有 `--task`／`--paths` 時，列出範圍外仍有改動的檔案（不含 CHANGELOG 片段、產生檔與 `docs/history/` 自動存檔），提醒一起提交，訊息 `commit.left_out`。只提醒、不擋：有時候分開提交是刻意的。
 
 ## 4. 防回歸
 
-TODO（必填）: 對應的測試檔與測試名稱，並確認還原修正後這個測試會失敗。狀態標「已根治」前必須填好。
+`tests/test_spec012.py` 的 `LeftOutFilesTest`（範圍外的改動被列出；全部在範圍內時不提醒）。
