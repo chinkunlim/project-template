@@ -77,7 +77,7 @@
 | `.agents/lib/roadmap.py` | Read and append `docs/ROADMAP.md` items (`R-NN`), shared by `agentctl scale` and `finish`. | ISSUE-017 |
 | `.agents/lib/rule_registry.py` | Registry of automated checks and the rule IDs they enforce (SPEC-003 R8.4, R8.17, R8.26). | ISSUE-057、ISSUE-062 |
 | `.agents/lib/scale.py` | Project scale (`[project] scale`) and its facts, files, baseline and history (SPEC-003 3.0, ADR-006). | ⚠️ 沒有紀錄 |
-| `.agents/lib/secret_env.py` | Secrets live in `~/.config/<project>/secrets.env`, not in the project's `.env` (ADR-018, RULE-CORE-005). | ⚠️ 沒有紀錄 |
+| `.agents/lib/secret_env.py` | Secrets live in `~/.config/<project>/secrets.env`, not in the project's `.env` (ADR-018, RULE-CORE-005). | ISSUE-064 |
 | `.agents/lib/secret_rules.py` | Shared detection rules for secrets, personal data and hard-coded credentials (SPEC-003 phase 2). | ISSUE-007、ISSUE-018、ISSUE-029 |
 | `.agents/lib/test_select.py` | Pick the tests related to the changed files, for `agentctl test --changed` (SPEC-004 R3.1). | ISSUE-013、ISSUE-021 |
 | `.agents/lib/toml_mini.py` | A small TOML reader for framework scripts (split out of project_config.py, SPEC-022 R4). | SPEC-022 |
@@ -184,4 +184,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 179 個模組，110 個還沒有任何紀錄提到。
+共 179 個模組，109 個還沒有任何紀錄提到。

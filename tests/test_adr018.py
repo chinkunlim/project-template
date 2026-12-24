@@ -43,6 +43,12 @@ class SecretEnvTest(unittest.TestCase):
         text = f"DATA_DIR=../data\nSERVICE_API_KEY=abc\nEMPTY_TOKEN=\nNOTE={FAKE}\n# OLD_TOKEN=x\nLOG_LEVEL=INFO\n"
         self.assertEqual(secret_env.secret_keys(text), ["SERVICE_API_KEY", "NOTE"])
 
+    def test_paths_and_public_variables_are_not_secrets(self) -> None:
+        """ISSUE-064: a path to a credential file, and front-end variables that are public by design, stay."""
+        text = ("GOOGLE_CREDENTIALS_PATH=~/.config/app/credentials.json\nGOOGLE_TOKEN_PATH=/Users/me/.config/app/token.json\n"
+                "VITE_SUPABASE_ANON_KEY=eyJhbGciOi\nNEXT_PUBLIC_API_KEY=abc\nEXPO_PUBLIC_KEY=abc\nREAL_TOKEN=abc123\n")
+        self.assertEqual(secret_env.secret_keys(text), ["REAL_TOKEN"])
+
     def test_move_keeps_settings_and_backs_up_outside(self) -> None:
         """Secrets move to secrets.env (600); .env keeps the rest; the backup is in the credentials folder."""
         (self.root / ".env").write_text("DATA_DIR=../data\nSERVICE_API_KEY=abc\n", encoding="utf-8")

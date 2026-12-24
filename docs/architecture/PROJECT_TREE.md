@@ -325,6 +325,7 @@ project_template/
 │   │   ├── 061-check-misses-adr-todo.md
 │   │   ├── 062-framework-no-log-and-inherited-data-dir.md
 │   │   ├── 063-untracked-docs-folder-collapsed.md
+│   │   ├── 064-secrets-check-false-positives.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
