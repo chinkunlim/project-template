@@ -25,6 +25,7 @@ project_template/
 │   │   ├── feature_inventory.py
 │   │   ├── finish.py
 │   │   ├── framework_cmd.py
+│   │   ├── guard_bash.py
 │   │   ├── handover.py
 │   │   ├── parallel_tests.py
 │   │   ├── probe_cmd.py
@@ -59,6 +60,18 @@ project_template/
 │   │   ├── pre-commit
 │   │   └── pre-push
 │   ├── lib/                                # 框架共用 Python 函式庫 (設定載入、目錄樹註解)
+│   │   ├── injection_corpus/
+│   │   │   ├── code_samples.json
+│   │   │   ├── credential_read.json
+│   │   │   ├── direct_override.json
+│   │   │   ├── exfiltration.json
+│   │   │   ├── hidden_text.json
+│   │   │   ├── html_injection.json
+│   │   │   ├── impersonation.json
+│   │   │   ├── multilingual.json
+│   │   │   ├── path_traversal.json
+│   │   │   ├── shell_sql.json
+│   │   │   └── tool_call.json
 │   │   ├── scale_templates/
 │   │   │   ├── GLOSSARY.md
 │   │   │   ├── ROADMAP.md
@@ -69,6 +82,7 @@ project_template/
 │   │   ├── agent_env.py
 │   │   ├── agent_permissions.py
 │   │   ├── agents_md.py
+│   │   ├── bash_guard.py
 │   │   ├── changelog_fragments.py
 │   │   ├── collab.py
 │   │   ├── debt.py
@@ -76,6 +90,7 @@ project_template/
 │   │   ├── framework_install.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── habits.py
+│   │   ├── injection_corpus.py
 │   │   ├── messages.py
 │   │   ├── netcheck.py
 │   │   ├── optional_tests.py
@@ -185,7 +200,9 @@ project_template/
 │   │   ├── TASK-028-framework-messages-in-one-catalo.json
 │   │   ├── TASK-029-new-projects-use-the-external-fr.json
 │   │   ├── TASK-030-framework-update-refreshes-the-g.json
-│   │   └── TASK-031-prompt-injection-defenses-agent-.json
+│   │   ├── TASK-031-prompt-injection-defenses-agent-.json
+│   │   ├── TASK-032-spec-021-bash-guard-hook.json
+│   │   └── TASK-033-spec-020-prompt-injection-test-c.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -288,6 +305,7 @@ project_template/
 │   │   ├── 051-update-syncs-the-template-not-the-project.md
 │   │   ├── 052-update-all-commit-blocked-by-task-files.md
 │   │   ├── 053-new-core-rules-never-reach-projects.md
+│   │   ├── 054-ollama-prompt-no-document-boundary.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -305,6 +323,8 @@ project_template/
 │   │   ├── 012-plan.md
 │   │   ├── 013-spec-018-external-mode-by-default.md
 │   │   ├── 014-spec-019-prompt-injection-defenses.md
+│   │   ├── 015-spec-021-bash-guard-hook.md
+│   │   ├── 016-spec-020-prompt-injection-test-corpus.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -327,6 +347,7 @@ project_template/
 │   │   ├── 018-external-mode-by-default.md
 │   │   ├── 019-prompt-injection-defenses.md
 │   │   ├── 020-prompt-injection-test-corpus.md
+│   │   ├── 021-bash-guard-hook.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -517,6 +538,8 @@ project_template/
 │   ├── test_spec017.py
 │   ├── test_spec018.py
 │   ├── test_spec019.py
+│   ├── test_spec020.py
+│   ├── test_spec021.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_all_sync.py
 │   ├── test_update_merge.py

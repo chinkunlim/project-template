@@ -40,6 +40,7 @@
   - 下載後直接執行：~~`Bash(curl * \| sh)` 等四條~~ [Superseded by ISSUE-050：Claude Code 先拆開管線再比對，含 `|` 的規則永遠比對不到] → `Bash(sh)`、`Bash(bash)`（精確比對從 stdin 讀指令的 shell）。
   - 違反 RULE-CORE-008 的安裝：`Bash(sudo *)`、`Bash(pip install *)`、`Bash(npm *)`、`Bash(npx *)`。
   - 不可逆的推送：`Bash(git push --force*)`、`Bash(git push -f*)`。
+  - 字串比對擋不住的寫法（`sh -c "$(curl …)"`、完整路徑、`git -C . push --force`、`eval`）由 [SPEC-021](021-bash-guard-hook.md) 的 Bash 守門 hook 補上（ADR-016）。
   - `.env.example` 不在清單內，助手仍可讀寫範例設定。
   - 萬用字元用 Claude Code 的 `*` 寫法（可出現在任何位置），不用只能放在結尾的 `:*`。
   - 清單放在 `.agents/lib/agent_permissions.py` 的 `FRAMEWORK_DENY`。
@@ -167,3 +168,4 @@
 
 - [ADR-016](../adr/016-pretooluse-bash-guard.md)
 - [SPEC-020](020-prompt-injection-test-corpus.md)
+- [ISSUE-054](../known-issues/054-ollama-prompt-no-document-boundary.md)

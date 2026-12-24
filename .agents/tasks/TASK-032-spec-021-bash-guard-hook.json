@@ -1,0 +1,41 @@
+{
+  "id": "TASK-032",
+  "title": "SPEC-021 Bash guard hook",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    ".agents/bin/guard_bash.py",
+    ".agents/lib/agent_permissions.py",
+    ".agents/bin/sync_agent_adapters.py",
+    ".agents/bin/doctor.py",
+    ".agents/lib/agent_env.py",
+    ".agents/lib/messages.py",
+    ".agents/bin/agentctl.py",
+    "tests/test_spec021.py"
+  ],
+  "done_items": "",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-24 05:28 UTC",
+  "scope": "module",
+  "scope_reason": "new agentctl subcommand written into every project's settings by sync",
+  "scale_at_create": "system",
+  "base_commit": "ef7dc87184c0936329b6f02aff97c61a016e4b31",
+  "updated_at": "2026-12-24 05:38 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-24 05:28 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-24 05:38 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": ""
+    }
+  ],
+  "summary": ""
+}

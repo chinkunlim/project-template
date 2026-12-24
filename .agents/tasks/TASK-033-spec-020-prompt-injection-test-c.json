@@ -1,0 +1,39 @@
+{
+  "id": "TASK-033",
+  "title": "SPEC-020 prompt injection test corpus",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    ".agents/lib/injection_corpus",
+    ".agents/lib/injection_corpus.py",
+    "src/project_template/packs/ollama_pack.py",
+    "tests/test_spec020.py",
+    "docs/standards/security/prompt_injection.md",
+    ".agents/skills/tdd-bugfix"
+  ],
+  "done_items": "",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-24 05:40 UTC",
+  "scope": "module",
+  "scope_reason": "new shared test data and helpers shipped to every project",
+  "scale_at_create": "system",
+  "base_commit": "30d4177a8cc5448a6048921332f14c1959ec25f7",
+  "updated_at": "2026-12-24 05:46 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-24 05:40 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-24 05:46 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": ""
+    }
+  ],
+  "summary": ""
+}

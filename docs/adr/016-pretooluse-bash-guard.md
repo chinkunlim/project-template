@@ -1,6 +1,6 @@
-# ADR-016：用 PreToolUse hook 解析 Bash 指令，補 deny 清單擋不住的寫法（評估中）
+# ADR-016：用 PreToolUse hook 解析 Bash 指令，補 deny 清單擋不住的寫法
 
-- **狀態**：Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：ROADMAP R-29（[ADR-015](015-agent-deny-list-without-hook.md) 的後續；R-28 實測找到繞過寫法）
@@ -40,7 +40,7 @@ ADR-015 選了「核心規則＋`.claude/settings.json` deny 清單」，把 hoo
 
 ## 3. 決策與理由
 
-**建議 B**，待使用者決定。理由：R-28 已經是 ADR-015 設下的「實際遇到繞過」條件；成本實測可忽略；原型零誤擋。細節建議：
+選 **B**（使用者 2026-12-24 照建議定案）。理由：R-28 已經是 ADR-015 設下的「實際遇到繞過」條件；成本實測可忽略；原型零誤擋。細節建議：
 
 - 指令切不開（引號不成對）時回 `ask`，不直接擋，避免打斷工作。
 - `onFailure` 維持預設（逾時或 hook 出錯時放行），hook 壞掉不會讓整個助手不能用；`doctor` 檢查 hook 是否在。
@@ -56,3 +56,4 @@ ADR-015 選了「核心規則＋`.claude/settings.json` deny 清單」，把 hoo
 ## 相關文件
 
 - [SPEC-020](../specs/020-prompt-injection-test-corpus.md)
+- [SPEC-021](../specs/021-bash-guard-hook.md)

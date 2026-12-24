@@ -31,6 +31,7 @@
 - deny 清單不是完整防線，文件與規則本文都不能宣稱它是。2026-12-23 的 R-28 實測發現管線規則比對不到（[ISSUE-050](../known-issues/050-pipe-deny-rules-never-match.md)），已改成 `Bash(sh)`、`Bash(bash)`；`sh -c "$(curl …)"`、完整路徑的 `/usr/bin/curl` 仍擋不住。
 - Antigravity 沒有對應的權限設定格式，只靠 RULE-CORE-017。
 - 之後若誤報少、繞過的案例多，再另開規格評估方案 C。
+- 2026-12-24：R-28 的實測找到繞過寫法，方案 C 已由 [ADR-016](016-pretooluse-bash-guard.md) 採用（[SPEC-021](../specs/021-bash-guard-hook.md)）；本 ADR 的 deny 清單照舊保留，hook 只加嚴。
 
 ## 相關文件
 
