@@ -82,6 +82,7 @@ project_template/
 │   │   ├── action_pins.py
 │   │   ├── adr_links.py
 │   │   ├── agent_env.py
+│   │   ├── agent_identity.py
 │   │   ├── agent_permissions.py
 │   │   ├── agents_md.py
 │   │   ├── bash_guard.py
@@ -112,8 +113,10 @@ project_template/
 │   │   ├── secret_env.py
 │   │   ├── secret_rules.py
 │   │   ├── test_select.py
+│   │   ├── toml_mini.py
 │   │   ├── transcripts.py
 │   │   ├── tree_annotations.py
+│   │   ├── versioning.py
 │   │   └── work_scope.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)
 │   │   ├── adr-issue-tracker/              # [Skill] ADR 與 Known Issues 自動編號與索引

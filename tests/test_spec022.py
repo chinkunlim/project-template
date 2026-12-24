@@ -124,5 +124,19 @@ class LayeringTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class ProjectConfigSplitTest(unittest.TestCase):
+    """S5: project_config split by responsibility without breaking its callers."""
+
+    def test_names_still_importable_and_file_smaller(self) -> None:
+        """@spec SPEC-022 S5: the moved names import from project_config; the file is under 500 lines."""
+        import project_config
+
+        for name in ("load_config", "parse_toml", "bump_semver", "add_unreleased_entry", "resolve_agent_identity",
+                     "AUTO_VERSION_FILES", "FRAMEWORK_VERSION", "_read_version_from", "_MiniToml", "SECRET_PATTERNS"):
+            self.assertTrue(hasattr(project_config, name), name)
+        lines = (TEMPLATE_ROOT / ".agents" / "lib" / "project_config.py").read_text(encoding="utf-8").count("\n")
+        self.assertLess(lines, 500)
+
+
 if __name__ == "__main__":
     unittest.main()

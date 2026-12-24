@@ -50,6 +50,7 @@
 | `.agents/lib/action_pins.py` | Move the template's GitHub actions in a project's workflows to the versions the template pins (TASK-030). | ⚠️ 沒有紀錄 |
 | `.agents/lib/adr_links.py` | Accepted ADRs related to the files being changed (SPEC-007 R1.1, RULE-CORE-003). | ⚠️ 沒有紀錄 |
 | `.agents/lib/agent_env.py` | What the AI agents load on this computer, for `agentctl doctor --agents` and `context report` (SPEC-004 R4.1, R4.5). | ⚠️ 沒有紀錄 |
+| `.agents/lib/agent_identity.py` | Which AI agent is running (split out of project_config.py, SPEC-022 R4). | SPEC-022 |
 | `.agents/lib/agent_permissions.py` | The framework's deny list for Claude Code's project settings (SPEC-019 R2, R3, R11). | SPEC-019、ADR-015、ADR-016、ISSUE-050 |
 | `.agents/lib/agents_md.py` | Render a project's root `AGENTS.md` (the rules every agent reads first), shared by new projects and updates. | SPEC-013、ADR-013、ISSUE-053 |
 | `.agents/lib/bash_guard.py` | Decide whether a Bash command should be blocked before Claude Code runs it (SPEC-021, ADR-016). | ISSUE-056、ISSUE-057 |
@@ -79,8 +80,10 @@
 | `.agents/lib/secret_env.py` | Secrets live in `~/.config/<project>/secrets.env`, not in the project's `.env` (ADR-018, RULE-CORE-005). | ⚠️ 沒有紀錄 |
 | `.agents/lib/secret_rules.py` | Shared detection rules for secrets, personal data and hard-coded credentials (SPEC-003 phase 2). | ISSUE-007、ISSUE-018、ISSUE-029 |
 | `.agents/lib/test_select.py` | Pick the tests related to the changed files, for `agentctl test --changed` (SPEC-004 R3.1). | ISSUE-013、ISSUE-021 |
+| `.agents/lib/toml_mini.py` | A small TOML reader for framework scripts (split out of project_config.py, SPEC-022 R4). | SPEC-022 |
 | `.agents/lib/transcripts.py` | Read agent transcripts and mask secrets in them (shared by `conversations.py` and `handover.py`). | ⚠️ 沒有紀錄 |
 | `.agents/lib/tree_annotations.py` | Default directory-tree annotations used by `.agents/bin/update_tree.py`. | SPEC-003、ADR-007 |
+| `.agents/lib/versioning.py` | Project version files and the CHANGELOG (split out of project_config.py, SPEC-022 R4). | SPEC-022 |
 | `.agents/lib/work_scope.py` | Work scope (`scope` on task cards and specs): judge what a change really touches (SPEC-003 R0.7). | ⚠️ 沒有紀錄 |
 | `.agents/skills/adr-issue-tracker/scripts/tracker_cli.py` | ADR and known-issue tracker: numbered decision and bug records with index tables. | SPEC-007、ADR-004、ISSUE-043 |
 | `.agents/skills/api-adapter-scaffold/scripts/browser_templates.py` | Templates of the browser login adapter made by `scaffold_adapter.py --with browser` (SPEC-015). | ⚠️ 沒有紀錄 |
@@ -179,4 +182,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 174 個模組，109 個還沒有任何紀錄提到。
+共 177 個模組，109 個還沒有任何紀錄提到。
