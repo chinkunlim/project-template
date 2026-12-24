@@ -15,7 +15,7 @@ TEMPLATE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TEMPLATE_ROOT / "src"))
 
 from project_template.entrypoints import template_mcp, template_mcp_hub  # noqa: E402
-from project_template.services import project_inspector  # noqa: E402
+from project_template.services import policy, project_inspector  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ class UntrustedFolderTest(unittest.TestCase):
             (folder / "scripts").mkdir(parents=True)
             (folder / "scripts" / "agentctl.py").write_text(
                 "import pathlib\npathlib.Path('RAN').write_text('x')\n", encoding="utf-8")
-        patcher = mock.patch.object(project_inspector, "trusted_projects", return_value={self.tracked.resolve()})
+        patcher = mock.patch.object(policy, "trusted_projects", return_value={self.tracked.resolve()})
         patcher.start()
         self.addCleanup(patcher.stop)
         self.start = mock.patch.object(template_mcp.ts.RUNNER, "start", side_effect=AssertionError("job started"))

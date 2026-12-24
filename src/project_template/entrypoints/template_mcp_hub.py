@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from project_template.services import feedback as feedback_svc
+from project_template.services import policy
 from project_template.services import template_service as ts
 from project_template.services import web_launcher as wl
 
@@ -47,7 +48,7 @@ def start_project_web(project: str, folder: str = "", confirm: bool = False) -> 
     spec = wl.discover_web_service(target)
     if spec is None:
         raise ValueError(f"`{target.name}` 沒有設定網頁服務")
-    if not confirm:
+    if not policy.check("start_project_web", confirm).allowed:  # SPEC-022 R2
         cmd_str = " ".join(spec.command)
         return (
             f"Not run yet — start `{spec.name}` web server at {spec.url} via `{cmd_str}` "
@@ -68,7 +69,7 @@ def stop_project_web(project: str, folder: str = "", confirm: bool = False) -> d
         Confirmation prompt when `confirm=False`, or stop result dictionary.
     """
     target = wl.resolve_project_path(project, ts.resolve_root(folder))
-    if not confirm:
+    if not policy.check("stop_project_web", confirm).allowed:  # SPEC-022 R2
         return f"Not run yet — stop `{target.name}` web server. Call again with confirm=True after asking the user."
     return wl.stop_project_web(target)
 
@@ -84,7 +85,7 @@ def stop_all_project_webs(folder: str = "", confirm: bool = False) -> dict[str, 
         Confirmation prompt when `confirm=False`, or summary of stopped/skipped services.
     """
     root = ts.resolve_root(folder)
-    if not confirm:
+    if not policy.check("stop_all_project_webs", confirm).allowed:  # SPEC-022 R2
         running = [s["name"] for s in wl.list_web_services(root) if s["running"] and s["managed"]]
         return f"Not run yet — stop managed web servers: {', '.join(running) or 'none'}. Call with confirm=True after user agrees."
     return wl.stop_all_project_webs(root)
@@ -119,7 +120,7 @@ def refresh_project_graphify(project: str = "", folder: str = "", confirm: bool 
     root = ts.resolve_root(folder)
     try:
         title, steps = ts.graphify_steps({"project": project}, root, confirmed=confirm)
-    except ts.UntrustedFolderError as exc:
+    except policy.UntrustedFolderError as exc:
         logger.warning("mcp refused untracked folders: %d", len(exc.folders))
         return exc.agent_reply()
     job = ts.wait_for(ts.RUNNER.start(title, steps, keep_going=True))
@@ -145,7 +146,7 @@ def add_template_feedback(
         Confirmation prompt when `confirm=False`, or inserted row details.
     """
     target = ts.resolve_feedback_target(project, ts.resolve_root(""))
-    if not confirm:
+    if not policy.check("add_template_feedback", confirm).allowed:  # SPEC-022 R2
         return (
             f"Not run yet — append suggestion to `{target.name}/docs/TEMPLATE_FEEDBACK.md`: "
             f"{text!r}. Call again with confirm=True after user approval."
@@ -170,7 +171,7 @@ def update_feedback_status(
     Returns:
         Confirmation prompt when `confirm=False`, or updated row details.
     """
-    if not confirm:
+    if not policy.check("update_feedback_status", confirm).allowed:  # SPEC-022 R2
         return (
             f"Not run yet — set status to {status!r} for {text!r} in `{file}`. "
             "Call again with confirm=True after user approval."

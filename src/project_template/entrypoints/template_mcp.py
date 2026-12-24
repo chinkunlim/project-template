@@ -23,6 +23,7 @@ from typing import Any
 from project_template.config.framework import FRAMEWORK_VERSION
 from project_template.config.logging_setup import run_command
 from project_template.entrypoints.template_mcp_hub import HUB_TOOLS
+from project_template.services import policy
 from project_template.services import template_service as ts
 
 logger = logging.getLogger(__name__)
@@ -155,7 +156,7 @@ def push_project(project: str, folder: str = "", confirm: bool = False) -> str:
         "",
     )
     title, steps = ts.push_steps({"path": path})
-    return _run(title, steps) if confirm else _pending(title, steps)
+    return _run(title, steps) if policy.allowed("push_project", confirm) else _pending(title, steps)
 
 
 def register_project(path: str, confirm: bool = False) -> str:
@@ -171,7 +172,7 @@ def register_project(path: str, confirm: bool = False) -> str:
     found = ts.register_existing(path)
     if found["already"]:
         return f"{found['path']} is already registered."
-    if not confirm:
+    if not policy.allowed("register_project", confirm):
         return f"Not run yet — add {found['path']} to the template's project registry. Ask the user; call again with confirm=True."
     ts.add_existing(path)
     return f"Registered {found['path']}."
@@ -190,7 +191,7 @@ def refresh_remote_status(project: str = "", folder: str = "", confirm: bool = F
     """
     try:
         title, steps = ts.fetch_steps({"path": project}, ts.resolve_root(folder), confirmed=confirm)
-    except ts.UntrustedFolderError as exc:
+    except policy.UntrustedFolderError as exc:
         logger.warning("mcp refused untracked folders: %d", len(exc.folders))
         return exc.agent_reply()
     job = ts.wait_for(ts.RUNNER.start(title, steps, keep_going=True))
@@ -244,7 +245,7 @@ def create_project(
         "scale": opts.scale,
     }
     title, steps = ts.create_steps(body)
-    return _run(title, steps) if confirm else _pending(title, steps)
+    return _run(title, steps) if policy.allowed("create_project", confirm) else _pending(title, steps)
 
 
 def migrate_project(
@@ -273,7 +274,7 @@ def migrate_project(
         "parent": opts.folder or str(ts.projects_root()),
     }
     title, steps = ts.migrate_steps(body)
-    return _run(title, steps) if confirm else _pending(title, steps)
+    return _run(title, steps) if policy.allowed("migrate_project", confirm) else _pending(title, steps)
 
 
 def run_project_command(project: str, command: str = "status", folder: str = "", confirm: bool = False) -> str:
@@ -295,10 +296,10 @@ def run_project_command(project: str, command: str = "status", folder: str = "",
     )
     try:
         title, steps = ts.project_command_steps({"path": path, "command": command}, confirmed=confirm)
-    except ts.UntrustedFolderError as exc:
+    except policy.UntrustedFolderError as exc:
         logger.warning("mcp refused untracked folders: %d", len(exc.folders))
         return exc.agent_reply()
-    if command in WRITE_COMMANDS and not confirm:
+    if command in WRITE_COMMANDS and not policy.allowed("project_command_write", confirm):
         return _pending(title, steps)
     return _run(title, steps)
 
@@ -344,7 +345,7 @@ def apply_framework_update(folder: str = "", commit: bool = True, confirm: bool 
         The commands (without confirm) or the job result.
     """
     title, steps = ts.update_apply_steps(ts.resolve_root(folder), commit)
-    return _run(title, steps) if confirm else _pending(title, steps)
+    return _run(title, steps) if policy.allowed("apply_framework_update", confirm) else _pending(title, steps)
 
 
 def get_job_status() -> dict[str, Any] | None:

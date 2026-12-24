@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from project_template.entrypoints.web_routes import need_confirm
+from project_template.services import policy
 from project_template.services import template_service as ts
 from project_template.services import web_launcher as wl
 
@@ -62,7 +62,7 @@ def start_project_web(body: WebActionIn) -> dict[str, Any]:
     Raises:
         HTTPException: 500 when the web service cannot be started.
     """
-    need_confirm(body.confirm, "啟動專案網頁")
+    policy.require("start_project_web", body.confirm)
     target = wl.resolve_project_path(body.path or body.project, ts.resolve_root(body.root))
     try:
         return wl.start_project_web(target)
@@ -83,7 +83,7 @@ def stop_project_web(body: WebActionIn) -> dict[str, Any]:
     Raises:
         HTTPException: 500 when the web service cannot be stopped.
     """
-    need_confirm(body.confirm, "停止專案網頁")
+    policy.require("stop_project_web", body.confirm)
     target = wl.resolve_project_path(body.path or body.project, ts.resolve_root(body.root))
     try:
         return wl.stop_project_web(target)
@@ -101,7 +101,7 @@ def stop_all_project_webs(body: WebStopAllIn) -> dict[str, Any]:
     Returns:
         Summary of `stopped` and `skipped` services.
     """
-    need_confirm(body.confirm, "停止全部子專案網頁")
+    policy.require("stop_all_project_webs", body.confirm)
     return wl.stop_all_project_webs(ts.resolve_root(body.root))
 
 

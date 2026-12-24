@@ -170,6 +170,7 @@
 | `src/project_template/services/job_events.py` | Server-sent events for the hub's background job (SPEC-016, ROADMAP R-23). | ⚠️ 沒有紀錄 |
 | `src/project_template/services/jobs.py` | Background jobs for the hub, HTTP API and MCP: one at a time, each step time-limited, cancellable. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/migration.py` | Move an existing project into a new folder built from this template, keeping git history. | ⚠️ 沒有紀錄 |
+| `src/project_template/services/policy.py` | The one place that decides whether an action may run: confirmation and trusted folders (SPEC-022 R2). | ⚠️ 沒有紀錄 |
 | `src/project_template/services/project_inspector.py` | Inspection, overview, git remote sync, and Graphify actions across tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/scaffold.py` | New-project bootstrapper: one command creates the standard structure for any project. | ADR-012 |
 | `src/project_template/services/template_service.py` | Template actions shared by the web page, the JSON API and the MCP server (standard library only). | ⚠️ 沒有紀錄 |
@@ -177,4 +178,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 172 個模組，107 個還沒有任何紀錄提到。
+共 173 個模組，108 個還沒有任何紀錄提到。

@@ -30,8 +30,8 @@ from project_template.packs.stack_config import (
 )
 from project_template.services import feedback as collect_feedback
 from project_template.services.jobs import RUNNER, AfterJob, Job, JobRunner, job_view, wait_for
+from project_template.services.policy import UntrustedFolderError
 from project_template.services.project_inspector import (
-    UntrustedFolderError,
     add_existing,
     fetch_steps,
     graphify_steps,

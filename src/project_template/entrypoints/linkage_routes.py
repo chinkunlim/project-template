@@ -14,8 +14,9 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from project_template.entrypoints.web_routes import need_confirm, started
+from project_template.entrypoints.web_routes import started
 from project_template.services import feedback as feedback_svc
+from project_template.services import policy
 from project_template.services import template_service as ts
 
 logger = logging.getLogger(__name__)
@@ -79,7 +80,7 @@ def add_template_feedback(body: FeedbackAddIn) -> dict[str, Any]:
     Returns:
         Inserted row details including `project`, `file`, `date`, `text`, and `status`.
     """
-    need_confirm(body.confirm, "新增母版改進建議")
+    policy.require("add_template_feedback", body.confirm)
     root = ts.resolve_root(body.root)
     target = ts.resolve_feedback_target(body.path or body.project, root)
     return feedback_svc.add_suggestion(target, body.text, source=body.source, status=body.status)
@@ -95,5 +96,5 @@ def update_feedback_status(body: FeedbackStatusIn) -> dict[str, Any]:
     Returns:
         Updated suggestion row details.
     """
-    need_confirm(body.confirm, "更新改進建議狀態")
+    policy.require("update_feedback_status", body.confirm)
     return feedback_svc.update_suggestion_status(Path(body.file), body.text, body.status, match_date=body.date)

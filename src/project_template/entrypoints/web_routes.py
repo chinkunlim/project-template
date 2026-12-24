@@ -20,7 +20,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from project_template.adapters import project_registry
-from project_template.services import job_events
+from project_template.services import job_events, policy
 from project_template.services import template_service as ts
 
 logger = logging.getLogger(__name__)
@@ -120,21 +120,6 @@ def operation_id(route: APIRoute) -> str:
         The function name.
     """
     return route.name
-
-
-def need_confirm(confirm: bool, what: str) -> None:
-    """Refuse a change that the user has not approved.
-
-    Args:
-        confirm: The request's `confirm` flag.
-        what: The action, for the error message.
-
-    Raises:
-        PermissionError: When `confirm` is false.
-    """
-    if not confirm:
-        logger.warning("refused without confirm: %s", what)
-        raise PermissionError(f"{what} 會修改檔案：先讓使用者確認，再用 confirm=true 呼叫")
 
 
 def started(title: str, steps: list[Any], after: ts.AfterJob | None = None, keep_going: bool = False) -> dict[str, Any]:
@@ -350,7 +335,7 @@ def create_project(body: CreateIn) -> dict[str, Any]:
     Returns:
         The started job and its commands.
     """
-    need_confirm(body.confirm, "建立專案")
+    policy.require("create_project", body.confirm)
     return started(*ts.create_steps(body.model_dump()))
 
 
@@ -364,7 +349,7 @@ def migrate_project(body: MigrateIn) -> dict[str, Any]:
     Returns:
         The started job and its commands.
     """
-    need_confirm(body.confirm, "遷移專案")
+    policy.require("migrate_project", body.confirm)
     return started(*ts.migrate_steps(body.model_dump()))
 
 
@@ -379,7 +364,7 @@ def run_project_command(body: CommandIn) -> dict[str, Any]:
         The started job and its commands.
     """
     if body.command in ("doctor-fix", "setup", "sync"):
-        need_confirm(body.confirm, f"agentctl {body.command}")
+        policy.require("project_command_write", body.confirm)
     return started(*ts.project_command_steps(body.model_dump(), confirmed=body.confirm))  # ISSUE-055
 
 
@@ -393,7 +378,7 @@ def push_project(body: CommandIn) -> dict[str, Any]:
     Returns:
         The started job and its commands.
     """
-    need_confirm(body.confirm, "推送到 GitHub")
+    policy.require("push_project", body.confirm)
     return started(*ts.push_steps(body.model_dump()))
 
 
@@ -408,7 +393,7 @@ def register_project(body: RegisterIn) -> dict[str, Any]:
         Path, name, whether it was registered already, and whether it was added.
     """
     ts.register_existing(body.path)  # refuse a folder that is not a project before asking for confirm
-    need_confirm(body.confirm, "加入既有專案")
+    policy.require("register_project", body.confirm)
     return ts.add_existing(body.path)
 
 
@@ -464,6 +449,6 @@ def apply_framework_update(body: UpdateIn) -> dict[str, Any]:
     Returns:
         The started job and its commands.
     """
-    need_confirm(body.confirm, "更新框架")
+    policy.require("apply_framework_update", body.confirm)
     root = ts.resolve_root(body.root)
     return started(*ts.update_apply_steps(root, body.commit), after=lambda job: setattr(job, "result", ts.update_preview(root)))

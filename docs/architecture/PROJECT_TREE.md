@@ -517,6 +517,7 @@ project_template/
 │       │   ├── job_events.py
 │       │   ├── jobs.py
 │       │   ├── migration.py
+│       │   ├── policy.py
 │       │   ├── project_inspector.py
 │       │   ├── scaffold.py
 │       │   ├── template_service.py

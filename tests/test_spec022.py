@@ -73,5 +73,40 @@ class GeneratedOutputTest(unittest.TestCase):
                     self.assertEqual(res.returncode, 0, res.stdout[-3000:] + res.stderr[-1000:])
 
 
+class PolicyTest(unittest.TestCase):
+    """S2, S3: one policy decides confirmation and trusted folders for MCP and HTTP."""
+
+    def test_confirmation(self) -> None:
+        """@spec SPEC-022 S2: a write needs confirm; read actions do not; unknown actions are a programming error."""
+        from project_template.services import policy
+
+        self.assertEqual(policy.check("push_project", False).reason, "needs_confirm")
+        self.assertTrue(policy.check("push_project", True).allowed)
+        self.assertTrue(policy.check("fetch", False).allowed)
+        with self.assertRaises(KeyError):
+            policy.check("no_such_action", True)
+        with self.assertRaises(PermissionError):
+            policy.require("create_project", False)
+
+    def test_untrusted_folder(self) -> None:
+        """@spec SPEC-022 S3: an untracked folder is refused until confirmed, through check() and require()."""
+        from project_template.services import policy
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(policy, "trusted_projects", return_value=set()):
+            decision = policy.check("project_command_read", False, [Path(tmp)])
+            self.assertEqual(decision.reason, "untrusted_folder")
+            with self.assertRaises(policy.UntrustedFolderError):
+                policy.require("fetch", False, [Path(tmp)])
+            self.assertTrue(policy.check("fetch", True, [Path(tmp)]).allowed)
+
+    def test_entry_points_do_not_decide_on_their_own(self) -> None:
+        """@spec SPEC-022 S3: MCP tools and HTTP routes hold no confirm logic of their own any more."""
+        folder = TEMPLATE_ROOT / "src" / "project_template" / "entrypoints"
+        offenders = [f"{p.name}:{n}" for p in folder.glob("*.py") if p.name != "openwebui_tool.py"  # a client, not a gate
+                     for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+                     if "need_confirm(" in line or "if not confirm" in line or "if confirm else" in line]
+        self.assertEqual(offenders, [])
+
+
 if __name__ == "__main__":
     unittest.main()
