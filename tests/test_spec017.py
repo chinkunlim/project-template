@@ -49,7 +49,7 @@ class MessagesTest(unittest.TestCase):
     def test_english(self) -> None:
         """@spec SPEC-017 S1: AGENTCTL_LANG=en gives English, also for agentctl's unknown command."""
         with mock.patch.dict(os.environ, {"AGENTCTL_LANG": "en"}):
-            self.assertEqual(messages.t("check.summary_ok", count=13), "✅ All passed (13 checks)")
+            self.assertEqual(messages.t("check.summary_ok", count=13), "✅ All passed (13 checks; tests not included: run `agentctl test` before reporting done)")
             res = subprocess.run([sys.executable, "scripts/agentctl.py", "no-such-command"], cwd=TEMPLATE_ROOT,
                                  capture_output=True, text=True, check=False, env={**os.environ, "AGENTCTL_LANG": "en"})
         self.assertIn("Unknown sub-command: no-such-command", res.stderr)
@@ -65,7 +65,7 @@ class MessagesTest(unittest.TestCase):
             (root / ".agents" / "project.toml").write_text('[project]\nname = "x"\n', encoding="utf-8")
             messages.language.cache_clear()
             self.assertEqual(messages.language(root), "zh-TW")
-            self.assertEqual(messages.t("check.summary_ok", root=root, count=13), "✅ 全部通過（13 項檢查）")
+            self.assertEqual(messages.t("check.summary_ok", root=root, count=13), "✅ 全部通過（13 項檢查；不含測試，回報完成前另跑 `agentctl test`）")
             (root / ".agents" / "project.toml").write_text('[project]\nlanguage = "fr"\n', encoding="utf-8")
             messages.language.cache_clear()
             self.assertEqual(messages.language(root), "zh-TW", "an unknown language falls back to zh-TW")

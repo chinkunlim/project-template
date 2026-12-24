@@ -170,5 +170,40 @@ class GuardSamplesTest(unittest.TestCase):
             self.assertEqual(check(ast.parse(samples[tag]["good"])), [], tag)
 
 
+class GeneratedCodeTest(unittest.TestCase):
+    """Code generated from the packs' text templates gets the same injection checks as normal code.
+
+    ISSUE-054 hid in a string template (`ollama_pack.PROMPTS_PY`) that no check ever saw as code.
+    """
+
+    def test_every_python_addon_passes_the_injection_checks(self) -> None:
+        """@spec SPEC-020 S6: a project with every Python add-on has no [UntrustedHtml] / [UnsafeExec] / [PromptMix]."""
+        from project_template.services.scaffold import scaffold_project
+
+        with tempfile.TemporaryDirectory(prefix="spec020-gen-") as tmp:
+            root = Path(tmp) / "app"
+            env = {"TEMPLATE_NO_REGISTRY": "1", "TEMPLATE_SKIP_UV_LOCK": "1"}
+            with mock.patch.dict("os.environ", env):
+                scaffold_project(root, "app", stack="python", addons=["api", "db", "web", "ollama"])
+            found: list[str] = []
+            scanned = 0
+            for path in sorted(root.rglob("*")):
+                rel = path.relative_to(root).as_posix()
+                if not path.is_file() or rel.startswith((".agents/", ".venv/", "tests/")) or "/tests/" in rel:
+                    continue
+                text = path.read_text(encoding="utf-8", errors="replace")
+                issues = []
+                if path.suffix == ".py":
+                    tree = ast.parse(text)
+                    issues = guard_injection.unsafe_exec_issues(tree) + guard_injection.prompt_mix_issues(tree)
+                elif path.suffix in (".js", ".mjs", ".ts", ".html"):
+                    issues = guard_injection.untrusted_html_issues(text, rel)
+                scanned += path.suffix in (".py", ".js", ".mjs", ".ts", ".html")
+                found += [f"{rel}:{line} {msg[:60]}" for _sev, line, msg in guard_injection.apply_allow(issues, text)]
+            self.assertTrue((root / "src" / "app" / "services" / "prompts.py").is_file())
+            self.assertGreater(scanned, 20)
+            self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()

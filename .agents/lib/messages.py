@@ -23,7 +23,7 @@ CATALOG: dict[str, dict[str, str]] = {
     "zh-TW": {
         "agentctl.script_missing": "❌ 找不到 {script}（此專案可能未安裝該 skill / 腳本）",
         "agentctl.unknown_command": "❌ 未知的子指令：{command}",
-        "check.summary_ok": "✅ 全部通過（{count} 項檢查）",
+        "check.summary_ok": "✅ 全部通過（{count} 項檢查；不含測試，回報完成前另跑 `agentctl test`）",
         "check.summary_failed": "❌ {failed} 項未通過（{count} 項檢查）",
         "commit.done": "✅ 已完成本機 Git Commit: [{sha}] {summary}",
         "commit.blocked": "❌ 沒有 commit：{problems}。",
@@ -354,7 +354,7 @@ CATALOG: dict[str, dict[str, str]] = {
     "en": {
         "agentctl.script_missing": "❌ {script} not found (this project may not have that skill / script installed)",
         "agentctl.unknown_command": "❌ Unknown sub-command: {command}",
-        "check.summary_ok": "✅ All passed ({count} checks)",
+        "check.summary_ok": "✅ All passed ({count} checks; tests not included: run `agentctl test` before reporting done)",
         "check.summary_failed": "❌ {failed} failed ({count} checks)",
         "commit.done": "✅ Local git commit done: [{sha}] {summary}",
         "commit.blocked": "❌ Not committed: {problems}.",
