@@ -105,18 +105,23 @@ def get_project_web_logs(project: str, lines: int = 80, folder: str = "") -> dic
     return wl.read_web_logs(target, lines=lines)
 
 
-def refresh_project_graphify(project: str = "", folder: str = "") -> str:
+def refresh_project_graphify(project: str = "", folder: str = "", confirm: bool = False) -> str:
     """Update AST dependency graphs (`agentctl graph`) and Graphify graphs (`graphify update .`) from Master.
 
     Args:
         project: Tracked project name, `master`, or absolute path; empty = all tracked projects.
         folder: Projects folder when passing name or empty; empty = default projects folder.
+        confirm: Needed only for folders that are not tracked projects (it runs their own code, ISSUE-055).
 
     Returns:
-        Job status summary and trailing output lines.
+        Job status summary and trailing output lines, or what would run when confirmation is needed.
     """
     root = ts.resolve_root(folder)
-    title, steps = ts.graphify_steps({"project": project}, root)
+    try:
+        title, steps = ts.graphify_steps({"project": project}, root, confirmed=confirm)
+    except ts.UntrustedFolderError as exc:
+        logger.warning("mcp refused untracked folders: %d", len(exc.folders))
+        return exc.agent_reply()
     job = ts.wait_for(ts.RUNNER.start(title, steps, keep_going=True))
     logger.info("mcp refresh_project_graphify title=%s state=%s", job.title, job.state)
     return f"{job.title}: {job.state}\n" + "\n".join(job.log[-40:])

@@ -100,6 +100,7 @@ class FetchIn(FolderIn):
     """Refresh the remote state of one or every tracked project."""
 
     path: str = Field(default="", description="Absolute project folder; empty = every tracked project with a git remote")
+    confirm: bool = Field(default=False, description="Needed for folders that are not tracked projects: their own code or git config would run (ISSUE-055)")
 
 
 class PickIn(BaseModel):
@@ -367,7 +368,7 @@ def run_project_command(body: CommandIn) -> dict[str, Any]:
     """
     if body.command in ("doctor-fix", "setup", "sync"):
         need_confirm(body.confirm, f"agentctl {body.command}")
-    return started(*ts.project_command_steps(body.model_dump()))
+    return started(*ts.project_command_steps(body.model_dump(), confirmed=body.confirm))  # ISSUE-055
 
 
 @router.post("/api/push", status_code=202)
@@ -410,7 +411,7 @@ def refresh_remote_status(body: FetchIn) -> dict[str, Any]:
         The started job and its commands; the result (in /api/job) is the refreshed overview.
     """
     root = ts.resolve_root(body.root)
-    title, steps = ts.fetch_steps(body.model_dump(), root)
+    title, steps = ts.fetch_steps(body.model_dump(), root, confirmed=body.confirm)  # ISSUE-055
     return started(title, steps, after=lambda job: setattr(job, "result", ts.overview(root)), keep_going=True)
 
 

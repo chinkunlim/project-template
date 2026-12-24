@@ -177,17 +177,22 @@ def register_project(path: str, confirm: bool = False) -> str:
     return f"Registered {found['path']}."
 
 
-def refresh_remote_status(project: str = "", folder: str = "") -> str:
+def refresh_remote_status(project: str = "", folder: str = "", confirm: bool = False) -> str:
     """Run `git fetch` in one or every tracked project so project_overview's ahead / behind counts are current.
 
     Args:
         project: Absolute project folder; empty = every tracked project with a git remote.
         folder: Folder to scan when no project is given; empty = default projects folder.
+        confirm: Needed only for folders that are not tracked projects (git reads their own config, ISSUE-055).
 
     Returns:
-        The job state and output.
+        The job state and output, or what would run when confirmation is needed.
     """
-    title, steps = ts.fetch_steps({"path": project}, ts.resolve_root(folder))
+    try:
+        title, steps = ts.fetch_steps({"path": project}, ts.resolve_root(folder), confirmed=confirm)
+    except ts.UntrustedFolderError as exc:
+        logger.warning("mcp refused untracked folders: %d", len(exc.folders))
+        return exc.agent_reply()
     job = ts.wait_for(ts.RUNNER.start(title, steps, keep_going=True))
     return f"{job.title}: {job.state}\n" + "\n".join(job.log[-30:])
 
@@ -278,7 +283,8 @@ def run_project_command(project: str, command: str = "status", folder: str = "",
         project: Project name (from list_projects) or absolute path.
         command: status, scan, graph, doctor, check, preflight, spec-trace (read only) or doctor-fix, setup, sync (need confirm).
         folder: Folder to look the name up in; empty = default projects folder.
-        confirm: Must be True for doctor-fix, setup and sync.
+        confirm: Must be True for doctor-fix, setup and sync, and for any command in a folder that is not a
+            tracked project (every command runs that folder's own scripts/agentctl.py, ISSUE-055).
 
     Returns:
         The command output.
@@ -287,7 +293,11 @@ def run_project_command(project: str, command: str = "status", folder: str = "",
         (p["path"] for p in ts.list_projects(ts.resolve_root(folder)) if p["name"] == project),
         "",
     )
-    title, steps = ts.project_command_steps({"path": path, "command": command})
+    try:
+        title, steps = ts.project_command_steps({"path": path, "command": command}, confirmed=confirm)
+    except ts.UntrustedFolderError as exc:
+        logger.warning("mcp refused untracked folders: %d", len(exc.folders))
+        return exc.agent_reply()
     if command in WRITE_COMMANDS and not confirm:
         return _pending(title, steps)
     return _run(title, steps)

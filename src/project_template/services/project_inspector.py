@@ -61,6 +61,83 @@ def tracked(root: Path) -> list[Path]:
     return update_all.tracked_projects([root], 3)
 
 
+class UntrustedFolderError(ValueError):
+    """A command would run code in folders that are not tracked projects (ISSUE-055).
+
+    Attributes:
+        folders: The folders outside the tracked projects.
+    """
+
+    def __init__(self, folders: list[Path]) -> None:
+        """Remember the folders and build the message.
+
+        Args:
+            folders: The untracked folders.
+        """
+        self.folders = folders
+        listing = "、".join(map(str, folders))
+        super().__init__(f"不在追蹤清單的資料夾（不會執行它的程式，除非使用者確認，ISSUE-055）：{listing}")
+
+    def agent_reply(self) -> str:
+        """The answer an AI tool gives instead of running.
+
+        Returns:
+            Text telling the agent to ask the user first.
+        """
+        return (f"Not run yet — {self}. These folders are not tracked projects and the command would run their "
+                "own code. Ask the user whether they trust them; call again with confirm=True only after they "
+                "agree, or register the project with register_project. (ISSUE-055)")
+
+
+def trusted_projects() -> set[Path]:
+    """The folders whose code the tools may run without asking: the template and its tracked projects.
+
+    Only the default projects folder (the template's parent) and the registered list count; a folder
+    named by the caller does not, because outside content can choose it (ISSUE-055).
+
+    Returns:
+        Resolved project folders.
+    """
+    return {TEMPLATE_ROOT.resolve(), *(p.resolve() for p in tracked(TEMPLATE_ROOT.parent))}
+
+
+def untrusted_folders(steps: list[tuple[list[str], Path]]) -> list[Path]:
+    """The step folders that are not trusted projects.
+
+    Args:
+        steps: `(argv, cwd)` pairs.
+
+    Returns:
+        Each untrusted folder once, in step order.
+    """
+    trusted = trusted_projects()
+    found: list[Path] = []
+    for _argv, cwd in steps:
+        folder = Path(cwd).resolve()
+        if folder not in trusted and folder not in found:
+            found.append(folder)
+    return found
+
+
+def require_trusted(folders: list[Path], confirmed: bool) -> None:
+    """Refuse to touch untracked folders unless the user confirmed (ISSUE-055).
+
+    Args:
+        folders: Folders a command would run in (or read git config from).
+        confirmed: The user agreed to this run.
+
+    Raises:
+        UntrustedFolderError: When some folder is untracked and the user has not confirmed.
+    """
+    if confirmed:
+        return
+    trusted = trusted_projects()
+    outside = [f.resolve() for f in folders if f.resolve() not in trusted]
+    if outside:
+        logger.warning("untrusted folders refused count=%d", len(outside))
+        raise UntrustedFolderError(outside)
+
+
 def list_projects(root: Path) -> list[dict[str, Any]]:
     """List the tracked projects (below `root` + registered).
 
@@ -255,20 +332,23 @@ def add_existing(raw: str) -> dict[str, Any]:
     return {**found, "added": not found["already"]}
 
 
-def fetch_steps(body: dict[str, Any], root: Path) -> tuple[str, list[tuple[list[str], Path]]]:
+def fetch_steps(body: dict[str, Any], root: Path, confirmed: bool = True) -> tuple[str, list[tuple[list[str], Path]]]:
     """Build the `git fetch` commands that refresh the unpushed / behind counts.
 
     Args:
         body: Optional `path` of one project; empty = every tracked project that has a remote.
         root: Folder to scan when no path is given.
+        confirmed: False when an AI tool calls without the user's confirmation: untracked folders are refused.
 
     Returns:
         Tuple of job title and steps (no password prompts: `GIT_TERMINAL_PROMPT=0`).
 
     Raises:
         ValueError: When the given project or every tracked project has no git remote.
+        UntrustedFolderError: When unconfirmed and a folder is not a tracked project (ISSUE-055).
     """
     projects = [require_dir(body["path"], "專案")] if body.get("path") else tracked(root)
+    require_trusted(projects, confirmed)  # git reads the folder's own config (ISSUE-055)
     with_remote = [p for p in projects if _git(p, "remote")]
     if not with_remote:
         raise ValueError("沒有設定 git 遠端的專案，不需要 fetch")
@@ -311,18 +391,20 @@ def resolve_feedback_target(project_ref: str, root: Path) -> Path:
     return web_launcher.resolve_project_path(cleaned, root)
 
 
-def graphify_steps(body: dict[str, Any], root: Path) -> tuple[str, list[tuple[list[str], Path]]]:
+def graphify_steps(body: dict[str, Any], root: Path, confirmed: bool = True) -> tuple[str, list[tuple[list[str], Path]]]:
     """Build commands to refresh framework dependency graphs and Graphify knowledge graphs.
 
     Args:
         body: Dict with optional `path` or `project`, and optional `include_master` boolean.
         root: Base projects directory.
+        confirmed: False when an AI tool calls without the user's confirmation: untracked folders are refused.
 
     Returns:
         Tuple of job title and `(argv, cwd)` steps.
 
     Raises:
         ValueError: When no matching tracked projects exist.
+        UntrustedFolderError: When unconfirmed and a folder is not a tracked project (ISSUE-055).
     """
     ref = str(body.get("path") or body.get("project") or "").strip()
     if ref:
@@ -333,6 +415,7 @@ def graphify_steps(body: dict[str, Any], root: Path) -> tuple[str, list[tuple[li
             targets = [TEMPLATE_ROOT.resolve(), *targets]
     if not targets:
         raise ValueError("找不到可更新圖譜的追蹤專案")
+    require_trusted(targets, confirmed)  # ISSUE-055
     graphify_bin = resolve_graphify()
     steps: list[tuple[list[str], Path]] = []
     for project in targets:

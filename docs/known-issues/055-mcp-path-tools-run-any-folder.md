@@ -17,8 +17,11 @@
 
 ## 3. 修正或規避方式
 
-尚未修正（2026-12-24 深度檢查發現，待使用者決定修正方式）。
+- `project_inspector.trusted_projects()`：只有母版本身、預設專案資料夾（母版的上一層）下的專案與登記清單算「追蹤中」；呼叫者給的 `folder` 不算，因為外部內容可以指定它。
+- `require_trusted()`／`UntrustedFolderError`：`project_command_steps`、`fetch_steps`（在執行 `git remote` 之前）、`graphify_steps` 多一個 `confirmed` 參數，未確認又碰到不在追蹤清單的資料夾就拒絕。
+- MCP：`run_project_command`、`refresh_remote_status`、`refresh_project_graphify` 沒有 `confirm=True` 時回「Not run yet」並請助手先問使用者；HTTP 的 `/api/project-command`、`/api/fetch`、`/api/projects/graphify` 照 `confirm` 傳入（不在清單時回 400）。
+- CLI 與母版自己的流程預設 `confirmed=True`，行為不變。
 
 ## 4. 防回歸
 
-TODO（必填）: 對應的測試檔與測試名稱，並確認還原修正後這個測試會失敗。狀態標「已根治」前必須填好。
+`tests/test_issue055.py`（放一個會寫檔的 `scripts/agentctl.py`，未確認時不執行；追蹤中的專案照常執行）、`tests/test_master_linkage.py`（HTTP graphify 未確認回 400）。

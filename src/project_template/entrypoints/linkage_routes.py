@@ -29,6 +29,7 @@ class GraphifyIn(BaseModel):
     path: str = Field(default="", description="Absolute project path (alternative to project)")
     root: str = Field(default="", description="Projects root folder; empty = default")
     include_master: bool = Field(default=False, description="Also refresh Master's own graphs when updating all")
+    confirm: bool = Field(default=False, description="Needed for folders that are not tracked projects: their own code or git config would run (ISSUE-055)")
 
 
 class FeedbackAddIn(BaseModel):
@@ -64,7 +65,7 @@ def refresh_project_graphify(body: GraphifyIn) -> dict[str, Any]:
         Started background job metadata (`id`, `title`, `commands`).
     """
     root = ts.resolve_root(body.root)
-    title, steps = ts.graphify_steps(body.model_dump(), root)
+    title, steps = ts.graphify_steps(body.model_dump(), root, confirmed=body.confirm)  # ISSUE-055
     return started(title, steps, after=lambda job: setattr(job, "result", ts.overview(root)), keep_going=True)
 
 

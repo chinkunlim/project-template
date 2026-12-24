@@ -35,6 +35,7 @@ from project_template.packs.stack_config import (
 )
 from project_template.services import feedback as collect_feedback
 from project_template.services.project_inspector import (
+    UntrustedFolderError,
     add_existing,
     fetch_steps,
     graphify_steps,
@@ -44,11 +45,13 @@ from project_template.services.project_inspector import (
     push_steps,
     register_existing,
     require_dir,
+    require_trusted,
     resolve_feedback_target,
     tracked,
 )
 
 __all__ = [
+    "UntrustedFolderError", "require_trusted",
     "AfterJob", "DEFAULT_PORT", "Job", "JobRunner", "NAME_RE", "PROJECT_COMMANDS", "PY", "RUNNER", "SCRIPTS",
     "add_existing", "create_steps", "data_preview", "default_data_folder", "feedback", "fetch_steps",
     "graphify_steps", "info", "job_view", "list_projects", "migrate_steps", "overview", "pick_folder",
@@ -406,22 +409,26 @@ def pick_folder(prompt: str, start: str) -> str:
     return res.stdout.strip().rstrip("/") if res.returncode == 0 else ""
 
 
-def project_command_steps(body: dict[str, Any]) -> tuple[str, list[tuple[list[str], Path]]]:
+def project_command_steps(body: dict[str, Any], confirmed: bool = True) -> tuple[str, list[tuple[list[str], Path]]]:
     """Build the command that runs `agentctl <command>` inside one project.
 
     Args:
         body: `path` (project folder) and `command` (a key of `PROJECT_COMMANDS`).
+        confirmed: False when an AI tool calls without the user's confirmation: an untracked folder is
+            refused, since even `status` runs that folder's own `scripts/agentctl.py` (ISSUE-055).
 
     Returns:
         Tuple of job title and steps.
 
     Raises:
         ValueError: When the folder is not a template project or the command is unknown.
+        UntrustedFolderError: When unconfirmed and the folder is not a tracked project.
     """
     command = PROJECT_COMMANDS.get(str(body.get("command")))
     project = require_dir(body.get("path", ""), "專案")
     if command is None or not (project / "scripts" / "agentctl.py").exists():
         raise ValueError("不是用母版建立的專案，或不支援的指令")
+    require_trusted([project], confirmed)
     return f"{project.name}：agentctl {' '.join(command)}", [([PY, "scripts/agentctl.py", *command], project)]
 
 

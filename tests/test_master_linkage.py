@@ -144,11 +144,14 @@ class MasterLinkageTest(unittest.TestCase):
         from project_template.entrypoints import hub_cli
 
         with mock.patch("project_template.services.project_inspector.resolve_graphify", return_value=None):
+            st_graph, _, _ = _asgi_call(  # ISSUE-055: a folder outside the tracked projects needs confirm
+                app, "POST", "/api/projects/graphify", body={"project": "proj-a", "root": str(ws)})
+            self.assertEqual(st_graph, 400)
             st_graph, _, _ = _asgi_call(
                 app,
                 "POST",
                 "/api/projects/graphify",
-                body={"project": "proj-a", "root": str(ws)},
+                body={"project": "proj-a", "root": str(ws), "confirm": True},
             )
             self.assertEqual(st_graph, 202)
             assert ts.RUNNER.current is not None
