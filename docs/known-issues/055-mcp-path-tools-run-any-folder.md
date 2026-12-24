@@ -1,6 +1,6 @@
 # ISSUE-055：MCP 的路徑參數工具會執行任意資料夾的程式，且不需要 confirm
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：`-`
@@ -24,4 +24,4 @@
 
 ## 4. 防回歸
 
-`tests/test_issue055.py`（放一個會寫檔的 `scripts/agentctl.py`，未確認時不執行；追蹤中的專案照常執行）、`tests/test_master_linkage.py`（HTTP graphify 未確認回 400）。
+`tests/test_issue055.py` 的 `UntrustedFolderTest`（放一個會寫檔的 `scripts/agentctl.py`，未確認時不執行；追蹤中的專案照常執行）、`tests/test_master_linkage.py` 的 `test_overview_tasks_graphify_and_commands`（HTTP graphify 未確認回 400）。

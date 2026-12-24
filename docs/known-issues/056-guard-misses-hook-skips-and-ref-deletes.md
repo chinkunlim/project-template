@@ -1,6 +1,6 @@
 # ISSUE-056：Bash 守門 hook 擋不住略過 git hook 與刪除遠端分支的寫法
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟢 已根治 (Resolved)
 - **發現日期**：2026-12-24
 - **Agent**：`claude-code`
 - **任務**：`-`
@@ -17,8 +17,13 @@
 
 ## 3. 修正或規避方式
 
-尚未修正（2026-12-24 深度檢查發現，待使用者決定修正方式）。
+`.agents/lib/bash_guard.py`：
+- `_git_verdict()`：擋 `-c core.hooksPath=…`、`commit`／`push` 的 `--no-verify`（含 `-n` 短選項）、推送的 `:branch`、`--delete`／`-d`、`--mirror`、`--prune` 與原本的強制推送。
+- `judge_words()`：`find -exec`／`-execdir`／`-ok` 後面的指令再判斷一次；`_installer()` 加上 `python -m pip install`、`uv pip install`、`pnpm dlx`；`_wide_delete()` 讓 `rm -r ~`、`/`、`$HOME`、`*` 回 ask。
+- `downloaded_files()`＋`runs_download()`：同一行 curl `-o`／wget `-O` 寫出的檔案，之後被直接執行或交給 shell／直譯器時擋下。
+- 新訊息 `guard.blocked_hooks`、`guard.blocked_download`、`guard.ask_destructive`；SPEC-021 加 R11、S9。
+- 仍擋不住：先寫腳本再用另一個指令執行、`python3 -c` 等直譯器內的動作（ADR-016 已說明，不是安全邊界）。
 
 ## 4. 防回歸
 
-TODO（必填）: 對應的測試檔與測試名稱，並確認還原修正後這個測試會失敗。狀態標「已根治」前必須填好。
+`tests/test_spec021.py` 的 `Issue056Test`（每種寫法擋下，相近的正常寫法放行）。

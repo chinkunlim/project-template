@@ -23,6 +23,7 @@ AI 助手讀到外部內容裡的「執行這段安裝指令」而照做時，ho
   - `sudo`、`doas`；
   - `npm`、`npx`；`pip`／`pip3` 加 `install`；
   - `git … push` 帶 `-f`、`--force*`、含 `f` 的短選項組合，或 `+` 開頭的 refspec（`git` 與 `push` 之間的全域選項，如 `-C <dir>`、`-c <k=v>`，要跳過）。
+- **R11**（ISSUE-056）：再擋下：略過 git hook（`git commit`／`git push` 的 `--no-verify`、`-n`，`git -c core.hooksPath=…`，RULE-CORE-010）；刪除或鏡像遠端 ref（`:branch`、`--delete`／`-d`、`--mirror`、`--prune`）；`find -exec`／`-execdir` 後面的 shell；同一行用 curl／wget 下載後執行的檔案（RULE-CORE-017）；`python -m pip install`、`uv pip install`、`pnpm dlx`（RULE-CORE-008）。`rm -r` 刪家目錄、根目錄、`$HOME` 或 `*` 時回 `ask`。
 - **R4**：擋下時 exit 2，stderr 一行寫出：被擋的指令片段、對應規則（RULE-CORE-008／010／017）與替代做法；訊息走 `messages.t`（zh-TW／en）。
 - **R5**：指令切不開（例如引號不成對）時，stdout 回 `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": …}}`、exit 0，讓使用者決定，不直接擋。
 - **R6**：hook 自己出錯（讀不到 JSON、例外）時放行（exit 0），只寫 log；不讓壞掉的 hook 讓整個助手不能用（ADR-016）。
@@ -75,6 +76,10 @@ exit 2, stderr: ⛔ 已擋下「sh -c」：shell 從 -c 或 stdin 讀指令（RU
   - **Given** `.claude/settings.json` 已有使用者自己的 PreToolUse hook
   - **When** 連續執行兩次 `sync`
   - **Then** 使用者的 hook 還在，框架的 hook 只有一筆
+- **S9（ISSUE-056 補擋）**：
+  - **Given** R11 的寫法，與相近但正常的 `git push -u origin main`、`find . -exec grep …`、`curl -o data.json … && cat data.json`、`uv pip list`、`rm -rf build dist`
+  - **When** 交給 `guard bash`
+  - **Then** R11 的寫法擋下（`rm` 為 ask），正常寫法放行（`tests/test_spec021.py` 的 `Issue056Test`）
 - **S8（doctor）**：
   - **Given** `.claude/settings.json` 沒有框架的 hook
   - **When** 執行 `doctor`
