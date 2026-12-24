@@ -6,6 +6,47 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-24
+
+### Security
+- Pushes, `ALLOW_PUSH`, `release push|ship --yes`, `commit --push`, `closeout` and MCP calls with `confirm=true` now open a Claude Code confirmation dialog instead of trusting the agent's own flag (ADR-017)
+- API keys and tokens move to `~/.config/<project>/secrets.env`; `doctor` warns about secrets in `.env` and `agentctl secrets move` moves them (ADR-018)
+- External mode checks the release tag's full commit and refuses a moved tag (ADR-019)
+- The hub refuses writes from other web pages by default (ADR-020)
+- Framework and product logs mask credentials; conversation records are private to this account (folder 700, files 600); CI scans pushed commits for secrets
+
+### Added
+- feat(framework): log framework events to DATA_DIR/logs/agentctl.log with redaction, read DATA_DIR in one place ignoring the inherited variable (ISSUE-062); include the framework in the graphify graph (by `@claude-code`)
+- feat(jobs): stop a job step that runs past its time limit and let the hub, HTTP API and MCP cancel the running job; move the job runner into services/jobs.py (by `@claude-code`)
+- feat(guard): ask the user in Claude Code's dialog before any push, ALLOW_PUSH or pushing agentctl command, and before MCP calls with confirm=true (ADR-017) (by `@claude-code`)
+- feat(secrets): keep API keys and tokens in ~/.config/<project>/secrets.env, read it in the generated config layer, warn in doctor and add agentctl secrets check/move (ADR-018) (by `@claude-code`)
+- feat(framework): record the release tag's full commit in framework.lock and refuse an external fetch whose tag was moved (ADR-019) (by `@claude-code`)
+- feat(hub): refuse writes from other web pages by default and limit /mcp to the hub's own origin; open Open WebUI with --allow-origin or TEMPLATE_UI_ALLOW_ORIGINS (ADR-020) (by `@claude-code`)
+- feat(packs): mark go, rust, gas and mobile as experimental on creation, on the hub page and in describe_options, with one creation test each (ADR-021) (by `@claude-code`)
+- feat(records): keep conversation summaries on this computer: ignore docs/history and have sync drop already committed ones from git (ADR-022) (by `@claude-code`)
+- feat(records): accept status words in any case and give new ADRs and ISSUEs a real title and code references instead of placeholders (by `@claude-code`)
+- feat(update-all): add --revert to undo each project's newest framework update with a new local commit (by `@claude-code`)
+- feat(rules): check RULE-CODE-005 with ruff G004 in the template and new projects, and tag RULE-CODE-031 and RULE-SEC-041 with the checks that now enforce them (by `@claude-code`)
+- feat(hub): show each project's releases behind, CI result, stuck state and lifecycle in the overview, attention first; list untracked files one by one so autosave-only projects are recognised (SPEC-022 S6, ISSUE-063) (TASK-034) (`TASK-034`, by `@claude-code`)
+
+### Changed
+- build(deps): update fastapi, uvicorn, mcp and pydantic, pin ruff, mypy and the CI audit tools, scan pushed commits for secrets in CI and add Dependabot for actions and packages (by `@claude-code`)
+- ci: test Python 3.11, 3.12 and 3.13; move fleet update records to FLEET_UPDATE_LOG.md, document platform support, route framework git calls through gitrun, and clear the recorded framework commit on every switch to external mode (by `@claude-code`)
+- refactor(update-all): split the revert commit step out to keep revert() shallow (by `@claude-code`)
+- refactor(policy): decide confirmation and trusted folders in services/policy.py for every MCP tool and HTTP route (SPEC-022 S2, S3) (TASK-034) (`TASK-034`, by `@claude-code`)
+- refactor(adapters): run every external command from services through adapters/process.py (SPEC-022 S4) (TASK-034) (`TASK-034`, by `@claude-code`)
+- refactor(framework): split project_config.py into toml_mini, versioning and agent_identity, re-exporting every name (SPEC-022 S5) (TASK-034) (`TASK-034`, by `@claude-code`)
+
+### Fixed
+- fix(hub): bring the hub page to its own design and accessibility bar (labels, 8pt spacing, visible focus, reduced motion); read DATA_DIR in doctor's order and never create it for logging (ISSUE-062) (by `@claude-code`)
+
+### Documentation
+- docs(architecture): generate MODULES.md, a module map with each module's purpose and the records that name it, refreshed on every commit (by `@claude-code`)
+
+### Testing
+- test: split test_framework.py (1,772 lines) into scaffold, workflow, migration, services and integration modules with shared setup in tests/framework_support.py (by `@claude-code`)
+- test(packs): check the generated code of every stack and add-on combination with ruff and the injection checks, and fix the two findings in the evals and ollama templates (SPEC-022 S1) (TASK-034) (`TASK-034`, by `@claude-code`)
+
 ## [3.24.0] - 2026-12-24
 
 ### Changed
