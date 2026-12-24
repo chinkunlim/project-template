@@ -216,6 +216,7 @@ project_template/
 │   │   ├── 013-update-removes-retired-files-and-migrates-agents-md.md
 │   │   ├── 014-external-mode-by-default.md
 │   │   ├── 015-agent-deny-list-without-hook.md
+│   │   ├── 016-pretooluse-bash-guard.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -325,6 +326,7 @@ project_template/
 │   │   ├── 017-framework-messages.md
 │   │   ├── 018-external-mode-by-default.md
 │   │   ├── 019-prompt-injection-defenses.md
+│   │   ├── 020-prompt-injection-test-corpus.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

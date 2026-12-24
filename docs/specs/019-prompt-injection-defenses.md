@@ -162,3 +162,8 @@
   - **Given** `.claude/settings.json` 的 `allow` 有 `Read(./.env)`
   - **When** 執行 `agentctl sync`
   - **Then** 補上 `Read(./.env)` 到 deny，allow 項目保留，輸出提醒那一項會失效
+
+## 相關文件
+
+- [ADR-016](../adr/016-pretooluse-bash-guard.md)
+- [SPEC-020](020-prompt-injection-test-corpus.md)

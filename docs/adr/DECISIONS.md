@@ -27,3 +27,4 @@
 | [ADR-013](013-update-removes-retired-files-and-migrates-agents-md.md) | 框架更新會移除退役檔、把舊格式 AGENTS.md 換成新格式 | Accepted | 2026-12-22 | `.agents/bin/update_framework.py`（`retire_files`、`migrate_agents_md`）、`.agents/lib/agents_md.py`、`src/project_template/services/update_all.py` |
 | [ADR-014](014-external-mode-by-default.md) | 新專案預設使用 external 框架模式 | Accepted | 2026-12-23 | `src/project_template/services/scaffold.py`（`use_external_framework`、`seed_framework_cache`）、`entrypoints/init_cli.py`（`--framework`）、`.agents/bin/framework_cmd.py`（`framework_references`） |
 | [ADR-015](015-agent-deny-list-without-hook.md) | AI 助手的防注入防線用 deny 清單，不加 PreToolUse hook | Accepted | 2026-12-23 | `.agents/lib/agent_permissions.py`、`.agents/bin/sync_agent_adapters.py`（`write_permissions`）、`.agents/bin/doctor.py` |
+| [ADR-016](016-pretooluse-bash-guard.md) | 用 PreToolUse hook 解析 Bash 指令，補 deny 清單擋不住的寫法 | Proposed | 2026-12-24 | 建議方案 B，待使用者決定 |
