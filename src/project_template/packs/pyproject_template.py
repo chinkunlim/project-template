@@ -48,6 +48,7 @@ ignore = ["DTZ011"]  # `date.today()` is fine for local calendar dates; stored t
 
 [tool.ruff.lint.per-file-ignores]
 "src/*/entrypoints/**" = ["T20"]  # entrypoints print results for the user
+"evals/**" = ["T20"]  # the eval runner is a command-line report (SPEC-022 S1)
 "tests/**" = ["S", "SLF001", "T20", "DTZ"]  # fixture secrets, internals, naive datetimes on purpose
 
 [tool.mypy]

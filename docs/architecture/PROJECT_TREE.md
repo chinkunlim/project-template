@@ -209,7 +209,8 @@ project_template/
 │   │   ├── TASK-030-framework-update-refreshes-the-g.json
 │   │   ├── TASK-031-prompt-injection-defenses-agent-.json
 │   │   ├── TASK-032-spec-021-bash-guard-hook.json
-│   │   └── TASK-033-spec-020-prompt-injection-test-c.json
+│   │   ├── TASK-033-spec-020-prompt-injection-test-c.json
+│   │   └── TASK-034-spec-022-structural-hardening.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -339,6 +340,7 @@ project_template/
 │   │   ├── 014-spec-019-prompt-injection-defenses.md
 │   │   ├── 015-spec-021-bash-guard-hook.md
 │   │   ├── 016-spec-020-prompt-injection-test-corpus.md
+│   │   ├── 017-spec-022-structural-hardening.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -362,6 +364,7 @@ project_template/
 │   │   ├── 019-prompt-injection-defenses.md
 │   │   ├── 020-prompt-injection-test-corpus.md
 │   │   ├── 021-bash-guard-hook.md
+│   │   ├── 022-structural-hardening.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -576,6 +579,7 @@ project_template/
 │   ├── test_spec019.py
 │   ├── test_spec020.py
 │   ├── test_spec021.py
+│   ├── test_spec022.py
 │   ├── test_status_words.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_all_sync.py

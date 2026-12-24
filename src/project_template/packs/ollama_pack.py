@@ -311,7 +311,7 @@ def review_text(text: str, generate: Callable[[str], str], guard_ok: tuple[bool,
         return ReviewOutcome(text=text, reviewed=False, note=f"skipped: {{reason}}")
     try:
         answer = generate(PromptRegistry.render("review_text", text=text)).strip()
-    except Exception as exc:  # the batch must continue; the item is quarantined by the caller
+    except Exception as exc:  # noqa: BLE001 - the batch must continue; the item is quarantined by the caller
         logger.error("model failed: %s", exc)
         return ReviewOutcome(text=text, reviewed=False, note=f"failed: {{exc}}")
     if not answer:

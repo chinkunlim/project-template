@@ -356,3 +356,7 @@
 ### [2026-12-24 05:28 UTC] 建立任務 `TASK-032`: SPEC-021 Bash guard hook (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `.agents/bin/guard_bash.py, .agents/lib/agent_permissions.py, .agents/bin/sync_agent_adapters.py, .agents/bin/doctor.py, .agents/lib/agent_env.py, .agents/lib/messages.py, .agents/bin/agentctl.py, tests/test_spec021.py`
+
+### [2026-12-24 05:38 UTC] 完成任務 `TASK-032` — SPEC-021 Bash guard hook (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
