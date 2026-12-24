@@ -39,6 +39,7 @@ from messages import t  # noqa: E402
 
 from transcripts import (  # noqa: E402  (shared with handover.py; keeps the import one-way)
     detect_transcript,
+    secure_folder,
     read_transcript,
     redact,
     started_at,
@@ -84,6 +85,7 @@ def write_record(agent: str, summary_md: str, transcript_source: Path | None = N
     header = f"# Transcript — `{agent}`\n\n- **來源**：{source}\n- **配對摘要**：[`{summary_path.name}`]({summary_path.name})\n\n---\n\n"
     transcript_path.write_text(header + redact(text or "（沒有取得對話內容）") + "\n", encoding="utf-8")
     summary_path.write_text(redact(summary_md).rstrip() + f"\n\n- **完整逐字稿**：[`{transcript_path.name}`]({transcript_path.name})\n", encoding="utf-8")
+    secure_folder(transcript_path.parent)  # transcripts are private to this account
     return transcript_path, summary_path
 
 

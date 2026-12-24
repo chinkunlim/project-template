@@ -265,3 +265,27 @@ def read_transcript(source: Path | None, agent: str = "") -> tuple[str, str]:
         return path.read_text(encoding="utf-8", errors="replace"), f"`{path.name}`"
     text = antigravity_to_markdown(path) if is_antigravity_file(path) else jsonl_to_markdown(path)
     return text, f"`{path.parent.parent.parent.name if is_antigravity_file(path) else path.name}`"
+
+
+def secure_folder(folder: Path) -> int:
+    """Make the local conversation records private: folder 700, every file in it 600 (third review, privacy).
+
+    Transcripts hold whole conversations; other accounts on the computer must not read them.
+
+    Args:
+        folder: `.agents/conversations/` (missing folders are ignored).
+
+    Returns:
+        How many files had their permission tightened.
+    """
+    if not folder.is_dir():
+        return 0
+    folder.chmod(0o700)
+    tightened = 0
+    for path in folder.iterdir():
+        if path.is_file() and path.stat().st_mode & 0o077:
+            path.chmod(0o600)
+            tightened += 1
+    if tightened:
+        logger.info("conversation records made private: %d files", tightened)
+    return tightened

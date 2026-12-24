@@ -22,7 +22,7 @@ def help_for(words: str) -> str:
     Returns:
         Standard output.
     """
-    return subprocess.run([sys.executable, "scripts/agentctl.py", "help", words], cwd=TEMPLATE_ROOT,
+    return subprocess.run([sys.executable, "scripts/agentctl.py", "help", *([words] if words else [])], cwd=TEMPLATE_ROOT,
                           capture_output=True, text=True, check=False).stdout
 
 
@@ -49,6 +49,17 @@ class HelpPhraseTest(unittest.TestCase):
         out = help_for("烤一個蛋糕")
         self.assertIn("沒有符合", out)
         self.assertLessEqual(len([ln for ln in out.splitlines() if ln.startswith("「")]), 5)
+
+
+class CommonIntentsTest(unittest.TestCase):
+    """`agentctl help` with no words starts with the daily intents."""
+
+    def test_common_list_comes_first(self) -> None:
+        """The first block lists the six daily intents before the full table."""
+        out = help_for("")
+        head = out.split("全部說法")[0]
+        for phrase in ("開工", "commit", "推送", "發版並更新", "收工"):
+            self.assertIn(phrase, head)
 
 
 if __name__ == "__main__":

@@ -263,6 +263,7 @@ def autosave(root: Path, event: str, data: dict) -> list[str]:
     records_io.atomic_write(folder / f"{name}-transcript.md",
                             f"# Transcript — `{agent}`\n\n- **來源**：{origin}\n- **事件**：{event}\n\n---\n\n" + conversations.redact(text or "（沒有取得對話內容）") + "\n")
     records_io.atomic_write(folder / f"{name}-summary.md", conversations.redact(summary))
+    conversations.secure_folder(folder)  # folder 700, files 600
     history = write_history(root, name, agent, summary, event)
     logger.info("autosave event=%s session=%s", event, session)
     return [f"💾 已保存 {name}（逐字稿、WIP 快照" + ("、docs/history 摘要" if history else "") + "）"]

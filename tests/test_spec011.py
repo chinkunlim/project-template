@@ -277,6 +277,13 @@ class RecordsTest(ProjectCase):
         handover.clear_wip(self.root)
         self.assertFalse((records_io.git_dir(self.root) / "agentctl" / "wip.json").exists())
 
+    def test_records_are_private(self) -> None:
+        """Conversation records are readable by this account only (folder 700, files 600)."""
+        self.autosave()
+        folder = self.root / ".agents" / "conversations"
+        self.assertEqual(oct(folder.stat().st_mode & 0o777), "0o700")
+        self.assertTrue(all(p.stat().st_mode & 0o077 == 0 for p in folder.iterdir() if p.is_file()))
+
     def test_bundle_plain_and_encrypted(self) -> None:
         """@spec SPEC-011 S11: the handover bundle holds README, history, timeline, indexes and transcripts; --encrypt hides them."""
         self.autosave()
