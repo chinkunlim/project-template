@@ -533,6 +533,7 @@ project_template/
 │   ├── mypy_framework.ini
 │   ├── test_action_pins.py
 │   ├── test_adr018.py
+│   ├── test_adr020.py
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py

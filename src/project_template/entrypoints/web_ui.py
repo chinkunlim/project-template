@@ -14,7 +14,8 @@ Purpose:
 Safety (same model as the projects' API, literature-fetch ADR-008):
     - Binds 127.0.0.1. Host must be 127.0.0.1 / localhost (`--allow-host host.docker.internal` for
       Open WebUI in Docker). Changes from a web page must come from this page or an allowed origin
-      (default Open WebUI http://127.0.0.1:8080, which also gets CORS).
+      (none by default, ADR-020: Open WebUI needs `--allow-origin http://127.0.0.1:8080` or
+      `TEMPLATE_UI_ALLOW_ORIGINS`, which also gets CORS).
     - Changing endpoints and MCP tools need `confirm: true`; one job at a time; no push, no delete.
     - Every response carries the same strict CSP and security headers as the `--with web` template
       (SPEC-006); only `/docs` (Swagger UI from FastAPI's CDN) gets a relaxed CSP (ADR-009).
@@ -169,24 +170,34 @@ def mcp_lifespan(mcp: Any) -> Callable[[FastAPI], AbstractAsyncContextManager[No
     return lifespan
 
 
+def allowed_origins_setting() -> list[str] | None:
+    """Origins from `TEMPLATE_UI_ALLOW_ORIGINS` (comma separated): a lasting setting for the hub launcher.
+
+    Returns:
+        The origins, or None when the variable is unset.
+    """
+    found = [origin.strip() for origin in env_value("TEMPLATE_UI_ALLOW_ORIGINS").split(",")]
+    return [origin for origin in found if origin] or None
+
+
 def create_app(port: int = DEFAULT_PORT, extra_hosts: list[str] | None = None, origins: list[str] | None = None) -> FastAPI:
     """Build the web app: page, JSON API, `/mcp`.
 
     Args:
         port: Port the app listens on (for the Host / Origin checks).
         extra_hosts: Extra Host names accepted.
-        origins: Origins allowed to make changes (default: Open WebUI).
+        origins: Other web pages allowed to make changes and use CORS (default: none, ADR-020).
 
     Returns:
         The FastAPI application.
     """
     extra_hosts = extra_hosts or []
-    origins = [OPEN_WEBUI] if origins is None else origins
+    origins = origins or []  # ADR-020: no other web page may write by default; Open WebUI needs --allow-origin
     mcp = build_template_mcp()
     names = ["127.0.0.1", "localhost", *extra_hosts]
     security = TransportSecuritySettings(
         allowed_hosts=[*names, *(f"{h}:*" for h in names)],
-        allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *origins],
+        allowed_origins=[f"http://127.0.0.1:{port}", f"http://localhost:{port}", *origins],  # this page + given ones
     )
     mcp_routes = mcp.streamable_http_app(streamable_http_path="/mcp", transport_security=security).routes
 
@@ -221,6 +232,25 @@ def main(argv: list[str] | None = None) -> int:
     return run_command("web_ui", _serve, argv)
 
 
+ORIGIN_HELP = f"允許另一個網頁從瀏覽器呼叫寫入 API 與 MCP（預設不開放；Open WebUI：--allow-origin {OPEN_WEBUI}，ADR-020）"
+CLOSED_HINT = (f"🔒 其他網頁不能呼叫寫入 API；要讓 Open WebUI 使用，啟動時加 --allow-origin {OPEN_WEBUI}"
+               "，或設定 TEMPLATE_UI_ALLOW_ORIGINS（ADR-020）")
+
+
+def _parser() -> argparse.ArgumentParser:
+    """The command-line options of the hub server.
+
+    Returns:
+        The parser.
+    """
+    parser = argparse.ArgumentParser(description="母版的本機網頁、JSON API 與 MCP（只綁 127.0.0.1）")
+    parser.add_argument("--port", type=int, default=int(env_value("TEMPLATE_UI_PORT") or DEFAULT_PORT))
+    parser.add_argument("--allow-host", action="append", default=[], help="額外允許的 Host（Open WebUI 在 Docker：host.docker.internal）")
+    parser.add_argument("--allow-origin", action="append", default=None, help=ORIGIN_HELP)
+    parser.add_argument("--no-browser", action="store_true", help="不自動打開瀏覽器")
+    return parser
+
+
 def _serve(argv: list[str] | None) -> int:
     """Parse the options and run the server until Ctrl+C (logging is already set up).
 
@@ -232,14 +262,13 @@ def _serve(argv: list[str] | None) -> int:
     """
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="母版的本機網頁、JSON API 與 MCP（只綁 127.0.0.1）")
-    parser.add_argument("--port", type=int, default=int(env_value("TEMPLATE_UI_PORT") or DEFAULT_PORT))
-    parser.add_argument("--allow-host", action="append", default=[], help="額外允許的 Host（Open WebUI 在 Docker：host.docker.internal）")
-    parser.add_argument("--allow-origin", action="append", default=None, help=f"可從瀏覽器呼叫的網頁（預設 {OPEN_WEBUI}）")
-    parser.add_argument("--no-browser", action="store_true", help="不自動打開瀏覽器")
+    parser = _parser()
     args = parser.parse_args(argv)
+    args.allow_origin = args.allow_origin or allowed_origins_setting()
     url = f"http://127.0.0.1:{args.port}"
     print(f"🌐 母版網頁：{url}　MCP：{url}/mcp　API 文件：{url}/docs（Ctrl+C 結束）", file=sys.stderr)
+    if not args.allow_origin:
+        print(CLOSED_HINT, file=sys.stderr)
     if not args.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     logger.info("serving %s allow_host=%s allow_origin=%s", url, args.allow_host, args.allow_origin)
