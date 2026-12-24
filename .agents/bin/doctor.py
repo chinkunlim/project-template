@@ -52,8 +52,9 @@ def git(*args: str) -> str:
     Returns:
         Trimmed standard output (empty on failure).
     """
-    res = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
-    return res.stdout.strip() if res.returncode == 0 else ""
+    import gitrun  # noqa: E402  (framework library: the one git runner)
+
+    return gitrun.out(ROOT, *args)
 
 
 def check_python() -> tuple[str, str]:

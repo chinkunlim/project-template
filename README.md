@@ -15,6 +15,11 @@
 
 所有套件都裝在各專案資料夾內（`.venv/`、`node_modules/`），不用全域 pip、`npm -g` 或 `sudo`。
 
+**支援範圍**：
+- **作業系統**：macOS 與 Linux。git hooks 是 shell 腳本、CI 只在 Ubuntu 測試，**Windows 不支援**（可用 WSL2）。
+- **Python**：3.11 以上；CI 在 3.11、3.12、3.13 都跑完整測試。
+- **AI 工具的技術防線**：Claude Code 有 deny 清單、Bash 守門 hook 與推送／MCP `confirm` 確認框（ADR-015～017）；Antigravity 沒有對應機制，只靠 `AGENTS.md` 的 RULE-CORE-017 等文字規則。
+
 ---
 
 ## 1. 用網頁或 AI 工具操作（建議）

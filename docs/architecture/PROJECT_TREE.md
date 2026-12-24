@@ -92,6 +92,7 @@ project_template/
 │   │   ├── fw_log.py
 │   │   ├── fw_run.py
 │   │   ├── gitleaks-base.toml
+│   │   ├── gitrun.py
 │   │   ├── habits.py
 │   │   ├── injection_corpus.py
 │   │   ├── messages.py
@@ -403,6 +404,7 @@ project_template/
 │   │   ├── rules.lock.json
 │   │   └── STANDARDS.md
 │   ├── FEEDBACK_BACKLOG.md
+│   ├── FLEET_UPDATE_LOG.md
 │   ├── ROADMAP.md
 │   └── TEMPLATE_FEEDBACK.md
 ├── scripts/                                # 【專案腳本】agentctl.py 是框架的單一入口；其餘放本專案自己的腳本

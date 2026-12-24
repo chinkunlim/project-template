@@ -181,8 +181,7 @@ def to_external(source: str, yes: bool) -> int:
     if not yes:
         print(t("framework.confirm_external", ROOT, source=f' --source "{source}"' if source else ""))
         return 0
-    if source != installer.framework_table(ROOT).get("source", "") or not lock.get("framework_commit"):
-        forget_commit()  # ADR-019: another source has its own tag commit; the first fetch records it
+    forget_commit()  # ADR-019: the switch is the user's choice of source; its first fetch records the commit
     try:
         cached = launcher().ensure_framework(ROOT, source=source)
     except (RuntimeError, OSError) as exc:  # LaunchError (a RuntimeError) lives in the launcher module
