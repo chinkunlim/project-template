@@ -138,5 +138,44 @@ class ProjectConfigSplitTest(unittest.TestCase):
         self.assertLess(lines, 500)
 
 
+class FleetHealthTest(unittest.TestCase):
+    """S6: lag, CI, stuck and lifecycle per project; attention first."""
+
+    def test_lag_stuck_ci_and_order(self) -> None:
+        """@spec SPEC-022 S6: two releases behind with autosaves only; CI unknown without gh; problems sort first."""
+        from project_template.adapters import github_ci
+        from project_template.services import fleet_health
+
+        releases = [(1, 1, 1), (1, 3, 0), (1, 4, 0)]  # made-up versions: the test must not depend on the release
+        self.assertEqual(fleet_health.version_lag("1.1.1", releases), 2)
+        self.assertEqual(fleet_health.version_lag("1.4.0", releases), 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / "docs" / "history").mkdir(parents=True)
+            (root / "docs" / "history" / "x.md").write_text("x\n", encoding="utf-8")
+            self.assertEqual(fleet_health.stuck(root), "autosave")
+            (root / "README.md").write_text("x\n", encoding="utf-8")
+            self.assertEqual(fleet_health.stuck(root), "changes")
+            github_ci._CACHE.clear()
+            with mock.patch("shutil.which", return_value=None):
+                self.assertEqual(github_ci.latest(root), "unknown")
+        rows = [{"name": "b", "ci": "success", "stuck": "", "version_lag": 0},
+                {"name": "a", "ci": "success", "stuck": "", "version_lag": 0},
+                {"name": "z", "ci": "failure", "stuck": "", "version_lag": 0}]
+        self.assertEqual([r["name"] for r in fleet_health.problem_first(rows)], ["z", "a", "b"])
+
+    def test_ci_answer_is_cached(self) -> None:
+        """@spec SPEC-022 S6: a second look within ten minutes does not call gh again."""
+        from project_template.adapters import github_ci
+
+        github_ci._CACHE.clear()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(github_ci, "_ask", return_value="success") as ask:
+            github_ci.latest(Path(tmp), now=100.0)
+            github_ci.latest(Path(tmp), now=200.0)
+            github_ci.latest(Path(tmp), now=100.0 + github_ci.CACHE_SECONDS + 1)
+        self.assertEqual(ask.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,4 +31,4 @@
 | [`019-prompt-injection-defenses.md`](019-prompt-injection-defenses.md) | Implemented | 防範提示注入：AI 助手防線與程式檢查 |
 | [`020-prompt-injection-test-corpus.md`](020-prompt-injection-test-corpus.md) | Implemented | 防提示注入的測試資料集 |
 | [`021-bash-guard-hook.md`](021-bash-guard-hook.md) | Implemented | Bash 指令守門 hook |
-| [`022-structural-hardening.md`](022-structural-hardening.md) | Approved | 結構補強：產出全面檢查、動作政策層、I/O 移到 adapters、車隊健康看板 |
+| [`022-structural-hardening.md`](022-structural-hardening.md) | Implemented | 結構補強：產出全面檢查、動作政策層、I/O 移到 adapters、車隊健康看板 |

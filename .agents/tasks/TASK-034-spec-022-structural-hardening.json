@@ -1,7 +1,7 @@
 {
   "id": "TASK-034",
   "title": "SPEC-022 structural hardening",
-  "status": "in_progress",
+  "status": "done",
   "agent": "claude-code",
   "handed_off_from": "",
   "handed_off_to": "",
@@ -19,12 +19,19 @@
   "scope_reason": "changes layering, the policy of every write tool and the hub; affects every project",
   "scale_at_create": "system",
   "base_commit": "be86c144b0edf25908489c5d7fefd8a4fa00870d",
-  "updated_at": "2026-12-24 13:19 UTC",
+  "updated_at": "2026-12-24 13:42 UTC",
   "history": [
     {
       "timestamp": "2026-12-24 13:19 UTC",
       "action": "created_and_claimed",
       "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-24 13:42 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": ""
     }
-  ]
+  ],
+  "summary": ""
 }

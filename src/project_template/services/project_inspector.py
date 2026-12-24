@@ -19,7 +19,7 @@ from project_template.adapters import process, project_registry
 from project_template.config.framework import FRAMEWORK_VERSION, parse_toml
 from project_template.config.settings import TEMPLATE_ROOT, resolve_graphify
 from project_template.services import feedback as collect_feedback
-from project_template.services import policy, update_all, web_launcher
+from project_template.services import fleet_health, policy, update_all, web_launcher
 
 logger = logging.getLogger(__name__)
 PY = sys.executable
@@ -225,7 +225,8 @@ def overview(root: Path) -> list[dict[str, Any]]:
         root: Folder to scan (normally the folder that contains the template).
 
     Returns:
-        One status per project; registry entries whose folder is gone are listed with `exists: False`.
+        One status per project, those that need attention first, each with `version_lag`, `ci`, `stuck` and
+        `lifecycle` (SPEC-022 R5); registry entries whose folder is gone are listed with `exists: False`.
     """
     registry = {str(Path(r["path"]).resolve()): r for r in project_registry.load()}
     base = root.expanduser().resolve()
@@ -240,7 +241,7 @@ def overview(root: Path) -> list[dict[str, Any]]:
         for r in registry.values()
         if not r["exists"]
     ]
-    return rows
+    return fleet_health.problem_first(fleet_health.health(rows))  # SPEC-022 R5: lag, CI, stuck, lifecycle
 
 
 def register_existing(raw: str) -> dict[str, Any]:

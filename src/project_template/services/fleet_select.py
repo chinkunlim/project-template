@@ -46,7 +46,7 @@ def dirty_paths(path: Path) -> list[str] | None:
     Returns:
         Repo-relative paths (an untracked folder ends with `/`), or None when the folder is not a git repo.
     """
-    argv = ["git", "status", "--porcelain", "--untracked-files=normal"]
+    argv = ["git", "status", "--porcelain", "--untracked-files=all"]  # list files, not a collapsed `docs/` (ISSUE-063)
     res = process.run(argv, cwd=path, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         return None

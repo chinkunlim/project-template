@@ -198,6 +198,33 @@ function drawProjectSummary(rows) {
   return updates;
 }
 
+/** Fleet-health labels (SPEC-022 R5): CSS class and text per CI result. */
+const CI_LABEL = {
+  success: ["ok", "CI 通過"], failure: ["bad", "CI 失敗"], cancelled: ["warn", "CI 取消"], running: ["warn", "CI 執行中"],
+  none: ["", "沒有 CI"], unknown: ["", "CI 狀態未知"],
+};
+const STUCK_LABEL = {
+  autosave: "卡住：只有對話自動存檔未提交（update_all 會先提交它）",
+  changes: "有未提交的修改：更新會略過這個專案",
+};
+const LIFECYCLE_LABEL = { paused: "已暫停（不更新）", archived: "已結束（不更新）" };
+
+/**
+ * Fleet health of one project: releases behind, CI result, stuck, lifecycle (SPEC-022 R5).
+ * Every state has a text label, not only a colour.
+ * @param {object} r Row from /api/overview.
+ * @returns {string} HTML with fixed labels only (numbers and known words).
+ */
+function healthCell(r) {
+  const lag = Number(r.version_lag || 0);
+  const [ciClass, ciText] = CI_LABEL[r.ci] || CI_LABEL.unknown;
+  const parts = [lag ? `<span class="chip warn">落後 ${lag} 版</span>` : `<span class="chip ok">最新</span>`,
+    `<span class="chip ${ciClass}">${ciText}</span>`];
+  if (STUCK_LABEL[r.stuck]) parts.push(`<span class="chip warn">${STUCK_LABEL[r.stuck]}</span>`);
+  if (LIFECYCLE_LABEL[r.lifecycle]) parts.push(`<span class="chip">${LIFECYCLE_LABEL[r.lifecycle]}</span>`);
+  return parts.join("<br>");
+}
+
 /**
  * One row of the overview table.
  * @param {object} r Project from /api/overview.
@@ -207,7 +234,7 @@ function projectRow(r) {
   const actions = PROJECT_ACTIONS;
   if (!r.exists) {
     return `<tr><td><strong>${esc(r.name)}</strong><br><span class="hint">${esc(r.path)}</span></td>
-      <td colspan="7"><span class="chip bad">找不到資料夾（可能已搬移或刪除）</span></td>
+      <td colspan="8"><span class="chip bad">找不到資料夾（可能已搬移或刪除）</span></td>
       <td><button class="small" data-forget="${esc(r.path)}">從清單移除</button></td></tr>`;
   }
   const update = state.updates[r.path];
@@ -215,6 +242,7 @@ function projectRow(r) {
   return `<tr><td><strong>${esc(r.name)}</strong> <span class="hint">${esc([r.stack, ...(r.addons || [])].filter(Boolean).join(" + "))}</span>
     ${r.source === "registry" ? ` <span class="chip">其他位置</span>` : ""}<br><span class="hint">${esc(r.path)}</span>
     <br><span class="hint">${esc(r.last_commit)}</span></td>
+    <td>${healthCell(r)}</td>
     <td>${webCell}</td>
     <td>${taskGraphCell(r)}</td>
     <td>v${esc(r.version)}${update ? `<br><span class="chip ${update.startsWith("可更新") ? "warn" : "ok"}">${esc(update)}</span>` : ""}</td>
@@ -275,7 +303,7 @@ export function drawProjects(rows) {
   const updates = drawProjectSummary(rows);
   $("p-update-all").hidden = !updates;
   if (!rows.length) { $("p-table").innerHTML = "<tr><td class='hint'>還沒有用母版建立的專案。</td></tr>"; return; }
-  $("p-table").innerHTML = "<tr><th>專案</th><th>Web</th><th>任務 / 圖譜</th><th>框架</th><th>本機</th><th>GitHub</th><th>建議</th><th>AI 工具</th><th>動作</th></tr>"
+  $("p-table").innerHTML = "<tr><th>專案</th><th>健康</th><th>Web</th><th>任務 / 圖譜</th><th>框架</th><th>本機</th><th>GitHub</th><th>建議</th><th>AI 工具</th><th>動作</th></tr>"
     + rows.map(projectRow).join("");
   wireProjectTable();
 }

@@ -102,6 +102,7 @@
 | `.agents/skills/multi-role-plan/scripts/new_plan.py` | Create a multi-role plan `docs/plans/NNN-<slug>.md` for a module- or system-scope task (SPEC-003 R4.7). | ⚠️ 沒有紀錄 |
 | `.agents/skills/session-closeout/scripts/closeout_runner.py` | End-of-session closeout: verify, check the docs, record what happened, commit and push. | ADR-004、ISSUE-004、ISSUE-006、ISSUE-033、ISSUE-043 |
 | `.agents/skills/tdd-bugfix/scripts/tdd_runner.py` | TDD helper: create a failing test (RED) with a fixture, then run the project's tests. | ADR-008 |
+| `src/project_template/adapters/github_ci.py` | The latest GitHub Actions result of a project, read with the `gh` CLI (SPEC-022 R5). | ⚠️ 沒有紀錄 |
 | `src/project_template/adapters/process.py` | Running external commands (git, uv, agentctl, project servers) for the services layer (SPEC-022 R3). | ⚠️ 沒有紀錄 |
 | `src/project_template/adapters/project_registry.py` | Registry of the projects created or migrated with this template (template-only, standard library). | ⚠️ 沒有紀錄 |
 | `src/project_template/adapters/storage/fileio.py` | Safe file writes shared by every layer that writes files (SPEC-005 R1, RULE-CODE-035, RULE-SEC-027). | SPEC-005、ISSUE-016 |
@@ -168,8 +169,9 @@
 | `src/project_template/packs/web_platform_templates.py` | Front-end templates that work under a strict Content-Security-Policy (SPEC-003 R5.4, R5.5, R5.7). | ⚠️ 沒有紀錄 |
 | `src/project_template/services/feedback.py` | Collect and maintain template-improvement suggestions across every project (template-only tool). | ISSUE-016 |
 | `src/project_template/services/feedback_consolidate.py` | Merge duplicate open feedback from every tracked project into one list (SPEC-003 R4.9 step 5, S53). | ⚠️ 沒有紀錄 |
+| `src/project_template/services/fleet_health.py` | Fleet health for the hub: how far behind, CI colour, stuck, lifecycle (SPEC-022 R5). | ⚠️ 沒有紀錄 |
 | `src/project_template/services/fleet_rollback.py` | Undo the last framework update of a project (`update_all --revert`; third review, operations). | ⚠️ 沒有紀錄 |
-| `src/project_template/services/fleet_select.py` | Which projects update_all touches: autosave-only changes, project lifecycle, --only / --exclude. | ⚠️ 沒有紀錄 |
+| `src/project_template/services/fleet_select.py` | Which projects update_all touches: autosave-only changes, project lifecycle, --only / --exclude. | ISSUE-063 |
 | `src/project_template/services/hub_manager.py` | Manage the template Hub background daemon and macOS LaunchAgent autostart. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/job_events.py` | Server-sent events for the hub's background job (SPEC-016, ROADMAP R-23). | ⚠️ 沒有紀錄 |
 | `src/project_template/services/jobs.py` | Background jobs for the hub, HTTP API and MCP: one at a time, each step time-limited, cancellable. | ⚠️ 沒有紀錄 |
@@ -182,4 +184,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 177 個模組，109 個還沒有任何紀錄提到。
+共 179 個模組，110 個還沒有任何紀錄提到。

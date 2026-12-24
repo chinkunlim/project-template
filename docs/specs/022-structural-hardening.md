@@ -1,6 +1,6 @@
 # SPEC-022：結構補強：產出全面檢查、動作政策層、I/O 移到 adapters、車隊健康看板
 
-- **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
+- **狀態**：Implemented <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-24
 - **相關任務 / ADR**：TASK-034 / ADR-016、ADR-017、ADR-020、ISSUE-054、ISSUE-055
 - **工作規模**：system（理由：改分層、改所有寫入工具的確認方式、改總控台；每個新專案都受影響；見 `docs/standards/testing/sdd_bdd_tdd.md` §2）

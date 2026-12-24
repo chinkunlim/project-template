@@ -324,6 +324,7 @@ project_template/
 │   │   ├── 060-help-misses-common-phrases.md
 │   │   ├── 061-check-misses-adr-todo.md
 │   │   ├── 062-framework-no-log-and-inherited-data-dir.md
+│   │   ├── 063-untracked-docs-folder-collapsed.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -433,6 +434,7 @@ project_template/
 │       │   │   ├── fileio.py
 │       │   │   └── run_status.py
 │       │   ├── __init__.py
+│       │   ├── github_ci.py
 │       │   ├── process.py
 │       │   └── project_registry.py
 │       ├── config/
@@ -515,6 +517,7 @@ project_template/
 │       │   ├── __init__.py
 │       │   ├── feedback.py
 │       │   ├── feedback_consolidate.py
+│       │   ├── fleet_health.py
 │       │   ├── fleet_rollback.py
 │       │   ├── fleet_select.py
 │       │   ├── hub_manager.py

@@ -31,3 +31,4 @@ gemini-notebook-study-studio 的 docs/history 在 2026-12-23 19:54 由 SessionEn
 ## 相關文件
 
 - [ADR-022](../adr/022-history-local-only.md)
+- [ISSUE-063](063-untracked-docs-folder-collapsed.md)

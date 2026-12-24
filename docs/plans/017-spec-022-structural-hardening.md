@@ -3,7 +3,7 @@
 - **工作規模**：system（角色數依規模：feature 不需要、module 3 個、system 11 個）
 - **任務 / 規格**：TASK-034 / SPEC-022
 - **日期**：2026-12-24
-- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：完成 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 ## 心智圖
 
@@ -115,9 +115,9 @@ mindmap
 
 > 每完成一步執行 `agentctl plan done PLAN-NNN <步驟>`；全部完成用 `--all`（狀態一起改成「完成」）。
 
-1. [ ] S1：所有組合的產出檢查
-2. [ ] S2、S3：`services/policy.py`，MCP 與 HTTP 改用它
-3. [ ] S4：`adapters/process.py`，services 改用它
-4. [ ] S5：拆 `project_config.py`
-5. [ ] S6：車隊健康欄位與總控台
-6. [ ] 完整測試、check、文件
+1. [x] S1：所有組合的產出檢查
+2. [x] S2、S3：`services/policy.py`，MCP 與 HTTP 改用它
+3. [x] S4：`adapters/process.py`，services 改用它
+4. [x] S5：拆 `project_config.py`
+5. [x] S6：車隊健康欄位與總控台
+6. [x] 完整測試、check、文件
