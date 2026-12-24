@@ -196,7 +196,7 @@ def write_history(root: Path, name: str, agent: str, summary: str, source: str) 
     """
     if not (root / "docs").is_dir():
         return None
-    import conversations  # noqa: E402  (same folder: secret masking)
+    import transcripts as conversations  # noqa: E402  (framework library: transcript reading and masking)
 
     folder = root / "docs" / "history"
     path = folder / f"{name}.md"
@@ -243,7 +243,7 @@ def autosave(root: Path, event: str, data: dict) -> list[str]:
     Returns:
         Lines describing what was written.
     """
-    import conversations  # noqa: E402
+    import transcripts as conversations  # noqa: E402
     import project_config  # noqa: E402
 
     agent = "claude-code" if data.get("transcript_path") else project_config.resolve_agent_identity("", "", root=root)[0]

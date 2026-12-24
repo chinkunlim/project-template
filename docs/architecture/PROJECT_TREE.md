@@ -108,6 +108,7 @@ project_template/
 │   │   ├── scale.py
 │   │   ├── secret_rules.py
 │   │   ├── test_select.py
+│   │   ├── transcripts.py
 │   │   ├── tree_annotations.py
 │   │   └── work_scope.py
 │   ├── skills/                             # 按任務觸發的模組化 Agent Skills (SKILL.md + scripts/*.py)
