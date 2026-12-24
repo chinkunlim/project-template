@@ -6,6 +6,12 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-24
+
+### Added
+- feat(guard): add a Bash guard PreToolUse hook that blocks shell, install and force-push commands the deny list misses (SPEC-021, ADR-016) (TASK-032) (`TASK-032`, by `@claude-code`)
+- feat(security): add a prompt-injection test corpus with four offline assertions, and fence outside text in the ollama pack's prompts (SPEC-020, ISSUE-054) (by `@claude-code`)
+
 ## [3.21.3] - 2026-12-24
 
 ### Fixed
