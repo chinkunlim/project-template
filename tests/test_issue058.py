@@ -21,7 +21,7 @@ class ConsentIsolationTest(unittest.TestCase):
         """A suite started with ALLOW_PUSH=1 still sees no consent, and the consent test still passes."""
         self.assertNotIn("ALLOW_PUSH", os.environ)
         done = subprocess.run(
-            [sys.executable, "-m", "unittest", "tests.test_framework.RulesAndSafetyTest.test_pre_push_blocks_without_permission"],
+            [sys.executable, "-m", "unittest", "tests.test_framework_workflow.RulesAndSafetyTest.test_pre_push_blocks_without_permission"],
             cwd=TEMPLATE_ROOT, env={**os.environ, "ALLOW_PUSH": "1"}, capture_output=True, text=True, check=False)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 

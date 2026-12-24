@@ -42,7 +42,7 @@ def find_root() -> Path:
 
 ## 4. 防回歸
 
-測試 `tests/test_framework.py` 中的 `WorkflowTest.test_closeout_lists_docs_and_pushes` 與目錄解析測試，確保在不同工作目錄下皆能鎖定當前專案根目錄。
+測試 `tests/test_framework_workflow.py` 中的 `WorkflowTest.test_closeout_lists_docs_and_pushes` 與目錄解析測試，確保在不同工作目錄下皆能鎖定當前專案根目錄。
 
 ## 相關文件
 

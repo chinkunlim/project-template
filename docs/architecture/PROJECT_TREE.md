@@ -523,6 +523,7 @@ project_template/
 │   ├── e2e/
 │   │   └── hub_csp_probe.js
 │   ├── __init__.py
+│   ├── framework_support.py
 │   ├── mypy_framework.ini
 │   ├── test_action_pins.py
 │   ├── test_adr018.py
@@ -533,6 +534,10 @@ project_template/
 │   ├── test_experimental_packs.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
+│   ├── test_framework_integration.py
+│   ├── test_framework_migration.py
+│   ├── test_framework_services.py
+│   ├── test_framework_workflow.py
 │   ├── test_fw_log.py
 │   ├── test_graph_staleness.py
 │   ├── test_issue055.py

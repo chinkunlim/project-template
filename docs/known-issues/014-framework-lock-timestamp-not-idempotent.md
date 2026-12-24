@@ -25,6 +25,6 @@ v3.8.0 的 tag 不刪不移（SPEC-004 R1.5），以 v3.8.1 往前修。
 
 ## 4. 防回歸
 
-- **測試**：`tests/test_spec004.py::LockTimestampTest`（不依賴時間，必定重現）、`tests/test_framework.py::WorkflowTest::test_release_turns_unreleased_into_version_and_tag`
+- **測試**：`tests/test_spec004.py::LockTimestampTest`（不依賴時間，必定重現）、`tests/test_framework_workflow.py::WorkflowTest::test_release_turns_unreleased_into_version_and_tag`
 - **檔案**：`.agents/lib/framework_install.py`、`.agents/bin/update_framework.py`、`.agents/bin/finish.py`
 - 規格：[SPEC-004](../specs/004-release-safety-and-agent-efficiency.md)
