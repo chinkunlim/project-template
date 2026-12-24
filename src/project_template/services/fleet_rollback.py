@@ -48,6 +48,22 @@ def last_update(project: Path) -> tuple[str, str] | None:
     return None
 
 
+def _commit(project: Path, message: str) -> bool:
+    """Commit the staged revert through the project's own `agentctl commit`.
+
+    Args:
+        project: Project root.
+        message: Commit message.
+
+    Returns:
+        True when the commit was made.
+    """
+    reason = "rollback of a framework update"
+    argv = [sys.executable, "scripts/agentctl.py", "commit", "--agent", "update_all", "--bump", "none", "--force-all"]
+    argv += ["--no-issue", reason, "--no-adr", reason, "-m", message]
+    return subprocess.run(argv, cwd=project, capture_output=True, text=True, check=False).returncode == 0
+
+
 def revert(project: Path) -> str:
     """Revert the project's newest framework update with a new local commit.
 
@@ -68,12 +84,7 @@ def revert(project: Path) -> str:
         _git(project, "revert", "--abort")
         logger.warning("revert failed in %s: %s", project, res.stderr.strip()[-200:])
         return f"⚠️ 無法自動還原 {commit[:8]}（之後的修改改到同一些檔案）；請手動處理"
-    reason = "rollback of a framework update"
-    message = f"revert(framework): undo {subject.removeprefix('chore(framework): ')}"
-    done = subprocess.run([sys.executable, "scripts/agentctl.py", "commit", "--agent", "update_all", "--bump", "none",
-                           "--force-all", "--no-issue", reason, "--no-adr", reason, "-m", message],
-                          cwd=project, capture_output=True, text=True, check=False)
-    if done.returncode != 0:
+    if not _commit(project, f"revert(framework): undo {subject.removeprefix('chore(framework): ')}"):
         _git(project, "revert", "--abort")
         return "⚠️ 還原後的 commit 失敗（看 pre-commit 訊息），已放棄還原"
     logger.info("reverted %s in %s", commit[:8], project)
