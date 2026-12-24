@@ -48,7 +48,9 @@ __all__ = [
     "ALIASES",
     "BASE_SETTINGS",
     "DATA_DIR_TEMPLATE",
+    "EXPERIMENTAL",
     "DEFAULT_LAYERS",
+    "experimental_parts",
     "FLASK_RULE",
     "PROJECT_TOML_TEMPLATE",
     "PYTHON_ONLY_ADDONS",
@@ -78,6 +80,23 @@ logger = logging.getLogger(__name__)
 STACK_CHOICES = ("python", "node", "gas", "go", "rust", "generic", "both", "all", "mobile")
 ADDON_CHOICES = ("web", "gas", "mobile", "api", "db", "ollama", "evals")
 PYTHON_ONLY_ADDONS = ("api", "db", "ollama")
+# ADR-021: no project uses these; they stay available but unmaintained (one creation test each)
+EXPERIMENTAL = ("go", "rust", "gas", "mobile")
+
+
+def experimental_parts(stack: str, addons: list[str] | None = None) -> list[str]:
+    """The experimental stacks / add-ons a project would use (ADR-021).
+
+    Args:
+        stack: One of `STACK_CHOICES`.
+        addons: Requested add-ons.
+
+    Returns:
+        The experimental names, in `EXPERIMENTAL` order.
+    """
+    base, implied = ALIASES.get(stack, (stack, []))
+    chosen = {base, *implied, *(addons or [])}
+    return [name for name in EXPERIMENTAL if name in chosen]
 ALIASES = {"both": ("python", ["web"]), "all": ("python", ["web", "gas"]), "mobile": ("generic", ["mobile"])}
 DEFAULT_LAYERS = ["entrypoints", "adapters", "services", "domain", "config"]
 UV_TEST = "uv run python -m unittest discover -s tests -t . -b"

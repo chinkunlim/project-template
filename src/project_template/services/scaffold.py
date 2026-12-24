@@ -66,6 +66,7 @@ from project_template.packs.stack_config import (
     build_gitignore,
     build_project_toml,
     data_dir_setting,
+    experimental_parts,
     project_settings,
 )
 from project_template.services.web_launcher import allocate_http_port
@@ -470,6 +471,9 @@ def scaffold_project(
     target_dir = target_dir.resolve()
     pre_existing = ensure_target_is_safe(target_dir, opts.force)
     settings = project_settings(project_name, opts.stack, opts.addons)
+    experimental = experimental_parts(opts.stack, opts.addons)
+    if experimental:  # ADR-021: available but unmaintained
+        logger.warning("⚠️ 實驗性、未維護的模組：%s（ADR-021；沒有專案在用，出問題不擋發版）", "、".join(experimental))
     settings["scale"] = scale_lib.validate(opts.scale)
     http_port = _attach_web_metadata(project_name, target_dir, settings, opts.http_port)
     target_dir.mkdir(parents=True, exist_ok=True)

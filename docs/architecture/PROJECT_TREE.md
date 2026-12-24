@@ -535,6 +535,7 @@ project_template/
 │   ├── test_adr018.py
 │   ├── test_adr020.py
 │   ├── test_agent_efficiency.py
+│   ├── test_experimental_packs.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py
 │   ├── test_fw_log.py

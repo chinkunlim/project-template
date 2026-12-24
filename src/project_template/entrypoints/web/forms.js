@@ -7,12 +7,12 @@ import { $, api, createLogger, esc, state } from "/core.js";
 const logger = createLogger("hub.forms");
 
 export const STACKS = {
-  python: "Python（預設）", node: "Node.js", gas: "Google Apps Script", go: "Go", rust: "Rust", generic: "通用（沒有語言範本）",
-  both: "Python + 網頁", all: "Python + 網頁 + GAS", mobile: "只有手機 App（Expo）",
+  python: "Python（預設）", node: "Node.js", gas: "Google Apps Script（實驗性）", go: "Go（實驗性）", rust: "Rust（實驗性）",
+  generic: "通用（沒有語言範本）", both: "Python + 網頁", all: "Python + 網頁 + GAS（實驗性）", mobile: "只有手機 App（Expo，實驗性）",
 };
 
 export const ADDONS = {
-  web: "網頁（web/ 純 HTML+CSS+JS）", gas: "Google Apps Script（gas/）", mobile: "手機 App（mobile/ Expo，Android + iOS）",
+  web: "網頁（web/ 純 HTML+CSS+JS）", gas: "Google Apps Script（gas/，實驗性）", mobile: "手機 App（mobile/ Expo，實驗性）",
   api: "HTTP API（FastAPI，只綁 127.0.0.1）", db: "資料庫（SQLAlchemy + Alembic + SQLite）",
   ollama: "本機模型（Ollama client + 硬體檢查）", evals: "輸出品質評估",
 };

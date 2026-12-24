@@ -21,6 +21,7 @@ from project_template.config.framework import FRAMEWORK_VERSION, load_catalog, s
 from project_template.config.settings import TEMPLATE_ROOT
 from project_template.packs.stack_config import (
     ADDON_CHOICES,
+    EXPERIMENTAL,
     PYTHON_ONLY_ADDONS,
     STACK_CHOICES,
     data_dir_setting,
@@ -265,6 +266,7 @@ def info() -> dict[str, Any]:
     return {
         "framework_version": FRAMEWORK_VERSION, "template": str(TEMPLATE_ROOT), "projects_root": str(projects_root()),
         "stacks": list(STACK_CHOICES), "addons": list(ADDON_CHOICES), "python_only": list(PYTHON_ONLY_ADDONS),
+        "experimental": list(EXPERIMENTAL),  # ADR-021: shown as experimental, unmaintained
         "skills": skills, "native_picker": sys.platform == "darwin",
     }
 
