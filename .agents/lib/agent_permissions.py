@@ -11,6 +11,7 @@ Purpose:
 from __future__ import annotations
 
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -107,9 +108,26 @@ def framework_deny(project: str) -> list[str]:
         project: The project name (`[project] name`, else the folder name).
 
     Returns:
-        The items in their fixed order, with the project name filled in.
+        The items in their fixed order, with the project name filled in (and its slug too when it differs,
+        since `~/.config/<slug>/` is where the generated config layer keeps credentials).
     """
-    return [item.replace("{project}", project) for item in FRAMEWORK_DENY]
+    names = [project] + ([slugged] if (slugged := _slug(project)) != project else [])  # the config layer uses the slug
+    items: list[str] = []
+    for item in FRAMEWORK_DENY:
+        items += [item.replace("{project}", name) for name in names] if "{project}" in item else [item]
+    return items
+
+
+def _slug(project: str) -> str:
+    """The credentials folder name the generated config layer uses (`"svc demo"` → `"svc-demo"`).
+
+    Args:
+        project: The project name.
+
+    Returns:
+        The slug.
+    """
+    return re.sub(r"[^a-z0-9-]+", "-", project.lower()).strip("-") or "app"
 
 
 def merge_deny(settings: dict, project: str) -> tuple[list[str], list[str], list[str]]:

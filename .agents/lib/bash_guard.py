@@ -278,7 +278,8 @@ def _push_consent(words: list[str], argv: list[str]) -> bool:
     sub = args[1:]
     if sub[:2] in (["release", "push"], ["release", "ship"]):
         return "--yes" in sub
-    return (sub[:1] == ["commit"] and "--push" in sub) or sub[:1] == ["closeout"]
+    moves_secrets = sub[:2] == ["secrets", "move"] and "--yes" in sub  # ADR-018: the user's own secrets
+    return (sub[:1] == ["commit"] and "--push" in sub) or sub[:1] == ["closeout"] or moves_secrets
 
 
 def judge_words(words: list[str]) -> Verdict:

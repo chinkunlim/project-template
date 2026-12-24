@@ -37,6 +37,7 @@ project_template/
 │   │   ├── runs_cmd.py
 │   │   ├── scale_cmd.py
 │   │   ├── scan_compliance.py
+│   │   ├── secrets_cmd.py
 │   │   ├── security_check.py
 │   │   ├── setup_env.py
 │   │   ├── skill_cmd.py
@@ -106,6 +107,7 @@ project_template/
 │   │   ├── roadmap.py
 │   │   ├── rule_registry.py
 │   │   ├── scale.py
+│   │   ├── secret_env.py
 │   │   ├── secret_rules.py
 │   │   ├── test_select.py
 │   │   ├── transcripts.py
@@ -530,6 +532,7 @@ project_template/
 │   ├── __init__.py
 │   ├── mypy_framework.ini
 │   ├── test_action_pins.py
+│   ├── test_adr018.py
 │   ├── test_agent_efficiency.py
 │   ├── test_feedback_junior_hub.py
 │   ├── test_framework.py

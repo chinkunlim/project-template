@@ -204,7 +204,7 @@ def _flag(value: str) -> bool:
 
 
 def secure_local_files(credentials_dir: Path) -> None:
-    """Tighten permissions of secrets on every start: `.env` 600, credential folder 700.
+    """Tighten permissions of secrets on every start: `.env` and `secrets.env` 600, credential folder 700.
 
     Args:
         credentials_dir: Folder holding credential files (created when missing).
@@ -214,6 +214,10 @@ def secure_local_files(credentials_dir: Path) -> None:
         env_file.chmod(0o600)
         logger.info("tightened .env permissions to 600")
     credentials_dir.mkdir(parents=True, exist_ok=True)
+    secrets_file = credentials_dir / "secrets.env"
+    if secrets_file.is_file() and secrets_file.stat().st_mode & 0o077:
+        secrets_file.chmod(0o600)
+        logger.info("tightened secrets.env permissions to 600")
     if credentials_dir.stat().st_mode & 0o077:
         credentials_dir.chmod(0o700)
         logger.info("tightened credential folder permissions to 700")
@@ -229,16 +233,16 @@ def require_setting(name: str) -> str:
         The non-empty value.
 
     Raises:
-        RuntimeError: When the setting is missing, naming the variable to add to `.env`.
+        RuntimeError: When the setting is missing, naming the variable to add to `secrets.env`.
     """
     value = os.environ.get(name, "").strip()
     if not value:
-        raise RuntimeError(f"缺少設定 {{name}}：請寫進 .env（不要在程式裡給預設值）")
+        raise RuntimeError(f"缺少設定 {{name}}：請寫進 ~/.config/{dist}/secrets.env（不要在程式裡給預設值，也不要放專案的 .env）")
     return value
 
 
 def load_config() -> AppConfig:
-    """Read and validate configuration from `.env` and environment variables.
+    """Read and validate configuration from `.env`, `~/.config/{dist}/secrets.env` and environment variables.
 
     `APP_SKIP_DOTENV=1` (set by the test isolation guard in `tests/__init__.py`) skips the real `.env`.
 
@@ -248,10 +252,13 @@ def load_config() -> AppConfig:
     Raises:
         ValueError: When a numeric setting is not an integer.
     """
-    if not _flag(os.environ.get("APP_SKIP_DOTENV", "")):
+    skip_files = _flag(os.environ.get("APP_SKIP_DOTENV", ""))
+    if not skip_files:
         load_dotenv_file(PROJECT_ROOT / ".env")
     raw_credentials = os.environ.get("CREDENTIALS_DIR", "").strip()
     credentials_dir = Path(raw_credentials or Path.home() / ".config" / "{dist}").expanduser()
+    if not skip_files:  # API keys and tokens live outside the project (ADR-018): grep -r never reaches them
+        load_dotenv_file(credentials_dir / "secrets.env")
     secure_local_files(credentials_dir)
     data_dir = resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
     logger.debug("config loaded data_dir=%s", data_dir)

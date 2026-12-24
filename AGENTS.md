@@ -20,7 +20,7 @@
 - **RULE-CORE-002**：不能只說「已完成／已修好」，要貼出測試或指令的實際輸出。[人工]
 - **RULE-CORE-003**：動手前看 `docs/adr/` 中 Accepted 的決策；指令或做法和它衝突時停下來問（`commit`、`check --changed` 會列出改到的檔案相關的 ADR）。[檢查：commit:adr_hints]
 - **RULE-CORE-004**：找到錯誤根因立刻寫 ISSUE，做了架構取捨立刻寫 ADR（`agentctl issue new`／`adr new`，改狀態用 `issue status`／`adr status`）；沒有紀錄的修正與決策 commit 會被擋下，真的不需要時寫 `--no-issue`／`--no-adr "原因"`。[檢查：commit:record_gate]
-- **RULE-CORE-005**：API key、token 只放 `.env`，只在 `config` 層讀取；憑證檔放 `~/.config/<專案>/`（權限 600）。[檢查：review_guard:security, pre-commit:secrets, pre-commit:credential_files]
+- **RULE-CORE-005**：API key、token 放 `~/.config/<專案>/secrets.env`（權限 600，不放專案的 `.env`，ADR-018），只在 `config` 層讀取；憑證檔也放 `~/.config/<專案>/`；`.env` 只放 `DATA_DIR`、port 這類非秘密設定。[檢查：review_guard:security, pre-commit:secrets, pre-commit:credential_files, doctor:secrets_in_env]
 - **RULE-CORE-006**：輸入、輸出、資料庫、log 放 `.env` 的 `DATA_DIR`（專案資料夾外），程式透過 config 取得路徑。[檢查：pre-commit:data_files]
 - **RULE-CORE-007**：依 `[architecture] layers` 單向分層，上層可依賴下層，反之禁止。[檢查：review_guard:layer, build_graph:layers]
 - **RULE-CORE-008**：Python 只用 `uv add`／`uv run`，Node 只用 `pnpm add`／`pnpm exec`；禁止 `pip install`、`npm`、`npx`、全域安裝與 `sudo`。[檢查：setup_env:imports]

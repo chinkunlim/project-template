@@ -66,6 +66,7 @@ CHECKS: dict[str, tuple[str, str]] = {
     "review_guard:untrusted_html": ("RULE-SEC-040", "文字用 textContent；必須放 HTML 時用 safe.js 的 escHtml／renderUntrusted"),
     "review_guard:unsafe_exec": ("RULE-SEC-042", "不 eval 動態內容；subprocess 用參數串列不用 shell；SQL 用參數化查詢"),
     "review_guard:prompt_mix": ("RULE-SEC-044", "system prompt 只放固定指令；外部內容放 user 訊息並用 <document> 之類的標記包住"),
+    "doctor:secrets_in_env": ("RULE-CORE-005", "執行 `python3 scripts/agentctl.py secrets move` 預覽，經使用者同意後 --yes 把秘密搬到 ~/.config/<專案>/secrets.env"),
     "sync:deny": ("RULE-CORE-017", "執行 `python3 scripts/agentctl.py sync` 補上 .claude/settings.json 的框架 deny 清單"),
     "guard:bash": ("RULE-CORE-017", "執行 `python3 scripts/agentctl.py sync` 補上 Bash 守門 hook；被擋下的指令照訊息改寫或問使用者（SPEC-021）"),
     "review_guard:timeout": ("RULE-CODE-071", "HTTP 呼叫加 timeout=…，重試與輪詢加次數與總時間上限"),

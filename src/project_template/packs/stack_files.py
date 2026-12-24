@@ -182,6 +182,9 @@ GITIGNORE_MOBILE = [
 
 ENV_COMMON = [
     "# Copy to `.env` and fill in real values. `.env` is never committed.",
+    "# Secrets (API keys, tokens, passwords) do NOT go here: put them in ~/.config/<project>/secrets.env",
+    "# (permission 600, read by the config layer after .env). Searches inside the project such as",
+    "# `grep -r` cannot reach that folder (ADR-018). `agentctl secrets move` moves them for you.",
     "",
     "APP_ENV=development",
     "LOG_LEVEL=INFO",
