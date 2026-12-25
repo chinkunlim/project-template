@@ -16,7 +16,7 @@
 所有套件都裝在各專案資料夾內（`.venv/`、`node_modules/`），不用全域 pip、`npm -g` 或 `sudo`。
 
 **支援範圍**：
-- **作業系統**：macOS 與 Linux。git hooks 是 shell 腳本、CI 只在 Ubuntu 測試，**Windows 不支援**（可用 WSL2）。
+- **作業系統**：macOS 與 Linux。git hooks 是 shell 腳本，CI 在 Ubuntu（Python 3.11–3.13）與 macOS（Python 3.13）測試，**Windows 不支援**（可用 WSL2）。
 - **Python**：3.11 以上；CI 在 3.11、3.12、3.13 都跑完整測試。
 - **AI 工具的技術防線**：Claude Code 有 deny 清單、Bash 守門 hook 與推送／MCP `confirm` 確認框（ADR-015～017）；Antigravity 沒有對應機制，只靠 `AGENTS.md` 的 RULE-CORE-017 等文字規則。
 
@@ -290,7 +290,7 @@ python3 scripts/agentctl.py update --from "../01 project_template"
 
 ## 7. 驗證框架本身
 
-母版目前有 <!-- fact:tests -->588<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->242<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
+母版目前有 <!-- fact:tests -->611<!-- /fact --> 個測試、<!-- fact:skills -->8<!-- /fact --> 個 skill、<!-- fact:rules -->242<!-- /fact --> 條編號規則（數字由 `agentctl check` 比對，不一致時自動更新）。
 
 ```bash
 python3 tests/test_framework.py -v
@@ -311,3 +311,7 @@ TEMPLATE_UV_TESTS=1 python3 tests/test_framework.py UvIntegrationTest
 ```bash
 TEMPLATE_MOBILE_TESTS=1 python3 tests/test_framework.py MobileIntegrationTest
 ```
+
+## 授權
+
+MIT（見 [`LICENSE`](LICENSE)）。部分 skill 參考了第三方專案的內容，來源與授權列在 [`NOTICE`](NOTICE)。

@@ -129,7 +129,9 @@ class DenyListTest(SettingsCase):
         full = agent_permissions.framework_deny("demo")
         hooks = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": agent_permissions.GUARD_COMMAND}]},
                                 {"matcher": "mcp__.*", "hooks": [{"type": "command",
-                                                                  "command": agent_permissions.MCP_GUARD_COMMAND}]}]}
+                                                                  "command": agent_permissions.MCP_GUARD_COMMAND}]},
+                                {"matcher": agent_permissions.EDIT_MATCHER,
+                                 "hooks": [{"type": "command", "command": agent_permissions.EDIT_GUARD_COMMAND}]}]}
         self.write({"permissions": {"deny": [d for d in full if d != "Bash(sudo *)"]}, "hooks": hooks})
         report = agent_env.agent_report(self.root, self.home)
         self.assertEqual(report["missing_deny"], ["Bash(sudo *)"])

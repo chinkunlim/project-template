@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from project_template.adapters.storage.fileio import atomic_write, file_lock
 from project_template.config.settings import TEMPLATE_ROOT, env_flag, registry_file
 
 logger = logging.getLogger(__name__)
@@ -79,7 +81,25 @@ def _save(rows: list[dict[str, Any]]) -> None:
     registry = registry_file()
     registry.parent.mkdir(parents=True, exist_ok=True)
     data = [{k: v for k, v in {**r, "path": _stored(Path(r["path"]))}.items() if k != "exists"} for r in rows]
-    registry.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write(registry, json.dumps(data, ensure_ascii=False, indent=2) + "\n")  # ISSUE-070: never half-written
+
+
+def _update(change: Callable[[list[dict[str, Any]]], list[dict[str, Any]]]) -> tuple[int, int]:
+    """Read, change and write the registry under a lock (hub and CLI may write at the same time, ISSUE-070).
+
+    Args:
+        change: Takes the current rows and returns the rows to keep.
+
+    Returns:
+        `(rows before, rows after)`.
+    """
+    registry_file().parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(registry_file(), timeout=30):
+        rows = load()
+        new = change(rows)
+        if new != rows:
+            _save(new)
+    return len(rows), len(new)
 
 
 def register(path: Path, how: str) -> None:
@@ -92,10 +112,9 @@ def register(path: Path, how: str) -> None:
     if env_flag("TEMPLATE_NO_REGISTRY"):
         logger.info("registry skipped (TEMPLATE_NO_REGISTRY) for %s", path)
         return
-    rows = [r for r in load() if Path(r["path"]).resolve() != path.resolve()]
-    rows.append({"path": str(path.resolve()), "name": path.name, "how": how,
-                 "created": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
-    _save(rows)
+    entry = {"path": str(path.resolve()), "name": path.name, "how": how,
+             "created": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+    _update(lambda rows: [r for r in rows if Path(r["path"]).resolve() != path.resolve()] + [entry])
     logger.info("registered %s how=%s in %s", path.resolve(), how, registry_file())
 
 
@@ -108,10 +127,8 @@ def forget(path: str) -> bool:
     Returns:
         True when an entry was removed.
     """
-    rows = load()
-    kept = [r for r in rows if r["path"] != path]
-    if len(kept) != len(rows):
-        _save(kept)
+    before, after = _update(lambda rows: [r for r in rows if r["path"] != path])
+    if after != before:
         logger.info("forgot %s (folder not touched)", path)
         return True
     logger.info("forget: %s was not in the registry", path)

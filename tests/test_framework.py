@@ -347,6 +347,7 @@ class TemplateLayoutTest(unittest.TestCase):
             template_top = {rel.split("/", 1)[0] for rel in tracked if (TEMPLATE_ROOT / rel).exists()}
             project_top = {rel.split("/", 1)[0] for rel in run(target, "git", "ls-files").stdout.split()}
             project_top.add("uv.lock")  # the tests skip `uv lock` (offline); real projects have it
+            project_top |= {"LICENSE", "NOTICE"}  # each project picks its own license (`--license`); these are the template's
             self.assertEqual(template_top - project_top, set(), "the template has folders a project does not have")
             for rel in ("AGENTS.md", ".agents/project.toml", ".agents/handoff/LATEST.md", "docs/adr/DECISIONS.md",
                         "docs/standards/PROJECT_RULES.md", "scripts/agentctl.py", "pyproject.toml"):

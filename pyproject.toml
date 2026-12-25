@@ -4,6 +4,8 @@ version = "3.25.0"  # = FRAMEWORK_VERSION in .agents/lib/project_config.py
 description = "新專案母版：建立、遷移與更新使用同一套結構的專案。"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"  # see LICENSE; third-party references in NOTICE
+license-files = ["LICENSE", "NOTICE"]
 # The command-line tools need only the standard library; the web page and the MCP server need these
 # (same pins as `src/project_template/config/runtime.py`, used when there is no .venv).
 dependencies = [
@@ -68,3 +70,9 @@ strict = true
 # Framework files are checked where they are developed (the tests), not as part of the template's own code
 module = ["framework_install", "project_config"]
 follow_imports = "silent"
+
+[tool.coverage.run]
+# CI measures src and the framework (.agents), including scripts the tests start as child processes
+# (fourth review: about half of .agents only ever runs that way). The data files are combined before the gate.
+patch = ["subprocess"]
+parallel = true

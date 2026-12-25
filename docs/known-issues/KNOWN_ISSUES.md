@@ -78,3 +78,11 @@
 | [ISSUE-063](063-untracked-docs-folder-collapsed.md) | 🟢 已根治 (Resolved) | update_all 與總控台把只有對話自動存檔的專案判成「有其他修改」：docs/ 底下全是未追蹤檔時 git sta | update_all 與總控台把只有對話自動存檔的專案判成「有其他修改」：docs/ 底下全是未追蹤檔時 git status 只回報 docs/，不是 docs/history/… | `src/project_template/services/fleet_select.py` |
 | [ISSUE-064](064-secrets-check-false-positives.md) | 🟢 已根治 (Resolved) | secrets 檢查把憑證檔路徑與前端公開變數當成秘密 | v3.25.0 更新後 chhskel 的 GOOGLE_CREDENTIALS_PATH、GOOGLE_TOKEN_PATH 與 junior 的 VITE_SUPABASE_ANON_KEY 被 doctor／secrets check 列為秘密 | `.agents/lib/secret_env.py` |
 | [ISSUE-065](065-bot-commits-flagged-unattributed.md) | 🟢 已根治 (Resolved) | check 把 Dependabot 的 commit 當成沒用 agentctl commit 提交 | 合併 Dependabot PR 後 check 每次都提醒 7be6af2 缺 Agent: 署名 | `.agents/bin/scan_compliance.py` |
+| [ISSUE-066](066-guard-gaps-hooks-secrets-github.md) | 🟢 已根治 (Resolved) | 守門放行持久關閉 hook、改守門檔、讀秘密檔、上傳檔案與 gh 合併刪除 | git config core.hooksPath、改 .git/hooks、cat secrets.env、curl -d @.env、gh pr merge 都放行 | `.agents/lib/guard_paths.py` |
+| [ISSUE-067](067-redact-copies-leak.md) | 🟢 已根治 (Resolved) | 多份 redact 規則不一致，漏遮 AWS key、Bearer、網址帳密與 email | run_status 漏 AWS／Bearer；全部漏網址帳密；產生的專案只遮網址參數 | `.agents/lib/redaction.py` |
+| [ISSUE-068](068-skipped-reported-as-passed.md) | 🟢 已根治 (Resolved) | 沒有 .venv 時，test 說「測試通過」、check 說「全部通過」 | 新專案還沒 setup --install 時的假綠燈 | `.agents/bin/test_cmd.py` |
+| [ISSUE-069](069-help-misses-commands.md) | 🟢 已根治 (Resolved) | help 找不到建立新專案與遷移、推送排錯、13 個指令沒有說法 | help 建立新專案／遷移 沒有符合；help 推送 第一個是發版並更新 | `.agents/bin/docs_tool.py` |
+| [ISSUE-070](070-registry-lost-updates.md) | 🟢 已根治 (Resolved) | 同時登記專案時登記檔互相覆蓋 | 4 個行程登記 60 個專案只留下 6 個 | `src/project_template/adapters/project_registry.py` |
+| [ISSUE-071](071-template-only-commands-shipped.md) | 🟢 已根治 (Resolved) | 母版專用的 probe 指令與說法被送進子專案 | 子專案有 probe_cmd.py，help 列出（母版）說法 | `.agents/lib/framework_install.py` |
+| [ISSUE-072](072-spec-done-marks-mentioning-plans.md) | 🟢 已根治 (Resolved) | spec done 把只是提到規格編號的計畫也標成完成 | spec done SPEC-023 勾掉了啟動計畫 PLAN-019 的 9 個步驟 | `.agents/bin/state_flow.py` |
+| [ISSUE-073](073-framework-coverage-unmeasured.md) | 🟢 已根治 (Resolved) | CI 覆蓋率只量 src，框架（含守門程式）沒被量到 | bash_guard、agentctl、auto_commit 不在覆蓋率報告裡 | `.github/workflows/ci.yml` |

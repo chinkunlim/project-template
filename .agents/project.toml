@@ -74,12 +74,14 @@ evals = ""
 
 [testing]
 # Whole-project coverage percent CI requires (0 = only report it); raise it as tests grow
-coverage_min = 72  # 2026-12-24 measured 73.9% in CI; raise it as tests grow
+coverage_min = 69  # src + .agents with child processes: 2026-12-25 measured 70.0% (src 80.7%, .agents 63.6%); only raise it
 # Processes for `agentctl test --parallel` (0 = CPU count minus two, at least one)
 parallel_jobs = 0
 
 [testing.coverage_modules]
 # Per-module minimums, e.g. "src/my_app/services" = 90
+".agents/" = 62  # the framework (fourth review: was unmeasured); 2026-12-25 measured 63.6%; only raise it
+"src/" = 79  # 2026-12-25 measured 80.7%
 
 [testing.optional]
 # Slow or tool-heavy tests: only `agentctl check --extra` runs them, never a plain check or CI

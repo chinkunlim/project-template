@@ -28,3 +28,7 @@ help 發版並更新 回 status/quick/task create；help 更新各專案 回 hub
 ## 4. 防回歸
 
 `tests/test_issue060.py` 的 `HelpPhraseTest`。
+
+## 相關文件
+
+- [ISSUE-069](069-help-misses-commands.md)

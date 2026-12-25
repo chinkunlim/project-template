@@ -25,7 +25,6 @@ from __future__ import annotations
 import contextvars
 import logging
 import os
-import re
 import sys
 import uuid
 from collections.abc import Callable
@@ -33,6 +32,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from types import TracebackType
 
+from project_template.config.framework import redaction
 from project_template.config.settings import log_settings
 
 logger = logging.getLogger(__name__)
@@ -84,24 +84,16 @@ def _show_on_console(record: logging.LogRecord) -> bool:
     return getattr(record, "console", True) is not False
 
 
-_SECRET_RE = re.compile(
-    r"AIza[0-9A-Za-z_-]{20,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}"
-    r"|(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}"
-)
-_BEARER_RE = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
-_ASSIGNED_RE = re.compile(r"(?i)\b((?:api[_-]?key|token|secret|password|passwd)\s*[=:]\s*)(\S+)")
-
-
 def redact(text: str) -> str:
-    """Mask credential-looking values in a log message (defence in depth for RULE-CORE-012).
+    """Mask credentials and e-mail addresses in a log message (shared rules: `.agents/lib/redaction.py`, ISSUE-067).
 
     Args:
         text: The message.
 
     Returns:
-        The message with known token formats, bearer tokens and `key=value` secrets replaced by `***`.
+        The masked message.
     """
-    return _ASSIGNED_RE.sub(r"\1***", _BEARER_RE.sub(r"\1***", _SECRET_RE.sub("***", text)))
+    return str(redaction.redact(text))
 
 
 class RedactFilter(logging.Filter):

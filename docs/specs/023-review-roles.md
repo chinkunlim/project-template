@@ -80,3 +80,7 @@ review_roles.suggest(["src/x/entrypoints/mcp_server.py"], "新增 MCP 工具", "
 
 - ADR-006 的固定角色：使用者 2026-12-25 選「保留當底線，再加建議」。
 - 強制範圍：使用者 2026-12-25 選「新專案＋既有專案都強制」。
+
+## 相關文件
+
+- [ISSUE-072](../known-issues/072-spec-done-marks-mentioning-plans.md)

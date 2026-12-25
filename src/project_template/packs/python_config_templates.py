@@ -367,20 +367,43 @@ class RunIdFilter(logging.Filter):
         return True
 
 
+_TOKENS = re.compile(
+    r"AIza[0-9A-Za-z_-]{20,}|[0-9]{8,10}:AA[0-9A-Za-z_-]{30,}|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}"
+    r"|(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}"
+)
 _SECRET_QUERY = re.compile(r"(?i)([?&](?:api_?key|key|token|access_token|secret|password|sig)=)[^&\\s'\\"]+")
-_BEARER = re.compile(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
+_BEARER = re.compile(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]{8,}")
+_ASSIGNED = re.compile(r"(?i)\\b((?:api[_-]?key|token|secret|password|passwd|pwd)\\s*[=:]\\s*)(\\S+)")
+_URL_USERINFO = re.compile(r"(?i)\\b([a-z][a-z0-9+.-]*://)[^/\\s:@]+:[^/\\s@]+@")
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+
+
+def _mask_assigned(match: re.Match[str]) -> str:
+    \"\"\"Mask the value of a `key=value` secret, leaving `Authorization: Bearer` to the Bearer rule.
+
+    Args:
+        match: An `_ASSIGNED` match.
+
+    Returns:
+        The replacement text.
+    \"\"\"
+    return match.group(0) if match.group(2).lower().startswith("bearer") else match.group(1) + "***"
 
 
 def redact(text: str) -> str:
-    \"\"\"Mask tokens in URLs and `Authorization: Bearer` values (SPEC-003 R2.6).
+    \"\"\"Mask credentials and e-mail addresses before a log line is written (SPEC-003 R2.6, RULE-CORE-012).
 
     Args:
         text: Log message.
 
     Returns:
-        The message with secret values replaced by `***`.
+        The message with token formats, URL query secrets and passwords, Bearer tokens, `key=value`
+        secrets and e-mail addresses masked.
     \"\"\"
-    return _BEARER.sub(r"\\1***", _SECRET_QUERY.sub(r"\\1***", text))
+    text = _URL_USERINFO.sub(r"\\1***@", text)
+    text = _BEARER.sub(r"\\1***", _SECRET_QUERY.sub(r"\\1***", _TOKENS.sub("***", text)))
+    text = _ASSIGNED.sub(_mask_assigned, text)
+    return _EMAIL.sub("[EMAIL]", text)
 
 
 class RedactFilter(logging.Filter):

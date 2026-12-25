@@ -475,7 +475,8 @@ class OutputTest(IdempotencyTest):
         res = run(self.root, "scripts/agentctl.py", "check")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
-        self.assertTrue(lines[-1].startswith("✅ 全部通過"), lines)
+        self.assertTrue(lines[-1].startswith(("✅ 全部通過", "⚠️")), lines)  # ⚠️: gates skipped without .venv (ISSUE-068)
+        self.assertNotIn("全部通過", lines[-1] if "略過了" in lines[-1] else "")
         self.assertTrue(all(ln.startswith(("ℹ️", "⚠️")) for ln in lines[:-1]), lines)
         data = json.loads(run(self.root, "scripts/agentctl.py", "check", "--json").stdout)
         self.assertTrue(data["passed"])
@@ -484,7 +485,8 @@ class OutputTest(IdempotencyTest):
         tested = run(self.root, "scripts/agentctl.py", "test", "--changed", "--json")
         result = json.loads(tested.stdout)
         self.assertEqual(result["selected"], 0)
-        self.assertTrue(result["ok"])
+        self.assertFalse(result["ok"])  # ISSUE-068: no .venv, so no test could run — not a pass
+        self.assertIn("setup --install", result["reason"])
 
 
 class TestSelectionTest(Case):

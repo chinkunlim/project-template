@@ -302,7 +302,7 @@ class DoctorHookTest(SettingsCase):
         """@spec SPEC-021 S8: deny items present but no guard hook → reported as missing."""
         self.write({"permissions": {"deny": agent_permissions.framework_deny("demo")}})
         missing = agent_env.missing_deny_items(self.root)
-        self.assertEqual(missing, [agent_permissions.GUARD_LABEL, agent_permissions.MCP_GUARD_LABEL])
+        self.assertEqual(missing, [agent_permissions.GUARD_LABEL, agent_permissions.MCP_GUARD_LABEL, agent_permissions.EDIT_GUARD_LABEL])
         sync_agent_adapters.write_permissions(self.root, "demo")
         self.assertEqual(agent_env.missing_deny_items(self.root), [])
 

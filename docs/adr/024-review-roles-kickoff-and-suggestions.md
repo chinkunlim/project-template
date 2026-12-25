@@ -34,3 +34,7 @@
 - 既有專案更新到這版後，`check` 會因缺啟動計畫不通過，要在各專案的對話裡執行 `agentctl plan "<專案名> 啟動計畫" --kickoff` 並填寫。
 - 建議規則是關鍵字與路徑比對，會漏判；所以底線角色不拿掉，使用者也可以用 `--roles` 補。
 - 要同步修改：`multi-role-plan` skill、`docs/standards/testing/sdd_bdd_tdd.md` §2、RULE-CORE-016、help 說法表、ADR-006（加註「角色清單由 ADR-024 的目錄延伸」）。
+
+## 相關文件
+
+- [ISSUE-072](../known-issues/072-spec-done-marks-mentioning-plans.md)

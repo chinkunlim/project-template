@@ -16,12 +16,15 @@ Taste Skill — Anti-Slop 前端設計基因產生器與 UI 品味審查工具 (
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import argparse
 import json
 from pathlib import Path
 import re
+_OWN_LIB = Path(__file__).resolve().parents[3] / "lib"  # skill_support ships with the framework (SPEC-009: or the shared copy)
+sys.path.append(str(_OWN_LIB if _OWN_LIB.is_dir() else Path(os.environ.get("AGENTCTL_FRAMEWORK_DIR", ".")) / "lib"))
+from skill_support import tr  # noqa: E402
 
 PRESETS = {
     "warm-craft": {
@@ -123,38 +126,6 @@ BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 HEX_RE = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 GRID_RULE = "[Spacing] 間距不在 8pt 網格上（8 的倍數，細部可用 4px）：一致的間距讓畫面有節奏、視線好走（R5.9 設計師清單）。"
 CONTRAST_RULE = "[Contrast] 文字和背景對比不到 4.5:1（WCAG AA）：小字、弱視或強光下看不清，請加深文字或調整背景。"
-
-
-def framework_lib(root: Path) -> Path:
-    """Folder of the framework library: the project's own `.agents/lib`, else the shared copy (SPEC-009 R1.4).
-
-    Args:
-        root: Project root directory.
-
-    Returns:
-        `root/.agents/lib`, or `$AGENTCTL_FRAMEWORK_DIR/lib` when the project keeps no copy.
-    """
-    own = root / ".agents" / "lib"
-    shared = os.environ.get("AGENTCTL_FRAMEWORK_DIR", "")
-    return own if own.is_dir() or not shared else Path(shared) / "lib"
-
-
-def tr(key: str, **values: object) -> str:
-    """A framework message in the project's language (SPEC-017, ROADMAP R-10).
-
-    Args:
-        key: Message key in `.agents/lib/messages.py`.
-        **values: Values for the message's fields.
-
-    Returns:
-        The message text (run from the project root, so its language setting applies).
-    """
-    lib = str(framework_lib(Path.cwd()))
-    if lib not in sys.path:
-        sys.path.insert(0, lib)
-    import messages  # type: ignore
-
-    return str(messages.t(key, Path.cwd(), **values))
 
 
 def off_grid(value: str) -> list[int]:

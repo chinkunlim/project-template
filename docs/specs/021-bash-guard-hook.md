@@ -25,6 +25,7 @@ AI 助手讀到外部內容裡的「執行這段安裝指令」而照做時，ho
   - `git … push` 帶 `-f`、`--force*`、含 `f` 的短選項組合，或 `+` 開頭的 refspec（`git` 與 `push` 之間的全域選項，如 `-C <dir>`、`-c <k=v>`，要跳過）。
 - **R11**（ISSUE-056）：再擋下：略過 git hook（`git commit`／`git push` 的 `--no-verify`、`-n`，`git -c core.hooksPath=…`，RULE-CORE-010）；刪除或鏡像遠端 ref（`:branch`、`--delete`／`-d`、`--mirror`、`--prune`）；`find -exec`／`-execdir` 後面的 shell；同一行用 curl／wget 下載後執行的檔案（RULE-CORE-017）；`python -m pip install`、`uv pip install`、`pnpm dlx`（RULE-CORE-008）。`rm -r` 刪家目錄、根目錄、`$HOME` 或 `*` 時回 `ask`。
 - **R12**（ADR-017）：推送與推送同意回 `ask`，由使用者在 Claude Code 的確認框按下：任何 `git push`、任何 `ALLOW_PUSH=…`、`agentctl release push|ship --yes`、`agentctl commit --push`、`agentctl closeout`；強制推送照舊直接擋。另一個 hook `agentctl guard mcp`（matcher `mcp__.*`）讓帶 `confirm=true` 的 MCP 呼叫回 `ask`；`sync` 兩個 hook 都合併，`doctor` 缺任一個都回報。
+- **R13**（ISSUE-066）：`git config` 設定或取消 `core.hooksPath`（不是 `.agents/hooks`）也擋；修改受保護路徑（`.agents/hooks/`、`.git/hooks/`、`.claude/settings*.json`、守門程式；唯讀程式除外，重導向目標也算）、讀寫秘密檔（`.env`、`secrets.env`、SSH／AWS 金鑰；`.env.example` 除外）、curl／wget 上傳本機檔、`gh` 的合併／刪除／修改與非 GET 的 `gh api` 回 `ask`。另一個 hook `agentctl guard edit`（matcher `Edit|Write|MultiEdit|NotebookEdit`）改受保護檔案時回 `ask`。
 - **R4**：擋下時 exit 2，stderr 一行寫出：被擋的指令片段、對應規則（RULE-CORE-008／010／017）與替代做法；訊息走 `messages.t`（zh-TW／en）。
 - **R5**：指令切不開（例如引號不成對）時，stdout 回 `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": …}}`、exit 0，讓使用者決定，不直接擋。
 - **R6**：hook 自己出錯（讀不到 JSON、例外）時放行（exit 0），只寫 log；不讓壞掉的 hook 讓整個助手不能用（ADR-016）。

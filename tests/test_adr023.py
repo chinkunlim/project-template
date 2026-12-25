@@ -61,6 +61,18 @@ class CadenceTest(unittest.TestCase):
             self.fragment("### Security\n- guard blocks a bypass\n")
             self.assertEqual(release_tag.cadence_note(self.root, now=self.tag_time() + 86400), "")
 
+    def test_growth_note_counts_code_added_since_the_tag(self) -> None:
+        """The weekly review sees how many code lines and files were added since the last release."""
+        (self.root / "new_module.py").write_text("a = 1\nb = 2\n", encoding="utf-8")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@e.x", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@e.x"}
+        for args in (["add", "new_module.py"], ["commit", "-q", "-m", "feat: module"]):
+            subprocess.run(["git", *args], cwd=self.root, env=env, check=True)
+        with mock.patch.object(release_tag, "git", side_effect=lambda *a: self.git(*a)):
+            note = release_tag.growth_note(self.root)
+        self.assertIn("v1.0.0", note)
+        self.assertIn("+2", note)
+
     def git(self, *args: str) -> str:
         """git in the test repo.
 

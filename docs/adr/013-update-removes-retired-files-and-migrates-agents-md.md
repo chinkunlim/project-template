@@ -33,3 +33,4 @@
 - [ADR-012](012-evaluate-copier-for-template-updates.md)
 - [SPEC-019](../specs/019-prompt-injection-defenses.md)
 - [ISSUE-053](../known-issues/053-new-core-rules-never-reach-projects.md)
+- [ISSUE-071](../known-issues/071-template-only-commands-shipped.md)

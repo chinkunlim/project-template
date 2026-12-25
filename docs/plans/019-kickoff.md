@@ -3,7 +3,7 @@
 <!-- plan-type: kickoff -->
 - **類型**：啟動計畫（全部 25 個角色；角色目錄：`agentctl roles`）
 - **日期**：2026-12-25
-- **狀態**：草稿 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
+- **狀態**：實作中 <!-- 草稿 | 使用者確認 | 實作中 | 完成 -->
 
 > 開工前從每個角色看一次整個專案：先寫「現況診斷」（看到的事實），再寫要求、驗收條件、不做什麼。
 > 之後的開發不再全部角色都看：`agentctl roles suggest` 依改動建議角色，由使用者決定。
@@ -275,18 +275,18 @@ mindmap
 
 | 衝突 | 角色 A 的主張 | 角色 B 的主張 | 使用者的決定 |
 |---|---|---|---|
-| 守門範圍 | 資安／威脅建模：Edit／Write 改守門檔案也要 ask | AI 協作：每次改設定都跳確認框，會打斷工作 | 待決定 |
-| 母版授權 | 授權：公開 repo 應有 LICENSE | 產品：母版只給自己用，選哪種授權是使用者的事 | 待決定 |
-| 框架覆蓋率門檻 | QA：`.agents` 也要設門檻 | 效能：量子行程覆蓋率會讓測試變慢 | 待決定 |
+| 守門範圍 | 資安／威脅建模：Edit／Write 改守門檔案也要 ask | AI 協作：每次改設定都跳確認框，會打斷工作 | 跳確認框（2026-12-25） |
+| 母版授權 | 授權：公開 repo 應有 LICENSE | 產品：母版只給自己用，選哪種授權是使用者的事 | MIT（2026-12-25） |
+| 框架覆蓋率門檻 | QA：`.agents` 也要設門檻 | 效能：量子行程覆蓋率會讓測試變慢 | 量＋門檻只升不降（2026-12-25） |
 
 ## 整合後的優先順序
 
-1. [ ] P0 資安：守門補上持久關閉 hook、改 hook／守門檔、讀秘密檔、gh 不可逆動作；redact 合併成一份並補網址帳密、email（security、threat-model、privacy）
-2. [ ] P0 假綠燈：沒有 .venv 時 test／check 不能顯示通過（qa、onboarding）
-3. [ ] P1 help 說法表：建立新專案、遷移、推送排序、本輪新指令；加測試防再漏（ai-collab）
-4. [ ] P1 框架覆蓋率：CI 量 `.agents`（含子行程）並設門檻（qa）
-5. [ ] P1 登記檔原子寫入（concurrency）
-6. [ ] P2 母版專用指令不送子專案（governance、architecture）
-7. [ ] P2 skill 腳本共用載入模組，移除 10 份 `framework_lib`／8 份 `tr`（code-health）
-8. [ ] P2 CI 加 macOS（portability）
-9. [ ] P2 授權：LICENSE 與第三方來源確認（licensing，需使用者決定）
+1. [x] P0 資安：守門補上持久關閉 hook、改 hook／守門檔、讀秘密檔、gh 不可逆動作；redact 合併成一份並補網址帳密、email（security、threat-model、privacy）
+2. [x] P0 假綠燈：沒有 .venv 時 test／check 不能顯示通過（qa、onboarding）
+3. [x] P1 help 說法表：建立新專案、遷移、推送排序、本輪新指令；加測試防再漏（ai-collab）
+4. [x] P1 框架覆蓋率：CI 量 `.agents`（含子行程）並設門檻（qa）
+5. [x] P1 登記檔原子寫入（concurrency）
+6. [x] P2 母版專用指令不送子專案（governance、architecture）
+7. [x] P2 skill 腳本共用載入模組，移除 10 份 `framework_lib`／8 份 `tr`（code-health）
+8. [x] P2 CI 加 macOS（portability）
+9. [x] P2 授權：LICENSE 與第三方來源確認（licensing，需使用者決定）

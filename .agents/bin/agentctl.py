@@ -495,7 +495,10 @@ def scale_error() -> str:
 
 def print_help() -> None:
     """Print the list of sub-commands."""
-    print(__doc__.split("Usage:")[0].strip())
+    template = (ROOT / "src" / "project_template").is_dir()  # external projects share the template's scripts
+    missing = {name for name, (script, _desc) in FORWARDED.items() if not script.exists() or (name == "probe" and not template)}  # ISSUE-071
+    lines = __doc__.split("Usage:")[0].strip().splitlines()
+    print("\n".join(line for line in lines if line.split()[:1] == [] or line.split()[0] not in missing or not line.startswith("    ")))
     print("\nUsage: python3 scripts/agentctl.py <sub-command> [options]   (<sub-command> --help for details)")
 
 

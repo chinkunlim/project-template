@@ -23,7 +23,7 @@ class ModuleMapTest(unittest.TestCase):
     """A tiny project with two modules and one record."""
 
     def test_purpose_and_links(self) -> None:
-        """The documented module shows its purpose and the record naming it; the other is marked."""
+        """The documented module shows its purpose, the record naming it and the test importing it; the other is marked."""
         root = Path(tempfile.mkdtemp(prefix="modmap-"))
         self.addCleanup(shutil.rmtree, root, True)
         (root / "src" / "app").mkdir(parents=True)
@@ -31,9 +31,11 @@ class ModuleMapTest(unittest.TestCase):
         (root / "src" / "app" / "orphan.py").write_text("x = 1\n", encoding="utf-8")
         (root / "docs" / "adr").mkdir(parents=True)
         (root / "docs" / "adr" / "001-cache.md").write_text("Decision touches `src/app/cache.py`.\n", encoding="utf-8")
+        (root / "tests").mkdir()
+        (root / "tests" / "test_spec001.py").write_text("from app.services import cache\n", encoding="utf-8")
         text = module_map.render(root)
-        self.assertIn("| `src/app/cache.py` | Cache of fetched pages. | ADR-001 |", text)
-        self.assertIn("| `src/app/orphan.py` | （沒有說明） | ⚠️ 沒有紀錄 |", text)
+        self.assertIn("| `src/app/cache.py` | Cache of fetched pages. | ADR-001 | test_spec001 |", text)
+        self.assertIn("| `src/app/orphan.py` | （沒有說明） | ⚠️ 沒有紀錄 | - |", text)
 
 
 if __name__ == "__main__":

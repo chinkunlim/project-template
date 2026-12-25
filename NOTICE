@@ -1,0 +1,19 @@
+project_template
+Copyright (c) 2026 chinkunlim — MIT License (see LICENSE)
+
+Some skills under .agents/skills/ were written with these upstream projects as
+references. Their content is not copied into this repository; the pinned
+revisions are listed in .agents/skills/skills.lock.json and fetched on demand
+into a git-ignored cache by scripts/sync_github_skills.py.
+
+- obra/superpowers (MIT) — https://github.com/obra/superpowers
+  used as a reference by: tdd-bugfix, code-review-guard, session-closeout
+- anthropics/skills (Apache License 2.0, per skill LICENSE.txt) — https://github.com/anthropics/skills
+  used as a reference by: frontend-design
+- vercel-labs/agent-skills (MIT, as stated in its README) — https://github.com/vercel-labs/agent-skills
+  used as a reference by: frontend-design
+- Leonxlnx/taste-skill (MIT) — https://github.com/Leonxlnx/taste-skill
+  used as a reference by: frontend-design
+
+If upstream content is ever copied into this repository, keep its license and
+copyright notice next to the copied files and update this list.

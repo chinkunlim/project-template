@@ -96,6 +96,7 @@ project_template/
 │   │   ├── fw_run.py
 │   │   ├── gitleaks-base.toml
 │   │   ├── gitrun.py
+│   │   ├── guard_paths.py
 │   │   ├── habits.py
 │   │   ├── injection_corpus.py
 │   │   ├── messages.py
@@ -107,6 +108,7 @@ project_template/
 │   │   ├── record_gate.py
 │   │   ├── records_audit.py
 │   │   ├── records_io.py
+│   │   ├── redaction.py
 │   │   ├── release_tools.py
 │   │   ├── review_roles.py
 │   │   ├── roadmap.py
@@ -114,6 +116,7 @@ project_template/
 │   │   ├── scale.py
 │   │   ├── secret_env.py
 │   │   ├── secret_rules.py
+│   │   ├── skill_support.py
 │   │   ├── test_select.py
 │   │   ├── toml_mini.py
 │   │   ├── transcripts.py
@@ -331,6 +334,14 @@ project_template/
 │   │   ├── 063-untracked-docs-folder-collapsed.md
 │   │   ├── 064-secrets-check-false-positives.md
 │   │   ├── 065-bot-commits-flagged-unattributed.md
+│   │   ├── 066-guard-gaps-hooks-secrets-github.md
+│   │   ├── 067-redact-copies-leak.md
+│   │   ├── 068-skipped-reported-as-passed.md
+│   │   ├── 069-help-misses-commands.md
+│   │   ├── 070-registry-lost-updates.md
+│   │   ├── 071-template-only-commands-shipped.md
+│   │   ├── 072-spec-done-marks-mentioning-plans.md
+│   │   ├── 073-framework-coverage-unmeasured.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -567,6 +578,14 @@ project_template/
 │   ├── test_issue060.py
 │   ├── test_issue061.py
 │   ├── test_issue065.py
+│   ├── test_issue066.py
+│   ├── test_issue067.py
+│   ├── test_issue068.py
+│   ├── test_issue069.py
+│   ├── test_issue070.py
+│   ├── test_issue071.py
+│   ├── test_issue072.py
+│   ├── test_issue073.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py
@@ -617,6 +636,8 @@ project_template/
 ├── CHANGELOG.md                            # [版本歷史] agentctl finish --tag 合併片段並發布版本
 ├── CLAUDE.md                               # [Agent 轉接檔] Claude Code 入口，匯入 AGENTS.md (自動產生)
 ├── GEMINI.md                               # [Agent 轉接檔] Gemini CLI 入口，指向 AGENTS.md (自動產生)
+├── LICENSE
+├── NOTICE
 ├── opencode.json                           # [AI 工具] OpenCode 的專案設定（MCP）
 ├── pyproject.toml                          # [PEP 621 單一真相來源] Python 中繼資料、依賴分組、pytest 與 ruff 設定
 ├── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
