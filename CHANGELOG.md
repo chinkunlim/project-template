@@ -6,6 +6,15 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.26.1] - 2026-12-25
+
+### Fixed
+- fix(ci): keep coverage data files from child processes outside the checkout so the clean-tree tests pass under coverage (ISSUE-074) (by `@claude-code`)
+
+### Documentation
+- docs(issues): index ISSUE-074 in KNOWN_ISSUES (ISSUE-074) (by `@claude-code`)
+- docs(issues): drop the duplicate ISSUE-074 index row left by issue new (ISSUE-074) (by `@claude-code`)
+
 ## [3.26.0] - 2026-12-25
 
 ### Added
