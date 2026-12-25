@@ -33,9 +33,10 @@
 | `.agents/bin/records_cmd.py` | `agentctl records`: find and fix duplicate record numbers after parallel work (SPEC-011 R9). | ⚠️ 沒有紀錄 |
 | `.agents/bin/release_tag.py` | GitHub Release from the CHANGELOG section of a version (SPEC-003 R3.5, B13). | SPEC-003、SPEC-008、ISSUE-019、ISSUE-025 |
 | `.agents/bin/resource_new.py` | `agentctl resource new <name>` — scaffold one resource through every layer at once (SPEC-003 R8.19, S41). | ⚠️ 沒有紀錄 |
+| `.agents/bin/roles_cmd.py` | `agentctl roles` — the review roles a plan or review looks from (SPEC-023, ADR-024). | ⚠️ 沒有紀錄 |
 | `.agents/bin/runs_cmd.py` | `agentctl runs`: progress and stuck jobs from `DATA_DIR/runs/runs.db` (SPEC-005 R2.2). | ⚠️ 沒有紀錄 |
 | `.agents/bin/scale_cmd.py` | `agentctl scale show\|set` — view and change the project scale (SPEC-003 R0.2, R0.5, R0.6; ADR-006). | ⚠️ 沒有紀錄 |
-| `.agents/bin/scan_compliance.py` | Comprehensive project architecture & template compliance scanner. | ⚠️ 沒有紀錄 |
+| `.agents/bin/scan_compliance.py` | Comprehensive project architecture & template compliance scanner. | ISSUE-065 |
 | `.agents/bin/secrets_cmd.py` | `agentctl secrets` — keep API keys and tokens out of the project folder (ADR-018, RULE-CORE-005). | ⚠️ 沒有紀錄 |
 | `.agents/bin/security_check.py` | Repository-level security baseline checks (SPEC-003 R2.3, R2.4, R2.7, R2.8). | ⚠️ 沒有紀錄 |
 | `.agents/bin/setup_env.py` | One-click, isolated environment setup and dependency check. | ⚠️ 沒有紀錄 |
@@ -74,6 +75,7 @@
 | `.agents/lib/records_audit.py` | Records that claim more than the repository holds (SPEC-011 follow-up, RULE-DOCS-010). | ISSUE-045、ISSUE-061 |
 | `.agents/lib/records_io.py` | Safe writes for the shared records: task cards, the handoff board, indexes (SPEC-011 R7, R8). | SPEC-011 |
 | `.agents/lib/release_tools.py` | Release safety helpers for `agentctl finish --tag` and `agentctl release push` (SPEC-004 phase 1). | ISSUE-022 |
+| `.agents/lib/review_roles.py` | Review roles: the professional angles a plan or a review looks from (SPEC-023, ADR-024). | SPEC-023、ADR-024 |
 | `.agents/lib/roadmap.py` | Read and append `docs/ROADMAP.md` items (`R-NN`), shared by `agentctl scale` and `finish`. | ISSUE-017 |
 | `.agents/lib/rule_registry.py` | Registry of automated checks and the rule IDs they enforce (SPEC-003 R8.4, R8.17, R8.26). | ISSUE-057、ISSUE-062 |
 | `.agents/lib/scale.py` | Project scale (`[project] scale`) and its facts, files, baseline and history (SPEC-003 3.0, ADR-006). | ⚠️ 沒有紀錄 |
@@ -184,4 +186,4 @@
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 |
 
-共 179 個模組，109 個還沒有任何紀錄提到。
+共 181 個模組，109 個還沒有任何紀錄提到。

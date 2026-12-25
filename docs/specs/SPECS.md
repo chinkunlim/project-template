@@ -32,3 +32,4 @@
 | [`020-prompt-injection-test-corpus.md`](020-prompt-injection-test-corpus.md) | Implemented | 防提示注入的測試資料集 |
 | [`021-bash-guard-hook.md`](021-bash-guard-hook.md) | Implemented | Bash 指令守門 hook |
 | [`022-structural-hardening.md`](022-structural-hardening.md) | Implemented | 結構補強：產出全面檢查、動作政策層、I/O 移到 adapters、車隊健康看板 |
+| [`023-review-roles.md`](023-review-roles.md) | Implemented | 審查角色：開工用全部角色，之後依情況建議 |

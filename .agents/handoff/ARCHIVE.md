@@ -364,3 +364,11 @@
 ### [2026-12-24 05:40 UTC] 建立任務 `TASK-033`: SPEC-020 prompt injection test corpus (by `claude-code`)
 - **狀態**: `in_progress`
 - **相關範圍**: `.agents/lib/injection_corpus, .agents/lib/injection_corpus.py, src/project_template/packs/ollama_pack.py, tests/test_spec020.py, docs/standards/security/prompt_injection.md, .agents/skills/tdd-bugfix`
+
+### [2026-12-24 05:46 UTC] 完成任務 `TASK-033` — SPEC-020 prompt injection test corpus (by `claude-code`)
+- **狀態**: ✅ 已完成 (`done`)
+- **完成摘要**: (無)
+
+### [2026-12-24 13:19 UTC] 建立任務 `TASK-034`: SPEC-022 structural hardening (by `claude-code`)
+- **狀態**: `in_progress`
+- **相關範圍**: `src, tests, .agents/lib, docs/specs/022-structural-hardening.md`

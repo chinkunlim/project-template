@@ -319,7 +319,7 @@ class WorkScopeTest(TempCase):
         for step in ("RED", "GREEN", "test --changed", "commit"):
             self.assertIn(step, res.stdout)
         self.assertEqual(sorted(p.name for p in (repo / "docs" / "specs").glob("0*.md")), [])
-        self.assertEqual(sorted(p.name for p in (repo / "docs" / "plans").glob("0*.md")), [])
+        self.assertEqual(sorted(p.name for p in (repo / "docs" / "plans").glob("0*.md")), ["001-kickoff.md"])  # only the kickoff plan every project starts with (SPEC-023)
 
     def test_s25_small_change_in_one_module_passes(self) -> None:
         """S25: a feature card that only changes one services module passes the scope check.

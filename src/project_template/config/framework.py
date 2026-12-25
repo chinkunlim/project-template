@@ -24,6 +24,7 @@ import debt as debt_lib  # noqa: E402
 from agents_md import build_agents_md  # noqa: E402
 import scale as scale_lib  # noqa: E402
 from dod import checklist as dod_checklist  # noqa: E402
+import review_roles  # noqa: E402
 
 __all__ = ["FRAMEWORK_VERSION", "build_agents_md", "debt_lib", "dod_checklist", "framework_file_map", "install_files", "load_catalog", "parse_toml",
-           "scale_lib", "select_skills", "set_framework_table", "template_source", "write_lock"]
+           "review_roles", "scale_lib", "select_skills", "set_framework_table", "template_source", "write_lock"]

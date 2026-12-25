@@ -227,10 +227,11 @@ class TrackerAndPlanTest(Case):
         self.assertEqual(list((repo / "docs" / "adr").glob("0*.md")), [])
 
     def test_plan_roles_follow_scope(self) -> None:
-        """R4.7: module plans have 3 roles, system plans 11, feature work gets none."""
+        """R4.7: module plans have the 3 baseline roles, system plans the 9 baseline roles (ADR-006's 11, merged
+        into the review-role catalog by ADR-024), feature work gets none; the project also has its kickoff plan."""
         repo = project("system", self.tmp)
         self.assertTrue((repo / "docs" / "plans" / "_PLAN_TEMPLATE.md").is_file())
-        for scope, roles in (("module", 3), ("system", 11)):
+        for scope, roles in (("module", 3), ("system", 9)):
             res = agentctl(repo, "plan", f"Plan {scope}", "--scope", scope, "--task", "TASK-001")
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             text = next((repo / "docs" / "plans").glob(f"*-plan-{scope}.md")).read_text(encoding="utf-8")
@@ -238,7 +239,7 @@ class TrackerAndPlanTest(Case):
             self.assertIn("mindmap", text)
             self.assertIn("角色衝突（由使用者決定）", text)
         agentctl(repo, "plan", "Small", "--scope", "feature")
-        self.assertEqual(len(list((repo / "docs" / "plans").glob("0*.md"))), 2)
+        self.assertEqual(len(list((repo / "docs" / "plans").glob("0*.md"))), 3)  # 001-kickoff.md + the two plans
 
 
 class HabitsTest(Case):

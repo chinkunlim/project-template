@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+from pathlib import Path
 from typing import Any
 
-from project_template.packs.common import slugify_package_name
+from project_template.config.framework import review_roles
+from project_template.packs.common import slugify_package_name, write_file
 
 logger = logging.getLogger(__name__)
 
@@ -285,3 +287,18 @@ def build_handoff_md(framework_version: str) -> str:
 - **狀態**: 專案已初始化（框架 v{framework_version}）。
 - **下一步**: 檢視 `.agents/project.toml`，再用 `agentctl task create` 建立第一個任務。
 """
+
+
+def write_plans(target_dir: Path, project_name: str) -> None:
+    """Copy the plan template and write the kickoff plan (SPEC-003 R4.7, SPEC-023 R6).
+
+    Args:
+        target_dir: Project folder (the framework is still inside it at this point).
+        project_name: Project name, used in the kickoff plan's title.
+    """
+    plan_template = target_dir / ".agents" / "skills" / "multi-role-plan" / "assets" / "_PLAN_TEMPLATE.md"
+    if plan_template.is_file():  # projects may edit their own copy
+        write_file(target_dir / "docs" / "plans" / "_PLAN_TEMPLATE.md", plan_template.read_text(encoding="utf-8"))
+    if not review_roles.has_kickoff(target_dir):  # every project starts with a plan from every role
+        write_file(target_dir / "docs" / "plans" / "001-kickoff.md", review_roles.kickoff_plan(f"{project_name} 啟動計畫", "001"))
+    logger.info("plans written for %s", project_name)

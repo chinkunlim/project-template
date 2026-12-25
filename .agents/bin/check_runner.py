@@ -308,6 +308,8 @@ def build_gates(args: argparse.Namespace, files: list[str]) -> list[tuple[str, l
         gates.append(("docs links", [py, str(SCRIPTS / "docs_check.py")]))
     if (SCRIPTS / "spec_trace.py").exists() and (ROOT / "docs" / "specs").is_dir():  # SPEC-003 R4.1
         gates.append(("spec trace", [py, str(SCRIPTS / "spec_trace.py")]))
+    if (SCRIPTS / "roles_cmd.py").exists():  # a kickoff plan from every review role (SPEC-023 R7, ADR-024)
+        gates.append(("kickoff", [py, str(SCRIPTS / "roles_cmd.py"), "kickoff-check"]))
     if (SCRIPTS / "scale_cmd.py").exists():  # files the scale requires + task work scope (SPEC-003 R0.3, R0.7)
         gates.append(("scale", [py, str(SCRIPTS / "scale_cmd.py"), "check"]))
     scanner = SCRIPTS / "scan_compliance.py"

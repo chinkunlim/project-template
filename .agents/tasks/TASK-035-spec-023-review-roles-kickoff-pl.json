@@ -1,0 +1,36 @@
+{
+  "id": "TASK-035",
+  "title": "SPEC-023 review roles: kickoff plan with all roles, suggested roles afterwards",
+  "status": "done",
+  "agent": "claude-code",
+  "handed_off_from": "",
+  "handed_off_to": "",
+  "paths": [
+    ".agents/lib/review_roles.py",
+    ".agents/bin/roles_cmd.py",
+    ".agents/skills/multi-role-plan"
+  ],
+  "done_items": "SPEC-023 implemented; every scenario has a test",
+  "todo_items": "",
+  "blockers": "",
+  "created_at": "2026-12-25 00:53 UTC",
+  "scope": "system",
+  "scope_reason": "每個專案的 check 與計畫流程都受影響（新增 kickoff 檢查）",
+  "scale_at_create": "system",
+  "base_commit": "68274de8f1d4b93722ab4587b0a0ff52fd5b488d",
+  "updated_at": "2026-12-25 01:14 UTC",
+  "history": [
+    {
+      "timestamp": "2026-12-25 00:53 UTC",
+      "action": "created_and_claimed",
+      "agent": "claude-code"
+    },
+    {
+      "timestamp": "2026-12-25 01:14 UTC",
+      "action": "done",
+      "agent": "claude-code",
+      "summary": "SPEC-023 implemented; every scenario has a test"
+    }
+  ],
+  "summary": "SPEC-023 implemented; every scenario has a test"
+}

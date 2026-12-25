@@ -53,7 +53,7 @@ DEFAULT_ROOT = TEMPLATE_ROOT.parent
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "legacy", ".skills-cache", "__pycache__", "dist", "build"}
 PLAN_LABELS = {"🔄 更新": "update", "➕ 新增": "add", "⚠️ 專案已修改": "conflict", "🗑️ 母版已移除": "removed"}
 # Gates about the project's own code: their failures do not block a framework update (SPEC-013 R5)
-PROJECT_CODE_GATES = frozenset({"code-review-guard", "graph", "imports", "lint", "typecheck", "dbcheck"})
+PROJECT_CODE_GATES = frozenset({"code-review-guard", "graph", "imports", "lint", "typecheck", "dbcheck", "kickoff"})  # kickoff: SPEC-023 R7
 # The ROADMAP item's title puts the findings after this mark; an earlier update's unfinished item (ISSUE-041).
 FINDINGS_MARK = "（專案自己的程式）："
 OPEN_ITEM_RE = re.compile(r"^\| (R-\d+) \| 維運 \| (.+?) \| (?:待辦|進行中) \| update_all v[\w.]+ \|", re.MULTILINE)

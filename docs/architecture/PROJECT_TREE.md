@@ -35,6 +35,7 @@ project_template/
 │   │   ├── records_cmd.py
 │   │   ├── release_tag.py
 │   │   ├── resource_new.py
+│   │   ├── roles_cmd.py
 │   │   ├── runs_cmd.py
 │   │   ├── scale_cmd.py
 │   │   ├── scan_compliance.py
@@ -107,6 +108,7 @@ project_template/
 │   │   ├── records_audit.py
 │   │   ├── records_io.py
 │   │   ├── release_tools.py
+│   │   ├── review_roles.py
 │   │   ├── roadmap.py
 │   │   ├── rule_registry.py
 │   │   ├── scale.py
@@ -213,7 +215,8 @@ project_template/
 │   │   ├── TASK-031-prompt-injection-defenses-agent-.json
 │   │   ├── TASK-032-spec-021-bash-guard-hook.json
 │   │   ├── TASK-033-spec-020-prompt-injection-test-c.json
-│   │   └── TASK-034-spec-022-structural-hardening.json
+│   │   ├── TASK-034-spec-022-structural-hardening.json
+│   │   └── TASK-035-spec-023-review-roles-kickoff-pl.json
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   ├── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 │   ├── scale-baseline.json
@@ -253,6 +256,7 @@ project_template/
 │   │   ├── 021-experimental-language-packs.md
 │   │   ├── 022-history-local-only.md
 │   │   ├── 023-release-cadence.md
+│   │   ├── 024-review-roles-kickoff-and-suggestions.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -326,6 +330,7 @@ project_template/
 │   │   ├── 062-framework-no-log-and-inherited-data-dir.md
 │   │   ├── 063-untracked-docs-folder-collapsed.md
 │   │   ├── 064-secrets-check-false-positives.md
+│   │   ├── 065-bot-commits-flagged-unattributed.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -346,6 +351,8 @@ project_template/
 │   │   ├── 015-spec-021-bash-guard-hook.md
 │   │   ├── 016-spec-020-prompt-injection-test-corpus.md
 │   │   ├── 017-spec-022-structural-hardening.md
+│   │   ├── 018-review-roles-kickoff-and-suggestions.md
+│   │   ├── 019-kickoff.md
 │   │   └── _PLAN_TEMPLATE.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   │   ├── 001-project-web-launcher.md
@@ -370,6 +377,7 @@ project_template/
 │   │   ├── 020-prompt-injection-test-corpus.md
 │   │   ├── 021-bash-guard-hook.md
 │   │   ├── 022-structural-hardening.md
+│   │   ├── 023-review-roles.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -558,6 +566,7 @@ project_template/
 │   ├── test_issue058.py
 │   ├── test_issue060.py
 │   ├── test_issue061.py
+│   ├── test_issue065.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py
@@ -589,6 +598,7 @@ project_template/
 │   ├── test_spec020.py
 │   ├── test_spec021.py
 │   ├── test_spec022.py
+│   ├── test_spec023.py
 │   ├── test_status_words.py
 │   ├── test_tier1_tier2.py
 │   ├── test_update_all_sync.py

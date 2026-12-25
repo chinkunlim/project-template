@@ -15,14 +15,14 @@
 
 ## 📜 交接與活動時間軸 (Handoff & Activity Timeline)
 
-### [2026-12-24 13:42 UTC] 完成任務 `TASK-034` — SPEC-022 structural hardening (by `claude-code`)
+### [2026-12-25 01:14 UTC] 完成任務 `TASK-035` — SPEC-023 review roles: kickoff plan with all roles, suggested roles afterwards (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
-- **完成摘要**: (無)
+- **完成摘要**: SPEC-023 implemented; every scenario has a test
 
-### [2026-12-24 13:19 UTC] 建立任務 `TASK-034`: SPEC-022 structural hardening (by `claude-code`)
+### [2026-12-25 00:53 UTC] 建立任務 `TASK-035`: SPEC-023 review roles: kickoff plan with all roles, suggested roles afterwards (by `claude-code`)
 - **狀態**: `in_progress`
-- **相關範圍**: `src, tests, .agents/lib, docs/specs/022-structural-hardening.md`
+- **相關範圍**: `.agents/lib/review_roles.py, .agents/bin/roles_cmd.py, .agents/skills/multi-role-plan`
 
-### [2026-12-24 05:46 UTC] 完成任務 `TASK-033` — SPEC-020 prompt injection test corpus (by `claude-code`)
+### [2026-12-24 13:42 UTC] 完成任務 `TASK-034` — SPEC-022 structural hardening (by `claude-code`)
 - **狀態**: ✅ 已完成 (`done`)
 - **完成摘要**: (無)

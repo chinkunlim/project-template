@@ -35,3 +35,4 @@
 | [ADR-021](021-experimental-language-packs.md) | go、rust、gas、mobile 附加模組標為實驗性 | Accepted | 2026-12-24 | `src/project_template/packs/stack_config.py` |
 | [ADR-022](022-history-local-only.md) | 對話自動存檔摘要只留本機，不進 git | Accepted | 2026-12-24 | `.agents/bin/sync_agent_adapters.py`、`.gitignore` |
 | [ADR-023](023-release-cadence.md) | 發版節奏：安全修正立即發，其餘每週 | Accepted | 2026-12-24 | `.agents/bin/release_tag.py` |
+| [ADR-024](024-review-roles-kickoff-and-suggestions.md) | 審查角色：開工用全部角色，之後依情況建議 | Accepted | 2026-12-25 | `.agents/lib/review_roles.py` |

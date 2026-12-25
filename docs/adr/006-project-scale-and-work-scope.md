@@ -49,3 +49,8 @@ SPEC-003 要把 gemini-notebook-study-studio 的 106 條回饋整合進母版。
   - `docs/specs/_TEMPLATE.md` 開頭加「工作規模」欄。
   - `docs/standards/testing/sdd_bdd_tdd.md` 改成依工作規模說明流程。
 - **之後要注意**：工作規模的判斷條件若常有爭議，回頭修改本 ADR 的條件表，或以新 ADR 取代。
+
+## 相關文件
+
+- [ADR-024](024-review-roles-kickoff-and-suggestions.md)
+- [SPEC-023](../specs/023-review-roles.md)
