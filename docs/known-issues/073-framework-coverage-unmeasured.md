@@ -24,3 +24,7 @@
 ## 4. 防回歸
 
 `tests/test_issue073.py`：`FrameworkCoverageTest`（`test_ci_measures_the_framework_with_child_processes`、`test_minimums_do_not_go_down`）
+
+## 相關文件
+
+- [ISSUE-074](074-ci-coverage-data-in-checkout.md)

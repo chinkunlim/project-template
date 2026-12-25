@@ -68,6 +68,10 @@ jobs:
       - name: Install Python dependencies (.venv)
         run: if [ -f uv.lock ]; then uv sync --locked --python ${{ matrix.python }}; else uv sync --python ${{ matrix.python }}; fi
       - name: Tests (Python under coverage; src and the framework, child processes included)
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/.coverage  # ISSUE-074: child processes' data stays outside the checkout
         run: uv run --with coverage==7.18.0 coverage run --source=src,.agents -m unittest discover -s tests -t . -b
       - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/.coverage
         run: uv run --with coverage==7.18.0 coverage combine -q && uv run --with coverage==7.18.0 coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json

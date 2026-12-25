@@ -342,6 +342,7 @@ project_template/
 │   │   ├── 071-template-only-commands-shipped.md
 │   │   ├── 072-spec-done-marks-mentioning-plans.md
 │   │   ├── 073-framework-coverage-unmeasured.md
+│   │   ├── 074-ci-coverage-data-in-checkout.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/

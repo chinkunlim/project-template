@@ -29,6 +29,13 @@ class FrameworkCoverageTest(unittest.TestCase):
         pyproject = (TEMPLATE_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('patch = ["subprocess"]', pyproject)
 
+    def test_coverage_data_stays_out_of_the_working_tree(self) -> None:
+        """ISSUE-074: child processes' `.coverage.*` files go outside the checkout, and git ignores them."""
+        ci = (TEMPLATE_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("COVERAGE_FILE: ${{ runner.temp }}/", ci)
+        ignore = (TEMPLATE_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn(".coverage.*", ignore)
+
     def test_minimums_do_not_go_down(self) -> None:
         """coverage_min and the per-folder minimums stay at or above the recorded floors."""
         testing = load_config(TEMPLATE_ROOT)["testing"]

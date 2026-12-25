@@ -63,6 +63,7 @@ build/
 
 # Coverage output (CI writes it; coverage_gate.py reads it)
 .coverage
+.coverage.*
 coverage.json
 
 # === Conversation summaries stay on this computer (ADR-022) ===
