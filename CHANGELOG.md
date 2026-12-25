@@ -6,6 +6,16 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-25
+
+### Added
+- feat(api): new API projects allow no other web page by default; Open WebUI is added to HTTP_ALLOWED_ORIGINS on purpose (ADR-020) (by `@claude-code`)
+- feat(roles): every project starts with a kickoff plan from all 25 review roles; later work gets suggested roles on top of the scope baseline (SPEC-023, ADR-024); bot commits are no longer reported as unattributed (ISSUE-065) (by `@claude-code`)
+
+### Fixed
+- fix(secrets): do not count paths to credential files or public front-end variables (VITE_, NEXT_PUBLIC_…) as secrets (ISSUE-064) (by `@claude-code`)
+- fix(security): guard blocks turning hooks off for good and asks before changing guard files, reading secrets, uploading files or writing to GitHub; one redaction rule set everywhere; skipped tests and checks are no longer reported as passed (ISSUE-066, ISSUE-067, ISSUE-068); help covers every command (ISSUE-069); registry writes are locked (ISSUE-070); template-only commands stay home (ISSUE-071); spec done ignores plans that only mention the spec (ISSUE-072); CI measures the framework and runs on macOS (ISSUE-073); MIT license (by `@claude-code`)
+
 ## [3.25.0] - 2026-12-24
 
 ### Security
