@@ -86,4 +86,5 @@
 | [ISSUE-071](071-template-only-commands-shipped.md) | 🟢 已根治 (Resolved) | 母版專用的 probe 指令與說法被送進子專案 | 子專案有 probe_cmd.py，help 列出（母版）說法 | `.agents/lib/framework_install.py` |
 | [ISSUE-072](072-spec-done-marks-mentioning-plans.md) | 🟢 已根治 (Resolved) | spec done 把只是提到規格編號的計畫也標成完成 | spec done SPEC-023 勾掉了啟動計畫 PLAN-019 的 9 個步驟 | `.agents/bin/state_flow.py` |
 | [ISSUE-073](073-framework-coverage-unmeasured.md) | 🟢 已根治 (Resolved) | CI 覆蓋率只量 src，框架（含守門程式）沒被量到 | bash_guard、agentctl、auto_commit 不在覆蓋率報告裡 | `.github/workflows/ci.yml` |
+| [ISSUE-074](074-ci-coverage-data-in-checkout.md) | 🟢 已根治 (Resolved) | CI 量覆蓋率時子行程的 `.coverage.*` 寫進 checkout | v3.26.0 CI 三個「工作目錄不變」測試在四個平台都失敗 | `.github/workflows/ci.yml`、`.gitignore` |
 | [ISSUE-074](074-ci-coverage-data-in-checkout.md) | 🟢 已根治 (Resolved) | CI coverage data files land in the checkout and fail the clean-tree tests | v3.26.0 CI: 3 tests failed on every platform (test_template_has_the_generated_layout, test_template_passes_its_own_check, test_template_refuses_to_switch): git status showed dozens of untracked .coverage.<host>.pid<N> files | TODO |
