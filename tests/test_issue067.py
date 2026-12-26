@@ -3,11 +3,8 @@
 
 from __future__ import annotations
 
-import importlib.util
 import logging
-import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,7 +18,6 @@ import transcripts  # noqa: E402
 
 from project_template.adapters.storage import run_status  # noqa: E402
 from project_template.config import logging_setup  # noqa: E402
-from project_template.services.scaffold import scaffold_project  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -63,18 +59,11 @@ class RedactTest(unittest.TestCase):
         self.check("logging_setup", logging_setup.redact)
 
     def test_generated_project_copy(self) -> None:
-        """A generated Python project's logging setup and run log mask all seven samples too (self-contained copies)."""
-        base = Path(tempfile.mkdtemp(prefix="issue067-"))
-        self.addCleanup(shutil.rmtree, base, True)
-        scaffold_project(base / "app", "app", init_git_repo=False)
-        for name in ("logging_setup.py", "run_status.py"):
-            path = next((base / "app" / "src").rglob(name))
-            spec = importlib.util.spec_from_file_location(f"generated_{path.stem}", path)
-            assert spec and spec.loader
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module  # dataclasses look the module up while the class is created
-            spec.loader.exec_module(module)
-            self.check(f"generated {name}", module.redact)
+        """A generated Python project's redaction, logging setup and run log mask all seven samples (ISSUE-076)."""
+        from tests.test_issue076 import generated_redacts
+
+        for name, fn in generated_redacts():
+            self.check(name, fn)
 
 
 if __name__ == "__main__":

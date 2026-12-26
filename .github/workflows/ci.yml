@@ -55,6 +55,9 @@ jobs:
         os: [ubuntu-latest]
         python: ["3.11", "3.12", "3.13"]  # pyproject says >=3.11: test every supported version
         include:
+          - os: ubuntu-latest  # one run measures coverage: under coverage the suite takes ~35 min (ISSUE-077)
+            python: "3.13"
+            coverage: true
           - os: macos-latest  # the maintainer's own platform (fourth review: portability)
             python: "3.13"
     steps:
@@ -67,11 +70,16 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install Python dependencies (.venv)
         run: if [ -f uv.lock ]; then uv sync --locked --python ${{ matrix.python }}; else uv sync --python ${{ matrix.python }}; fi
+      - name: Tests (parallel, like `agentctl test`)
+        if: ${{ !matrix.coverage }}
+        run: uv run python .agents/bin/parallel_tests.py
       - name: Tests (Python under coverage; src and the framework, child processes included)
+        if: ${{ matrix.coverage }}
         env:
           COVERAGE_FILE: ${{ runner.temp }}/.coverage  # ISSUE-074: child processes' data stays outside the checkout
         run: uv run --with coverage==7.18.0 coverage run --source=src,.agents -m unittest discover -s tests -t . -b
       - name: Coverage gate ([testing] coverage_min / coverage_modules in .agents/project.toml)
+        if: ${{ matrix.coverage }}
         env:
           COVERAGE_FILE: ${{ runner.temp }}/.coverage
         run: uv run --with coverage==7.18.0 coverage combine -q && uv run --with coverage==7.18.0 coverage json -q -o coverage.json && python3 scripts/agentctl.py framework exec coverage_gate.py coverage.json

@@ -32,7 +32,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from types import TracebackType
 
-from project_template.config.framework import redaction
+from project_template.config import redaction
 from project_template.config.settings import log_settings
 
 logger = logging.getLogger(__name__)
@@ -85,7 +85,7 @@ def _show_on_console(record: logging.LogRecord) -> bool:
 
 
 def redact(text: str) -> str:
-    """Mask credentials and e-mail addresses in a log message (shared rules: `.agents/lib/redaction.py`, ISSUE-067).
+    """Mask credentials and e-mail addresses in a log message (rules: `config/redaction.py`, ISSUE-067, ISSUE-076).
 
     Args:
         text: The message.

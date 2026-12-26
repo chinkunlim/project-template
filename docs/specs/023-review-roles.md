@@ -84,3 +84,4 @@ review_roles.suggest(["src/x/entrypoints/mcp_server.py"], "新增 MCP 工具", "
 ## 相關文件
 
 - [ISSUE-072](../known-issues/072-spec-done-marks-mentioning-plans.md)
+- [ISSUE-077](../known-issues/077-release-lessons-v326.md)

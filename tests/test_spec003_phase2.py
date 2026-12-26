@@ -350,8 +350,10 @@ class CiAndLoggingTest(unittest.TestCase):
 
     def test_log_redaction(self) -> None:
         """R2.6: tokens in URLs and Bearer headers are masked in every log line."""
-        ns: dict = {}
-        exec(compile(PY_LOGGING, "logging_setup", "exec"), ns)  # noqa: S102 - template source under test
+        self.assertIn("from .redaction import redact", PY_LOGGING)  # ISSUE-076: the copied rule file
+        source = (TEMPLATE_ROOT / "src" / "project_template" / "config" / "redaction.py").read_text(encoding="utf-8")
+        ns: dict = {"__name__": "generated_redaction"}
+        exec(compile(source, "redaction", "exec"), ns)  # noqa: S102 - template source under test
         line = ns["redact"]("GET /cb?token=" + "abc123secret&x=1 Authorization: Bearer " + "eyJabc.def")
         self.assertNotIn("abc123secret", line)
         self.assertNotIn("eyJabc.def", line)

@@ -110,6 +110,8 @@ SECRET_PATTERNS = [
     (r"(?:AKIA|ASIA)[0-9A-Z]{16}", "AWS Access Key ID"),
     (r"xox[abposr]-[0-9A-Za-z-]{10,}", "Slack Token"),
     (r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY", "Private Key"),
+    (r"(?<![A-Za-z0-9])[sr]k_live_[0-9A-Za-z]{16,}", "Stripe Live Key"),  # ISSUE-076
+    (r"eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", "JSON Web Token"),
 ]
 
 

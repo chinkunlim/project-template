@@ -38,3 +38,4 @@
 ## 相關文件
 
 - [ISSUE-072](../known-issues/072-spec-done-marks-mentioning-plans.md)
+- [ISSUE-077](../known-issues/077-release-lessons-v326.md)

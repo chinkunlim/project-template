@@ -55,6 +55,8 @@ __all__ = [
 ]
 
 logger = logging.getLogger(__name__)
+# copied as is into every Python project: one set of masking rules (ISSUE-076)
+REDACTION_SOURCE = Path(__file__).resolve().parents[1] / "config" / "redaction.py"
 
 PY_DOMAIN = '''"""Domain layer: pure data models with no I/O and no framework dependencies."""
 
@@ -414,6 +416,7 @@ def scaffold_python_pack(
         _write(base / layer / "__init__.py", f'"""{doc}"""\n')
     _write(base / "config" / "settings.py", build_settings_module(addons, dist, http_port=http_port))
     _write(base / "config" / "logging_setup.py", PY_LOGGING)
+    _write(base / "config" / "redaction.py", REDACTION_SOURCE.read_text(encoding="utf-8"))  # ISSUE-076
     _write(base / "domain" / "models.py", PY_DOMAIN)
     _write(base / "services" / "greeting.py", PY_SERVICE.format(pkg=pkg))
     _write(base / "entrypoints" / "cli.py", PY_CLI.format(pkg=pkg, cmd=dist, name=project_name))

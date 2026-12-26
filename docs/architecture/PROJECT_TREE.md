@@ -343,6 +343,9 @@ project_template/
 │   │   ├── 072-spec-done-marks-mentioning-plans.md
 │   │   ├── 073-framework-coverage-unmeasured.md
 │   │   ├── 074-ci-coverage-data-in-checkout.md
+│   │   ├── 075-guard-gaps-fifth-review.md
+│   │   ├── 076-redaction-more-formats.md
+│   │   ├── 077-release-lessons-v326.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -462,6 +465,7 @@ project_template/
 │       │   ├── __init__.py
 │       │   ├── framework.py
 │       │   ├── logging_setup.py
+│       │   ├── redaction.py
 │       │   ├── runtime.py
 │       │   └── settings.py
 │       ├── entrypoints/
@@ -587,6 +591,9 @@ project_template/
 │   ├── test_issue071.py
 │   ├── test_issue072.py
 │   ├── test_issue073.py
+│   ├── test_issue075.py
+│   ├── test_issue076.py
+│   ├── test_issue077.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py

@@ -26,23 +26,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ...config import redaction as _rules  # relative: this file is copied into every project (ISSUE-076)
+
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = 1
 Clock = Callable[[], float]
 _LONG_TOKEN_RE = re.compile(r"\b[A-Za-z0-9_\-]{32,}\b")
-# Same rules as `.agents/lib/redaction.py` (ISSUE-067), written out here:
-# this file is copied into every project
-_TOKENS_RE = re.compile(
-    r"AIza[0-9A-Za-z_-]{20,}|[0-9]{8,10}:AA[0-9A-Za-z_-]{30,}"
-    r"|gh[opsu]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}"
-    r"|(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}"
-    r"|(?:AKIA|ASIA)[0-9A-Z]{16}|xox[abposr]-[0-9A-Za-z-]{10,}"
-)
-_BEARER_RE = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
-_ASSIGNED_RE = re.compile(r"(?i)\b((?:api[_-]?key|token|key|secret|password|passwd|pwd|auth)\s*[=:]\s*)(\S+)")
-_URL_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@")
-_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS runs (
@@ -68,18 +58,6 @@ COLUMNS = (
 )
 
 
-def _mask_assigned(match: re.Match[str]) -> str:
-    """Mask the value of a `key=value` secret, leaving `Authorization: Bearer` to the Bearer rule.
-
-    Args:
-        match: A `_ASSIGNED_RE` match.
-
-    Returns:
-        The replacement text.
-    """
-    return match.group(0) if match.group(2).lower().startswith("bearer") else match.group(1) + "***"
-
-
 def redact(text: str) -> str:
     """Mask things that look like secrets before they are stored (RULE-CODE-075).
 
@@ -87,13 +65,9 @@ def redact(text: str) -> str:
         text: A message meant for people.
 
     Returns:
-        The message with token formats, Bearer tokens, `key=value` secrets, URL passwords, e-mail
-        addresses and any other 32+ character token masked (ISSUE-067).
+        The message masked by `config/redaction.py` (ISSUE-076), plus any other 32+ character token.
     """
-    text = _URL_USERINFO_RE.sub(r"\1***@", text)
-    text = _BEARER_RE.sub(r"\1***", _TOKENS_RE.sub("***", text))
-    text = _ASSIGNED_RE.sub(_mask_assigned, text)
-    return _LONG_TOKEN_RE.sub("***", _EMAIL_RE.sub("[EMAIL]", text))
+    return _LONG_TOKEN_RE.sub("***", _rules.redact(text))
 
 
 def connect(db: Path) -> sqlite3.Connection:
