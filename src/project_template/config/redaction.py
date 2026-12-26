@@ -26,7 +26,7 @@ _SECRET_QUERY = re.compile(r"(?i)([?&](?:api_?key|key|token|access_token|secret|
 _BEARER = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
 _FLAG = re.compile(r"(?i)(--[\w-]{0,64}(?:password|passwd|token|secret|api-?key)(?:=|\s+))([^\s-]\S*)")
 _ASSIGNED = re.compile(
-    r"(?i)([\"']?(?<![\w.-])[\w.-]{0,64}?(?:api[_-]?key|access[_-]?key|token|secret|password|passwd|pwd|authorization|cookie"
+    r"(?i)([\"']?(?<![\w.-])[\w.-]{0,256}?(?:api[_-]?key|access[_-]?key|token|secret|password|passwd|pwd|authorization|cookie"
     r"|session[_-]?id)[\"']?\s*[=:]\s*[\"']?)([^\s\"',;&]+)"
 )
 _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,31}://)[^/\s:@]{1,256}:[^/\s@]{1,256}@")

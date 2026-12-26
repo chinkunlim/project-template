@@ -29,6 +29,7 @@ from project_template.services.fleet_select import is_dirty, select_projects
 from project_template.services.update_all import (
     DEFAULT_ROOT,
     ProjectPlan,
+    agentctl,
     apply,
     classify,
     preview,
@@ -166,7 +167,21 @@ def _apply_all(plans: list[ProjectPlan], ready: list[ProjectPlan], commit: bool)
         p.status = apply(p, commit=commit)
         print(f"{p.path.name}: {p.status}")
     print("\n" + render_table(plans))
-    version = ready[0].target
-    if fleet_log.add_row(TEMPLATE_ROOT / "docs" / "FLEET_UPDATE_LOG.md", version, plans):
-        print(f"\n📝 已在 docs/FLEET_UPDATE_LOG.md 加一列 v{version}（記得補「主要內容」與推送結果，再 commit 母版）")
+    _record_fleet(ready[0].target, plans)
     return 1 if any(p.status.startswith("❌") for p in ready) else 0
+
+
+def _record_fleet(version: str, plans: list[ProjectPlan]) -> None:
+    """Write the fleet log row and commit it locally in the template (ISSUE-080, user decision; never pushed).
+
+    Args:
+        version: Framework version the projects were updated to.
+        plans: Every project's plan with its final status.
+    """
+    if not fleet_log.add_row(TEMPLATE_ROOT / "docs" / "FLEET_UPDATE_LOG.md", version, plans):
+        return
+    message = f"docs(fleet): record the v{version} update"
+    res = agentctl(TEMPLATE_ROOT, "commit", "--agent", "update_all", "--bump", "none",
+                   "--paths", "docs/FLEET_UPDATE_LOG.md", "-m", message)
+    done = "並在母版本機 commit（未推送）" if res.returncode == 0 else "，但母版 commit 失敗：請手動 commit"
+    print(f"\n📝 已在 docs/FLEET_UPDATE_LOG.md 記錄 v{version}{done}；推送結果之後再補")

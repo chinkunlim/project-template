@@ -24,7 +24,11 @@ PROTECTED = (".agents/hooks/", ".git/hooks/", ".claude/settings.json", ".claude/
              ".agents/skills/code-review-guard/scripts/review_guard.py", ".github/workflows/", ".mcp.json")
 READ_ONLY = {"cat", "less", "more", "head", "tail", "grep", "rg", "wc", "diff", "ls", "stat", "file", "git", "bat"}
 SECRET_RE = re.compile(r"(^|/)(secrets\.env|\.env|\.env\.local|id_[a-z0-9]+|credentials(\.json)?)$|(^|/)\.(ssh|aws)(/|$)"
-                       r"|(^|/)\.config(/[^/]+)?/?$")  # `grep -r TOKEN ~/.config` reads every secrets.env (ISSUE-075)
+                       r"|(^|/)\.config(/[^/]+)?/?$"  # `grep -r TOKEN ~/.config` reads every secrets.env (ISSUE-075)
+                       # ISSUE-080: other tools' login tokens
+                       r"|(^|/)(\.netrc|\.git-credentials)$|(^|/)\.config/gh/hosts\.ya?ml$"
+                       r"|^(~|\$\{?HOME\}?|/(Users|home)/[^/]+)/\.(npmrc|pypirc)$"  # a project's own .npmrc holds settings
+                       r"|(^|/)\.docker/config\.json$|(^|/)\.kube/config$")
 UPLOAD_FLAGS = {"-T", "--upload-file", "--post-file", "--body-file"}
 HOOKS_ENV_RE = re.compile(r"(?i)^GIT_CONFIG_(KEY_\d+|PARAMETERS)=.*core\.hookspath")
 KEYCHAIN_READS = {"find-generic-password", "find-internet-password"}
@@ -251,6 +255,44 @@ def discards_work(rest: list[str]) -> bool:
 
 
 DELETERS = {"rm", "shred", "unlink", "rmdir"}
+CONFIG_WRITES = {"--unset", "--unset-all", "--add", "--replace-all", "--remove-section", "--rename-section"}
+
+
+def prints_credentials(name: str, args: list[str]) -> bool:
+    """Whether a command prints a stored login token (ISSUE-080).
+
+    Args:
+        name: Program name after normalising.
+        args: Its arguments.
+
+    Returns:
+        True for `gh auth token` and `gh auth status --show-token` / `-t`.
+    """
+    if name != "gh" or args[:1] != ["auth"]:
+        return False
+    return args[1:2] == ["token"] or (args[1:2] == ["status"] and bool({"--show-token", "-t"} & set(args)))
+
+
+def changes_remote(rest: list[str]) -> bool:
+    """Whether a git command changes where fetches and pushes go (ISSUE-080).
+
+    Args:
+        rest: git's subcommand and its arguments.
+
+    Returns:
+        True for `remote add|set-url|rename|remove|rm` and `config` setting `remote.*.url`,
+        `remote.*.pushurl` or `url.*.insteadOf` / `pushInsteadOf`.
+    """
+    if not rest:
+        return False
+    sub, args = rest[0], rest[1:]
+    if sub == "remote":
+        return args[:1] in (["add"], ["set-url"], ["rename"], ["remove"], ["rm"])
+    if sub != "config" or {"--get", "--get-all", "--get-regexp", "--list", "-l"} & set(args):
+        return False
+    words = [a.lower() for a in args if not a.startswith("-")]
+    writes = len(words) > 1 or bool(CONFIG_WRITES & set(args))  # `git config <key>` alone only reads
+    return writes and bool(re.fullmatch(r"remote\..+\.(push)?url|url\..+\.(push)?insteadof", words[0]))
 
 
 def deletes_unknown(words: list[str], name: str, args: list[str]) -> bool:
@@ -262,7 +304,8 @@ def deletes_unknown(words: list[str], name: str, args: list[str]) -> bool:
         args: Its arguments.
 
     Returns:
-        True for `xargs rm`, `find -delete`, `find -exec rm`, `truncate`, `shred` and `dd of=<file>`.
+        True for `xargs rm`, `find -delete`, `find -exec rm`, `truncate`, `shred`, `dd of=<file>` and
+        `rsync --delete…` / `--remove-source-files`.
     """
     if name in DELETERS and "xargs" in {os.path.basename(word) for word in words}:
         return True
@@ -271,4 +314,6 @@ def deletes_unknown(words: list[str], name: str, args: list[str]) -> bool:
         return "-delete" in args or any(os.path.basename(cmd) in DELETERS for cmd in execs)
     if name in ("truncate", "shred"):
         return True
+    if name == "rsync":  # ISSUE-080: deletes what the destination has and the source does not
+        return any(arg.startswith("--delete") or arg in ("--del", "--remove-source-files") for arg in args)
     return name == "dd" and any(arg.startswith("of=") and arg != "of=/dev/null" for arg in args)

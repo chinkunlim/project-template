@@ -99,7 +99,9 @@ class UpdateAllSyncTest(ProjectCase):
         self.assertIn("**RULE-CORE-002**：（本專案的寫法）", agents_text, "the project's own wording is kept")
         self.assertLess(agents_text.index("**RULE-CORE-016**"), agents_text.index("**RULE-CORE-017**"))
         self.assertEqual(run(self.project, "git", "status", "--porcelain").stdout.strip(), "", "everything committed")
-        self.assertEqual(run(self.tpl, "git", "status", "--porcelain").stdout.strip(), "", "the template is not touched")
+        self.assertEqual(run(self.tpl, "git", "status", "--porcelain").stdout.strip(), "", "the template stays clean")
+        subject = run(self.tpl, "git", "log", "-1", "--format=%s").stdout
+        self.assertTrue(subject.startswith("docs(fleet): record the v"), subject)  # ISSUE-080: the log row is committed
 
     def test_open_task_card_does_not_block_the_commit(self) -> None:
         """ISSUE-052: a task card of another agent that covers framework files does not stop the update commit."""

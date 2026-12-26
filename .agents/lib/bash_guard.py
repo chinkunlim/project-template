@@ -214,6 +214,10 @@ def _git_verdict(args: list[str], fragment: str) -> Verdict:
         return Verdict("block", "RULE-CORE-010", "guard.blocked_hooks", fragment)
     if guard_paths.discards_work(rest):  # ISSUE-075: reset --hard, branch -D, clean -f …
         return Verdict("ask", "", "guard.ask_discard", fragment)
+    if sub.startswith("credential"):  # ISSUE-080: `git credential fill` prints the stored password
+        return Verdict("ask", "RULE-CORE-005", "guard.ask_secret", fragment)
+    if guard_paths.changes_remote(rest):  # ISSUE-080: a later push would go somewhere else
+        return Verdict("ask", "RULE-CORE-010", "guard.ask_remote", fragment)
     if sub != "push":
         return PASS
     if "--no-verify" in sub_args:
@@ -236,7 +240,7 @@ def _installer(name: str, args: list[str]) -> bool:
 
     Returns:
         True for sudo, npm, npx, yarn, bun, corepack (ISSUE-079), pip install, `python -m pip install`,
-        `uv pip install` and `pnpm dlx`.
+        `uv pip install`, `pnpm dlx` and `pnpm … -g`.
     """
     if name in {"sudo", "doas", "npm", "npx"}:
         return True
@@ -248,7 +252,7 @@ def _installer(name: str, args: list[str]) -> bool:
         return args[:2] == ["-m", "pip"] and "install" in args
     if name == "uv":
         return args[:2] == ["pip", "install"]
-    return name == "pnpm" and args[:1] == ["dlx"]
+    return name == "pnpm" and (args[:1] == ["dlx"] or bool({"-g", "--global"} & set(args)))  # ISSUE-080: -g
 
 
 def _wide_delete(name: str, args: list[str]) -> bool:
@@ -365,7 +369,8 @@ def _extra_verdict(words: list[str], name: str, args: list[str], fragment: str) 
     """
     if guard_paths.touches_protected(words, name):
         return Verdict("ask", "RULE-CORE-017", "guard.ask_protected", fragment)
-    if guard_paths.reads_secret(words) or guard_paths.reads_keychain(name, args):
+    if guard_paths.reads_secret(words) or guard_paths.reads_keychain(name, args) \
+            or guard_paths.prints_credentials(name, args):
         return Verdict("ask", "RULE-CORE-005", "guard.ask_secret", fragment)
     if guard_paths.uploads(name, args):
         return Verdict("ask", "RULE-CORE-017", "guard.ask_upload", fragment)

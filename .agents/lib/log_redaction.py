@@ -59,9 +59,12 @@ logging.setLogRecordFactory(_masked_record)
 
 
 # Earlier template versions, as `sha256` of the text, so an unchanged copy can be replaced (ISSUE-079).
-OLD_RULES_SHA256 = {"d11594d2d13d82008ba51888431bb150dd5c88f6cb00896b04a07ce01f81fd73"}  # v3.26.2–v3.26.3
+OLD_RULES_SHA256 = {
+    "d11594d2d13d82008ba51888431bb150dd5c88f6cb00896b04a07ce01f81fd73",  # v3.26.2–v3.26.3
+    "2265942e955d8c2deef5ecb5cb482b9acdcea365758d49e0dc732a68b71ddbb2",  # f1a9d0b (ISSUE-079, unreleased)
+}
 # The current rules' digest: inside a project the template file is not at hand (tests keep this in step).
-CURRENT_RULES_SHA256 = "2265942e955d8c2deef5ecb5cb482b9acdcea365758d49e0dc732a68b71ddbb2"
+CURRENT_RULES_SHA256 = "1949d64a9b9541a53887016029bb958537d1700288066b365c1dc91c332fdcbe"
 OLD_HOOK_SHA256 = {"0e83474011872145b7dd6ff3f758e082dc95a810fbf8a3c6bd2356458b9f85d3"}  # v3.26.3
 
 

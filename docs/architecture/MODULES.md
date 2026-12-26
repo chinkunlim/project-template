@@ -39,7 +39,7 @@
 | `.agents/bin/scale_cmd.py` | `agentctl scale show\|set` — view and change the project scale (SPEC-003 R0.2, R0.5, R0.6; ADR-006). | ⚠️ 沒有紀錄 | - |
 | `.agents/bin/scan_compliance.py` | Comprehensive project architecture & template compliance scanner. | ISSUE-065 | test_framework_workflow、test_issue065、test_spec003_phase0、test_spec003_phase6… |
 | `.agents/bin/secrets_cmd.py` | `agentctl secrets` — keep API keys and tokens out of the project folder (ADR-018, RULE-CORE-005). | ⚠️ 沒有紀錄 | test_adr018 |
-| `.agents/bin/security_check.py` | Repository-level security baseline checks (SPEC-003 R2.3, R2.4, R2.7, R2.8). | ⚠️ 沒有紀錄 | test_spec003_phase2、test_spec003_phase3 |
+| `.agents/bin/security_check.py` | Repository-level security baseline checks (SPEC-003 R2.3, R2.4, R2.7, R2.8). | ⚠️ 沒有紀錄 | test_issue080、test_spec003_phase2、test_spec003_phase3 |
 | `.agents/bin/setup_env.py` | One-click, isolated environment setup and dependency check. | ⚠️ 沒有紀錄 | test_framework、test_framework_integration、test_tier1_tier2 |
 | `.agents/bin/skill_cmd.py` | `agentctl skill list\|promote` — turn a closeout skill draft into a real skill (SPEC-003 R4.9, S51, S52). | ⚠️ 沒有紀錄 | - |
 | `.agents/bin/spec_trace.py` | Spec tracing: every acceptance scenario of a finished spec has a test (SPEC-003 R4.1, S13). | SPEC-003、SPEC-007、ISSUE-012 | test_records_audit、test_spec003_phase4 |
@@ -49,7 +49,7 @@
 | `.agents/bin/test_cmd.py` | `agentctl test`: run the project's tests, or only those related to the current changes (SPEC-004 R3). | ISSUE-013、ISSUE-021、ISSUE-034、ISSUE-044、ISSUE-068 | test_issue077、test_spec011、test_spec012 |
 | `.agents/bin/update_framework.py` | Update an existing project's framework files from the template, safely. | ADR-001、ADR-012、ADR-013、ISSUE-014、ISSUE-038、ISSUE-051、ISSUE-053 | test_spec003_phase3、test_spec005、test_spec007、test_spec009… |
 | `.agents/bin/update_tree.py` | Directory tree generator for agent-readable project maps. | ISSUE-023、ISSUE-051 | test_framework、test_framework_migration、test_spec008 |
-| `.agents/lib/action_pins.py` | Move the template's GitHub actions in a project's workflows to the versions the template pins (TASK-030). | ⚠️ 沒有紀錄 | test_action_pins |
+| `.agents/lib/action_pins.py` | Move the template's GitHub actions in a project's workflows to the versions the template pins (TASK-030). | ⚠️ 沒有紀錄 | test_action_pins、test_issue080 |
 | `.agents/lib/adr_links.py` | Accepted ADRs related to the files being changed (SPEC-007 R1.1, RULE-CORE-003). | ⚠️ 沒有紀錄 | test_spec007 |
 | `.agents/lib/agent_env.py` | What the AI agents load on this computer, for `agentctl doctor --agents` and `context report` (SPEC-004 R4.1, R4.5). | ⚠️ 沒有紀錄 | test_issue066、test_spec004、test_spec019、test_spec021 |
 | `.agents/lib/agent_identity.py` | Which AI agent is running (split out of project_config.py, SPEC-022 R4). | SPEC-022 | - |
@@ -140,7 +140,7 @@
 | `src/project_template/packs/api_platform_templates.py` | Templates for the API platform modules of `--with api` projects (SPEC-003 R5.1). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/packs/api_runs_templates.py` | Template text of the read-only run-status MCP tools for new projects (SPEC-007 R3.4). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/packs/api_templates.py` | Text templates used by `packs/api_pack.py` when scaffolding `--with api`. | ⚠️ 沒有紀錄 | - |
-| `src/project_template/packs/ci_files.py` | CI files of a new project: `.github/workflows/ci.yml` and `.github/dependabot.yml` (SPEC-003 R2.7, R3.4). | ⚠️ 沒有紀錄 | test_spec003_phase2、test_spec003_phase3 |
+| `src/project_template/packs/ci_files.py` | CI files of a new project: `.github/workflows/ci.yml` and `.github/dependabot.yml` (SPEC-003 R2.7, R3.4). | ⚠️ 沒有紀錄 | test_issue080、test_spec003_phase2、test_spec003_phase3 |
 | `src/project_template/packs/common.py` | Helpers shared by every starter pack: file writing, names, and `package.json`. | ⚠️ 沒有紀錄 | - |
 | `src/project_template/packs/context_paths.py` | Default `[context.paths]` of a new project: the manual rules shown per folder (SPEC-010 R5). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/packs/db_pack.py` | Database add-on (`--with db`): SQLAlchemy 2.0 + Alembic + SQLite. | ⚠️ 沒有紀錄 | - |
@@ -178,7 +178,7 @@
 | `src/project_template/services/feedback.py` | Collect and maintain template-improvement suggestions across every project (template-only tool). | ISSUE-016 | test_master_linkage、test_spec003_phase0 |
 | `src/project_template/services/feedback_consolidate.py` | Merge duplicate open feedback from every tracked project into one list (SPEC-003 R4.9 step 5, S53). | ⚠️ 沒有紀錄 | test_spec003_phase4 |
 | `src/project_template/services/fleet_health.py` | Fleet health for the hub: how far behind, CI colour, stuck, lifecycle (SPEC-022 R5). | ⚠️ 沒有紀錄 | test_spec022 |
-| `src/project_template/services/fleet_log.py` | Write one row per release into the template's fleet update log (ISSUE-079). | ⚠️ 沒有紀錄 | test_issue079 |
+| `src/project_template/services/fleet_log.py` | Write one row per release into the template's fleet update log (ISSUE-079). | ⚠️ 沒有紀錄 | test_issue079、test_issue080 |
 | `src/project_template/services/fleet_rollback.py` | Undo the last framework update of a project (`update_all --revert`; third review, operations). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/services/fleet_select.py` | Which projects update_all touches: autosave-only changes, project lifecycle, --only / --exclude. | ISSUE-063 | - |
 | `src/project_template/services/hub_manager.py` | Manage the template Hub background daemon and macOS LaunchAgent autostart. | ⚠️ 沒有紀錄 | test_web_launcher |

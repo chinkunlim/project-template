@@ -29,7 +29,9 @@ def _ci_setup_steps(settings: dict[str, Any]) -> list[str]:
         YAML lines (indented for the `steps:` list).
     """
     langs = settings["languages"]
-    steps = [uses("actions/checkout"), "        with:", "          fetch-depth: 0  # full history for the agent audit"]
+    steps = [uses("actions/checkout"), "        with:",
+             "          persist-credentials: false  # the token is not left in .git/config (ISSUE-080)",
+             "          fetch-depth: 0  # full history for the agent audit"]
     if "python" in langs:
         steps += [
             uses("astral-sh/setup-uv", "uv installs the Python from .python-version"),
