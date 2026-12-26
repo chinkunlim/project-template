@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.26.3] - 2026-12-26
+
+### Fixed
+- fix(privacy): update places log masking rules in older projects and redaction adopt hooks them up after the user confirms; conversations redact re-masks saved records and prune keeps 90 days with a preview; git and gh calls give up after a time limit; ROADMAP rows from update_all drop record ids the project lacks; RULE-CORE-017 names the Edit guard (ISSUE-078) (by `@claude-code`)
+
 ## [3.26.2] - 2026-12-26
 
 ### Fixed
