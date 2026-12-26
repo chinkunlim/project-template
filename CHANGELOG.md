@@ -6,6 +6,11 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.26.2] - 2026-12-26
+
+### Fixed
+- fix(security): guard blocks hooksPath set through git's environment and asks before attached gh api writes, public GitHub posts, wget uploads, Keychain reads, deleting variable folders, editing what hooks run, CI and MCP settings, and throwing away local work (ISSUE-075); one product-side redaction rule file also masks JWT, Stripe, private key bodies, JSON and flag secrets, cookies and Taiwanese phone and ID numbers (ISSUE-076); CI measures coverage once, test --coverage matches CI, releases wait 30 minutes and include unpublished versions in the notes, issue new takes --code, commit takes a plain message (ISSUE-077) (by `@claude-code`)
+
 ## [3.26.1] - 2026-12-25
 
 ### Fixed
