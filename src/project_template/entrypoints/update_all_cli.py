@@ -24,10 +24,11 @@ from pathlib import Path
 
 from project_template.config.logging_setup import FILE_ONLY, run_command
 from project_template.config.settings import TEMPLATE_ROOT
-from project_template.services import fleet_rollback
+from project_template.services import fleet_log, fleet_rollback
 from project_template.services.fleet_select import is_dirty, select_projects
 from project_template.services.update_all import (
     DEFAULT_ROOT,
+    ProjectPlan,
     apply,
     classify,
     preview,
@@ -147,8 +148,25 @@ def _main(argv: list[str] | None) -> int:
     if not args.yes and not confirm(len(ready)):
         print("已取消，沒有修改任何專案。")
         return 0
+    return _apply_all(plans, ready, commit=not args.no_commit)
+
+
+def _apply_all(plans: list[ProjectPlan], ready: list[ProjectPlan], commit: bool) -> int:
+    """Update the ready projects, print the result and add the fleet log row (ISSUE-079).
+
+    Args:
+        plans: Every project's plan (for the summary table and the log).
+        ready: The projects to update.
+        commit: Commit in each project when it is safe.
+
+    Returns:
+        1 when any update failed, else 0.
+    """
     for p in ready:
-        p.status = apply(p, commit=not args.no_commit)
+        p.status = apply(p, commit=commit)
         print(f"{p.path.name}: {p.status}")
     print("\n" + render_table(plans))
+    version = ready[0].target
+    if fleet_log.add_row(TEMPLATE_ROOT / "docs" / "FLEET_UPDATE_LOG.md", version, plans):
+        print(f"\n📝 已在 docs/FLEET_UPDATE_LOG.md 加一列 v{version}（記得補「主要內容」與推送結果，再 commit 母版）")
     return 1 if any(p.status.startswith("❌") for p in ready) else 0

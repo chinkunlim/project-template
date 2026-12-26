@@ -349,6 +349,7 @@ project_template/
 │   │   ├── 076-redaction-more-formats.md
 │   │   ├── 077-release-lessons-v326.md
 │   │   ├── 078-multi-role-review-gaps.md
+│   │   ├── 079-sixth-review-gaps.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -546,6 +547,7 @@ project_template/
 │       │   ├── feedback.py
 │       │   ├── feedback_consolidate.py
 │       │   ├── fleet_health.py
+│       │   ├── fleet_log.py
 │       │   ├── fleet_rollback.py
 │       │   ├── fleet_select.py
 │       │   ├── hub_manager.py
@@ -599,6 +601,7 @@ project_template/
 │   ├── test_issue076.py
 │   ├── test_issue077.py
 │   ├── test_issue078.py
+│   ├── test_issue079.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py

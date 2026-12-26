@@ -372,7 +372,7 @@ class RedactFilter(logging.Filter):
     \"\"\"Mask tokens in every log line, including uvicorn's HTTP access log.\"\"\"
 
     def filter(self, record: logging.LogRecord) -> bool:
-        \"\"\"Replace the record's message with its redacted form.
+        \"\"\"Replace the record's message, traceback and stack text with their redacted forms.
 
         Args:
             record: Log record being emitted.
@@ -384,6 +384,12 @@ class RedactFilter(logging.Filter):
         cleaned = redact(message)
         if cleaned != message:
             record.msg, record.args = cleaned, None
+        if record.exc_info and not record.exc_text:  # the formatter reuses exc_text, so mask it here
+            record.exc_text = logging.Formatter().formatException(record.exc_info)
+        if record.exc_text:
+            record.exc_text = redact(record.exc_text)
+        if record.stack_info:
+            record.stack_info = redact(record.stack_info)
         return True
 
 

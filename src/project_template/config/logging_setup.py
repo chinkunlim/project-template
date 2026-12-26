@@ -100,7 +100,7 @@ class RedactFilter(logging.Filter):
     """Mask credential-looking values in every record before any handler writes it."""
 
     def filter(self, record: logging.LogRecord) -> bool:
-        """Replace the message with its redacted form.
+        """Replace the message, the traceback and the stack text with their redacted forms (ISSUE-079).
 
         Args:
             record: Log record being emitted.
@@ -112,6 +112,12 @@ class RedactFilter(logging.Filter):
         cleaned = redact(message)
         if cleaned != message:
             record.msg, record.args = cleaned, None
+        if record.exc_info and not record.exc_text:  # the formatter reuses exc_text, so it is masked once here
+            record.exc_text = logging.Formatter().formatException(record.exc_info)
+        if record.exc_text:
+            record.exc_text = redact(record.exc_text)
+        if record.stack_info:
+            record.stack_info = redact(record.stack_info)
         return True
 
 

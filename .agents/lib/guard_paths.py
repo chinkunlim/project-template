@@ -10,6 +10,7 @@ Purpose:
 from __future__ import annotations
 
 import logging
+import os
 import posixpath
 import re
 
@@ -247,3 +248,27 @@ def discards_work(rest: list[str]) -> bool:
     if sub == "stash":
         return args[:1] in (["drop"], ["clear"])
     return sub == "update-ref"
+
+
+DELETERS = {"rm", "shred", "unlink", "rmdir"}
+
+
+def deletes_unknown(words: list[str], name: str, args: list[str]) -> bool:
+    """Whether a command deletes or overwrites files it does not name (ISSUE-079, decision S9).
+
+    Args:
+        words: The simple command as written (wrappers such as `xargs` included).
+        name: Program name after normalising.
+        args: Its arguments.
+
+    Returns:
+        True for `xargs rm`, `find -delete`, `find -exec rm`, `truncate`, `shred` and `dd of=<file>`.
+    """
+    if name in DELETERS and "xargs" in {os.path.basename(word) for word in words}:
+        return True
+    if name == "find":
+        execs = [args[i + 1] for i, arg in enumerate(args[:-1]) if arg in ("-exec", "-execdir", "-ok", "-okdir")]
+        return "-delete" in args or any(os.path.basename(cmd) in DELETERS for cmd in execs)
+    if name in ("truncate", "shred"):
+        return True
+    return name == "dd" and any(arg.startswith("of=") and arg != "of=/dev/null" for arg in args)

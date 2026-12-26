@@ -14,7 +14,7 @@
 | `.agents/bin/check_runner.py` | Run the quality gates for `agentctl check` with compact output (SPEC-003 R8.12, R8.17, R8.18, R8.25). | ISSUE-013、ISSUE-068 | test_spec003_phase1、test_spec007、test_spec023 |
 | `.agents/bin/check_staged.py` | Pre-commit data guard: keep data files and very large files out of git. | SPEC-009、SPEC-021 | test_framework、test_issue075、test_spec009 |
 | `.agents/bin/ci_status.py` | `agentctl ci` — show (or wait for) the GitHub Actions result of the current commit (SPEC-003 R3.4, F3). | ISSUE-025 | test_agent_efficiency、test_spec009、test_spec010 |
-| `.agents/bin/conversations.py` | Local conversation records: one transcript + one summary per conversation (never in git). | ISSUE-059 | test_framework、test_issue078、test_spec012 |
+| `.agents/bin/conversations.py` | Local conversation records: one transcript + one summary per conversation (never in git). | ISSUE-059 | test_framework、test_issue078、test_issue079、test_spec012 |
 | `.agents/bin/coverage_gate.py` | Coverage gate: overall minimum plus per-module minimums (SPEC-003 R3.4, feedback F4). | ⚠️ 沒有紀錄 | test_spec003_phase3 |
 | `.agents/bin/docs_check.py` | Document linkage check: links, back-links, orphans, numbering and status (SPEC-003 R4.4, S11, S12). | ISSUE-026、ISSUE-037 | test_records_audit、test_spec007、test_spec010 |
 | `.agents/bin/docs_lint.py` | Deterministic and semantic checks of the rule documents (SPEC-003 R8.1–R8.4, R8.14, R8.16, R8.26). | ⚠️ 沒有紀錄 | test_spec003_phase4、test_spec004 |
@@ -28,7 +28,7 @@
 | `.agents/bin/module_map.py` | Module map: every Python module, what it is for, and which design records mention it. | ⚠️ 沒有紀錄 | test_module_map |
 | `.agents/bin/parallel_tests.py` | Run a unittest suite class by class in parallel and report like one run (SPEC-011 R16). | ⚠️ 沒有紀錄 | test_issue077、test_spec003_phase0、test_spec011 |
 | `.agents/bin/probe_cmd.py` | Scaffold a throwaway project to see what the template generates (SPEC-007 R3.3; template only). | ISSUE-071 | test_issue071 |
-| `.agents/bin/push_scan.py` | Pre-push scan of every commit about to leave this computer (SPEC-003 R2.1, R2.8). | SPEC-021、ISSUE-008、ISSUE-018、ISSUE-021 | test_issue075、test_spec003_phase2 |
+| `.agents/bin/push_scan.py` | Pre-push scan of every commit about to leave this computer (SPEC-003 R2.1, R2.8). | SPEC-021、ISSUE-008、ISSUE-018、ISSUE-021 | test_issue075、test_issue079、test_spec003_phase2 |
 | `.agents/bin/readme_facts.py` | README numbers that cannot drift: compare `<!-- fact:name -->value<!-- /fact -->` with reality (SPEC-003 R3.4, F8). | ISSUE-009 | test_release_fixes、test_spec003_phase3、test_spec004 |
 | `.agents/bin/records_cmd.py` | `agentctl records`: find and fix duplicate record numbers after parallel work (SPEC-011 R9). | ⚠️ 沒有紀錄 | - |
 | `.agents/bin/redaction_cmd.py` | `agentctl redaction` — check and turn on log masking in a project's own logging setup (ISSUE-078). | ⚠️ 沒有紀錄 | - |
@@ -55,7 +55,7 @@
 | `.agents/lib/agent_identity.py` | Which AI agent is running (split out of project_config.py, SPEC-022 R4). | SPEC-022 | - |
 | `.agents/lib/agent_permissions.py` | The framework's deny list for Claude Code's project settings (SPEC-019 R2, R3, R11). | SPEC-019、ADR-015、ADR-016、ISSUE-050 | test_adr018、test_issue066、test_spec019、test_spec021 |
 | `.agents/lib/agents_md.py` | Render a project's root `AGENTS.md` (the rules every agent reads first), shared by new projects and updates. | SPEC-013、ADR-013、ISSUE-053 | test_spec013、test_spec019、test_update_all_sync |
-| `.agents/lib/bash_guard.py` | Decide whether a Bash command should be blocked before Claude Code runs it (SPEC-021, ADR-016). | ISSUE-056、ISSUE-057、ISSUE-066、ISSUE-073 | test_issue066、test_issue075、test_issue078、test_spec021 |
+| `.agents/lib/bash_guard.py` | Decide whether a Bash command should be blocked before Claude Code runs it (SPEC-021, ADR-016). | ISSUE-056、ISSUE-057、ISSUE-066、ISSUE-073 | test_issue066、test_issue075、test_issue078、test_issue079… |
 | `.agents/lib/changelog_fragments.py` | CHANGELOG fragments: one small file per change, merged at release (SPEC-008, ADR-010). | SPEC-008 | test_spec008 |
 | `.agents/lib/collab.py` | Who owns which uncommitted file when several agents share one working tree (SPEC-011 R6). | SPEC-011 | test_framework_workflow |
 | `.agents/lib/debt.py` | Technical-debt ceilings that only go down (SPEC-003 R6.3, RULE-CODE-037). | ⚠️ 沒有紀錄 | test_spec003_phase6 |
@@ -67,7 +67,7 @@
 | `.agents/lib/guard_paths.py` | What the guard protects beyond single commands: its own files, secret files, uploads and GitHub writes. | ISSUE-066 | - |
 | `.agents/lib/habits.py` | Closeout habit consolidation: file each user habit where it belongs (SPEC-003 R4.6, R4.9, S50, S51). | ⚠️ 沒有紀錄 | test_spec003_phase4 |
 | `.agents/lib/injection_corpus.py` | Prompt-injection test corpus and assertions for offline tests (SPEC-020, RULE-SEC-040–045). | SPEC-020 | test_spec020 |
-| `.agents/lib/log_redaction.py` | Bring log masking to projects made before it existed (ISSUE-078). | ⚠️ 沒有紀錄 | test_issue078 |
+| `.agents/lib/log_redaction.py` | Bring log masking to projects made before it existed (ISSUE-078). | ⚠️ 沒有紀錄 | test_issue078、test_issue079 |
 | `.agents/lib/messages.py` | Framework messages in one catalog, in Traditional Chinese or English (SPEC-017, ROADMAP R-10). | SPEC-017 | test_issue077、test_spec017 |
 | `.agents/lib/netcheck.py` | Tell a network failure from a real result (SPEC-010 R15). | SPEC-010 | test_issue078、test_spec010 |
 | `.agents/lib/optional_tests.py` | Optional, slower tests switched on in `[testing.optional]` and run by `agentctl check --extra` (SPEC-003 R6.4, S15). | ⚠️ 沒有紀錄 | test_spec003_phase6 |
@@ -77,7 +77,7 @@
 | `.agents/lib/record_gate.py` | A fix needs an ISSUE and a decision needs an ADR, checked at commit and before a release (SPEC-012). | SPEC-012、ISSUE-044 | test_spec007、test_spec012 |
 | `.agents/lib/records_audit.py` | Records that claim more than the repository holds (SPEC-011 follow-up, RULE-DOCS-010). | ISSUE-045、ISSUE-061 | test_issue061、test_records_audit |
 | `.agents/lib/records_io.py` | Safe writes for the shared records: task cards, the handoff board, indexes (SPEC-011 R7, R8). | SPEC-011 | test_spec011 |
-| `.agents/lib/redaction.py` | One way to mask secrets and personal data in text that is logged or saved (ISSUE-067, ISSUE-076). | ISSUE-067 | test_issue067、test_issue075、test_issue076、test_spec003_phase2 |
+| `.agents/lib/redaction.py` | One way to mask secrets and personal data in text that is logged or saved (ISSUE-067, ISSUE-076). | ISSUE-067、ISSUE-079 | test_issue067、test_issue075、test_issue076、test_issue079… |
 | `.agents/lib/release_tools.py` | Release safety helpers for `agentctl finish --tag` and `agentctl release push` (SPEC-004 phase 1). | ISSUE-022 | test_spec004、test_spec010 |
 | `.agents/lib/review_roles.py` | Review roles: the professional angles a plan or a review looks from (SPEC-023, ADR-024). | SPEC-023、ADR-024 | test_spec023 |
 | `.agents/lib/roadmap.py` | Read and append `docs/ROADMAP.md` items (`R-NN`), shared by `agentctl scale` and `finish`. | ISSUE-017 | test_release_fixes |
@@ -115,8 +115,8 @@
 | `src/project_template/adapters/storage/fileio.py` | Safe file writes shared by every layer that writes files (SPEC-005 R1, RULE-CODE-035, RULE-SEC-027). | SPEC-005、ISSUE-016 | test_spec005 |
 | `src/project_template/adapters/storage/run_status.py` | Progress, heartbeat and stuck detection for long jobs (SPEC-005 R2, RULE-CODE-070, RULE-CODE-072). | SPEC-005、ISSUE-067 | test_issue067、test_issue076、test_spec005、test_spec007 |
 | `src/project_template/config/framework.py` | The framework library (`.agents/lib`) as seen by the template's own code. | ⚠️ 沒有紀錄 | test_spec005、test_spec013 |
-| `src/project_template/config/logging_setup.py` | Logging for the template's own commands (CLIs, web page, MCP server), traced by run id. | ISSUE-067、ISSUE-078 | test_framework、test_issue067、test_issue076、test_issue078 |
-| `src/project_template/config/redaction.py` | Mask secrets and personal data in text before it is logged or stored (ISSUE-067, ISSUE-076). | ⚠️ 沒有紀錄 | test_issue067、test_issue075、test_issue076、test_spec003_phase2 |
+| `src/project_template/config/logging_setup.py` | Logging for the template's own commands (CLIs, web page, MCP server), traced by run id. | ISSUE-067、ISSUE-078 | test_framework、test_issue067、test_issue076、test_issue078… |
+| `src/project_template/config/redaction.py` | Mask secrets and personal data in text before it is logged or stored (ISSUE-067, ISSUE-076). | ISSUE-079 | test_issue067、test_issue075、test_issue076、test_issue079… |
 | `src/project_template/config/runtime.py` | Run the web page and the MCP server inside a uv-managed environment when their packages are missing. | ⚠️ 沒有紀錄 | - |
 | `src/project_template/config/settings.py` | Template paths and environment settings (the only module that reads environment variables). | ⚠️ 沒有紀錄 | test_adr018、test_framework、test_framework_services、test_framework_workflow… |
 | `src/project_template/entrypoints/feedback_cli.py` | Command line for collecting template-improvement suggestions (`python3 scripts/collect_feedback.py`). | ⚠️ 沒有紀錄 | - |
@@ -178,6 +178,7 @@
 | `src/project_template/services/feedback.py` | Collect and maintain template-improvement suggestions across every project (template-only tool). | ISSUE-016 | test_master_linkage、test_spec003_phase0 |
 | `src/project_template/services/feedback_consolidate.py` | Merge duplicate open feedback from every tracked project into one list (SPEC-003 R4.9 step 5, S53). | ⚠️ 沒有紀錄 | test_spec003_phase4 |
 | `src/project_template/services/fleet_health.py` | Fleet health for the hub: how far behind, CI colour, stuck, lifecycle (SPEC-022 R5). | ⚠️ 沒有紀錄 | test_spec022 |
+| `src/project_template/services/fleet_log.py` | Write one row per release into the template's fleet update log (ISSUE-079). | ⚠️ 沒有紀錄 | test_issue079 |
 | `src/project_template/services/fleet_rollback.py` | Undo the last framework update of a project (`update_all --revert`; third review, operations). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/services/fleet_select.py` | Which projects update_all touches: autosave-only changes, project lifecycle, --only / --exclude. | ISSUE-063 | - |
 | `src/project_template/services/hub_manager.py` | Manage the template Hub background daemon and macOS LaunchAgent autostart. | ⚠️ 沒有紀錄 | test_web_launcher |
@@ -189,8 +190,8 @@
 | `src/project_template/services/roadmap_refs.py` | Keep ROADMAP rows written by update_all free of record ids the project does not have (ISSUE-078). | ⚠️ 沒有紀錄 | - |
 | `src/project_template/services/scaffold.py` | New-project bootstrapper: one command creates the standard structure for any project. | ADR-012 | test_adr018、test_adr020、test_agent_efficiency、test_experimental_packs… |
 | `src/project_template/services/template_service.py` | Template actions shared by the web page, the JSON API and the MCP server (standard library only). | ⚠️ 沒有紀錄 | test_experimental_packs、test_framework_services、test_job_control、test_master_linkage… |
-| `src/project_template/services/update_all.py` | Update the framework of every project from this template in one go (template-only tool). | SPEC-007、ADR-001、ADR-002、ADR-013、ISSUE-002、ISSUE-003、ISSUE-039、ISSUE-041… | test_framework_services、test_issue060、test_issue078、test_spec007… |
+| `src/project_template/services/update_all.py` | Update the framework of every project from this template in one go (template-only tool). | SPEC-007、ADR-001、ADR-002、ADR-013、ISSUE-002、ISSUE-003、ISSUE-039、ISSUE-041… | test_framework_services、test_issue060、test_issue078、test_issue079… |
 | `src/project_template/services/web_launcher.py` | Discover, start, stop, and monitor FastAPI web servers of tracked projects. | ⚠️ 沒有紀錄 | test_master_linkage、test_web_launcher |
 | `src/project_template/services/web_process.py` | Shared OS process, TCP port, PID, and log-tail helpers for Hub and child web servers. | ⚠️ 沒有紀錄 | - |
 
-共 188 個模組，108 個還沒有任何紀錄提到。
+共 189 個模組，108 個還沒有任何紀錄提到。
