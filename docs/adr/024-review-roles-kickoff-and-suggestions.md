@@ -39,3 +39,4 @@
 
 - [ISSUE-072](../known-issues/072-spec-done-marks-mentioning-plans.md)
 - [ISSUE-077](../known-issues/077-release-lessons-v326.md)
+- [ISSUE-078](../known-issues/078-multi-role-review-gaps.md)

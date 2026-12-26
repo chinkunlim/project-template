@@ -305,7 +305,10 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("**目標**: Add cache", board)
         self.assertIn("**下一步**: TTL metric", board)
         self.assertEqual(run(self.root, ".agents/bin/audit_trail.py", "--verify").returncode, 0)
-        self.assertIn("1 個", run(self.root, "scripts/agentctl.py", "conversations", "prune", "--before", "2999-01-01").stdout.replace("2 個", "1 個"))
+        preview = run(self.root, "scripts/agentctl.py", "conversations", "prune", "--before", "2999-01-01").stdout
+        self.assertIn("2 個檔案", preview, "prune only previews without --yes (ISSUE-078)")
+        self.assertEqual(len(list(folder.glob("*.md"))), 2)
+        self.assertIn("2 個", run(self.root, "scripts/agentctl.py", "conversations", "prune", "--before", "2999-01-01", "--yes").stdout)
         self.assertEqual(list(folder.glob("*.md")), [])
 
     def test_skill_generators_produce_compliant_code(self) -> None:

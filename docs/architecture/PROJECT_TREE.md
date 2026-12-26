@@ -33,6 +33,7 @@ project_template/
 │   │   ├── push_scan.py
 │   │   ├── readme_facts.py
 │   │   ├── records_cmd.py
+│   │   ├── redaction_cmd.py
 │   │   ├── release_tag.py
 │   │   ├── resource_new.py
 │   │   ├── roles_cmd.py
@@ -99,6 +100,7 @@ project_template/
 │   │   ├── guard_paths.py
 │   │   ├── habits.py
 │   │   ├── injection_corpus.py
+│   │   ├── log_redaction.py
 │   │   ├── messages.py
 │   │   ├── netcheck.py
 │   │   ├── optional_tests.py
@@ -346,6 +348,7 @@ project_template/
 │   │   ├── 075-guard-gaps-fifth-review.md
 │   │   ├── 076-redaction-more-formats.md
 │   │   ├── 077-release-lessons-v326.md
+│   │   ├── 078-multi-role-review-gaps.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -551,6 +554,7 @@ project_template/
 │       │   ├── migration.py
 │       │   ├── policy.py
 │       │   ├── project_inspector.py
+│       │   ├── roadmap_refs.py
 │       │   ├── scaffold.py
 │       │   ├── template_service.py
 │       │   ├── update_all.py
@@ -594,6 +598,7 @@ project_template/
 │   ├── test_issue075.py
 │   ├── test_issue076.py
 │   ├── test_issue077.py
+│   ├── test_issue078.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py

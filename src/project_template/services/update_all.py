@@ -44,6 +44,7 @@ from project_template.adapters.storage.fileio import atomic_write
 from project_template.config.logging_setup import FILE_ONLY
 from project_template.config.settings import TEMPLATE_ROOT, child_env
 from project_template.services.fleet_select import ACTIVE_LIFECYCLES, commit_autosaves, is_dirty, lifecycle, only_autosaves
+from project_template.services.roadmap_refs import drop_foreign_refs
 
 logger = logging.getLogger(__name__)
 UPDATER = TEMPLATE_ROOT / ".agents" / "bin" / "update_framework.py"
@@ -412,7 +413,7 @@ def record_findings(project: Path, target: str, findings: list[str]) -> str:
     if not roadmap.is_file() and template.is_file():
         roadmap.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(roadmap, template.read_text(encoding="utf-8").replace("{name}", project.name))
-    title = roadmap_title(target, findings)
+    title = roadmap_title(target, [drop_foreign_refs(project, item) for item in findings])
     findings_text = title.split(FINDINGS_MARK, 1)[1]
     open_item = open_update_item(roadmap.read_text(encoding="utf-8") if roadmap.is_file() else "")
     if open_item and open_item[1] == findings_text:
