@@ -29,3 +29,4 @@ tests/test_issue080.py::GuardTest、LongKeyTest、FleetMergeTest、CheckoutCrede
 ## 相關文件
 
 - [SPEC-021](../specs/021-bash-guard-hook.md)
+- [ISSUE-081](081-eighth-review-gaps.md)

@@ -351,6 +351,7 @@ project_template/
 │   │   ├── 078-multi-role-review-gaps.md
 │   │   ├── 079-sixth-review-gaps.md
 │   │   ├── 080-seventh-review-gaps.md
+│   │   ├── 081-eighth-review-gaps.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── plans/
@@ -604,6 +605,7 @@ project_template/
 │   ├── test_issue078.py
 │   ├── test_issue079.py
 │   ├── test_issue080.py
+│   ├── test_issue081.py
 │   ├── test_job_control.py
 │   ├── test_master_linkage.py
 │   ├── test_module_map.py
