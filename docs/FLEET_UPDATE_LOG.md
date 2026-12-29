@@ -17,4 +17,4 @@
 | 2026-12-25 | v3.26.1 | ISSUE-074：CI 的 coverage 資料改放 runner.temp | video、junior、ndhu、wk13、chhskel、gemini | 前五個已推送；chhskel 只在本機 | Release 手動補建，說明一併列出 v3.26.0 |
 | 2026-12-26 | v3.26.2 | 第五次深度檢查：ISSUE-075 守門、076 遮蔽規則、077 發版教訓 | 同上六個 | 前五個已推送 | 五個專案的 ROADMAP 引用母版才有的 ADR-024 而斷鏈，手動改文字後提交（根因在 ISSUE-078 修好） |
 | 2026-12-26 | v3.26.3 | 多角色檢查：ISSUE-078 舊專案 log 遮蔽、對話紀錄保留、網路逾時 | 同上六個 | 前五個已推送 | update 自動放入 redaction.py（junior 沒有 logging_setup）；五個專案經確認框執行 `redaction adopt --yes`，測試通過後提交 |
-| 2026-12-29 | v3.26.4 | 見 CHANGELOG.md v3.26.4 | wk13、chhskel_teacher、junior-project-hub、ndhu-course-rush、video-studio | 待使用者同意 | gemini-notebook-study-studio：⏭️ 略過：有未 commit 的修改，先 commit 再更新；literature-parser：⏭️ 略過：專案 lifecycle = paused；notebooklm-batch-studio：⏭️ 略過：專案 lifecycle = archived；newp：⏭️ 略過：有未 commit 的修改，先 commit 再更新 |
+| 2026-12-29 | v3.26.4 | 見 CHANGELOG.md v3.26.4 | wk13、chhskel_teacher、junior-project-hub、ndhu-course-rush、video-studio、gemini-notebook-study-studio | 待使用者同意 | literature-parser：⏭️ 略過：專案 lifecycle = paused；notebooklm-batch-studio：⏭️ 略過：專案 lifecycle = archived；newp：⏭️ 略過：有未 commit 的修改，先 commit 再更新 |
