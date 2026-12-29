@@ -6,6 +6,13 @@ The template's version is the framework version that projects record in `.agents
 
 ## [Unreleased]
 
+## [3.26.4] - 2026-12-29
+
+### Fixed
+- fix(privacy): mask tracebacks and stack text in log records; bound masking regexes so long lines take linear time; the push scan blocks when git cannot list outgoing commits and scans unpushed work when the remote commit is unknown; guard blocks yarn, bun and corepack and asks before xargs rm, find -delete, dd, truncate and shred; update_all writes the fleet log row; prune needs a positive age; agentctl update replaces unchanged earlier masking copies and redaction adopt --from replaces edited ones after the user confirms (ISSUE-079) (by `@claude-code`)
+- fix(security): guard asks before printing or reading login tokens, changing git remotes and rsync --delete, and blocks pnpm -g; key names with long prefixes are masked again; a later update_all batch joins the version's fleet row and update_all commits it locally; CI checkout sets persist-credentials: false in the template, generated projects and project workflows on update, and the hardening check asks for it (ISSUE-080) (by `@claude-code`)
+- fix(security): guard asks when git config writes a remote URL with the git 2.46 set/unset form, --file or --edit, blocks git config unset core.hooksPath, and asks before shell commands or edits write .git/config or ~/.gitconfig (ISSUE-081) (by `@claude-code`)
+
 ## [3.26.3] - 2026-12-26
 
 ### Fixed
